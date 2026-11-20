@@ -18,11 +18,17 @@ function stable(s: GameState): string {
       xp: p.xp,
       dpFree: p.dpFree,
       kept: p.kept,
+      mulligans: p.mulligans,
       starter: p.starter,
     })),
     inst: s.inst,
     activeAlly: s.activeAlly,
     combat: s.combat,
+    pending: s.pending,
+    nextInst: s.nextInst,
+    firstTurnDrawSkip: s.firstTurnDrawSkip,
+    dice: s.dice,
+    nomsterCalled: s.nomsterCalled,
   });
 }
 

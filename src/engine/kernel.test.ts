@@ -463,7 +463,8 @@ test("Boost gains 1 AP for the KO", () => {
 test("Siphon heals 1 when this card deals damage", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-46", owner: 0, loc: "nomster", hearts: 7, ap: 3, damage: 2 }),
-    inst({ id: "d", cardId: "ks-bs-2", owner: 1, hearts: 8, ap: 0 }),
+    // Stunned, so Mugi's Quick Reflexes does not hit back and muddy the count.
+    inst({ id: "d", cardId: "ks-bs-2", owner: 1, hearts: 8, ap: 0, stunned: true }),
   );
   s0.phase = "nomster";
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
@@ -524,8 +525,11 @@ test("Nomkey 1 and Televine 3 hold 4 DP, a second Televine does not fit", () => 
   s0.players[0]!.dpFree = 5;
   s0.inst.push(inst({ id: "stay", cardId: "ks-bs-1", owner: 0, space: 0, ap: 0 }));
   s0.inst.push(inst({ id: "foe", cardId: "ks-bs-1", owner: 1, space: 4, ap: 0 }));
-  let s = Kernel.apply(s0, { type: "call", cardId: "ks-bs-45", dest: "nomster", slot: 0 });
-  s = Kernel.apply(s, { type: "call", cardId: "ks-bs-46", dest: "nomster", slot: 1 });
+  let s = Kernel.apply(s0, { type: "call", cardId: "ks-bs-45", dest: "nomster", slot: 0, space: 0 });
+  // One Nomster Call per turn. This test is about DP, so stand in for the next turn.
+  s.nomsterCalled = false;
+  s = Kernel.apply(s, { type: "call", cardId: "ks-bs-46", dest: "nomster", slot: 1, space: 1 });
+  s.nomsterCalled = false;
   assert.equal(s.players[0]!.dpFree, 1);
   assert.equal(
     Kernel.legal(s).some((a) => a.type === "call" && "cardId" in a && a.cardId === "ks-bs-46"),
@@ -559,7 +563,8 @@ test("Level-Up pays the calling cost again", () => {
   s0.players[0]!.xp = 3;
   const up = Kernel.apply(s0, { type: "level_up", instId: "a" });
   assert.equal(up.inst.find((i) => i.id === "a")!.level, 1);
-  assert.equal(up.players[0]!.xp, 0);
+  // Ralph's calling cost is 2 (owner lock, and the rulebook's Card Breakdown page).
+  assert.equal(up.players[0]!.xp, 1);
 });
 
 test("a party pathfinder Rest pays its calling cost", () => {
@@ -880,3 +885,126 @@ test("Bugadon deals 2 to each other Local in the sector when KO'd", () => {
   assert.equal(s.inst.find((i) => i.id === "far")!.damage, 0);
 });
 
+
+test("one Nomster Call per turn, onto a space you choose", () => {
+  const s0 = Kernel.create(setup());
+  s0.phase = "nomster";
+  s0.revealed = true;
+  s0.active = 0;
+  s0.players[0]!.hand = ["ks-bs-45", "ks-bs-45"];
+  s0.players[0]!.dpFree = 5;
+  s0.inst.push(inst({ id: "stay", cardId: "ks-bs-1", owner: 0, space: 0, ap: 0 }));
+  s0.inst.push(inst({ id: "foe", cardId: "ks-bs-1", owner: 1, space: 4, ap: 0 }));
+  const calls = Kernel.legal(s0).filter((a) => a.type === "call");
+  assert.deepEqual(
+    calls.map((a) => (a.type === "call" ? a.space : null)),
+    [0, 1, 2, 3, 4],
+  );
+  const s1 = Kernel.apply(s0, { type: "call", cardId: "ks-bs-45", dest: "nomster", slot: 0, space: 3 });
+  assert.equal(s1.inst.find((i) => i.loc === "nomster" && i.owner === 0)!.space, 3);
+  assert.equal(Kernel.legal(s1).some((a) => a.type === "call"), false);
+});
+
+test("a KO sends Equipped and Packed Items to discard", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3 }),
+    inst({
+      id: "d",
+      cardId: "ks-bs-2",
+      owner: 1,
+      space: 2,
+      hearts: 1,
+      ap: 0,
+      stunned: true,
+      attached: ["ks-bs-88"],
+      packed: ["ks-bs-94"],
+    }),
+  );
+  // A second party member, so the KO does not end the match mid-combat.
+  s0.inst.push(inst({ id: "mate", cardId: "ks-bs-149", owner: 1, space: 0, hearts: 5, ap: 0 }));
+  let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
+  while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
+  assert.equal(s.inst.find((i) => i.id === "d"), undefined);
+  for (const id of ["ks-bs-2", "ks-bs-88", "ks-bs-94"]) {
+    assert.ok(s.players[1]!.discard.includes(id), id);
+  }
+});
+
+test("an item Peanut destroys goes to its owner's discard", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-23", owner: 0, loc: "nomster", space: 3, hearts: 4, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 6, ap: 0, attached: ["ks-bs-88"] }),
+  );
+  s0.phase = "nomster";
+  let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
+  while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
+  assert.ok(s.players[1]!.discard.includes("ks-bs-88"));
+});
+
+test("a Move may go backward but never to the Entrance", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3 }),
+    inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 4, hearts: 4, ap: 0 }),
+  );
+  const spaces = Kernel.legal(s0)
+    .filter((x) => x.type === "move")
+    .map((x) => (x.type === "move" ? x.space : null));
+  assert.ok(spaces.includes(1));
+  assert.ok(spaces.includes(0));
+  assert.equal(spaces.includes(-1), false);
+  const back = Kernel.apply(s0, { type: "move", instId: "a", space: 0 });
+  assert.equal(back.inst.find((i) => i.id === "a")!.space, 0);
+  assert.equal(back.inst.find((i) => i.id === "a")!.ap, 2);
+});
+
+test("a Key card cannot be Called while you control a copy", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 0, ap: 0 }),
+    inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 4, hearts: 4, ap: 0 }),
+  );
+  s0.players[0]!.hand = ["ks-bs-1", "ks-bs-2"];
+  s0.players[0]!.xp = 5;
+  const called = Kernel.legal(s0)
+    .filter((x) => x.type === "call")
+    .map((x) => (x.type === "call" ? x.cardId : ""));
+  assert.equal(called.includes("ks-bs-1"), false);
+  assert.ok(called.includes("ks-bs-2"));
+});
+
+test("the Defender holds the Response Window, then the Attacker resumes", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3 }),
+    inst({ id: "d", cardId: "ks-bs-2", owner: 1, hearts: 8, ap: 0, stunned: true }),
+  );
+  const declared = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
+  assert.equal(declared.combat!.step, "response");
+  assert.equal(declared.active, 1);
+  const passed = Kernel.apply(declared, { type: "pass_combat" });
+  assert.equal(passed.active, 0);
+});
+
+test("each roll is its own die, and the hash sees it", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 1, ap: 3, damage: 5, attached: ["ks-bs-88"] }),
+    inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 8, hearts: 4, ap: 0 }),
+  );
+  const s1 = Kernel.apply(s0, { type: "activate", instId: "a", cardId: "ks-bs-88" });
+  const s2 = Kernel.apply(s1, { type: "activate", instId: "a", cardId: "ks-bs-88" });
+  assert.equal(s1.dice, 1);
+  assert.equal(s2.dice, 2);
+  const same = structuredClone(s2);
+  same.dice = 1;
+  assert.notEqual(Kernel.hash(same), Kernel.hash(s2));
+});
+
+test("the hash tells a pending Yokey prompt from none", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 0, ap: 3 }),
+    inst({ id: "y", cardId: "ks-bs-70", owner: 1, loc: "nomster", space: 1, hearts: 2, ap: 0 }),
+  );
+  const moved = Kernel.apply(s0, { type: "move", instId: "a", space: 1 });
+  assert.ok(moved.pending);
+  const cleared = structuredClone(moved);
+  cleared.pending = null;
+  assert.notEqual(Kernel.hash(cleared), Kernel.hash(moved));
+});

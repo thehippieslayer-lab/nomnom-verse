@@ -57,7 +57,7 @@ export type CardDef = {
   utility?: number;
   synergy?: string;
   genetics: GeneticId[];
-  /** Glossary keyword on page vi. Not a gene. Ignores Tough Skin. */
+  /** Printed keyword, not a gene. Ignores Tough Skin (owner ruling; the rulebook glossary has no entry). */
   piercing?: boolean;
   /** Printed: this card's attacks do not cause Quick Reflexes or Evasive Maneuvers. */
   quietAttack?: boolean;
@@ -240,6 +240,10 @@ export type GameState = {
   combat: Combat | null;
   /** A may-ability the other explorer has to answer before the turn continues. */
   pending: { type: "yokey"; yokeyId: string; enemyId: string; resume: 0 | 1 } | null;
+  /** Dice rolled so far this match. Keeps two rolls in one turn from repeating. */
+  dice: number;
+  /** Rulebook p.9: one Nomster Call per turn. */
+  nomsterCalled: boolean;
 };
 
 export type CombatStep = "response" | "defense" | "resolve" | "attack_trig";
@@ -259,7 +263,15 @@ export type GameAction =
   | { type: "choose_starter"; cardId: string }
   | { type: "ack_reveal" }
   | { type: "pass_phase" }
-  | { type: "call"; cardId: string; dest: "party" | "nomster"; slot: number; returnAlly?: string }
+  | {
+      type: "call";
+      cardId: string;
+      dest: "party" | "nomster";
+      slot: number;
+      returnAlly?: string;
+      /** Nomster Calls only: the space on your own lane the marker is placed on (rulebook p.6). */
+      space?: number;
+    }
   | { type: "attach"; cardId: string; targetId: string }
   | { type: "call_event"; cardId: string }
   | { type: "move"; instId: string; space: number }

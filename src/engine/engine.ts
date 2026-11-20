@@ -29,8 +29,6 @@ import {
   type Player,
 } from "./types.ts";
 
-let seq = 0;
-
 function clone<T>(x: T): T {
   return structuredClone(x);
 }
@@ -136,11 +134,39 @@ function hasBody(c: CardDef): boolean {
   return c.hearts != null && c.hearts > 0;
 }
 
-function firstFreeNomsterSpace(s: GameState, who: 0 | 1): number | null {
+function freeNomsterSpaces(s: GameState, who: 0 | 1): number[] {
+  const out: number[] = [];
   for (let sp = 0; sp <= 4; sp++) {
-    if (!nomsterOn(s, who, sp)) return sp;
+    if (!nomsterOn(s, who, sp)) out.push(sp);
   }
-  return null;
+  return out;
+}
+
+/** Key cards (rulebook p.vi): only one copy under your control at a time. */
+function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
+  if (!c.unique) return false;
+  return s.inst.some(
+    (i) => i.owner === who && (i.cardId === c.id || i.attached.includes(c.id) || i.packed.includes(c.id)),
+  );
+}
+
+/** One d6. The counter keeps two rolls in the same turn and place from repeating. */
+function roll(s: GameState, salt: number): number {
+  const r = d6(s.seed, salt + s.dice * 7919);
+  s.dice += 1;
+  return r;
+}
+
+/** Gear leaving a body goes to its owner's discard. A sticky card belongs to the other explorer. */
+function discardGear(s: GameState, body: Inst, ids: string[]) {
+  const other = (body.owner ^ 1) as 0 | 1;
+  for (const id of ids) {
+    s.players[card(id).sticky ? other : body.owner]!.discard.push(id);
+  }
+}
+
+export function heartsLeft(i: Inst): number {
+  return currentHearts(i);
 }
 
 function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: string): boolean {
@@ -172,7 +198,8 @@ function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
   for (const b of s.inst) {
     if (b.loc !== "nomster" || b.owner === mover.owner) continue;
     if (currentHearts(b) <= 0) continue;
-    if (!(from <= b.space && dest > b.space)) continue;
+    const inWay = dest > from ? from <= b.space && dest > b.space : b.space < from && b.space > dest;
+    if (!inWay) continue;
     if (!mayPass(s, mover, b)) return true;
   }
   return false;
@@ -248,6 +275,8 @@ export function createGame(setup: MatchSetup): GameState {
     firstTurnDrawSkip: [true, true],
     combat: null,
     pending: null,
+    dice: 0,
+    nomsterCalled: false,
   };
   spawnBoss(s, setup.bosses[0], 0);
   spawnBoss(s, setup.bosses[1], 1);
@@ -339,7 +368,7 @@ function turnActions(s: GameState): GameAction[] {
   if (s.phase === "last_call") {
     for (const id of unique(p.hand)) {
       const c = card(id);
-      if (c.type === "item" && (c.callingCost ?? 99) <= p.xp) {
+      if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
         for (const t of partyOf(s, me)) {
           if (!roomToEquip(t)) continue;
           acts.push({ type: "attach", cardId: id, targetId: t.id });
@@ -368,7 +397,8 @@ function turnActions(s: GameState): GameAction[] {
           (c.type === "champion" || isPathfinder(c)) &&
           hasBody(c) &&
           c.callingCost != null &&
-          c.callingCost <= p.xp
+          c.callingCost <= p.xp &&
+          !keyTaken(s, me, c)
         ) {
           for (let slot = 0; slot < PARTY_SLOTS; slot++) {
             const sitting = partyOf(s, me).find((i) => i.slot === slot);
@@ -379,12 +409,16 @@ function turnActions(s: GameState): GameAction[] {
             }
           }
         }
-        if (c.type === "item" && (c.callingCost ?? 99) <= p.xp) {
+        if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
           for (const t of partyOf(s, me)) {
             if (!roomToEquip(t)) continue;
             acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
         }
+      }
+      // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
+      if (c.type === "event" && (c.callingCost ?? 99) <= p.xp) {
+        acts.push({ type: "call_event", cardId: id });
       }
       if (s.phase === "nomster") {
         if (
@@ -393,11 +427,16 @@ function turnActions(s: GameState): GameAction[] {
           c.baseAP != null &&
           (c.dp ?? c.callingCost) != null &&
           (c.dp ?? c.callingCost ?? 99) <= p.dpFree &&
-          firstFreeNomsterSpace(s, me) != null
+          !s.nomsterCalled &&
+          !keyTaken(s, me, c)
         ) {
-          for (let slot = 0; slot < NOMSTER_SLOTS; slot++) {
-            if (!nomsOf(s, me).some((i) => i.slot === slot)) {
-              acts.push({ type: "call", cardId: id, dest: "nomster", slot });
+          let slot = -1;
+          for (let n = 0; n < NOMSTER_SLOTS && slot < 0; n++) {
+            if (!nomsOf(s, me).some((i) => i.slot === n)) slot = n;
+          }
+          if (slot >= 0) {
+            for (const space of freeNomsterSpaces(s, me)) {
+              acts.push({ type: "call", cardId: id, dest: "nomster", slot, space });
             }
           }
         }
@@ -415,6 +454,15 @@ function turnActions(s: GameState): GameAction[] {
       for (let step = 1; step <= maxStep; step++) {
         const space = from + step;
         if (space > 4) break;
+        if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
+        if (pathBlocked(s, a, space)) continue;
+        acts.push({ type: "move", instId: a.id, space });
+      }
+      // Rulebook p.10: a Move goes forward or backward. Nothing moves back to the Entrance.
+      for (let step = 1; step <= maxStep && from >= 0; step++) {
+        const space = from - step;
+        if (space < 0) break;
+        if (a.loc === "boss") break;
         if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
         if (pathBlocked(s, a, space)) continue;
         acts.push({ type: "move", instId: a.id, space });
@@ -636,8 +684,9 @@ function run(s: GameState, a: GameAction) {
       } else {
         const cost = c.dp ?? c.callingCost ?? 0;
         p.dpFree -= cost;
-        const space = firstFreeNomsterSpace(s, p.id);
+        const space = a.space ?? freeNomsterSpaces(s, p.id)[0];
         if (space == null) return;
+        s.nomsterCalled = true;
         spawn(s, a.cardId, p.id, "nomster", a.slot, {
           resting: false,
           ap: c.baseAP!,
@@ -689,6 +738,8 @@ function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false };
       t.attackedThisTurn = true;
+      // Rulebook p.13: the Response Window starts with the Defender.
+      s.active = t.owner;
       log(s, `${card(i.cardId).name} declares Attack on ${card(t.cardId).name}.`);
       return;
     }
@@ -703,9 +754,9 @@ function run(s: GameState, a: GameAction) {
       if (!op || op.op !== "heal-d6" || op.costAP == null) return;
       i.ap -= op.costAP;
       s.activeAlly = i.id;
-      const roll = d6(s.seed, s.turn * 19 + i.space);
-      i.damage = Math.max(0, i.damage - roll);
-      log(s, `${card(i.cardId).name} uses ${c.name}: heal ${roll}.`);
+      const healed = roll(s, s.turn * 19 + i.space);
+      i.damage = Math.max(0, i.damage - healed);
+      log(s, `${card(i.cardId).name} uses ${c.name}: heal ${healed}.`);
       return;
     }
     case "rest": {
@@ -813,15 +864,17 @@ function advanceCombat(s: GameState) {
     return;
   }
   if (cbt.step === "response") {
+    s.active = atk.owner;
     cbt.step = "defense";
     log(s, "Defense trigger window.");
     if (genesOf(def).includes("defense-mechanism")) {
       applyDamage(s, atk, defenseMechanismDamage(genesOf(def)), false, def);
     }
-    const reflex = quickReflexTiming(genesOf(def), d6(s.seed, s.turn * 17 + s.rolls[0]!), defOf(atk).quietAttack === true);
+    const quiet = defOf(atk).quietAttack === true;
+    const qr = !quiet && genesOf(def).includes("quick-reflexes") ? roll(s, s.turn * 17 + s.rolls[0]!) : 0;
+    const reflex = quickReflexTiming(genesOf(def), qr, quiet);
     if (reflex) {
-      const roll = d6(s.seed, s.turn * 17 + s.rolls[0]!);
-      log(s, `Quick Reflex rolls ${roll}.`);
+      log(s, `Quick Reflex rolls ${qr}.`);
       if (reflex === "before") applyDamage(s, atk, powerOf(def), false, def);
       else cbt.qrAfter = true;
     }
@@ -835,11 +888,10 @@ function advanceCombat(s: GameState) {
       s.combat = null;
       return;
     }
-    let pow = focusPower(powerOf(atk, def, s), genesOf(atk), d6(s.seed, s.turn * 31 + atk.space));
+    const focusRoll = genesOf(atk).includes("focus") ? roll(s, s.turn * 31 + atk.space) : 0;
+    const pow = focusPower(powerOf(atk, def, s), genesOf(atk), focusRoll);
     atk.attacksDeclared += 1;
-    if (genesOf(atk).includes("focus")) {
-      log(s, `Focus rolls ${d6(s.seed, s.turn * 31 + atk.space)}.`);
-    }
+    if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
     const piercing = defOf(atk).piercing === true;
     applyDamage(s, def, pow, piercing, atk);
     if (cbt.qrAfter && currentHearts(atk) > 0) {
@@ -875,12 +927,13 @@ function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
     if (!opReady(op, atk.level) || op.when !== "ATTACK") continue;
     if (op.op === "destroy-attach" && def.attached.length) {
       const gone = def.attached.shift()!;
+      discardGear(s, def, [gone]);
       log(s, `${card(atk.cardId).name} destroys ${card(gone).name}.`);
     }
     if (op.op === "stun-d6") {
-      const roll = d6(s.seed, s.turn * 41 + def.space);
-      log(s, `${card(atk.cardId).name} stun roll ${roll}.`);
-      if (op.min != null && roll >= op.min) {
+      const stun = roll(s, s.turn * 41 + def.space);
+      log(s, `${card(atk.cardId).name} stun roll ${stun}.`);
+      if (op.min != null && stun >= op.min) {
         def.stunned = true;
         log(s, `${card(def.cardId).name} is stunned.`);
       }
@@ -894,6 +947,8 @@ function searchCall(s: GameState, p: Player, bearer: Inst, cardId: string): void
     const ix = zone.indexOf(cardId);
     if (ix < 0) continue;
     zone.splice(ix, 1);
+    // Rulebook p.viii: a deck that was searched is shuffled after.
+    if (zone === p.deck) p.deck = shuffle(p.deck, s.seed + 700 + s.dice);
     bearer.attached.push(cardId);
     log(s, `${card(bearer.cardId).name} searches ${card(cardId).name}.`);
     return;
@@ -963,7 +1018,7 @@ function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
   }
   if (attachTo) attachTo.attached.push(t.cardId);
   else owner.discard.push(t.cardId);
-  owner.discard.push(...t.attached, ...t.packed);
+  discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
   log(s, `${c.name} is released.`);
 }
@@ -988,7 +1043,8 @@ function ko(s: GameState, t: Inst, killer: 0 | 1) {
     s.phase = "game_over";
     return;
   }
-  if (c.xpWhenKilled) {
+  // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
+  if (c.xpWhenKilled && t.loc === "nomster") {
     const k = s.players[killer]!;
     k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
   }
@@ -997,11 +1053,9 @@ function ko(s: GameState, t: Inst, killer: 0 | 1) {
     s.players[t.owner]!.dpFree = Math.min(MAX_DP_IN_PLAY, s.players[t.owner]!.dpFree + cost);
   }
   s.players[t.owner]!.discard.push(t.cardId);
+  // Rulebook p.vi: a KO'd card goes to discard with its Equipped and Packed Items.
+  discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
-  const pl = s.players[t.owner]!;
-  if (t.loc === "party" && partyOf(s, t.owner).length === 0 && !pl.hand.some((id) => canStart(card(id)))) {
-    /* party wipe checked in checkWin */
-  }
 }
 
 function wake(s: GameState, who: 0 | 1) {
@@ -1042,6 +1096,7 @@ function advance(s: GameState) {
     const next = (s.active ^ 1) as 0 | 1;
     s.turn += 1;
     s.active = next;
+    s.nomsterCalled = false;
     s.phase = "start";
     log(s, `${s.players[next]!.name} — START OF TURN.`);
     return;
@@ -1070,5 +1125,3 @@ function checkWin(s: GameState) {
     }
   }
 }
-
-void seq;

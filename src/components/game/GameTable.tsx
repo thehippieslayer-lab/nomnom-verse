@@ -3,6 +3,7 @@ import { DebugConsole } from "@/components/game/DebugConsole";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { describeAction } from "@/engine/debug";
 import { pickAi } from "@/engine/ai";
+import { heartsLeft } from "@/engine/engine";
 import { Kernel } from "@/engine/kernel";
 import type { GameAction, GameState, Inst } from "@/engine/types";
 import { useMemo, useState } from "react";
@@ -23,10 +24,16 @@ function Face({ id, className }: { id: string; className?: string }) {
 
 function Mini({ inst }: { inst: Inst }) {
   const c = card(inst.cardId);
-  const hp = Math.max(0, inst.hearts - inst.damage);
+  const hp = heartsLeft(inst);
+  const where = inst.space < 0 ? "Entrance" : `S${inst.space}`;
   return (
     <button type="button" className="relative w-16 overflow-hidden rounded-[8px] border border-line bg-raised">
       <Face id={c.id} className="block aspect-[5/7] w-full object-cover" />
+      <span className="absolute left-0 right-0 top-0 bg-bg/80 px-1 py-0.5 text-[10px] tabular-nums">
+        {where}
+        {inst.resting ? " · rest" : ""}
+        {inst.stunned ? " · stun" : ""}
+      </span>
       <span className="absolute bottom-0 left-0 right-0 bg-bg/80 px-1 py-0.5 text-[10px] tabular-nums">
         {hp}♥ {inst.ap}AP
       </span>
@@ -87,6 +94,11 @@ export function GameTable({ initial }: { initial: GameState }) {
             inst={state.inst.filter((i) => i.owner === 1 && i.loc === "party")}
             onInspect={(id) => setInspect(id)}
           />
+          <Lane
+            title={`${p1.name} nomsters`}
+            inst={state.inst.filter((i) => i.owner === 1 && i.loc === "nomster")}
+            onInspect={(id) => setInspect(id)}
+          />
           <div className="grid grid-cols-5 gap-2">
             {[...p1.sectors].reverse().map((id) => (
               <button key={id} type="button" onClick={() => setInspect(id)} className="overflow-hidden rounded-[12px] border border-line">
@@ -101,7 +113,7 @@ export function GameTable({ initial }: { initial: GameState }) {
                 <button key={i.id} type="button" onClick={() => setInspect(i.cardId)} className="w-28 overflow-hidden rounded-[12px] border border-line">
                   <Face id={i.cardId} className="aspect-[5/7] w-full object-cover" />
                   <p className="bg-raised px-2 py-1 text-center text-xs tabular-nums">
-                    {card(i.cardId).name} {Math.max(0, i.hearts - i.damage)}♥
+                    {card(i.cardId).name} {heartsLeft(i)}♥
                   </p>
                 </button>
               ))}
@@ -113,6 +125,11 @@ export function GameTable({ initial }: { initial: GameState }) {
               </button>
             ))}
           </div>
+          <Lane
+            title={`${p0.name} nomsters`}
+            inst={state.inst.filter((i) => i.owner === 0 && i.loc === "nomster")}
+            onInspect={(id) => setInspect(id)}
+          />
           <Lane
             title={`${p0.name} party`}
             inst={state.inst.filter((i) => i.owner === 0 && i.loc === "party")}

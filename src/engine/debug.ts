@@ -1,4 +1,5 @@
 import { card } from "../data/cards.ts";
+import { heartsLeft } from "./engine.ts";
 import type { GameAction, GameState, Inst } from "./types.ts";
 
 function body(s: GameState, id: string): string {
@@ -26,7 +27,9 @@ export function describeAction(s: GameState, a: GameAction): string {
     case "call":
       return a.returnAlly
         ? `Call ${card(a.cardId).name} onto ${body(s, a.returnAlly)}'s sector, returning them`
-        : `Call ${card(a.cardId).name} into ${a.dest} slot ${a.slot + 1}`;
+        : a.space != null
+          ? `Call ${card(a.cardId).name} onto sector ${a.space}`
+          : `Call ${card(a.cardId).name} into ${a.dest} slot ${a.slot + 1}`;
     case "attach":
       return `Attach ${card(a.cardId).name} to ${body(s, a.targetId)}`;
     case "call_event":
@@ -64,7 +67,7 @@ export function describeAction(s: GameState, a: GameAction): string {
 
 export function describeInst(i: Inst): string {
   const c = card(i.cardId);
-  const hp = Math.max(0, i.hearts - i.damage);
+  const hp = heartsLeft(i);
   const flags = [
     i.resting ? "resting" : "",
     i.stunned ? "stunned" : "",
