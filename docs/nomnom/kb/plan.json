@@ -1,0 +1,28 @@
+{
+  "task": "Dynamic whole-face reader: finish gene match with real tools (cv2/edges/Imagine), leave-one-out on locks",
+  "reflection": "Skip = another markdown diagnosis. Landed = symbols.py --prove hits locked genes (Ralph/Nomkey/Agobo/Yokey) without copying Ralph; unread stays ASK on fail.",
+  "meta": false,
+  "queue": "5. Dynamic whole-face reader (grid is not it).",
+  "steps": [
+    {
+      "id": "1",
+      "do": "Install opencv; detect helix circles not rims",
+      "evidence": "/usr/local/lib/python3.10/site-packages/cv2/__init__.py",
+      "ok": true,
+      "verify": "exists /usr/local/lib/python3.10/site-packages/cv2/__init__.py (6630 )"
+    },
+    {
+      "id": "2",
+      "do": "Match inner glyphs to named book symbols + locked exemplars",
+      "evidence": "",
+      "ok": false
+    },
+    {
+      "id": "3",
+      "do": "Leave-one-out prove; do not write plates or call done if it fails",
+      "evidence": "",
+      "ok": false
+    }
+  ],
+  "t": "2026-09-20T04:50:49Z"
+}

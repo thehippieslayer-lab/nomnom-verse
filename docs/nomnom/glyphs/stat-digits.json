@@ -1,0 +1,36 @@
+{
+  "0": {
+    "card": "Yokey",
+    "slot": "move",
+    "box": [
+      1365,
+      1465,
+      1455,
+      1550
+    ],
+    "file": "stat-0.npy"
+  },
+  "1": {
+    "card": "Yokey",
+    "slot": "attack",
+    "box": [
+      1340,
+      1588,
+      1490,
+      1725
+    ],
+    "file": "stat-1.npy"
+  },
+  "rule": "A stat numeral is this shape. 0 is Yokey's move. 1 is Yokey's attack. They are not the same glyph. Match the center of the stat icon. Accept only a clear match.",
+  "7": {
+    "card": "King Regulos",
+    "slot": "attack",
+    "box": [
+      1340,
+      1625,
+      1450,
+      1760
+    ],
+    "file": "stat-7.npy"
+  }
+}

@@ -1,0 +1,109 @@
+A Yel
+l
+ow Cal
+l
+i
+ng Cost
+ represents a Pathfi
+nder.  Pathfi
+nders are
+cards that may be Cal
+l
+ed i
+nto Pl
+ay as ei
+ther a Champi
+on or a Nomster.  
+I
+f Cal
+l
+ed i
+nto a Party Sl
+ot, Pathfi
+nders behave exactl
+y l
+i
+ke other Party 
+Members.  I
+f Cal
+l
+ed i
+nto a Nomster Sl
+ot, Pathfi
+nders behave exactl
+y l
+i
+ke 
+other Nomsters and cannot use I
+tems, even i
+f they have a Uti
+l
+i
+ty Stat.
+Cal
+l
+i
+ng a card 
+bri
+ngs that card i
+nto Pl
+ay!  To Cal
+l
+ a card, pay i
+t’s Cal
+l
+i
+ng Cost 
+wi
+th the appropri
+ate resource then pl
+ace i
+t i
+nto the appropri
+ate sl
+ot.  Your Party
+and Nomsters each have thei
+r own resource pool
+ and mode of operati
+on. The 3 
+Resources can be i
+denti
+fi
+ed by thei
+r col
+or as wel
+l
+ as the zone i
+n whi
+ch the card 
+i
+s bei
+ng Cal
+l
+ed; Green/Party - XP, Red/Nomsters - DP, and Yel
+l
+ow costs can be 
+pai
+d wi
+th ei
+ther XP or DP, dependi
+ng on whi
+ch zone you choose to Cal
+l
+ that
+card i
+nto.  Certai
+n Effects can Cal
+l
+ cards i
+nto Pl
+ay for free.
+card i
+nto.  Certai
+n Effects can Cal
+l
+ cards i
+nto Pl
+ay for free.
+Resources
+9

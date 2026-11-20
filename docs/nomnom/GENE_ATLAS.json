@@ -1,0 +1,35 @@
+{
+  "source": "rulebook p23\u2013p24, alphabetical as printed",
+  "order": [
+    "Boost",
+    "Defense Mechanism",
+    "Digger",
+    "Focus",
+    "Flying",
+    "Genius",
+    "Hunter",
+    "Imposing",
+    "Long Range",
+    "Nimble",
+    "Quick Reflex",
+    "Reach",
+    "Siphon",
+    "Tough Skin"
+  ],
+  "crops": [
+    "artifacts/visual-train/book-icons/g23-r0.png",
+    "artifacts/visual-train/book-icons/g23-r1.png",
+    "artifacts/visual-train/book-icons/g23-r2.png",
+    "artifacts/visual-train/book-icons/g23-r3.png",
+    "artifacts/visual-train/book-icons/g23-r4.png",
+    "artifacts/visual-train/book-icons/g23-r5.png",
+    "artifacts/visual-train/book-icons/g23-r6.png",
+    "artifacts/visual-train/book-icons/g24-r0.png",
+    "artifacts/visual-train/book-icons/g24-r1.png",
+    "artifacts/visual-train/book-icons/g24-r2.png",
+    "artifacts/visual-train/book-icons/g24-r3.png",
+    "artifacts/visual-train/book-icons/g24-r4.png",
+    "artifacts/visual-train/book-icons/g24-r5.png",
+    "artifacts/visual-train/book-icons/g24-r6.png"
+  ]
+}

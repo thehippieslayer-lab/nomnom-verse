@@ -1,0 +1,41 @@
+Responses
+ are speci
+al
+ effects and Abi
+l
+i
+ti
+es whi
+ch are Cal
+l
+ed/Acti
+vated “i
+n 
+Response” to a decl
+ared Acti
+on before i
+t resol
+ves, even i
+f i
+t’s not your turn!  
+Responses are i
+denti
+fi
+ed i
+n the effect text, and once cal
+l
+ed, wi
+l
+l
+ resol
+ve before 
+the decl
+ared Acti
+on, al
+l
+owi
+ng you to gai
+n an advantage i
+n the moment!
+Response Stacks
+12

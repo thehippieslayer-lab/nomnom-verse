@@ -1,0 +1,8 @@
+{
+  "schema": 4,
+  "entry_grok": "python3 scripts/brain.py boot",
+  "entry_daemon": "python3 scripts/home.py start",
+  "overseer": "python3 scripts/overseer.py once",
+  "what": "Home daemon and Grok boot share overseer.py. Memory is kb + OWNER_LOCKS + GAME_LAW.",
+  "cannot_in_daemon": ["read cards", "lock AP", "encode judgment"]
+}

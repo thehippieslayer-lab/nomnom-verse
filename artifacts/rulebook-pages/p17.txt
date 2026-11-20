@@ -1,0 +1,27 @@
+There are 3 Phases i
+n Combat
+, starti
+ng ri
+ght when an Attack i
+s decl
+ared.  
+I
+f Combat i
+s Cancel
+ed at any poi
+nt, the rest of the phases wi
+l
+l
+ fai
+l
+ to resol
+ve and 
+AP spent wi
+l
+l
+ not be returned.  Combat resol
+ves as fol
+l
+ows:
+Phases of Combat
+13

@@ -1,0 +1,24 @@
+Response Stacks
+Responses are special effects and Abilities which are Called/Activated “in
+Response" to a declared Action before it resolves, even if it's not your turn!
+Responses are identified in the effect text, and once called, will resolve before
+the declared Action, allowing you to gain an advantage in the moment!
+-- An example of an effect that RELEASE: Heal 2 and Gain +2
+until the end of turn.
+specifies in its text that it may be
+May be Released Response. 5e
+used as a Response.
+“One bite and you'll be howlin'for more!"
+Each time a Response is declared, the opponent has a chance to respond to it. If
+more than 1 Response is declared against an Action, a Response Stack forms as
+each Explorer adds their Response to the Stack. Each Explorer will have a chance
+to respond as many times as they'd like, in alternating order, until there are no
+further Responses.
+When there are no further Responses, the Response Stack resolves in “first in,
+last out" order, meaning the most recent Response will resolve first and so on
+until the Stack is resolved, then the original Action will resolve.
+Responses can only be used in response to an Action, meaning a declared Move,
+Attack, or Activated Ability. Conditional effects and Triggers such as Evasive
+Maneuvers, Quick Reflexes, ATTACK: or DEFENSE: effects, cannot be responded
+tsonor nir  r r r r  nis ons
+12

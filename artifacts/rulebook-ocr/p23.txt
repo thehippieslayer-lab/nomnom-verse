@@ -1,0 +1,21 @@
+BOOST: This card recovers 1AP whenever they KO an
+Enemy.
+DEFENSE MECHANISM: This card deals 1 Damage to their x ×
+Attacker each time they are Attacked.
+DIGGER: This card may “Dig" during their controller's
+turn before taking any Actions. While Digging, it cannot be
+Attacked, cannot declare Attacks, may Pass Enemies and be
+Passed by Enemies until their controller's next turn. Ignore
+Regional Effects while Digging. Disabling Digger stops Digging.
+FOCUS: Whenever this card resolves an Attack, roll a d6;
+if the result is a 6, Attack Power is 2X for this Attack.
+FLYING: This card can only be Attacked by cards with
+Flying, Reach, or Long Range Genetics.
+GENIUS: Item cards may be Called for 1XP less if this
+card is the target.
+HUNTER: This card generates 1XP whenever they KO an
+Enemy.
+↑↓ IMPOSING: This card deals 1 AOE Damage to other Locals
+each time they resolve an Action.
+iii
+(Continued on the next page)

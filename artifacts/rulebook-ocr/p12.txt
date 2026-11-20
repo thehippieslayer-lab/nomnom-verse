@@ -1,0 +1,17 @@
+Special Types
+Bosses are your most powerful cards as well as your last line of defense.
+If your Boss gets KO'd, you lose the game! Your Boss is in Play at the
+Sans s    c  s e   t  rsy
+otherwise. You may take Actions with your Boss during either your Party
+or Nomster Phase and must Rest them afterwards like other Allies, but
+Yo  ye o  r s n s  es o oe ou
+turns. Bosses are not in your Main Deck and therefore cannot be returned
+to your hand or placed/shuffled into your Deck.
+Sectors are the rooms of the Dungeon, each with their own Local and
+Regional Effects which may help or hinder the progress of Allies and
+Enemies. Sectors are identified by their horizontal orientation and are
+placed in the Sector Lane, which runs down the center of the Dungeon.
+Sectors have Spaces marked along each side; your Party Members will
+move down the left side and Nomsters will move down the right side.
+Sectors are not in your Main Deck and therefore cannot be returned to
+your hand or place/shuffled into your Deck.

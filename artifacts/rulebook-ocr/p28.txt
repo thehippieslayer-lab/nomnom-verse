@@ -1,0 +1,31 @@
+Response: A special Action which may be declared “In Response" to
+another Action. Responses are somewhat uncommon in NomNom, but will be
+labeled clearly if they are able to be used in this way. If more than one
+Response is declared, a Response Stack forms and will resolve in first in, last out
+order when no further Responses are declared.
+Rest: An Explorer Ability which denotes that a card is finished being used for a
+turn. Cards must Rest when they reach OAP and may Rest before they reach
+OAP. Resting replenishes AP but will not remove Damage without modifiers.
+Search: Effects which permit an Explorer to find a card in a certain Zone, reveal
+it and place it into their hand. If the designated zone of the Search was an
+Explorer's deck, the deck must be shuffled after.
+Search and Call: Effects which permits an Explorer to find a card in a certain
+zone and bring it into Play without paying it's Calling Cost. If the designated
+zone of the Search was an Explorer's deck, the deck must be shuffled after.
+Sectors: A Special Card Type. The rooms of the Dungeon, each one with a
+certain amount of Spaces and certain effects that usually apply to Locals in both
+Lanes.
+Sector Lane: The center lane of each Explorer's Dungeon Map, fitting 5 Sectors.
+Spaces: Units of movement, represented by icons along each side of a Sector.
+Stun: An effect which disables a card's Genetics and Actions until ther next Rest.
+Explorer Abilities, such as Level-Up and Rest, are not affected by Stun.
+Synergy: Elements of life and nature. Synergy is important in regional effects
+and other type-based effects.
+TTa ae o o o   e s a  r  r
+replacing stats and effects.
+Trin r a        rnse
+effects are not Actions and therefore cannot be Responded to.
+Ui n    n    n   ip
+and Pack. A Utility Stat of 2 allows 2 Items to be Equipped and 2 Packed.
+XP Prize: A reward given after KO'ing a Nomster. Nomsters vary in
+4H value, depending on their strength and the difficulty to KO.

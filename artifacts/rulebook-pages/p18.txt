@@ -1,0 +1,193 @@
+Champi
+ons and Nomsters 
+pl
+ay di
+fferent rol
+es i
+n the Dungeon.  Al
+though 
+they share si
+mi
+l
+ari
+ti
+es, thei
+r Stats di
+ffer i
+n one maj
+or way: Champi
+ons have a 
+Uti
+l
+i
+ty Stat -- Nomsters have an XP Pri
+ze Stat.  These Stats wi
+l
+l
+ be Acti
+ve onl
+y 
+when they are i
+n the appropri
+ate Lane.  I
+f a Champi
+on Type Pathfi
+nder i
+s Cal
+l
+ed 
+i
+n the Nomster Lane, i
+t wi
+l
+l
+ forfei
+t i
+t’s Uti
+l
+i
+ty and wi
+l
+l
+ have no XP Pri
+ze Stat.  
+Li
+kewi
+se, i
+f a Nomster Type Pathfi
+nder i
+s Cal
+l
+ed i
+n the Party Lane, i
+t wi
+l
+l
+ forfei
+t 
+i
+t’s XP Pri
+ze Stat and wi
+l
+l
+ have no Uti
+l
+i
+ty unl
+ess effects say otherwi
+se. 
+Utility <vs> XP Prize
+Champi
+on Types wi
+l
+l
+ al
+ways have a Uti
+l
+i
+ty Stat (    ) bel
+ow thei
+r 
+Power Stat.  Uti
+l
+i
+ty denotes how many I
+tems a Champi
+on can have 
+Equi
+pped and Packed at the same ti
+me.  Pathfi
+nders wi
+l
+l
+ onl
+y have 
+Uti
+l
+i
+ty i
+f they are a Champi
+on Type and that Stat wi
+l
+l
+ onl
+y be 
+Acti
+ve i
+f Cal
+l
+ed i
+nto the Party Lane.
+<-- exampl
+e: Udoni
+ has a Uti
+l
+i
+ty of 3.  Thi
+s means that Udoni
+ can 
+have 3 I
+tems Equi
+pped (Acti
+ve), and 3 I
+tems Packed (I
+nacti
+ve).
+Nomsters wi
+l
+l
+ al
+ways have an XP Pri
+ze Stat (    ) bel
+ow thei
+r 
+Power Stat.  I
+f they are KO’d by an Enemy Attack or Abi
+l
+i
+ty, the 
+Opponent wi
+l
+l
+ generate XP equal
+ to the XP Pri
+ze.  Pathfi
+nders wi
+l
+l
+ 
+onl
+y have XP Pri
+ze i
+f they are Nomster Type and that Stat wi
+l
+l
+ onl
+y 
+be acti
+ve when they are Cal
+l
+ed i
+nto the Nomster Lane.
+<-- exampl
+e: Beta 3 has an XP Pri
+ze of 4.  Thi
+s means that when 
+<-- exampl
+e: Beta 3 has an XP Pri
+ze of 4.  Thi
+s means that when 
+Beta 3 i
+s KO’d by an Attack or Abi
+l
+i
+ty, i
+t wi
+l
+l
+ reward the Attacki
+ng 
+Expl
+orer wi
+th 4 XP at the end of Combat.
+14

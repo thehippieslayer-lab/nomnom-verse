@@ -1,0 +1,32 @@
+Glossary
+Ability: Any effect which triggers either when an AP cost is paid (Active) or
+when certain conditions are met (Passive).
+Action: Any effect or Ability that has a cost, whether that cost is AP, DP, XP, or
+other. This includes Calling cards into Play.
+Ally: A Champion or Nomster that is under your control.
+AP: Action Points, the resource of Card Actions, represented with blue pips.
+DAtc    h    e  h   ssen
+Champion or Nomster to a targeted card within range.
+Attack Power: The total damage dealt by an Attack. Calculated by adding the
+Power Stat of the Attacker with any active modifiers that affect that Attack or
+the target.
+Boss: Incredibly powerful cards that represent your last line of defense. The first
+player to K.O. the opposing Boss wins the game!
+Calling: An Action which brings a card into Play by paying it's Calling Cost with
+the appropriate resource. Calling is always an Action, even if the cost is 0.
+Search and Call effects are not considered Actions.
+Cal  n d           : low
+Pips which can be paid with either.
+Card Action: Taking an Action with a card. Once you take Action with an Ally,
+you may not take Action with another Ally until that active card is Resting.
+Dungeon: The game board, including both Explorers' Dungeon Maps.
+Dungeon Map: Your half of the game board, represented by your playmat or
+designated play area.
+DP: Dungeon Points, the resource of Nomsters, represented with a red Calling
+Cost.
+Effect: A sentence, phrase, or symbol on a card that causes an outcome after
+its resolution by affecting something in the game.
+Effect Text: the box of text within the lower half of a card that describes the
+effects provided by that card.
+Enemy: A Champion or Nomster that is under an Opponent's control.
+(Continued on the next page)

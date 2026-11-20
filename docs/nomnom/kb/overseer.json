@@ -1,0 +1,104 @@
+{
+  "t": "2026-11-20T04:46:55Z",
+  "roles": [
+    {
+      "name": "janitor",
+      "cmd": [
+        "python3",
+        "scripts/workspace.py",
+        "clean"
+      ],
+      "rc": 0
+    },
+    {
+      "name": "harvester",
+      "skipped": true,
+      "why": "no source change"
+    },
+    {
+      "name": "librarian",
+      "cmd": [
+        "python3",
+        "scripts/kb.py",
+        "stats"
+      ],
+      "rc": 0
+    },
+    {
+      "name": "planner",
+      "cmd": [
+        "python3",
+        "scripts/plan.py",
+        "show"
+      ],
+      "rc": 1
+    },
+    {
+      "name": "debugger",
+      "cmd": [
+        "python3",
+        "scripts/bugfix.py"
+      ],
+      "rc": 1
+    },
+    {
+      "name": "archivist",
+      "cmd": [
+        "python3",
+        "scripts/backup.py",
+        "--src"
+      ],
+      "rc": 0
+    },
+    {
+      "name": "faces",
+      "ok": true
+    }
+  ],
+  "harvest_due": false,
+  "backup_due": true,
+  "mtimes": {
+    "docs/nomnom/GAME_LAW.md": 1793776235.22438,
+    "docs/nomnom/SYMBOLS.md": 1789842502.9082086,
+    "docs/nomnom/PLAY.md": 1789841754.4841762,
+    "docs/nomnom/OWNER_LOCKS.json": 1795075649.576576,
+    "docs/nomnom/PLAN_RULE.md": 1789778225.144093,
+    "docs/nomnom/kb/lessons.jsonl": 1789772418.4853268,
+    "docs/nomnom/kb/plan.json": 1789879849.5186257,
+    "src/engine/kernel.ts": 1789773782.0613859,
+    "src/engine/engine.ts": 1793842090.006879
+  },
+  "backup_at": 1795150015.5385969,
+  "faces": {
+    "fullset": 167,
+    "public": 167,
+    "want": 167,
+    "not_1630": [],
+    "ok": true
+  },
+  "asks": [
+    "Beta-3 CALL vs ATTACK trigger (owner flagged, never closed)",
+    "Shrompy header AP (stats given, AP not)",
+    "Rocksnout header AP",
+    "Bubble-Crab header AP",
+    "Zoe Branch header AP",
+    "Belmonti header AP",
+    "Lily Boss header AP",
+    "Light Marin plate (nomster only; no stats)",
+    "Dino Blood printed bonuses (partial read; 'no other mutations' was invention)",
+    "Official Hunters vs Hunger deck lists \u2014 NomNomicon BETA in kb articles web-ralph-starter-beta / web-amos-starter-beta. Not owner-final. Page smears: Astarex vs Asterex, Cactaurnasaur vs Cactuarnasaur."
+  ],
+  "locked": 69,
+  "lessons": 20,
+  "cannot": [
+    "read a card face",
+    "lock AP",
+    "apply Noah's correction",
+    "encode kernel slices that need judgment"
+  ],
+  "next": [
+    "Unread plates stay ASK.",
+    "Kernel is still a shell until K1.",
+    "Grok turn required for card reading."
+  ]
+}

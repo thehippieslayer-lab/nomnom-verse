@@ -1,0 +1,1187 @@
+{
+  "note": "Header AP only, measured with the counter that matched 57/57 owner locks. Not written into OWNER_LOCKS. Not hearts, genes, or text. ALT cards are counted on their own file, not given 0. 46 locked faces counted 2026-10-15; each count matched that card's lock. Not copied onto unread cards. Items and the Arcanum sector with no header pips are 0 by the printed law, not by a copied number.",
+  "cards": [
+    {
+      "id": "ks-bs-1",
+      "name": "Ralph Branch",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-2",
+      "name": "Mugi",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-3",
+      "name": "Amos Saurus",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-4",
+      "name": "Vincen",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-5",
+      "name": "Leroy",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-6",
+      "name": "Zoe Branch",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-7",
+      "name": "Kaya",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-8",
+      "name": "Belmonti",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-9",
+      "name": "Chikinhead",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-10",
+      "name": "Gordon Bleu",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-11",
+      "name": "Udoni",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-12",
+      "name": "Ziegler",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-13",
+      "name": "Zara Deena",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-14",
+      "name": "Waggz",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-15",
+      "name": "Lenny",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-16",
+      "name": "Lily",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-17",
+      "name": "Asterex",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-18",
+      "name": "Big Daddy Battleship",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-19",
+      "name": "King Regulos",
+      "type": "boss",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-20",
+      "name": "Dawn Tree",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-21",
+      "name": "Alpha Horned Fly",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-22",
+      "name": "Dawntree Guardian",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-23",
+      "name": "Peanut the Runt",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-24",
+      "name": "Sabregryph",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-25",
+      "name": "Bell Dragon",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-26",
+      "name": "Truth Seeker",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-27",
+      "name": "Dragon of Aeons",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-28",
+      "name": "Rain Master",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-29",
+      "name": "Grand Azura",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-30",
+      "name": "Sword Head",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-31",
+      "name": "Beta 3",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-32",
+      "name": "Molediga",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-33",
+      "name": "Gamma Bat",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-34",
+      "name": "Tsunomigator",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-35",
+      "name": "Power Porpoise",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-36",
+      "name": "Kangoroh",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-37",
+      "name": "Voltaraptor",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-38",
+      "name": "Tankylosaurus",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-39",
+      "name": "Scytheratops",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-40",
+      "name": "Bugadon",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-41",
+      "name": "Hammerdactyl",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-42",
+      "name": "Cactuarnasaur",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-43",
+      "name": "Dino Wolf",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-44",
+      "name": "Meowdew",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-45",
+      "name": "Nomkey",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-46",
+      "name": "Televine",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-47",
+      "name": "Bubble Crab",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-48",
+      "name": "Sand Turtle",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-49",
+      "name": "Scorpion Cactus",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-50",
+      "name": "Kuku Goblin",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-51",
+      "name": "Agobo",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-52",
+      "name": "Traccoon",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-53",
+      "name": "Pohm",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-54",
+      "name": "Pitterpat",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-55",
+      "name": "Prowlumbra",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-56",
+      "name": "Acorn Hydra",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-57",
+      "name": "Garden Sprites",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-58",
+      "name": "Canoppi",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-59",
+      "name": "Crocopossum",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-60",
+      "name": "Misthowler",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-61",
+      "name": "Misthowler Pack",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-62",
+      "name": "Horned Fly",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-63",
+      "name": "Vox",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-64",
+      "name": "Smandergeist",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-65",
+      "name": "Blitzen",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-66",
+      "name": "Catana",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-67",
+      "name": "Kittersnat",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-68",
+      "name": "Elecko",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-69",
+      "name": "Purreocelium",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-70",
+      "name": "Yokey",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-71",
+      "name": "Golden Fish",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-72",
+      "name": "Golden Eagle",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-73",
+      "name": "Golden Boar",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-74",
+      "name": "Golden Wolf",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-75",
+      "name": "Golden Turtle",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-76",
+      "name": "Swordhead's Arena",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-77",
+      "name": "Egg of Aeons",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-78",
+      "name": "Glaring Obelisk",
+      "type": "relic",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-79",
+      "name": "Big Red",
+      "type": "transformation",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-80",
+      "name": "Kaiju Cookies",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-81",
+      "name": "Bubble Crab Chips",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-82",
+      "name": "Howler Bar",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-83",
+      "name": "Spicy Swoodlez",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-84",
+      "name": "Shroom Burger",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-85",
+      "name": "Clown Shark Taiyaki",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-86",
+      "name": "Fried Bubble Crab",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-87",
+      "name": "Ralph's Arm",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-88",
+      "name": "Medkit",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-89",
+      "name": "Megaphone",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-90",
+      "name": "Dino Blood",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-91",
+      "name": "Dragon Scale",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-92",
+      "name": "Snake Skin",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-93",
+      "name": "Strong Heart",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-94",
+      "name": "Feather Wings",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-95",
+      "name": "Grandpa Acorn",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-96",
+      "name": "Rocket Pack",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-97",
+      "name": "Zoe's Holo-Ring",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-98",
+      "name": "Dino Gauntlets",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-99",
+      "name": "Chef's Knife",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-100",
+      "name": "Saw Blade",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-101",
+      "name": "Belmonti's Scepter",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-102",
+      "name": "Chatterbox",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-103",
+      "name": "Smoke Shell",
+      "type": "item",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-104",
+      "name": "Adrenaline Rush",
+      "type": "event",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-105",
+      "name": "Rampant Research",
+      "type": "event",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-106",
+      "name": "Cosmic Banishment",
+      "type": "event",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-107",
+      "name": "Tag Team",
+      "type": "event",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-108",
+      "name": "Belmonti's Arcanum",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-109",
+      "name": "Cliffview Labs",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-110",
+      "name": "Dino Mart",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-111",
+      "name": "Zoe's Garage",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-112",
+      "name": "Hush Street Alley",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-113",
+      "name": "Street Top Marketplace",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-114",
+      "name": "Restful Bonfire",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-115",
+      "name": "Hunger's Edge Lumber Co",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-116",
+      "name": "Rain Master's Canopy",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-117",
+      "name": "Whispering Swamplands",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-118",
+      "name": "Tangleroot Ravine",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-119",
+      "name": "Grove of Silence",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-120",
+      "name": "Dock City Market",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-121",
+      "name": "Dark and Deep",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-122",
+      "name": "Dockside Kraken",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-123",
+      "name": "Slippery Caverns",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-124",
+      "name": "Northstar Barrier",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-125",
+      "name": "Rockslide Pass",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-126",
+      "name": "Lightning Jaw Chasm",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-127",
+      "name": "Drakkenspear Peak",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-128",
+      "name": "Gemstone Oasis",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-129",
+      "name": "Spiny Gardens",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-130",
+      "name": "Serpent's Ruins",
+      "type": "sector",
+      "ap": 0,
+      "source": "law"
+    },
+    {
+      "id": "ks-bs-131",
+      "name": "Light Marin",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-132",
+      "name": "Leo Draxis",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-133",
+      "name": "Cathulhu",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-134",
+      "name": "Amplicat",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-135",
+      "name": "Rio",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-136",
+      "name": "Roland 1",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-137",
+      "name": "Mako",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-138",
+      "name": "Rocksnout",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-139",
+      "name": "Shrompy",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-140",
+      "name": "Alpha Bugadon",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-141",
+      "name": "Nomkey Lord",
+      "type": "nomster",
+      "ap": 1,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-142",
+      "name": "Voltaraptor Amos",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-143",
+      "name": "Molediga Ralph",
+      "type": "nomster",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-144",
+      "name": "Game Ghost Blue",
+      "type": "nomster",
+      "ap": null,
+      "source": "ask"
+    },
+    {
+      "id": "ks-bs-145",
+      "name": "Game Ghost Yellow",
+      "type": "nomster",
+      "ap": null,
+      "source": "ask"
+    },
+    {
+      "id": "ks-bs-146",
+      "name": "Game Ghost Red",
+      "type": "nomster",
+      "ap": null,
+      "source": "ask"
+    },
+    {
+      "id": "ks-bs-147",
+      "name": "Game Ghost Volta",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-148",
+      "name": "Game Ghost BDB",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-149",
+      "name": "Doka the Wild",
+      "type": "champion",
+      "ap": 3,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-150",
+      "name": "Bugadon ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-151",
+      "name": "Beta 3 ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-152",
+      "name": "Gamma Bat ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-153",
+      "name": "Amos Saurus ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-154",
+      "name": "Kangoroh ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-155",
+      "name": "Peanut the Runt ALT",
+      "type": "unknown",
+      "ap": 1,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-156",
+      "name": "Voltaraptor ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-157",
+      "name": "Big Daddy Battleship  ALT",
+      "type": "boss",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-158",
+      "name": "Truth Seeker ALT",
+      "type": "unknown",
+      "ap": 1,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-159",
+      "name": "Nomkey ALT",
+      "type": "unknown",
+      "ap": 3,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-160",
+      "name": "Last 3 Acorns",
+      "type": "nomster",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-161",
+      "name": "Rain Master ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-162",
+      "name": "Ralph Branch ALT",
+      "type": "unknown",
+      "ap": 3,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-163",
+      "name": "Smandergeist ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-164",
+      "name": "Cactuarnasaur ALT",
+      "type": "unknown",
+      "ap": 2,
+      "source": "pips",
+      "why": "catalog type is unknown, so AP 0 was not applied"
+    },
+    {
+      "id": "ks-bs-165",
+      "name": "Sir Nameless",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-166",
+      "name": "Poji King",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    },
+    {
+      "id": "ks-bs-167",
+      "name": "Tamer T",
+      "type": "champion",
+      "ap": 2,
+      "source": "pips"
+    }
+  ]
+}

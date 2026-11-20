@@ -1,0 +1,1645 @@
+[
+  {
+    "id": "ks-bs-1",
+    "num": 1,
+    "name": "Ralph Branch",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-2",
+    "num": 2,
+    "name": "Mugi",
+    "hearts": 6,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Hunter kaiju"
+  },
+  {
+    "id": "ks-bs-3",
+    "num": 3,
+    "name": "Amos Saurus",
+    "hearts": 8,
+    "move": 3,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "kaiju Hunter"
+  },
+  {
+    "id": "ks-bs-4",
+    "num": 4,
+    "name": "Vincen",
+    "hearts": 7,
+    "move": 3,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Justicar"
+  },
+  {
+    "id": "ks-bs-5",
+    "num": 5,
+    "name": "Leroy",
+    "hearts": 12,
+    "move": 2,
+    "attack": 4,
+    "ap": 2,
+    "classLine": "Justicar"
+  },
+  {
+    "id": "ks-bs-6",
+    "num": 6,
+    "name": "Zoe Branch",
+    "hearts": 7,
+    "move": 2,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Artifcer"
+  },
+  {
+    "id": "ks-bs-7",
+    "num": 7,
+    "name": "Kaya",
+    "hearts": 6,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Artifcer"
+  },
+  {
+    "id": "ks-bs-8",
+    "num": 8,
+    "name": "Belmonti",
+    "hearts": 6,
+    "move": 1,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Artifcer Hothing"
+  },
+  {
+    "id": "ks-bs-9",
+    "num": 9,
+    "name": "Chikinhead",
+    "hearts": 10,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "chef"
+  },
+  {
+    "id": "ks-bs-10",
+    "num": 10,
+    "name": "Gordon Bleu",
+    "hearts": 12,
+    "move": 2,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "FishdonyChef"
+  },
+  {
+    "id": "ks-bs-11",
+    "num": 11,
+    "name": "Udoni",
+    "hearts": 6,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "chef"
+  },
+  {
+    "id": "ks-bs-12",
+    "num": 12,
+    "name": "Ziegler",
+    "hearts": 6,
+    "move": 3,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Adventurer"
+  },
+  {
+    "id": "ks-bs-13",
+    "num": 13,
+    "name": "Zara Deena",
+    "hearts": 6,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Biologist"
+  },
+  {
+    "id": "ks-bs-14",
+    "num": 14,
+    "name": "Waggz",
+    "hearts": 4,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Dind companion"
+  },
+  {
+    "id": "ks-bs-15",
+    "num": 15,
+    "name": "Lenny",
+    "hearts": 6,
+    "move": 2,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Companion Snake"
+  },
+  {
+    "id": "ks-bs-16",
+    "num": 16,
+    "name": "Lily",
+    "hearts": 18,
+    "move": null,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "kaiju Plant B05s"
+  },
+  {
+    "id": "ks-bs-17",
+    "num": 17,
+    "name": "Asterex",
+    "hearts": 15,
+    "move": null,
+    "attack": 6,
+    "ap": 2,
+    "classLine": "B055 king Dino"
+  },
+  {
+    "id": "ks-bs-18",
+    "num": 18,
+    "name": "Big Daddy Battleship",
+    "hearts": 16,
+    "move": null,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "kaiju Boss Hunter"
+  },
+  {
+    "id": "ks-bs-19",
+    "num": 19,
+    "name": "King Regulos",
+    "hearts": 15,
+    "move": null,
+    "attack": null,
+    "ap": 1,
+    "classLine": "king Kaiju B055",
+    "attack_disagree": null
+  },
+  {
+    "id": "ks-bs-20",
+    "num": 20,
+    "name": "Dawn Tree",
+    "hearts": 2,
+    "move": null,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Boss Ancient Plant"
+  },
+  {
+    "id": "ks-bs-21",
+    "num": 21,
+    "name": "Alpha Horned Fly",
+    "hearts": null,
+    "move": null,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "B0ss 6几8 Critter"
+  },
+  {
+    "id": "ks-bs-22",
+    "num": 22,
+    "name": "Dawntree Guardian",
+    "hearts": null,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "POG Sprite"
+  },
+  {
+    "id": "ks-bs-23",
+    "num": 23,
+    "name": "Peanut the Runt",
+    "hearts": 13,
+    "move": null,
+    "attack": 5,
+    "ap": 1,
+    "classLine": "kaiju Hunter"
+  },
+  {
+    "id": "ks-bs-24",
+    "num": 24,
+    "name": "Sabregryph",
+    "hearts": null,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-25",
+    "num": 25,
+    "name": "Bell Dragon",
+    "hearts": 6,
+    "move": 3,
+    "attack": null,
+    "ap": 3,
+    "classLine": "Sprite"
+  },
+  {
+    "id": "ks-bs-26",
+    "num": 26,
+    "name": "Truth Seeker",
+    "hearts": 12,
+    "move": 3,
+    "attack": 5,
+    "ap": 1,
+    "classLine": "POG: Jungle"
+  },
+  {
+    "id": "ks-bs-27",
+    "num": 27,
+    "name": "Dragon of Aeons",
+    "hearts": 12,
+    "move": 3,
+    "attack": 4,
+    "ap": 3,
+    "classLine": "Mountain"
+  },
+  {
+    "id": "ks-bs-28",
+    "num": 28,
+    "name": "Rain Master",
+    "hearts": null,
+    "move": null,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Water  God"
+  },
+  {
+    "id": "ks-bs-29",
+    "num": 29,
+    "name": "Grand Azura",
+    "hearts": 12,
+    "move": 2,
+    "attack": 3,
+    "ap": 3,
+    "classLine": "Tundra"
+  },
+  {
+    "id": "ks-bs-30",
+    "num": 30,
+    "name": "Sword Head",
+    "hearts": 4,
+    "move": null,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "POG Mountain"
+  },
+  {
+    "id": "ks-bs-31",
+    "num": 31,
+    "name": "Beta 3",
+    "hearts": 10,
+    "move": 2,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Mecha Kaiju"
+  },
+  {
+    "id": "ks-bs-32",
+    "num": 32,
+    "name": "Molediga",
+    "hearts": 6,
+    "move": 2,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Beast kaiju"
+  },
+  {
+    "id": "ks-bs-33",
+    "num": 33,
+    "name": "Gamma Bat",
+    "hearts": 6,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Kaiju Beast"
+  },
+  {
+    "id": "ks-bs-34",
+    "num": 34,
+    "name": "Tsunomigator",
+    "hearts": 14,
+    "move": null,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "Water kaiju"
+  },
+  {
+    "id": "ks-bs-35",
+    "num": 35,
+    "name": "Power Porpoise",
+    "hearts": 4,
+    "move": null,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Athlete Kaiiu"
+  },
+  {
+    "id": "ks-bs-36",
+    "num": 36,
+    "name": "Kangoroh",
+    "hearts": 1,
+    "move": null,
+    "attack": 4,
+    "ap": 2,
+    "classLine": "Athlete kaiju"
+  },
+  {
+    "id": "ks-bs-37",
+    "num": 37,
+    "name": "Voltaraptor",
+    "hearts": 6,
+    "move": null,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-38",
+    "num": 38,
+    "name": "Tankylosaurus",
+    "hearts": null,
+    "move": 1,
+    "attack": 2,
+    "ap": 1,
+    "classLine": "Plated Dino"
+  },
+  {
+    "id": "ks-bs-39",
+    "num": 39,
+    "name": "Scytheratops",
+    "hearts": null,
+    "move": 2,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Worker Dino"
+  },
+  {
+    "id": "ks-bs-40",
+    "num": 40,
+    "name": "Bugadon",
+    "hearts": 2,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "6n8 Dino"
+  },
+  {
+    "id": "ks-bs-41",
+    "num": 41,
+    "name": "Hammerdactyl",
+    "hearts": 6,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Worker Dino"
+  },
+  {
+    "id": "ks-bs-42",
+    "num": 42,
+    "name": "Cactuarnasaur",
+    "hearts": 10,
+    "move": 2,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-43",
+    "num": 43,
+    "name": "Dino Wolf",
+    "hearts": 6,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-44",
+    "num": 44,
+    "name": "Meowdew",
+    "hearts": 6,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-45",
+    "num": 45,
+    "name": "Nomkey",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-46",
+    "num": 46,
+    "name": "Televine",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-47",
+    "num": 47,
+    "name": "Bubble Crab",
+    "hearts": 3,
+    "move": 1,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Critter crustacean"
+  },
+  {
+    "id": "ks-bs-48",
+    "num": 48,
+    "name": "Sand Turtle",
+    "hearts": 1,
+    "move": 2,
+    "attack": null,
+    "ap": 1,
+    "classLine": "Plant Critter"
+  },
+  {
+    "id": "ks-bs-49",
+    "num": 49,
+    "name": "Scorpion Cactus",
+    "hearts": 2,
+    "move": 2,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Plant Critter"
+  },
+  {
+    "id": "ks-bs-50",
+    "num": 50,
+    "name": "Kuku Goblin",
+    "hearts": 5,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Critter Goblin"
+  },
+  {
+    "id": "ks-bs-51",
+    "num": 51,
+    "name": "Agobo",
+    "hearts": 4,
+    "move": 2,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Sprite Critter"
+  },
+  {
+    "id": "ks-bs-52",
+    "num": 52,
+    "name": "Traccoon",
+    "hearts": 4,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-53",
+    "num": 53,
+    "name": "Pohm",
+    "hearts": 1,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Sprite Ghost"
+  },
+  {
+    "id": "ks-bs-54",
+    "num": 54,
+    "name": "Pitterpat",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Pawling Critter"
+  },
+  {
+    "id": "ks-bs-55",
+    "num": 55,
+    "name": "Prowlumbra",
+    "hearts": 9,
+    "move": 2,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Predator Beast"
+  },
+  {
+    "id": "ks-bs-56",
+    "num": 56,
+    "name": "Acorn Hydra",
+    "hearts": 3,
+    "move": 2,
+    "attack": null,
+    "ap": 1,
+    "classLine": "ePAH critter"
+  },
+  {
+    "id": "ks-bs-57",
+    "num": 57,
+    "name": "Garden Sprites",
+    "hearts": 4,
+    "move": 3,
+    "attack": 1,
+    "ap": 1,
+    "classLine": "critter Sprite"
+  },
+  {
+    "id": "ks-bs-58",
+    "num": 58,
+    "name": "Canoppi",
+    "hearts": 6,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-59",
+    "num": 59,
+    "name": "Crocopossum",
+    "hearts": 5,
+    "move": 2,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-60",
+    "num": 60,
+    "name": "Misthowler",
+    "hearts": 3,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Critter Beast"
+  },
+  {
+    "id": "ks-bs-61",
+    "num": 61,
+    "name": "Misthowler Pack",
+    "hearts": 7,
+    "move": 2,
+    "attack": null,
+    "ap": 3,
+    "classLine": "Critter Beast"
+  },
+  {
+    "id": "ks-bs-62",
+    "num": 62,
+    "name": "Horned Fly",
+    "hearts": 2,
+    "move": 3,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "6n8 Critter"
+  },
+  {
+    "id": "ks-bs-63",
+    "num": 63,
+    "name": "Vox",
+    "hearts": 5,
+    "move": null,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-64",
+    "num": 64,
+    "name": "Smandergeist",
+    "hearts": null,
+    "move": 1,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "critter Ghost"
+  },
+  {
+    "id": "ks-bs-65",
+    "num": 65,
+    "name": "Blitzen",
+    "hearts": 5,
+    "move": 2,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Critter Beast"
+  },
+  {
+    "id": "ks-bs-66",
+    "num": 66,
+    "name": "Catana",
+    "hearts": 4,
+    "move": 2,
+    "attack": 1,
+    "ap": 1,
+    "classLine": "Critter Beast"
+  },
+  {
+    "id": "ks-bs-67",
+    "num": 67,
+    "name": "Kittersnat",
+    "hearts": 4,
+    "move": 3,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Beast Critter"
+  },
+  {
+    "id": "ks-bs-68",
+    "num": 68,
+    "name": "Elecko",
+    "hearts": 4,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Critter Lizard"
+  },
+  {
+    "id": "ks-bs-69",
+    "num": 69,
+    "name": "Purreocelium",
+    "hearts": 7,
+    "move": 1,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Fungus Critter"
+  },
+  {
+    "id": "ks-bs-70",
+    "num": 70,
+    "name": "Yokey",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-71",
+    "num": 71,
+    "name": "Golden Fish",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "TOPI UapTDy"
+  },
+  {
+    "id": "ks-bs-72",
+    "num": 72,
+    "name": "Golden Eagle",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "UapTD TDPI"
+  },
+  {
+    "id": "ks-bs-73",
+    "num": 73,
+    "name": "Golden Boar",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "TOPI"
+  },
+  {
+    "id": "ks-bs-74",
+    "num": 74,
+    "name": "Golden Wolf",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "TOPI"
+  },
+  {
+    "id": "ks-bs-75",
+    "num": 75,
+    "name": "Golden Turtle",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "TOPI"
+  },
+  {
+    "id": "ks-bs-76",
+    "num": 76,
+    "name": "Swordhead's Arena",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Structure"
+  },
+  {
+    "id": "ks-bs-77",
+    "num": 77,
+    "name": "Egg of Aeons",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "E99 Ancient"
+  },
+  {
+    "id": "ks-bs-78",
+    "num": 78,
+    "name": "Glaring Obelisk",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Structure"
+  },
+  {
+    "id": "ks-bs-79",
+    "num": 79,
+    "name": "Big Red",
+    "hearts": 4,
+    "move": 4,
+    "attack": 5,
+    "ap": 3,
+    "classLine": "Transform: champion"
+  },
+  {
+    "id": "ks-bs-80",
+    "num": 80,
+    "name": "Kaiju Cookies",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Food: Sweet"
+  },
+  {
+    "id": "ks-bs-81",
+    "num": 81,
+    "name": "Bubble Crab Chips",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Salty Food:"
+  },
+  {
+    "id": "ks-bs-82",
+    "num": 82,
+    "name": "Howler Bar",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "FoDd: Sweet"
+  },
+  {
+    "id": "ks-bs-83",
+    "num": 83,
+    "name": "Spicy Swoodlez",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Spicy FoDd:"
+  },
+  {
+    "id": "ks-bs-84",
+    "num": 84,
+    "name": "Shroom Burger",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Delicacy Food:"
+  },
+  {
+    "id": "ks-bs-85",
+    "num": 85,
+    "name": "Clown Shark Taiyaki",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Food: Sweet"
+  },
+  {
+    "id": "ks-bs-86",
+    "num": 86,
+    "name": "Fried Bubble Crab",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Delicacy FoDd:"
+  },
+  {
+    "id": "ks-bs-87",
+    "num": 87,
+    "name": "Ralph's Arm",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Combat POE"
+  },
+  {
+    "id": "ks-bs-88",
+    "num": 88,
+    "name": "Medkit",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Medical POE"
+  },
+  {
+    "id": "ks-bs-89",
+    "num": 89,
+    "name": "Megaphone",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "POE Combat"
+  },
+  {
+    "id": "ks-bs-90",
+    "num": 90,
+    "name": "Dino Blood",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-91",
+    "num": 91,
+    "name": "Dragon Scale",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-92",
+    "num": 92,
+    "name": "Snake Skin",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-93",
+    "num": 93,
+    "name": "Strong Heart",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-94",
+    "num": 94,
+    "name": "Feather Wings",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-95",
+    "num": 95,
+    "name": "Grandpa Acorn",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Mutation"
+  },
+  {
+    "id": "ks-bs-96",
+    "num": 96,
+    "name": "Rocket Pack",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifac+"
+  },
+  {
+    "id": "ks-bs-97",
+    "num": 97,
+    "name": "Zoe's Holo-Ring",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifact"
+  },
+  {
+    "id": "ks-bs-98",
+    "num": 98,
+    "name": "Dino Gauntlets",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifact"
+  },
+  {
+    "id": "ks-bs-99",
+    "num": 99,
+    "name": "Chef's Knife",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifact"
+  },
+  {
+    "id": "ks-bs-100",
+    "num": 100,
+    "name": "Saw Blade",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Heapon POH"
+  },
+  {
+    "id": "ks-bs-101",
+    "num": 101,
+    "name": "Belmonti's Scepter",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifact"
+  },
+  {
+    "id": "ks-bs-102",
+    "num": 102,
+    "name": "Chatterbox",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifac+"
+  },
+  {
+    "id": "ks-bs-103",
+    "num": 103,
+    "name": "Smoke Shell",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifact"
+  },
+  {
+    "id": "ks-bs-104",
+    "num": 104,
+    "name": "Adrenaline Rush",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": null
+  },
+  {
+    "id": "ks-bs-105",
+    "num": 105,
+    "name": "Rampant Research",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": null
+  },
+  {
+    "id": "ks-bs-106",
+    "num": 106,
+    "name": "Cosmic Banishment",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": null
+  },
+  {
+    "id": "ks-bs-107",
+    "num": 107,
+    "name": "Tag Team",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": null
+  },
+  {
+    "id": "ks-bs-108",
+    "num": 108,
+    "name": "Belmonti's Arcanum",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Relic, Whenever piscard Region:"
+  },
+  {
+    "id": "ks-bs-109",
+    "num": 109,
+    "name": "Cliffview Labs",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Artifacts into this"
+  },
+  {
+    "id": "ks-bs-110",
+    "num": 110,
+    "name": "Dino Mart",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "START: Reveal the top Dinos have If a Dino is revealed Region:"
+  },
+  {
+    "id": "ks-bs-111",
+    "num": 111,
+    "name": "Zoe's Garage",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Draw an Artifact or Dnce per When"
+  },
+  {
+    "id": "ks-bs-112",
+    "num": 112,
+    "name": "Hush Street Alley",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Dnce the Calling 1 十o Region:"
+  },
+  {
+    "id": "ks-bs-113",
+    "num": 113,
+    "name": "Street Top Marketplace",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Relic. Once per turn,"
+  },
+  {
+    "id": "ks-bs-114",
+    "num": 114,
+    "name": "Restful Bonfire",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Combat. REST: Local Enemies"
+  },
+  {
+    "id": "ks-bs-115",
+    "num": 115,
+    "name": "Hunger's Edge Lumber Co",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "at each Rest. Equipped Locals Region:"
+  },
+  {
+    "id": "ks-bs-116",
+    "num": 116,
+    "name": "Rain Master's Canopy",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Damage Dnce per Region:The Hunger"
+  },
+  {
+    "id": "ks-bs-117",
+    "num": 117,
+    "name": "Whispering Swamplands",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "cannot ENTER: Region:"
+  },
+  {
+    "id": "ks-bs-118",
+    "num": 118,
+    "name": "Tangleroot Ravine",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "MovE: Roll a d6."
+  },
+  {
+    "id": "ks-bs-119",
+    "num": 119,
+    "name": "Grove of Silence",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Disable^ Artifacts REST: Heal Region:"
+  },
+  {
+    "id": "ks-bs-120",
+    "num": 120,
+    "name": "Dock City Market",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": null
+  },
+  {
+    "id": "ks-bs-121",
+    "num": 121,
+    "name": "Dark and Deep",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Disable"
+  },
+  {
+    "id": "ks-bs-122",
+    "num": 122,
+    "name": "Dockside Kraken",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "targets. Local Foods Region:"
+  },
+  {
+    "id": "ks-bs-123",
+    "num": 123,
+    "name": "Slippery Caverns",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "MOVE:"
+  },
+  {
+    "id": "ks-bs-124",
+    "num": 124,
+    "name": "Northstar Barrier",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Disable Locals"
+  },
+  {
+    "id": "ks-bs-125",
+    "num": 125,
+    "name": "Rockslide Pass",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "MovE: Roll a d6; if odds, allL"
+  },
+  {
+    "id": "ks-bs-126",
+    "num": 126,
+    "name": "Lightning Jaw Chasm",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "if 1. ATTACK: if Region:"
+  },
+  {
+    "id": "ks-bs-127",
+    "num": 127,
+    "name": "Drakkenspear Peak",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Disable Genetics while Local REST: Region:"
+  },
+  {
+    "id": "ks-bs-128",
+    "num": 128,
+    "name": "Gemstone Oasis",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Damage Whenever you"
+  },
+  {
+    "id": "ks-bs-129",
+    "num": 129,
+    "name": "Spiny Gardens",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Desert Damage, MOvE: Take 1 Region:"
+  },
+  {
+    "id": "ks-bs-130",
+    "num": 130,
+    "name": "Serpent's Ruins",
+    "hearts": null,
+    "move": null,
+    "attack": null,
+    "ap": 0,
+    "classLine": "Damage triggered,  while Local. Locals have Region:"
+  },
+  {
+    "id": "ks-bs-131",
+    "num": 131,
+    "name": "Light Marin",
+    "hearts": 6,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Ape Critter"
+  },
+  {
+    "id": "ks-bs-132",
+    "num": 132,
+    "name": "Leo Draxis",
+    "hearts": 12,
+    "move": 3,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Adventurer"
+  },
+  {
+    "id": "ks-bs-133",
+    "num": 133,
+    "name": "Cathulhu",
+    "hearts": 5,
+    "move": 2,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "POS Critter"
+  },
+  {
+    "id": "ks-bs-134",
+    "num": 134,
+    "name": "Amplicat",
+    "hearts": 7,
+    "move": 3,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Kaiju Beast"
+  },
+  {
+    "id": "ks-bs-135",
+    "num": 135,
+    "name": "Rio",
+    "hearts": 6,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Friendly Beas.t om"
+  },
+  {
+    "id": "ks-bs-136",
+    "num": 136,
+    "name": "Roland 1",
+    "hearts": 7,
+    "move": 3,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Mecha Adventurer"
+  },
+  {
+    "id": "ks-bs-137",
+    "num": 137,
+    "name": "Mako",
+    "hearts": 8,
+    "move": 2,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Adventurer"
+  },
+  {
+    "id": "ks-bs-138",
+    "num": 138,
+    "name": "Rocksnout",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-139",
+    "num": 139,
+    "name": "Shrompy",
+    "hearts": 5,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Fungus Critter"
+  },
+  {
+    "id": "ks-bs-140",
+    "num": 140,
+    "name": "Alpha Bugadon",
+    "hearts": 6,
+    "move": null,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Transform: Dino"
+  },
+  {
+    "id": "ks-bs-141",
+    "num": 141,
+    "name": "Nomkey Lord",
+    "hearts": 6,
+    "move": 2,
+    "attack": 3,
+    "ap": 1,
+    "classLine": "Transform: Critter"
+  },
+  {
+    "id": "ks-bs-142",
+    "num": 142,
+    "name": "Voltaraptor Amos",
+    "hearts": null,
+    "move": 4,
+    "attack": 4,
+    "ap": 2,
+    "classLine": "Champion Transform:"
+  },
+  {
+    "id": "ks-bs-143",
+    "num": 143,
+    "name": "Molediga Ralph",
+    "hearts": 9,
+    "move": 2,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Transform: Champion"
+  },
+  {
+    "id": "ks-bs-144",
+    "num": 144,
+    "name": "Game Ghost Blue",
+    "hearts": 2,
+    "move": null,
+    "attack": null,
+    "ap": null,
+    "classLine": "Ancient Database"
+  },
+  {
+    "id": "ks-bs-145",
+    "num": 145,
+    "name": "Game Ghost Yellow",
+    "hearts": 2,
+    "move": null,
+    "attack": null,
+    "ap": null,
+    "classLine": "Database Ancient"
+  },
+  {
+    "id": "ks-bs-146",
+    "num": 146,
+    "name": "Game Ghost Red",
+    "hearts": 2,
+    "move": null,
+    "attack": null,
+    "ap": null,
+    "classLine": "Database Ancient"
+  },
+  {
+    "id": "ks-bs-147",
+    "num": 147,
+    "name": "Game Ghost Volta",
+    "hearts": 5,
+    "move": 2,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-148",
+    "num": 148,
+    "name": "Game Ghost BDB",
+    "hearts": 7,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Kaiiu Hunter"
+  },
+  {
+    "id": "ks-bs-149",
+    "num": 149,
+    "name": "Doka the Wild",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-150",
+    "num": 150,
+    "name": "Bugadon ALT",
+    "hearts": 2,
+    "move": 2,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "6n8 Dino"
+  },
+  {
+    "id": "ks-bs-151",
+    "num": 151,
+    "name": "Beta 3 ALT",
+    "hearts": null,
+    "move": 2,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Mecha .kaiju"
+  },
+  {
+    "id": "ks-bs-152",
+    "num": 152,
+    "name": "Gamma Bat ALT",
+    "hearts": 6,
+    "move": null,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Kaiju Beast"
+  },
+  {
+    "id": "ks-bs-153",
+    "num": 153,
+    "name": "Amos Saurus ALT",
+    "hearts": 8,
+    "move": 3,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Kaiju Hunter"
+  },
+  {
+    "id": "ks-bs-154",
+    "num": 154,
+    "name": "Kangoroh ALT",
+    "hearts": 11,
+    "move": 3,
+    "attack": 4,
+    "ap": 2,
+    "classLine": "kaiju Athlete"
+  },
+  {
+    "id": "ks-bs-155",
+    "num": 155,
+    "name": "Peanut the Runt ALT",
+    "hearts": 1,
+    "move": 4,
+    "attack": 5,
+    "ap": 1,
+    "classLine": "Kaiju Hunter"
+  },
+  {
+    "id": "ks-bs-156",
+    "num": 156,
+    "name": "Voltaraptor ALT",
+    "hearts": 6,
+    "move": 3,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-157",
+    "num": 157,
+    "name": "Big Daddy Battleship  ALT",
+    "hearts": 16,
+    "move": null,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "Hunter Boss kaiju"
+  },
+  {
+    "id": "ks-bs-158",
+    "num": 158,
+    "name": "Truth Seeker ALT",
+    "hearts": 12,
+    "move": 3,
+    "attack": 5,
+    "ap": 1,
+    "classLine": "Jungle"
+  },
+  {
+    "id": "ks-bs-159",
+    "num": 159,
+    "name": "Nomkey ALT",
+    "hearts": 4,
+    "move": 4,
+    "attack": 1,
+    "ap": 3,
+    "classLine": "Ape Critter"
+  },
+  {
+    "id": "ks-bs-160",
+    "num": 160,
+    "name": "Last 3 Acorns",
+    "hearts": 6,
+    "move": null,
+    "attack": null,
+    "ap": 2,
+    "classLine": "Myth Ancient"
+  },
+  {
+    "id": "ks-bs-161",
+    "num": 161,
+    "name": "Rain Master ALT",
+    "hearts": null,
+    "move": 3,
+    "attack": 3,
+    "ap": 2,
+    "classLine": "Water"
+  },
+  {
+    "id": "ks-bs-162",
+    "num": 162,
+    "name": "Ralph Branch ALT",
+    "hearts": 8,
+    "move": null,
+    "attack": 2,
+    "ap": 3,
+    "classLine": "Kaiju Hunter"
+  },
+  {
+    "id": "ks-bs-163",
+    "num": 163,
+    "name": "Smandergeist ALT",
+    "hearts": null,
+    "move": 1,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Critter Ghost"
+  },
+  {
+    "id": "ks-bs-164",
+    "num": 164,
+    "name": "Cactuarnasaur ALT",
+    "hearts": null,
+    "move": 2,
+    "attack": 5,
+    "ap": 2,
+    "classLine": "Predator Dino"
+  },
+  {
+    "id": "ks-bs-165",
+    "num": 165,
+    "name": "Sir Nameless",
+    "skipped": "locked"
+  },
+  {
+    "id": "ks-bs-166",
+    "num": 166,
+    "name": "Poji King",
+    "hearts": 11,
+    "move": null,
+    "attack": 1,
+    "ap": 2,
+    "classLine": "Local Le9end"
+  },
+  {
+    "id": "ks-bs-167",
+    "num": 167,
+    "name": "Tamer T",
+    "hearts": null,
+    "move": null,
+    "attack": 2,
+    "ap": 2,
+    "classLine": "Local Legend"
+  }
+]

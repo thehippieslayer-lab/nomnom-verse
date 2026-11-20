@@ -1,0 +1,30 @@
+Move: An action that moves a card's Location Marker forward or backward in the
+Dungeon by a certain number of spaces. Only cards with a Move Stat may
+de   t    t  l     
+actn  r a ms m mn sss s n msr ove
+forwards or backwards for 1AP cost, before modifiers. A card is permitted to
+Move as many times in a turn as its AP allows.
+Nomster: A card type. Creatures which roam the Dungeon, carrying out your
+commands. If the Party is your Offense, Nomsters are your Defense.
+Nomster Lane: Each Explorer's right-hand Lane, along which their Nomsters
+Move.
+Pack: Champions can Pack a number of Items equal to or less than their Utility
+stat. Packed Items are face-down, and their effects are disabled.
+Party: Each Explorer's group of Champions and Pathfinders that move down the
+Party Lane. If your Party is KO'd, you lose the game.
+Party Lane: Each Explorer's left-hand Lane, along which their Party Members
+Move.
+Pathfinder: A card with a Yellow Calling Cost which possesses the Pathfinder
+Ability, allowing them to be Called into Play as either a Party Member or a
+aoa   te  u n at   terr aerr
+Pathfinders with XP Prize will lose their XP Prize if Called into the Party.
+Per Deck Limit: How many copies of a certain card are permitted in a given
+deck.
+Power: A stat representing strength. Whenever a card Attacks, it will deal an
+amount of Damage equal to its Power + any active modifiers to the Attack
+Tar  s pre  rt   r u r  e o eto
+Attack as many times in a turn as its AP allows.
+Release: An Explorer Ability which sends a card from Play to Discard, usually
+used to make room for more cards in Play.
+Regional Effect: Effects which appear on all Sectors within a designated Region
+of NomNom, usually associated with certain Card Types or Synergy.

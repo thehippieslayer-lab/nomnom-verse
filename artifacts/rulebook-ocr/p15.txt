@@ -1,0 +1,24 @@
+Explorer Abilities
+Ei  rr  dx  br  r rr r rrd
+Explorer Abilities are activated by an Explorer, not a card, and therefore will
+remain unaffected if a card is Stunned or Disabled by effects. Explorer Abilities
+which have a cost are considered Actions.
+Calling a Card is the Action of paying for and bringing a card into Play. To
+Call a Card, reveal it and pay it's Calling Cost. If no Response is declared, place
+the new card into the appropriate slot and a Location Marker in the Dungeon.
+Cards enter Play ready to act (unless an effect says otherwise). Calling is
+always an Action, even if the Calling Cost is free. Call effects are not Actions.
+Leveling-Up your Party Members is the Action of paying their Calling Cost an
+additional time while they're in Play. Level-Up effects will resolve after paying
+the cost and resolving any Responses. Active Explorer will place a marker on the
+card in order to track its current Level.
+Releasing a card removes it from Play and places it into Discard. Releasing is
+not a K.O. or an Action, so cannot be Responded to. Anytime an Explorer Calls a
+card, before Resolution, they may choose to Release a card they control in order
+to make room for the new card to enter play.
+Resting a card shows that you are finished using it for that turn. Resting is
+not an Action and therefore cannot be responded to. To Rest a card you control,
+rotate that card to a horizontal position. When a card reaches OAP it must Rest,
+but before it does, the Active Explorer has a chance to spend XP. Cards may be
+Rested before reaching OAP.
+11

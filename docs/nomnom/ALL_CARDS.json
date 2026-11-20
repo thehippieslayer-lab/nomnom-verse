@@ -1,0 +1,7651 @@
+{
+  "cards": [
+    {
+      "id": "ks-bs-1",
+      "file": "KS-BS-1-Ralph-Branch.png",
+      "name": "Ralph Branch",
+      "type": "champion",
+      "class": "Kaiju Hunter",
+      "classSource": "owner",
+      "key": true,
+      "perDeck": 3,
+      "cost": {
+        "color": "green",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 8,
+      "heartsSource": "owner",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": [
+        "hunter",
+        "quick-reflexes",
+        "reach"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 3,
+        "power": 2,
+        "utility": 2
+      },
+      "innerBlue": 1,
+      "text": "Lvl.1: Search & Call \"Ralph's Arm\" from any zone. Lvl.2: Gain +4 hearts. Lvl.3: 1 AP If There's a Will!: Roll d6 heal on self.",
+      "textSource": "owner",
+      "flavor": "Quitting isn't in my vocabulary!",
+      "flavorSource": "owner",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-2",
+      "file": "KS-BS-2-Mugi.png",
+      "name": "Mugi",
+      "type": "champion",
+      "class": "Kaiju Hunter",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": 2,
+      "cost": {
+        "color": "green",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "City",
+      "hearts": 6,
+      "heartsSource": "owner",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": [
+        "boost",
+        "quick-reflexes"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 2,
+        "power": 2,
+        "utility": 2
+      },
+      "innerBlue": 1,
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: 1 AP If There's a Will!: Roll a d6 and heal self by the result."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-3",
+      "file": "KS-BS-3-Amos-Saurus.png",
+      "name": "Amos Saurus",
+      "type": "champion",
+      "class": "Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 3,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Lvl. 1: d6; on a 5-6, Stun the target.",
+        "Lvl. 2: Gain +1 Attack Power.",
+        "Lvl. 3: Gain +2 hearts."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-4",
+      "file": "KS-BS-4-Vincen.png",
+      "name": "Vincen",
+      "type": "champion",
+      "class": "Justicar",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: Evasive Maneuvers (DEFENSE: Roll d6; if evens, Cancel the Attack)."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-5",
+      "file": "KS-BS-5-Leroy.png",
+      "name": "Leroy",
+      "type": "champion",
+      "class": "Justicar",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 4,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Lvl. 1: Fire with Fire (+x Attack Power this turn, where x is the amount of Damage this card has received).",
+        "Lvl. 2: Gain +1.",
+        "Lvl. 3: Search and Call \"Lenny\" from your deck and Attach."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-6",
+      "file": "KS-BS-6-Zoe-Branch.png",
+      "name": "Zoe Branch",
+      "type": "champion",
+      "class": "Artificer",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "空",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Lvl. 1: Gain +1.",
+        "Lvl. 2: New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order.",
+        "Lvl. 3: Draw 2."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-7",
+      "file": "KS-BS-7-Kaya.png",
+      "name": "Kaya",
+      "type": "champion",
+      "class": "Artifcer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Lvl. 1: Raise Shields: Nullify the next Damage dealt to this card.",
+        "Lvl. 2: Evasive Maneuvers (DEFENSE: Roll d6; if evens, Cancel the Attack).",
+        "Lvl. 3: Target Explorer Discards 2."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-8",
+      "file": "KS-BS-8-Belmonti.png",
+      "name": "Belmonti",
+      "type": "champion",
+      "class": "Hothing Artifcer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 1,
+        "attack": 2,
+        "right": "空",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-9",
+      "file": "KS-BS-9-Chikinhead.png",
+      "name": "Chikinhead",
+      "type": "champion",
+      "class": "Chef",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": "Lvl.2: roll a d6 and heal a local by the result. Has inner activated pips.",
+      "textSource": "owner",
+      "flavor": [
+        "“Is it just me or is the chikin in charge?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-10",
+      "file": "KS-BS-10-Gordon-Bleu.png",
+      "name": "Gordon Bleu",
+      "type": "champion",
+      "class": "Fishdon Chef",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": "Lvl.3 inner pip: Gain +1 attack.",
+      "textSource": "owner",
+      "flavor": [
+        "\"World famous owner of The Dockside Kraken."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-11",
+      "file": "KS-BS-11-Udoni.png",
+      "name": "Udoni",
+      "type": "champion",
+      "class": "Chef",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "utility": 3
+      },
+      "innerBlue": 1,
+      "text": "Lvl.1 Heal, costs 1 AP. Lvl.3 search for Big Red. Inner pips. Utility 3 = 3 equipped + 3 packed (printed example in rulebook / GAME_LAW).",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-12",
+      "file": "KS-BS-12-Ziegler.png",
+      "name": "Ziegler",
+      "type": "champion",
+      "class": "Adventurer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "No inner activated pips.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Hmm...( curious; very curious indeed!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-13",
+      "file": "KS-BS-13-Zara-Deena.png",
+      "name": "Zara Deena",
+      "type": "champion",
+      "class": "Biologist",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "3 2",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": "Lvl.1 +1 AP is a level bonus. Lvl.2 has an activated pip.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-14",
+      "file": "KS-BS-14-Waggz.png",
+      "name": "Waggz",
+      "type": "champion",
+      "class": "Companion Dino",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Companion: draw 1, gain +1 attack, gain Piercing.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Waggz!! Come ‘ere boy!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-15",
+      "file": "KS-BS-15-Lenny.png",
+      "name": "Lenny",
+      "type": "champion",
+      "class": "Companion",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Companion: +1 move, +2 attack, + Piercing.",
+      "textSource": "owner",
+      "flavor": [
+        "“He's not a good snake, he's the BEST snake.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-16",
+      "file": "KS-BS-16-Lily-Boss.png",
+      "name": "Lily",
+      "type": "boss",
+      "class": "B05s Plant kaiju",
+      "classSource": "measured",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 5,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Immune to Regional Effects.",
+        "2 AP Bloom: Heal 2 hearts on any ally.",
+        "The first time this card is damaged each turn, you may search any zone for \"Lily's Petal\" and call it into this sector."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-17",
+      "file": "KS-BS-17-Asterex-Boss.png",
+      "name": "Asterex",
+      "type": "boss",
+      "class": "B055 king Dino",
+      "classSource": "measured",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 6,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "START: you may warp 1 adjacent party member into this sector.",
+      "textSource": "owner",
+      "flavor": [
+        "\"The Undisputed Dino King of NomNom..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-18",
+      "file": "KS-BS-18-Big-Daddy-Battleship-Boss.png",
+      "name": "Big Daddy Battleship",
+      "type": "boss",
+      "class": "Boss Kaiju Hunter",
+      "classSource": "owner",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 16,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": [
+        "boost",
+        "reach"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "power": 5
+      },
+      "innerBlue": 2,
+      "text": "Immune to Regional Effects. 2 AP Inspiring Words: +1 AP / +1 Move to Kaiju Hunter Allies until the end of the turn. Demolishing Strike (+2 Attack Power to this card's 1st Attack each turn).",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-19",
+      "file": "KS-BS-19-King-Regulos-Boss.png",
+      "name": "King Regulos",
+      "type": "boss",
+      "class": "B055 king Kaiju",
+      "classSource": "measured",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "power": 7
+      },
+      "innerBlue": 1,
+      "text": "Immune to regional effect. 1 AP Primal Roar: +1 attack power to Kaiju allies until end of turn. Quick Reflexes triggers on long range attacks targeting this card.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-20",
+      "file": "KS-BS-20-Dawn-Tree.png",
+      "name": "Dawn Tree",
+      "type": "boss",
+      "class": "Boss Ancient Plant",
+      "classSource": "measured",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Immune to regional effects. 1 AP Rejuvenate: Heal 1 heart on any ally. The first time this card is damaged each turn, you may search any zone for Dawn Tree Guardian.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Dawntree Guardian\"",
+        "\"The Hunger is her child and she will protect it.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-21",
+      "file": "KS-BS-21-Alpha-Horned-Fly-Boss.png",
+      "name": "Alpha Horned Fly",
+      "type": "boss",
+      "class": "B0ss 6几8 Critter",
+      "classSource": "measured",
+      "key": true,
+      "perDeck": 1,
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 10,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 5,
+        "right": "from",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Immune to regional effects. Horned Fly have +1 attack. If a Horned Fly is in an adjacent sector, this card may warp to that sector for 1 AP. Attack: Search and call a Horned Fly from your discard.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Horned Fly\" have +i If a Horned"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-22",
+      "file": "KS-BS-22-Dawntree-Guardian.png",
+      "name": "Dawntree Guardian",
+      "type": "nomster",
+      "class": "POG Sprite",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 2
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-23",
+      "file": "KS-BS-23-Peanut-the-Runt.png",
+      "name": "Peanut the Runt",
+      "type": "nomster",
+      "class": "Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 3
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "owner",
+      "genes": [
+        "tough-skin"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": null,
+        "attack": 5,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster. ATTACK: destroy an item or equipment on the attack target. Gains Tough Skin (not Utility).",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-24",
+      "file": "KS-BS-24-Sabregryph.png",
+      "name": "Sabregryph",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 2
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card does not trigger Evasive Maneuvers or Quick Reflexes with attacks. +2 attack power vs Jungle and Water types.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-25",
+      "file": "KS-BS-25-Bell-Dragon.png",
+      "name": "Bell Dragon",
+      "type": "nomster",
+      "class": "Sprite",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 3
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": null,
+        "right": "XP 空",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-26",
+      "file": "KS-BS-26-Truth-Seeker.png",
+      "name": "Truth Seeker",
+      "type": "nomster",
+      "class": "Jungle POG:",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 5,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Local Enemies must rol1 a d6",
+        "whenever they declare an Action:",
+        "if ddds. Cancel that Action."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"I could do nothing in its gaze. Those eyes know"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-27",
+      "file": "KS-BS-27-Dragon-of-Aeons.png",
+      "name": "Dragon of Aeons",
+      "type": "nomster",
+      "class": "Mountain",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 4,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Can only be Called into Sectors",
+        "Heartlink: \"Egg of Aeons\" CHealing or",
+        "Damage that affects one will affect",
+        "both instead)."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The three heads see the Past, Present and Future..\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-28",
+      "file": "KS-BS-28-Rain-Master.png",
+      "name": "Rain Master",
+      "type": "nomster",
+      "class": "Water God",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 3,
+        "right": "XP",
+        "source": "measured"
+      },
+      "innerBlue": 2,
+      "text": [
+        "Evasive Maneuvers DEFENSE: Roll a d6:",
+        "if evens, Cancel the Attack)",
+        "Rainsong: Roll a d6.",
+        "If 1-5:Deal 3 Damage to any Enemy",
+        "this Sector.",
+        "If 6: Deal 7 Piercing Damage 十o any",
+        "Enemy in this Sector."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-29",
+      "file": "KS-BS-29-Grand-Azura.png",
+      "name": "Grand Azura",
+      "type": "nomster",
+      "class": "Tundra",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "REST: If located in a Hon-Tundra",
+        "Sector, Warp this card to the nearest",
+        "Tundra Sector.",
+        "Local Enemies have -lAp dminimum 1",
+        "in the endless snow of the Northern Frost..."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Legends say he guards an ancient secret, buried deep"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-30",
+      "file": "KS-BS-30-Sword-Head.png",
+      "name": "Sword Head",
+      "type": "nomster",
+      "class": "Mountain POG",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "May only be Called into Sectors",
+        "When Local Enemy enters, this",
+        "card may Attack them asa Response",
+        "for 心 AP， even while resting."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"A restless warrior, forever seeking a worthy opponent.'"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-31",
+      "file": "KS-BS-31-Beta-3.png",
+      "name": "Beta 3",
+      "type": "nomster",
+      "class": "Mecha Kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 4
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 4,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Roll a d6.",
+        "if 3-4, +1 Attack PowerA",
+        "if 5-6, +2Attack Power"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"One of Magicorp's top secret Mecha projects, Beta 3"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-32",
+      "file": "KS-BS-32-Molediga.png",
+      "name": "Molediga",
+      "type": "nomster",
+      "class": "Beast kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "CALL pip costs 1 AP.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Molediga\"",
+        "\"If you think they're gone, more are coming."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-33",
+      "file": "KS-BS-33-Gamma-Bat.png",
+      "name": "Gamma Bat",
+      "type": "nomster",
+      "class": "Beast Kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "ATTACK: d6; 5–6 Stun.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Their deadly high frequency shockwaves have earned"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-34",
+      "file": "KS-BS-34-Tsunomigator.png",
+      "name": "Tsunomigator",
+      "type": "nomster",
+      "class": "Water kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 5,
+        "right": "XP 5",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "ENTER: sector becomes Water. −2 (min 1) to Non-Water Locals until it leaves.",
+      "textSource": "owner",
+      "flavor": [
+        "\"That's no wave... RUN!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-35",
+      "file": "KS-BS-35-Power-Porpoise.png",
+      "name": "Power Porpoise",
+      "type": "nomster",
+      "class": "Kaiiu Athlete",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 3,
+        "right": "XP 5",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Piercing (ignores Tough Skin). Gain +3 attack while at 7 hearts or less.",
+      "textSource": "owner",
+      "flavor": [
+        "\"F-L-E-X *hmph*, F-L-E-X *hah*..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-36",
+      "file": "KS-BS-36-Kangoroh.png",
+      "name": "Kangoroh",
+      "type": "nomster",
+      "class": "kaiju Athlete",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 4,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Attack same enemy 2× → Destroy Artifact/Mod/Food on target. Cannot be Healed.",
+      "textSource": "owner",
+      "flavor": [
+        "“LLL-LET'S GET READY TO CRUMBBB-LE!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-37",
+      "file": "KS-BS-37-Voltaraptor.png",
+      "name": "Voltaraptor",
+      "type": "nomster",
+      "class": "Predator Dino",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": [
+        "hunter",
+        "quick-reflexes"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Attack same target 2× → recover 1 AP.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Shockingly clever.. 66"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-38",
+      "file": "KS-BS-38-Tankylosaurus.png",
+      "name": "Tankylosaurus",
+      "type": "nomster",
+      "class": "Plated Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 1,
+        "attack": 2,
+        "right": "XP 空",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Volley From Above: Attack is AOE to other Locals.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Frequently the subject of Armorer studies.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-39",
+      "file": "KS-BS-39-Scytheratops.png",
+      "name": "Scytheratops",
+      "type": "nomster",
+      "class": "Worker Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": null,
+        "right": "XP 空",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "+2 move while in jungle sectors.",
+      "textSource": "owner",
+      "flavor": [
+        "\"A crucial workmate in Mt. City's lumberyards.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-40",
+      "file": "KS-BS-40-Bugadon.png",
+      "name": "Bugadon",
+      "type": "nomster",
+      "class": "Bug Dino",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "CALL: Search and Call Bugadon from deck. KO'd: 2 AOE all Locals.",
+      "textSource": "owner",
+      "flavor": [
+        "\"uope6na, from no deck",
+        "\"Take Cover, Rookie-- He's gonna BLoOW!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-41",
+      "file": "KS-BS-41-Hammerdactyl.png",
+      "name": "Hammerdactyl",
+      "type": "nomster",
+      "class": "Worker Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Allies’ Artifacts/Mods can’t be Destroyed while this card is in the Sector.",
+      "textSource": "owner",
+      "flavor": [
+        "\"The prized employee at any Repair Shop.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-42",
+      "file": "KS-BS-42-Cactuarnasaur.png",
+      "name": "Cactuarnasaur",
+      "type": "nomster",
+      "class": "Predator Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 5,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Can’t be Passed; must be the target of Local Enemy Attacks.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Welp, there goes any hope of escaping to safety..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-43",
+      "file": "KS-BS-43-Dino-Wolf.png",
+      "name": "Dino Wolf",
+      "type": "nomster",
+      "class": "Predator Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Gain +l Attack Power for",
+        "each other  Local Dino under Your",
+        "control."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Brilliant predators known to coordinate their hunts"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-44",
+      "file": "KS-BS-44-Meowdew.png",
+      "name": "Meowdew",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": [
+        "focus"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "charge Up: Gain 3 until the",
+        "end of turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The most lovable bait-robber you'll ever meet.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-45",
+      "file": "KS-BS-45-Nomkey.png",
+      "name": "Nomkey",
+      "type": "nomster",
+      "class": "Ape Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "Jungle",
+      "hearts": 4,
+      "heartsSource": "owner",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": [
+        "nimble",
+        "reach"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 4,
+        "power": 1,
+        "xpWhenKilled": 1
+      },
+      "innerBlue": 0,
+      "text": [
+        "fminimum 1) +a Local Enemies"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Good luck keeping that one caged...\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-46",
+      "file": "KS-BS-46-Televine.png",
+      "name": "Televine",
+      "type": "nomster",
+      "class": "Plant Critter",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "Jungle",
+      "hearts": 7,
+      "heartsSource": "owner",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": [
+        "nimble",
+        "siphon",
+        "defense-mechanism"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 2,
+        "power": 2,
+        "xpWhenKilled": 3
+      },
+      "innerBlue": 0,
+      "text": "Channel Surf: 2 AP activated (two blue pips in front of the ability).",
+      "textSource": "owner",
+      "flavor": [
+        "\"None can resist their carefully curated selection"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-47",
+      "file": "KS-BS-47-Bubble-Crab.png",
+      "name": "Bubble Crab",
+      "type": "nomster",
+      "class": "crustacean Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": [
+        "focus"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 1,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "KO'd: Heal 1 any Ally. RELEASE: Heal 2 on any ally.",
+      "textSource": "owner",
+      "flavor": [
+        "\"These tenacious, tasty little pincers have been the"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-48",
+      "file": "KS-BS-48-Sand-Turtle.png",
+      "name": "Sand Turtle",
+      "type": "nomster",
+      "class": "Plant Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": null,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTAck: Roll a d6; if 5-6, Stun",
+        "the target CDisable target's",
+        "Actions & Genetics until their",
+        "next Resty."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Very cute but quite large.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-49",
+      "file": "KS-BS-49-Scorpion-Cactus.png",
+      "name": "Scorpion Cactus",
+      "type": "nomster",
+      "class": "Plant Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        ":P.OX Attach this card to a Local",
+        "Enemy and deal i Damage each time",
+        "they Rest. Once Attached, .this card",
+        "Cannot be Released; if that Enemy",
+        "Heals,: Send this card to Discard."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“AGHH!! GET IT OFF OF ME!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-50",
+      "file": "KS-BS-50-Kuku-Goblin.png",
+      "name": "Kuku Goblin",
+      "type": "nomster",
+      "class": "Goblin Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Immune to ADE abewep",
+        "DIG: Deal 1ADE aeewep toother",
+        "Locals."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The KuKu goblins notoriously set traps, digging deep"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-51",
+      "file": "KS-BS-51-Agobo.png",
+      "name": "Agobo",
+      "type": "nomster",
+      "class": "Sprite Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 4,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": [
+        "tough-skin"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "CALL: Reveal the top card of your",
+        "deck， if an \"Agobo\" is revealed, noh",
+        "may Call it into Play."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Agobos seem to be just on the brink of developing"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-52",
+      "file": "KS-BS-52-Traccoon.png",
+      "name": "Traccoon",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ENTER: Deal 1 AoE Damage  to",
+        "Dther Locals.",
+        "while remaining protected by their armor pads."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"By rolling into a ball, Traccoons achieve high speeds"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-53",
+      "file": "KS-BS-53-Pohm.png",
+      "name": "Pohm",
+      "type": "nomster",
+      "class": "Ghost Sprite",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "-2 Cminimum 13 L口 Local Enemies",
+        "DEFENSE: Roll a d6, if 'SPPD Re-",
+        "lease this caro",
+        "Hullify Attack dealt",
+        "this card."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Spoopy."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-54",
+      "file": "KS-BS-54-Pitterpat.png",
+      "name": "Pitterpat",
+      "type": "nomster",
+      "class": "Pawling Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "This card's stats.",
+        "equal to the number of cards named"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"pitterpat\" under Your control.",
+        "\"Deadly by the dozen.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-55",
+      "file": "KS-BS-55-Prowlumbra.png",
+      "name": "Prowlumbra",
+      "type": "nomster",
+      "class": "Predator Beast",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 6,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": "XP 空",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Piercing Damage dealt by this",
+        "card ignores",
+        "While in city Sectors, this card",
+        "has Evasive Maneuvers DEFENSE:",
+        "Roll a d6: if eyenspy Cancel the",
+        "A+tack)."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-56",
+      "file": "KS-BS-56-Acorn-Hydra.png",
+      "name": "Acorn Hydra",
+      "type": "nomster",
+      "class": "ePAH critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": null,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "This. Card's is éua1+o the",
+        "number of cards named \"ACorn",
+        "epfH under n0 control."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Nasty little things. In a week, you've lost a tree;"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-57",
+      "file": "KS-BS-57-Garden-Sprites.png",
+      "name": "Garden Sprites",
+      "type": "nomster",
+      "class": "Sprite critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Regen: Heal Lacal Allies by",
+        "REST: Heal 1",
+        "for a minute and pet these lil guys.."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"It's been a long day everyone, so let's all sit"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-58",
+      "file": "KS-BS-58-Canoppi.png",
+      "name": "Canoppi",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 1,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "SLAYER: Draw"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“All I'm saying is, you don't trust anything from"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-59",
+      "file": "KS-BS-59-Crocopossum.png",
+      "name": "Crocopossum",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "CALL: Search and Call"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Crocopossum from deck",
+        "\"A marsupial nomster who rarely travels alone. If"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-60",
+      "file": "KS-BS-60-Misthowler.png",
+      "name": "Misthowler",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Evasive Maneuvers DEFENSE: roll a d6:",
+        "if evens, Cancel the Attack)",
+        "If you Rest 3 or more \"Misthowler\" in",
+        "the same turn, hew nof Search and Call"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Misthowler Pack\" from your deck.",
+        "\"The glassy howls are haunting on a cold night.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-61",
+      "file": "KS-BS-61-Misthowler-Pack.png",
+      "name": "Misthowler Pack",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": null,
+        "right": "XP 空",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "REST: Release Misthowler Pack if you",
+        "have no \"Misthowler\" under your",
+        "control.",
+        "ATTACK: Roll a d6: if 5-6. Stun the",
+        "target Disable target's Actions",
+        "Genetics until their next Rest)."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-62",
+      "file": "KS-BS-62-Horned-Fly.png",
+      "name": "Horned Fly",
+      "type": "nomster",
+      "class": "6n8 Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Dther \"Horned Fly\" deal",
+        "+l Damage to the target until",
+        "the end of turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"One is cute; three are annoying; any more and"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-63",
+      "file": "KS-BS-63-Vox.png",
+      "name": "Vox",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Evasive Maneuvers DEFEHSE: ro11 a",
+        "de, if evens, Cancel the Attack).",
+        "Piercing Damage dealt 69 this card",
+        "ignores",
+        "ATTACK: Deal l Damage  to  UP to 2",
+        "Dther Locals."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-64",
+      "file": "KS-BS-64-Smandergeist.png",
+      "name": "Smandergeist",
+      "type": "nomster",
+      "class": "Ghost critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 1,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "DEFENSE: Roll a de; if evens. Refect",
+        "Attack Damage back to the Attacker.",
+        ":P.0X Respawn atthesame location,",
+        "Resting. with H this may I only be",
+        "done oncePer game."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“I thought you said ghosts are harmless!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-65",
+      "file": "KS-BS-65-Blitzen.png",
+      "name": "Blitzen",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "XP 2 66",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Evasive maneuvers DEFENSE: Rol1",
+        "de:if eyens, Cancel the Attack)"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Don't breathe! Those spores bring vivid dreams.."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-66",
+      "file": "KS-BS-66-Catana.png",
+      "name": "Catana",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Destroy a Food equipped",
+        "to  the target to gain +1 until",
+        "the pua of turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Be warned, she will slice any food in sight..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-67",
+      "file": "KS-BS-67-Kittersnat.png",
+      "name": "Kittersnat",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Destroy Food equipped",
+        "to  the target and resolve it's",
+        "RELEASE effects this card."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Don't be frightened by their appearance, Kittersnat"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-68",
+      "file": "KS-BS-68-Elecko.png",
+      "name": "Elecko",
+      "type": "nomster",
+      "class": "Lizard Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACKB Destroy an Artifact or",
+        "POH the target after this",
+        "Attack resolves."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"They have a strange effect on devices of all kinds,"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-69",
+      "file": "KS-BS-69-Purreocelium.png",
+      "name": "Purreocelium",
+      "type": "nomster",
+      "class": "Fungus Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 1,
+        "attack": 2,
+        "right": "XP 99",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "If a Enemy Enters this Sector",
+        "reduce their 十o until the end",
+        "口f turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Don't breathe! Those spores bring vivid dreams..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-70",
+      "file": "KS-BS-70-Yokey.png",
+      "name": "Yokey",
+      "type": "nomster",
+      "class": "Egg Critter",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": 4,
+      "cost": {
+        "color": "red",
+        "n": 1
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "City",
+      "hearts": 2,
+      "heartsSource": "owner",
+      "ap": 1,
+      "apSource": "owner",
+      "genes": [],
+      "genesSource": "owner",
+      "stats": {
+        "move": 0,
+        "power": 1,
+        "xpWhenKilled": 1
+      },
+      "innerBlue": 0,
+      "text": "If an Enemy enters this Sector, you may Release this card and Attach it to that Enemy; deal 1 Damage to that Enemy at each Rest. This card cannot be unattached.",
+      "textSource": "owner",
+      "flavor": "Ew, what did I just step in?!",
+      "flavorSource": "owner",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-71",
+      "file": "KS-BS-71-Golden-Fish.png",
+      "name": "Golden Fish",
+      "type": "relic",
+      "class": "UapTDy TOPI",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": "pue",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "WaterType Allies have +l while Local",
+        "Dr Adjacent.",
+        "ENTER: Local Sector loses all effects",
+        "is now a Water Sector with Regional",
+        "Effect, r-1 minimum 13 to Hon-water",
+        "Locals"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-72",
+      "file": "KS-BS-72-Golden-Eagle.png",
+      "name": "Golden Eagle",
+      "type": "relic",
+      "class": "UapTD TDPI",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 5,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Party Allies haye while Local",
+        "Adjacent."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“All things are within reach.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-73",
+      "file": "KS-BS-73-Golden-Boar.png",
+      "name": "Golden Boar",
+      "type": "relic",
+      "class": "TOPI",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Local and adjacent Foods will Heal",
+        "2X"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“Each bite, even tastier than the last... 9"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-74",
+      "file": "KS-BS-74-Golden-Wolf.png",
+      "name": "Golden Wolf",
+      "type": "relic",
+      "class": "TOPI",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 5,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Party Allies haye +2 while Local."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"There is a wolf inside all of you..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-75",
+      "file": "KS-BS-75-Golden-Turtle.png",
+      "name": "Golden Turtle",
+      "type": "relic",
+      "class": "TOPI",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Enemies haye -1 minimum 心力 while",
+        "Local or Adjacent"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“Does anyone else feel like they've got LEAD FEET?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-76",
+      "file": "KS-BS-76-Swordhead_s-Arena.png",
+      "name": "Swordhead's Arena",
+      "type": "relic",
+      "class": "Structure",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "CALL: Search YDur deck for a card",
+        "If a card named \"Swordhead\" is P.DX",
+        "while here.. Return i it to their",
+        "Dwner' s hand."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"A new challenger has appeared!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-77",
+      "file": "KS-BS-77-Egg-of-Aeons.png",
+      "name": "Egg of Aeons",
+      "type": "relic",
+      "class": "Ancient E99",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Search and Call a card named, \"oragon",
+        "of Aeons\" from any zone.",
+        "Heartlink: \"Dragon of Aeons\" Healing",
+        "or Damage that affects one will affect",
+        "both instead)."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Every great power has a hidden weakness..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-78",
+      "file": "KS-BS-78-Glaring-Obelisk.png",
+      "name": "Glaring Obelisk",
+      "type": "relic",
+      "class": "Structure",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Disable Genetics. while Local",
+        "Adjacent"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"I can't see anything to shoot at!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-79",
+      "file": "KS-BS-79-Big-Red.png",
+      "name": "Big Red",
+      "type": "transformation",
+      "class": "Transform: champion",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 5
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 4,
+        "attack": 5,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "CALL: Release all Items pue other",
+        "attachments from the target. Cards",
+        "Cannot be equipped or attached to",
+        "this. card.",
+        "This. card cannot be Stunned."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-80",
+      "file": "KS-BS-80-Kaiju-Cookies.png",
+      "name": "Kaiju Cookies",
+      "type": "item",
+      "class": "Food: Sweet",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Heal 5",
+        "May Releaéd Response."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The perfect snack for even the biggest appetite.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-81",
+      "file": "KS-BS-81-Bubble-Crab-Chips.png",
+      "name": "Bubble Crab Chips",
+      "type": "item",
+      "class": "Food: Salty",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 1,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 1,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Heal. 2 and gain Water",
+        "66.aunS until the end Dfturn.",
+        "May be releaseéd Response"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The original Crab Chip; made with real salt water!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-82",
+      "file": "KS-BS-82-Howler-Bar.png",
+      "name": "Howler Bar",
+      "type": "item",
+      "class": "FoDd: Sweet",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Heal 2 pue Gain +2",
+        "until the end f turn.",
+        "May beReleased Response："
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"One bite and you'll be howlin' for more!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-83",
+      "file": "KS-BS-83-Spicy-Swoodlez.png",
+      "name": "Spicy Swoodlez",
+      "type": "item",
+      "class": "FoDd: Spicy",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Tar9et Laal Heals.",
+        "9ains+i until the 口f turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The real hero in any Hunter House Kitchen!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-84",
+      "file": "KS-BS-84-Shroom-Burger.png",
+      "name": "Shroom Burger",
+      "type": "item",
+      "class": "Food: Delicacy",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Heal 3 and gain +3",
+        "until the end口f turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Sustainable, delicious and empowering!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-85",
+      "file": "KS-BS-85-Clown-Shark-Taiyaki.png",
+      "name": "Clown Shark Taiyaki",
+      "type": "item",
+      "class": "Food: Sweet",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Heal 3 pue 9ain+1AP",
+        "until +he end f turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Never underestimate the power of fresh Taiyaki!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-86",
+      "file": "KS-BS-86-Fried-Bubble-Crab.png",
+      "name": "Fried Bubble Crab",
+      "type": "item",
+      "class": "FoDd: Delicacy",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Full Heal: Gain +2 PUe",
+        "+1 until the end f turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The dish that made Gordon Bleu famous..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-87",
+      "file": "KS-BS-87-Ralph_s-Arm.png",
+      "name": "Ralph's Arm",
+      "type": "item",
+      "class": "Combat POE",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "1 XP if Ralph. +1 Attack Power. +1 attack power vs Kaiju. Attack Power is not AP.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Need a hand?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-88",
+      "file": "KS-BS-88-Medkit.png",
+      "name": "Medkit",
+      "type": "item",
+      "class": "Medical POE",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": "Attached champion gains Where there's a will there's a way: roll a d6 and heal self for that much, cost 1 AP. No release ability.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Healing when you're ON-THE-MOVE!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-89",
+      "file": "KS-BS-89-Megaphone.png",
+      "name": "Megaphone",
+      "type": "item",
+      "class": "Combat POE",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain, \"cannot be Passed and mus+",
+        "while this Card is Equipped.",
+        "enpa"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“HEY GAMMA BRAT! COME GET SOME!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-90",
+      "file": "KS-BS-90-Dino-Blood.png",
+      "name": "Dino Blood",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain +2 +2 +20 while this card",
+        "is equipped."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"A powerful mutation, made famous by Mt. City's very own"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-91",
+      "file": "KS-BS-91-Dragon-Scale.png",
+      "name": "Dragon Scale",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "owner",
+      "key": "ASK",
+      "perDeck": 3,
+      "cost": {
+        "color": "green",
+        "n": 4
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Gain Tough Skin and +2 hearts while this card is equipped.",
+      "textSource": "owner",
+      "flavor": "Splinter-proof, pinch-proof and arrow-resistant!",
+      "flavorSource": "owner",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-92",
+      "file": "KS-BS-92-Snake-Skin.png",
+      "name": "Snake Skin",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain. \"REST: Heal 2 \", uhile this",
+        "card is equipped."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"*Note: Will not help you speak with serpents.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-93",
+      "file": "KS-BS-93-Strong-Heart.png",
+      "name": "Strong Heart",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "No release. Equipped champion gains Ignore regional effect, +1 heart, and +1 move.",
+      "textSource": "owner",
+      "flavor": [
+        "\"With each breath, she adapted further..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-94",
+      "file": "KS-BS-94-Feather-Wings.png",
+      "name": "Feather Wings",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "+2 move and Flying while attached.",
+      "textSource": "owner",
+      "flavor": [
+        "\"How bout the power of Flight? That do anything for ya?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-95",
+      "file": "KS-BS-95-Grandpa-Acorn.png",
+      "name": "Grandpa Acorn",
+      "type": "item",
+      "class": "Mutation",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 5,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain +2 +1AP pue generate +lxp",
+        "at each Rest, while this card is",
+        "equipped."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"It was then that I sensed your presence, and I knew"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-96",
+      "file": "KS-BS-96-Rocket-Pack.png",
+      "name": "Rocket Pack",
+      "type": "item",
+      "class": "Artifac+",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain +1 pue while this. Item",
+        "equipped."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Works great as long as you can dodge incoming walls!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-97",
+      "file": "KS-BS-97-Zoe_s-Holo-Ring.png",
+      "name": "Zoe's Holo-Ring",
+      "type": "item",
+      "class": "Artifact",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Focus (not Genius). Bonus XP on Rest for any champion. Calling cost reduced only for Zoe.",
+      "textSource": "owner",
+      "flavor": [
+        "“For the last time, Ralph, it's NOT A TOY!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-98",
+      "file": "KS-BS-98-Dino-Gauntlets.png",
+      "name": "Dino Gauntlets",
+      "type": "item",
+      "class": "Artifact",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 5,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "+2 attack and Demolishing Strike when equipped to any champion. The second ability only works with Leroy's Fire with Fire. Demolishing Strike itself is for any champion. Synergy with Leroy.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-99",
+      "file": "KS-BS-99-Chef_s-Knife.png",
+      "name": "Chef's Knife",
+      "type": "item",
+      "class": "Artifact",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Gain +i while this card is",
+        "Equipped. Gain an additional +i",
+        "while Equipped to a Chef.",
+        "SLAYER: Search deck for a Food."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Udoni's all-purpose slice-n-dicer!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-100",
+      "file": "KS-BS-100-Saw-Blade.png",
+      "name": "Saw Blade",
+      "type": "item",
+      "class": "Heapon POH",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "+2 attack while attached, and another +1 attack if in a jungle sector.",
+      "textSource": "owner",
+      "flavor": [
+        "\"A Hack-N-Slash classic.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-101",
+      "file": "KS-BS-101-Belmonti_s-Scepter.png",
+      "name": "Belmonti's Scepter",
+      "type": "item",
+      "class": "Artifact",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 3,
+      "text": [
+        "While this card isEquipped, Gain:",
+        "Tool-a-Port: WarP1Item from one",
+        "Party Ally to another and Equip it,",
+        "if able.",
+        "Teleport: Warp Local 5: Spaces",
+        "backward."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-102",
+      "file": "KS-BS-102-Chatterbox.png",
+      "name": "Chatterbox",
+      "type": "item",
+      "class": "Artifac+",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "RELEASE: Searchryour deck for a",
+        "Champion."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"*kssht* Ralph! *kssht* You get back here RIGHT NOWw!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-103",
+      "file": "KS-BS-103-Smoke-Shell.png",
+      "name": "Smoke Shell",
+      "type": "item",
+      "class": "Artifact",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "You hew Release this card in",
+        "Response to a Local Attacki if nof",
+        "Cancel that Attack."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Wh-... Where'd he go?!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-104",
+      "file": "KS-BS-104-Adrenaline-Rush.png",
+      "name": "Adrenaline Rush",
+      "type": "event",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Target Ally recouers 1AP and Gains",
+        "+2 +2 until the é of  turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"You called Peanut a “runt\"?! What are you, crazy?!.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-105",
+      "file": "KS-BS-105-Rampant-Research.png",
+      "name": "Rampant Research",
+      "type": "event",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "You few Discard x to Draw X+1."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"We're on the verge of a breakthrough!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-106",
+      "file": "KS-BS-106-Cosmic-Banishment.png",
+      "name": "Cosmic Banishment",
+      "type": "event",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Release an Ally control to k.O.",
+        "target Homsterwith calling Cos+3",
+        "Dr higher."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“Luck is with us today, Hunters.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-107",
+      "file": "KS-BS-107-Tag-Team.png",
+      "name": "Tag Team",
+      "type": "event",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Return a Party Ally to youri handto",
+        "Call a Champion or Pathfndertinto",
+        "the same location for free."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Nice work hunter, I'll take it from here..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-108",
+      "file": "KS-BS-108-Belmonti_s-Arcanum.png",
+      "name": "Belmonti's Arcanum",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "City",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Relic, Whenever 囍",
+        "discard Region:",
+        "Draw",
+        "location 1at",
+        "noh M+",
+        "Belmonti's",
+        "containing Discard the end of your",
+        "city",
+        "Donovdn Diaz g secrets of the deep past",
+        "an",
+        "Artifact,",
+        "Arcanum",
+        "-BS1E-U turn",
+        "POW",
+        "#108/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"A hidden"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-109",
+      "file": "KS-BS-109-Cliffview-Labs.png",
+      "name": "Cliffview Labs",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "into this Artifacts",
+        "Region:",
+        "premiere device research facility. M+,",
+        "Sector and Mods",
+        "cliffview",
+        "city",
+        "Cost 1 less",
+        "Donovdn Diaz",
+        "Labs",
+        "-BS1E-SR",
+        "ta call",
+        "Researchers",
+        "#109/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Mt. City's"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-110",
+      "file": "KS-BS-110-Dino-Mart.png",
+      "name": "Dino Mart",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "If a Dino is revealed START: Reveal the top Dinos have",
+        "Region:",
+        "0I02024 M+.",
+        "+1",
+        "ina",
+        "city",
+        "while Local",
+        "Mart",
+        "Donovan Diaz",
+        "this way, card",
+        "of your",
+        "BS1E-0",
+        "Draw",
+        "deck",
+        "#110/150",
+        "1"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-111",
+      "file": "KS-BS-111-Zoe_s-Garage.png",
+      "name": "Zoe's Garage",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 4,
+      "text": [
+        "Draw When an Artifact or Dnce per 2824",
+        "Region:",
+        "T",
+        "UD102024 turn,",
+        "M+.",
+        "Zoe's",
+        "card Mod from Discard Active Explorer may pay to",
+        "city",
+        "named",
+        "Donovdn Diaz Gara9e",
+        "into play",
+        "-BS1E-P here,",
+        "non",
+        "#111/150 Call",
+        "may"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-112",
+      "file": "KS-BS-112-Hush-Street-Alley.png",
+      "name": "Hush Street Alley",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "the Calling 1 十o Dnce",
+        "Region:",
+        "turn, M+.",
+        "Cost of the discard.",
+        "Hush",
+        "Active city",
+        "Street",
+        "Donovan Diaz Explorer may Discard",
+        "-BS1E-U",
+        "where x is",
+        "#112/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Watch yourself, the shadows bite back that way. per"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-113",
+      "file": "KS-BS-113-Street-Top-Marketplace.png",
+      "name": "Street Top Marketplace",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Relic. Once per turn,",
+        "Region:",
+        "M+.",
+        "Street Top Marketplace",
+        "city",
+        "Active Explorer may pay",
+        "Donovdn Diaz",
+        "for",
+        "-BS1E-U hue",
+        "Item or",
+        "#113/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-114",
+      "file": "KS-BS-114-Restful-Bonfire.png",
+      "name": "Restful Bonfire",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Combat. Local Enemies REST: Region:",
+        "Heal",
+        "M+.",
+        "Restful",
+        "may city",
+        "Donovan Diaz Passéd",
+        "Bonfre",
+        "without",
+        "-BS1E-L",
+        "#114/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-115",
+      "file": "KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+      "name": "Hunger's Edge Lumber Co",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Region:",
+        "Local",
+        "DI02024 consumes",
+        "The",
+        "Critters have",
+        "Hunger's",
+        "all in its path Hunger",
+        "generate l additional xp",
+        "Edge",
+        "Donovdn Diaz",
+        "+1女 Lumber co",
+        "BS1E-",
+        "#115/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"The jungle at each Rest. Equipped Locals"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-116",
+      "file": "KS-BS-116-Rain-Master_s-Canopy.png",
+      "name": "Rain Master's Canopy",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Local",
+        "to up game,",
+        "Critters have",
+        "Rain",
+        "to  Active Explorer",
+        "2  Locals: Master's.",
+        "Donovan Diaz",
+        "+1女",
+        "Canopy",
+        "-BS1E-SDR",
+        "hew",
+        "eal",
+        "#116/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"His banjo licks may lead you to safety or call the storms. Damage Dnce per Region:The Hunger"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-117",
+      "file": "KS-BS-117-Whispering-Swamplands.png",
+      "name": "Whispering Swamplands",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "REST: cannot ENTER:",
+        "Region:",
+        "Local",
+        "Take",
+        "Moye R1l",
+        "The Hunger",
+        "1 Damage Critters have",
+        "further a d6: if odds, Whispering",
+        "Donovan Diaz this",
+        "Swamplands",
+        "+1女",
+        "turn",
+        "that",
+        "-Bs 1E- C",
+        "Local",
+        "#117/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-118",
+      "file": "KS-BS-118-Tangleroot-Ravine.png",
+      "name": "Tangleroot Ravine",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "MovE: Roll a d6.",
+        "Region:",
+        "Local",
+        "The",
+        "Critters",
+        "Tangleroot Ravine",
+        "Hunger",
+        "SPPO ↓?",
+        "haye",
+        "Donovan Diaz",
+        "+1",
+        "lost thetrail Canel",
+        "-BS1E-C",
+        "that",
+        "#118/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-119",
+      "file": "KS-BS-119-Grove-of-Silence.png",
+      "name": "Grove of Silence",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Disable^ Artifacts REST: Heal",
+        "Region:",
+        ".ocal",
+        "The",
+        "Critters",
+        "Groveo of Silence",
+        "Hunger",
+        "spow pue",
+        "haye",
+        "Donovan Diaz",
+        "+1#",
+        "while Local",
+        "-BS1E-R",
+        "#119/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"My compass is spinning, yet I feel so at peace."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-120",
+      "file": "KS-BS-120-Dock-City-Market.png",
+      "name": "Dock City Market",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Region!",
+        "口下 -2",
+        "Explorer",
+        "Artifact",
+        "Sunken Harbor",
+        "minimum",
+        "DOCk",
+        "may pay.",
+        "from",
+        "city",
+        "DonovonDiaz",
+        "their to Hon-Water",
+        "2XP",
+        "Market",
+        "Deck.  to",
+        "BS1E-C",
+        "Search a",
+        "Locals",
+        "#120/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-121",
+      "file": "KS-BS-121-Dark-and-Deep.png",
+      "name": "Dark and Deep",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Disable 2824",
+        "Region:",
+        "tuci口",
+        "Sunken Harbor",
+        "minimum",
+        "and",
+        "The",
+        "Dark",
+        "while",
+        "Donovon Diaz",
+        "to Hon-water",
+        "2824 and Deep",
+        "Local",
+        "-BS1E-U",
+        "Locals",
+        "#121/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-122",
+      "file": "KS-BS-122-Dockside-Kraken.png",
+      "name": "Dockside Kraken",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "targets. Local Foods Region:",
+        "-2",
+        "Sunken Harbor",
+        "Cminimum",
+        "will heal 2x The",
+        "Dockside kraken",
+        "DonovanDiaz",
+        "to Hon-water",
+        "-BS1E-U UO",
+        "their",
+        "Locals.",
+        "#122/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-123",
+      "file": "KS-BS-123-Slippery-Caverns.png",
+      "name": "Slippery Caverns",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "MOVE:",
+        "Region:",
+        "ENTER",
+        "Horthern Frost",
+        "forwards",
+        "Take",
+        "Slippery",
+        "frozen; if 1 Damage",
+        "4 1",
+        "frozen spaces",
+        "Donovdn Diaz Warp",
+        "if Non-Tundra cayerns",
+        "90% of the year. backwards",
+        "-BS 1E-U",
+        "4",
+        "spaces Local",
+        "#123/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "“Slippery when Warp Rol1"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-124",
+      "file": "KS-BS-124-Northstar-Barrier.png",
+      "name": "Northstar Barrier",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Disable Locals",
+        "Region:",
+        "ENTER",
+        "Cannot be targeted by",
+        "Horthern Frost",
+        "while Local Take",
+        "Horthstar",
+        "1 Damage",
+        "Donovan Diaz",
+        "if",
+        "Barrier",
+        "Hon-Tundra",
+        "-BS 1E- Attacks",
+        "Local",
+        "#124/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-125",
+      "file": "KS-BS-125-Rockslide-Pass.png",
+      "name": "Rockslide Pass",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Region:",
+        "Locals -ly to all Hon-Mountain Locals.",
+        "The",
+        "Rockslide",
+        "Spine",
+        ", this would be the place to spend it.",
+        "Donovan Diaz , Deal 2 AoE Damage to",
+        "Pass",
+        "-bs 1e-c",
+        "#125/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"If Luck could be saved, allL MovE: Roll a d6; if odds,"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-126",
+      "file": "KS-BS-126-Lightning-Jaw-Chasm.png",
+      "name": "Lightning Jaw Chasm",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Region:",
+        "6",
+        "Roll",
+        "UD102024 the the",
+        "The",
+        "Attack Target Attacker: ad6",
+        "Lightning",
+        "Spine",
+        "DonovdnDiaz",
+        "Jauchasm",
+        "-BS 1E-U",
+        "#126/150",
+        "it"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"If Luck could be saved, this would be the place to spend if if 1. ATTACK:"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-127",
+      "file": "KS-BS-127-Drakkenspear-Peak.png",
+      "name": "Drakkenspear Peak",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Disable Genetics while Local REST:",
+        "Region:",
+        "Take l Damage -1  to all Non-Mountain Locals",
+        "The Spine",
+        "Drakkenspear_Peak",
+        "Donovdn Diaz",
+        "-BS 1E-U",
+        "#127/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-128",
+      "file": "KS-BS-128-Gemstone-Oasis.png",
+      "name": "Gemstone Oasis",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Whenever you Damage",
+        "Region:",
+        "T",
+        "ignores",
+        "LOst",
+        "202 Level-Up",
+        "Gemstone",
+        "Sands",
+        "a Local Ally.",
+        "Donovdn Diaz caravans of the sands",
+        "Dasis",
+        "-BS 1E-R Piercing",
+        "Draw",
+        "#128/150"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-129",
+      "file": "KS-BS-129-Spiny-Gardens.png",
+      "name": "Spiny Gardens",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Desert MOvE: Take 1 Damage,",
+        "Region:",
+        ": Desert Locals",
+        "Te207 ignores",
+        "Lost",
+        "Damage",
+        "hUTdS",
+        "Sands",
+        "have piercing",
+        "unless",
+        "Donovdn Diaz Gardens",
+        "that card",
+        "-BS 1E-U Piercing",
+        "i5",
+        "山",
+        "#129/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Today I learned that I hate cactuses."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-130",
+      "file": "KS-BS-130-Serpent_s-Ruins.png",
+      "name": "Serpent's Ruins",
+      "type": "sector",
+      "class": null,
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 0,
+      "apSource": "law",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "triggered,  while Local. Locals have Damage",
+        "Region:",
+        "ignores",
+        "102024 Lost",
+        "Ditch the sandals and get",
+        "Serpent's Ruins",
+        "will Sands",
+        "Donovdn Diaz deal 2 Damage",
+        "some",
+        "-BS 1E-C (Piercing",
+        "boots.",
+        "when",
+        "#130/150"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"My advice? : Desert Locals have Piercing"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-131",
+      "file": "KS-BS-131-Light-Marin.png",
+      "name": "Light Marin",
+      "type": "nomster",
+      "class": "Ape Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Roll a d6; if evens, Disable",
+        "Artifacts and Mods on, the target until",
+        "their next Rest; if the result is a 6.",
+        "you may additionally Destroy i Item",
+        "the target."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Taking measurements is impossible. That little guy"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-132",
+      "file": "KS-BS-132-Leo-Draxis.png",
+      "name": "Leo Draxis",
+      "type": "champion",
+      "class": "Adventurer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 3,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "SLAYER: Local Allies gain +3",
+        "until the end of turn.",
+        ":P.OX Local Allies Heal"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"You have no idea what sort of treasures lay hidden,"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-133",
+      "file": "KS-BS-133-Cathulhu.png",
+      "name": "Cathulhu",
+      "type": "nomster",
+      "class": "Critter POS",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 4,
+      "text": [
+        "Mastermind: Warp 1 Nomster Ally to",
+        "the same Sector another nomster Ally.",
+        "Hull Field: Disable Local Mutations",
+        "until the end of turn."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Likes: pets and occasionally manipulating the"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-134",
+      "file": "KS-BS-134-Amplicat.png",
+      "name": "Amplicat",
+      "type": "nomster",
+      "class": "Beast Kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 3,
+        "right": "XP",
+        "source": "measured"
+      },
+      "innerBlue": 2,
+      "text": [
+        "ATTACK: Disable Local Items until the",
+        "end of this. turn.",
+        "Turn Up: Roll a d6; if 4 or higher,",
+        "Stun target Local (Disable target's",
+        "Actions pue Genetics until their next",
+        "Rest."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"*Sigh* someone let the cat out of the bag."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-135",
+      "file": "KS-BS-135-Rio.png",
+      "name": "Rio",
+      "type": "champion",
+      "class": "Friendly Beas.t om",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 2
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Who's a good boy??\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-136",
+      "file": "KS-BS-136-Roland-1.png",
+      "name": "Roland 1",
+      "type": "champion",
+      "class": "Mecha Adventurer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 1,
+        "right": "空",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Cannot beStunned.",
+        "Raise Shields Cthe next damage dealt",
+        "to this Card is reduced to 心).",
+        "Gain +1 for each Item equipped",
+        "this card."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Greetings, please move aside.."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-137",
+      "file": "KS-BS-137-Mako.png",
+      "name": "Mako",
+      "type": "champion",
+      "class": "Adventurer",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "3",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Immune  to  Regional Effects.",
+        "Lvl.1: I Heed Backup! Search your Deck",
+        "for a Champion or pathfinder).",
+        "Lvl.2: Evasive Maneuvers  CDEFENSE: Rol1",
+        "a d6: if evens， Cancel the Attack).",
+        "Lvl.3: Draw 2 to Discard 1"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-138",
+      "file": "KS-BS-138-Rocksnout.png",
+      "name": "Rocksnout",
+      "type": "nomster",
+      "class": "Beast Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": 3,
+      "cost": {
+        "color": "red",
+        "n": 2
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 8,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "power": 2,
+        "xpWhenKilled": 3
+      },
+      "innerBlue": 0,
+      "text": [
+        "This cara cannotbePassed pue",
+        "must be the target of Local Enemy",
+        "Attacks."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"One is a hindrance... two is a blockade.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-139",
+      "file": "KS-BS-139-Shrompy.png",
+      "name": "Shrompy",
+      "type": "champion",
+      "class": "Fungus Critter",
+      "classSource": "measured",
+      "key": false,
+      "perDeck": 3,
+      "cost": {
+        "color": "yellow",
+        "n": 1
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 1
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": [
+        "defense-mechanism"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 2,
+        "power": 1,
+        "utility": 1
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder (yellow pip + reminder). When this card leaves play generate 1 XP and heal any ally for 3 hearts. Does not call Chatterbox.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-140",
+      "file": "KS-BS-140-Alpha-Bugadon.png",
+      "name": "Alpha Bugadon",
+      "type": "nomster",
+      "class": "Transform: Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "noW XP",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "volley From Above CAttackDamage is.",
+        "Aoe Damage to other Locals).",
+        "ko'd: Deal 4 ADE Damage to All Local",
+        "and adjacent cards."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-141",
+      "file": "KS-BS-141-Nomkey-Lord.png",
+      "name": "Nomkey Lord",
+      "type": "nomster",
+      "class": "Transform: Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 1,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 3,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Whenever an Enemy declares a Move",
+        "into this Sector, Roll a d6: if 5-6,",
+        "Cancel that Move.",
+        "This card Cannot be Passed"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Whoa, that is one big nomkey.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-142",
+      "file": "KS-BS-142-Voltaraptor-Amos.png",
+      "name": "Voltaraptor Amos",
+      "type": "nomster",
+      "class": "Transform: Champion",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 4,
+        "attack": 4,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "If this card wauld rall for the",
+        "roll is automatically evens.",
+        "This will 1 not tri9ger Evasive",
+        "Maneuvers with I Attacks.",
+        "SLAYER: Draw"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-143",
+      "file": "KS-BS-143-Molediga-Ralph.png",
+      "name": "Molediga Ralph",
+      "type": "nomster",
+      "class": "Transform: Champion",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "for cards named \"Ralph\",",
+        "Whenever this card passes an Enemy",
+        "while Digging, Deal 2 Damage to that",
+        "Enemy.",
+        "Gain +2 while Digging."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"You think I can't dig a hole too?!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-144",
+      "file": "KS-BS-144-Game-Ghost-Blue.png",
+      "name": "Game Ghost Blue",
+      "type": "nomster",
+      "class": "Ancient Database",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": "ASK",
+      "apSource": "ask",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": "is",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "under your control.",
+        "CALL: Draw 2.",
+        "champion Allies gain +1 while this card",
+        "in Play."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-145",
+      "file": "KS-BS-145-Game-Ghost-Yellow.png",
+      "name": "Game Ghost Yellow",
+      "type": "nomster",
+      "class": "Ancient Database",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 1
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": "ASK",
+      "apSource": "ask",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "YouT FTUo have 1 card-named \"Game",
+        "Ghost\" under your control",
+        "CALL: Return card from Discard to",
+        "no6 Hand.",
+        "Champion Allies. have +1 while this",
+        "Card is in Play."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Don't worry, I've got an extra life!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": [
+        {
+          "slot": "2_cost",
+          "yellowCircles": 1,
+          "why": "no Pathfinder reminder"
+        }
+      ]
+    },
+    {
+      "id": "ks-bs-146",
+      "file": "KS-BS-146-Game-Ghost-Red.png",
+      "name": "Game Ghost Red",
+      "type": "nomster",
+      "class": "Ancient Database",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": "ASK",
+      "apSource": "ask",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "You hew ATUO have 1 card named \"Game",
+        "Ghost\" under your Control.",
+        "CALL: Reueal target Explorer's hand",
+        "thatExplorer must Discard i.",
+        "Champion Allies have +1"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Sweet, Power-Up!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-147",
+      "file": "KS-BS-147-Game-Ghost-Volta.png",
+      "name": "Game Ghost Volta",
+      "type": "nomster",
+      "class": "Predator Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "red",
+        "n": 3
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 2,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "under your control.",
+        "ATTACK: Roll a d6:",
+        "if 1-2: Warp the target 3 Spaces backward.",
+        "if 3-4: Destroy up to i Item on the target",
+        "if 5-6: Stun the target (Disable target's",
+        "Actions & Genetics until their next Rest)."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Clever ghost...\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-148",
+      "file": "KS-BS-148-Game-Ghost-BDB.png",
+      "name": "Game Ghost BDB",
+      "type": "nomster",
+      "class": "Kaiiu Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 5,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "You hew ATUO have 1 card named",
+        "SLAYER: Gain +1 +1"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Game Ghost\" under your control",
+        "\"I'm here to kick nomsters and chew bubblegum..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-149",
+      "file": "KS-BS-149-Doka-the-Wild.png",
+      "name": "Doka the Wild",
+      "type": "champion",
+      "class": "Dino Tamer",
+      "classSource": "owner",
+      "key": true,
+      "perDeck": 3,
+      "cost": {
+        "color": "green",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 5,
+      "heartsSource": "owner",
+      "ap": 3,
+      "apSource": "owner",
+      "genes": [
+        "focus",
+        "hunter",
+        "quick-reflexes"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 3,
+        "power": 1,
+        "utility": 0
+      },
+      "innerBlue": 0,
+      "text": "Key card (only one in play). Once per game during the party phase, you may pay XP equal to the calling of a dino in this sector to attach them to this card as a companion. This card gains x hearts and x attack where x is the calling cost of that dino while attached.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Is that a child riding a Cactuarnasaur?!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-150",
+      "file": "KS-BS-150-Bugadon-ALT.png",
+      "name": "Bugadon ALT",
+      "type": "unknown",
+      "class": "6n8 Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "CALL: You may Search pue Call",
+        "kO'dB Dea1 2 A0E Damage +口: a11",
+        "Locals"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Bugadon\" from Your deck",
+        "\"What happened here? Everything is... melted.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-151",
+      "file": "KS-BS-151-Beta-3-ALT.png",
+      "name": "Beta 3 ALT",
+      "type": "unknown",
+      "class": "Mecha .kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": null,
+        "right": "XP +",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Roll a d6..",
+        "if 3-4. +1.At+ack Power;",
+        "if 5-6. +2 Attack Power:"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"One of Magicorp's top secret Mecha projects, Beta 3"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-152",
+      "file": "KS-BS-152-Gamma-Bat-ALT.png",
+      "name": "Gamma Bat ALT",
+      "type": "unknown",
+      "class": "Beast Kaiju",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "ATTACK: Roll a d6:.  if 5 or 6,",
+        "Stunthe target Disable target's",
+        "Actions & Genetics until their",
+        "next Resty.",
+        "Gamma Bats the nickname ‘Sonic Terror'."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Their deadly high frequency shockwaves have earned"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-153",
+      "file": "KS-BS-153-Amos-Saurus-ALT.png",
+      "name": "Amos Saurus ALT",
+      "type": "unknown",
+      "class": "Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": null,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Lvl. 1: Draw",
+        "Lvl.2: Gain. 、+1AP",
+        "Lvl.3: Trained to  +he' 3u08 +1 +1",
+        "+1"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"I'm a Saurus..... Dino's in my blood.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-154",
+      "file": "KS-BS-154-Kangoroh-ALT.png",
+      "name": "Kangoroh ALT",
+      "type": "unknown",
+      "class": "kaiju Athlete",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 4,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Ifthis card Attacksthe same",
+        "furn, hew non",
+        "Destroy an Artifact. Mador",
+        "Food equippedto the target.",
+        "Cannot be Healed"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"LLL-LET'S GET READY TO CRUMBBB-LE!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-155",
+      "file": "KS-BS-155-Peanut-the-Runt-ALT.png",
+      "name": "Peanut the Runt ALT",
+      "type": "nomster",
+      "class": "Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "yellow",
+        "n": 3
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 3
+      },
+      "pathfinder": true,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 4,
+        "attack": 5,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster. Cannot equip Mutations. +1 Attack Power vs Kaiju. ATTACK: roll a d6, if evens, destroy an item equipped to the target.",
+      "textSource": "owner",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-156",
+      "file": "KS-BS-156-Voltaraptor-ALT.png",
+      "name": "Voltaraptor ALT",
+      "type": "unknown",
+      "class": "Predator Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 2,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "If this card Attacks the same",
+        "target 2x on your turn, recover",
+        "1AP."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Shockingly clever... 66"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-157",
+      "file": "KS-BS-157-Big-Daddy-Battleship-Boss-ALT.png",
+      "name": "Big Daddy Battleship  ALT",
+      "type": "boss",
+      "class": "Boss Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 5,
+        "right": "十口",
+        "source": "measured"
+      },
+      "innerBlue": 2,
+      "text": [
+        "Immune to Regional Effects.",
+        "Inspiring Words: +i /+1",
+        "Kaiiu Hunter Allies until the end of",
+        "the turn.",
+        "Demolishing strike+2 Attack Power",
+        "this card's 1stAttack each turn)"
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-158",
+      "file": "KS-BS-158-Truth-Seeker-ALT.png",
+      "name": "Truth Seeker ALT",
+      "type": "unknown",
+      "class": "Jungle",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 1,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 5,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Local Enemies. must roll a d6",
+        "whenever they declare an Action:",
+        "if odds, Cancel that Action."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"I could do nothing in its gaze. Those eyes know"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-159",
+      "file": "KS-BS-159-Nomkey-ALT.png",
+      "name": "Nomkey ALT",
+      "type": "unknown",
+      "class": "Ape Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 1,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 1,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 4,
+        "attack": 1,
+        "right": "XP 1",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "Cminimum 1} to Local Enemies"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Good luck keeping that one caged.."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-160",
+      "file": "KS-BS-160-Last-3-Acorns.png",
+      "name": "Last 3 Acorns",
+      "type": "nomster",
+      "class": "Ancient Myth",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 4,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 4,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": null,
+        "right": null,
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "If your fnal Party Ally is ko'd while",
+        "this card is in Play. non do not lose",
+        "the Game. Instead, Release this card-",
+        "Search and Call'a Champion from your",
+        "Deck into any Space in your Party",
+        "Lane."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Fate is with you. All 3 of us know it.\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-161",
+      "file": "KS-BS-161-Rain-Master-ALT.png",
+      "name": "Rain Master ALT",
+      "type": "unknown",
+      "class": "Water",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 3,
+        "attack": 3,
+        "right": "XP 3",
+        "source": "measured"
+      },
+      "innerBlue": 2,
+      "text": [
+        "Evasive Maneuvers DEFENSE: Roll a d6:",
+        "if evens, Cancel the Attack)",
+        "Rainsong: Roll a d6.",
+        "If 1-5: Deal 3 Damage to any Enemy in",
+        "this Sector.",
+        "If 6: Deal 7 Piercing Damage 十o any",
+        "Enemy in this Sector."
+      ],
+      "textSource": "measured",
+      "flavor": [],
+      "flavorSource": "ask",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-162",
+      "file": "KS-BS-162-Ralph-Branch-ALT.png",
+      "name": "Ralph Branch ALT",
+      "type": "unknown",
+      "class": "Kaiju Hunter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 2,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 2,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 3,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "2",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Lvl.1: Search & call \"Ralph's Arm\" from",
+        "hue zone.",
+        "Lvl.2: Gain +",
+        "Lvl.3: If There's a 4ill: Roll a d6",
+        "Heal Dn self."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Quitting isn't in my vocabulary!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-163",
+      "file": "KS-BS-163-Smandergeist-ALT.png",
+      "name": "Smandergeist ALT",
+      "type": "unknown",
+      "class": "Ghost Critter",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 2,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 1,
+        "attack": 1,
+        "right": "XP 2",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "DEFENSE: Rall a de: if evens, Refect",
+        "Attack Damage back to the Attacker.",
+        ":P .DX Respawn at the same location,",
+        "Resting, with H this may I only be",
+        "done onceper game."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"I thought you said ghosts are harmless!!\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-164",
+      "file": "KS-BS-164-Cactuarnasaur-ALT.png",
+      "name": "Cactuarnasaur ALT",
+      "type": "unknown",
+      "class": "Predator Dino",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 0,
+        "red": 3,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": 2,
+        "attack": 5,
+        "right": "XP 4",
+        "source": "measured"
+      },
+      "innerBlue": 0,
+      "text": [
+        "This card Cannot be Passed pue",
+        "must be the target ofLocal Enemy",
+        "Attacks."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Welp, t there goes any hope of escaping to safety..."
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-165",
+      "file": "KS-BS-165-Sir-Nameless_.png",
+      "name": "Sir Nameless",
+      "type": "champion",
+      "class": "Local Legend",
+      "classSource": "owner",
+      "key": true,
+      "perDeck": 1,
+      "cost": {
+        "color": "green",
+        "n": 5
+      },
+      "costSource": "owner",
+      "costColors": {
+        "green": 5,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": 10,
+      "heartsSource": "owner",
+      "ap": 2,
+      "apSource": "owner",
+      "genes": [
+        "boost",
+        "flying",
+        "focus"
+      ],
+      "genesSource": "owner",
+      "stats": {
+        "move": 5,
+        "power": 5,
+        "utility": 0
+      },
+      "innerBlue": 0,
+      "text": "CALL: You may return a party ally to your hand to warp this card to their location. REST: release this card.",
+      "textSource": "owner",
+      "flavor": [
+        "\"Who am I to decide the fate of NomNom?"
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-166",
+      "file": "KS-BS-166-Poji-King.png",
+      "name": "Poji King",
+      "type": "champion",
+      "class": "Local Le9end",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": {
+        "color": "green",
+        "n": 3,
+        "means": "XP"
+      },
+      "costSource": "pips",
+      "costColors": {
+        "green": 3,
+        "red": 0,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 1,
+        "right": "3",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Inspiration:. Create a Poji Token",
+        "nomster with 1 心AP and place them",
+        "any space in this Sector. p Rolla d6:",
+        "if l, Release this card.",
+        "Poji Tokens have xx"
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Where are we going now, my little friends?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    },
+    {
+      "id": "ks-bs-167",
+      "file": "KS-BS-167-Tamer-T.png",
+      "name": "Tamer T",
+      "type": "champion",
+      "class": "Local Legend",
+      "classSource": "measured",
+      "key": "ASK",
+      "perDeck": "ASK",
+      "cost": "ASK",
+      "costSource": "ask",
+      "costColors": {
+        "green": 2,
+        "red": 1,
+        "yellow": 0
+      },
+      "pathfinder": false,
+      "synergy": "ASK",
+      "hearts": "ASK",
+      "heartsSource": "ask",
+      "ap": 2,
+      "apSource": "pips",
+      "genes": "ASK",
+      "genesSource": "ask",
+      "stats": {
+        "move": null,
+        "attack": 2,
+        "right": "1",
+        "source": "measured"
+      },
+      "innerBlue": 1,
+      "text": [
+        "Befriend: Target Local Enemy cannot",
+        "declare Attacks until their next Rest.",
+        "Roll a d6; if l, Release this card.",
+        "Cardswith the \"Companion\" Ability",
+        "will Attachto thiscard for 1xP less."
+      ],
+      "textSource": "measured",
+      "flavor": [
+        "\"Oh, hey lil guy! What's your name?\""
+      ],
+      "flavorSource": "measured",
+      "disagreement": []
+    }
+  ]
+}

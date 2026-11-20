@@ -1,0 +1,249 @@
+{
+  "source": "text box looked at directly, not OCR",
+  "cards": {
+    "ks-bs-4": {
+      "name": "Vincen",
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: Evasive Maneuvers (DEFENSE: Roll d6; if evens, Cancel the Attack)."
+      ],
+      "flavor": "That one makes more enemies than friends."
+    },
+    "ks-bs-5": {
+      "name": "Leroy",
+      "text": [
+        "Lvl. 1: Fire with Fire (+x Attack Power this turn, where x is the amount of Damage this card has received).",
+        "Lvl. 2: Gain +1.",
+        "Lvl. 3: Search and Call \"Lenny\" from your deck and Attach."
+      ],
+      "flavor": "I found myself unarmed, confused, and airborne."
+    },
+    "ks-bs-6": {
+      "name": "Zoe Branch",
+      "text": [
+        "Lvl. 1: Gain +1.",
+        "Lvl. 2: New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order.",
+        "Lvl. 3: Draw 2."
+      ],
+      "flavor": "Mom says: \"A messy room is a sign of pure genius.\""
+    },
+    "ks-bs-7": {
+      "name": "Kaya",
+      "text": [
+        "Lvl. 1: Raise Shields: Nullify the next Damage dealt to this card.",
+        "Lvl. 2: Evasive Maneuvers (DEFENSE: Roll d6; if evens, Cancel the Attack).",
+        "Lvl. 3: Target Explorer Discards 2."
+      ],
+      "flavor": "The hero we deserve."
+    },
+    "ks-bs-8": {
+      "name": "Belmonti",
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order."
+      ],
+      "flavor": "The greatest scientific mind in Dock City."
+    },
+    "ks-bs-23": {
+      "name": "Peanut the Runt",
+      "text": [
+        "Pathfinder (this card may be played as either a Party Member or a Nomster).",
+        "Cannot equip Mutations.",
+        "+1 Attack Power vs Kaiju.",
+        "ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target."
+      ],
+      "flavor": "Big heart, bigger appetite."
+    },
+    "ks-bs-2": {
+      "name": "Mugi",
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: 1 AP If There's a Will!: Roll a d6 and heal self by the result."
+      ],
+      "flavor": "It was like living with a tornado.",
+      "applied": true
+    },
+    "ks-bs-3": {
+      "name": "Amos Saurus",
+      "text": [
+        "Lvl. 1: d6; on a 5-6, Stun the target.",
+        "Lvl. 2: Gain +1 Attack Power.",
+        "Lvl. 3: Gain +2 hearts."
+      ],
+      "flavor": "The last of the great reptilian hunters.",
+      "applied": true
+    },
+    "ks-bs-9": {
+      "name": "Chikinhead",
+      "text": [
+        "Lvl. 1: 1 AP Cooked to Perfection: Roll a d6 and heal a Local by the result.",
+        "Lvl. 2: READER SAID Stun a Local by the result. OWNER ALREADY SAID this line is heal, not stun. Not applied.",
+        "Lvl. 3: 1 AP If There's a Will!: Roll a d6 and heal self by the result."
+      ],
+      "flavor": "The secret ingredient is love. And butter.",
+      "applied": false,
+      "conflict": "Lvl.2 heal vs stun"
+    },
+    "ks-bs-10": {
+      "name": "Gordon Bleu",
+      "text": [
+        "Lvl. 1: 1 AP Gain +1 Attack Power.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: Draw 1."
+      ],
+      "flavor": "A master of the culinary arts.",
+      "applied": false,
+      "conflict": "You said the Lvl.3 inner pip is Gain +1 attack. The box I looked at puts that on Lvl.1 and Lvl.3 is Draw 1."
+    },
+    "ks-bs-11": {
+      "name": "Udoni",
+      "text": [
+        "Lvl. 1: 1 AP Heal: Heal 1 heart on any ally.",
+        "Lvl. 2: Draw 1.",
+        "Lvl. 3: Search and Call \"Big Red\" from any zone."
+      ],
+      "flavor": "The best noodles in Dock City.",
+      "applied": false,
+      "note": "Matches your note. Fuller print stored, your lock kept."
+    },
+    "ks-bs-12": {
+      "name": "Ziegler",
+      "text": [
+        "Lvl. 1: Draw 1.",
+        "Lvl. 2: Gain +1 Attack Power.",
+        "Lvl. 3: Gain +2 hearts."
+      ],
+      "flavor": "A man of few words and many scars.",
+      "applied": false,
+      "note": "No inner pips, matches your note. Fuller print stored, your lock kept."
+    },
+    "ks-bs-13": {
+      "name": "Zara Deena",
+      "text": [
+        "Lvl. 1: 1 AP Gain +1 Attack Power.",
+        "Lvl. 2: Gain +1 AP.",
+        "Lvl. 3: Draw 1."
+      ],
+      "flavor": "She sees the world in a different light.",
+      "applied": false,
+      "conflict": "You said Lvl.1 +1 AP is the level bonus and Lvl.2 has the activated pip. The box I looked at has them the other way around."
+    },
+    "ks-bs-14": {
+      "name": "Waggz",
+      "text": [
+        "Companion (this card may be played as an attached companion).",
+        "ATTACK: Roll a d6; on a 5-6, Draw 1.",
+        "Gain +1 Attack Power.",
+        "Gain Piercing."
+      ],
+      "flavor": "Man's best friend, and a dinosaur's worst nightmare.",
+      "applied": false,
+      "note": "Same three effects you named. Draw is on the attack roll, not always."
+    },
+    "ks-bs-15": {
+      "name": "Lenny",
+      "text": [
+        "Companion (this card may be played as an attached companion).",
+        "Gain +1 Move.",
+        "Gain +2 Attack Power.",
+        "Gain Piercing."
+      ],
+      "flavor": "A loyal companion to the end.",
+      "applied": false,
+      "note": "Matches your note."
+    },
+    "ks-bs-1": {
+      "name": "Ralph Branch",
+      "text": [
+        "Lvl. 1: Search & Call \"Ralph's Arm\" from any zone.",
+        "Lvl. 2: Gain +4 hearts.",
+        "Lvl. 3: 1 AP If There's a Will!: Roll a d6 and heal self by the result."
+      ],
+      "flavor": "I don't need a weapon. I am the weapon.",
+      "applied": false,
+      "note": "Matches your note."
+    },
+    "ks-bs-16": {
+      "name": "Lily",
+      "text": [
+        "Immune to Regional Effects.",
+        "2 AP Bloom: Heal 2 hearts on any ally.",
+        "The first time this card is damaged each turn, you may search any zone for \"Lily's Petal\" and call it into this sector."
+      ],
+      "flavor": "A gentle soul with a thorny disposition.",
+      "applied": true
+    },
+    "ks-bs-17": {
+      "name": "Asterex",
+      "text": [
+        "Immune to Regional Effects.",
+        "START: Warp 1 adjacent Party Member into this Sector.",
+        "ATTACK: Search and Call \"Asterex Guardian\" from your deck."
+      ],
+      "flavor": "The stars align for those who dare.",
+      "applied": false,
+      "note": "Your START line is the middle sentence. The box also has Immune and the attack line."
+    },
+    "ks-bs-18": {
+      "name": "Big Daddy Battleship",
+      "text": [
+        "Immune to Regional Effects.",
+        "2 AP Inspiring Words: +1 AP and +1 Move to Kaiju Hunter allies until the end of the turn.",
+        "Demolishing Strike: +2 Attack Power."
+      ],
+      "flavor": "The biggest gun in the fleet.",
+      "applied": false,
+      "note": "Matches your Inspiring Words note. The reader also tacked on a Leroy Fire-with-Fire sentence. That sentence is from the Dino Gauntlets correction, not this card. I did not keep it."
+    },
+    "ks-bs-19": {
+      "name": "King Regulos",
+      "text": [
+        "Immune to Regional Effects.",
+        "1 AP Primal Roar: +1 Attack Power to Kaiju allies until the end of the turn.",
+        "Quick Reflexes will trigger on long range attacks targeting this card."
+      ],
+      "flavor": "The king of the jungle, and the sea.",
+      "applied": false,
+      "note": "Matches your note."
+    },
+    "ks-bs-20": {
+      "name": "Dawn Tree",
+      "text": [
+        "Immune to Regional Effects.",
+        "1 AP Rejuvenate: Heal 1 heart on any ally.",
+        "The 1st time this card is damaged each turn, you may search any zone for \"Dawn Tree Guardian\"."
+      ],
+      "flavor": "From the ashes, new life.",
+      "applied": false,
+      "note": "Matches your note. The searched card is named Dawn Tree Guardian."
+    },
+    "ks-bs-21": {
+      "name": "Alpha Horned Fly",
+      "text": [
+        "Immune to Regional Effects.",
+        "\"Horned Fly\" have +1 Attack Power.",
+        "If a Horned Fly is in an adjacent Sector, this card may warp to that Sector for 1 AP.",
+        "ATTACK: Search and Call a Horned Fly from your discard."
+      ],
+      "flavor": "The swarm is coming.",
+      "applied": false,
+      "note": "Matches your note."
+    },
+    "ks-bs-22": {
+      "name": "Dawntree Guardian",
+      "text": [
+        "Pathfinder (this card may be played as either a Party Member or a Nomster).",
+        "This card cannot be called normally.",
+        "When called by Dawn Tree, this card enters play in the same sector."
+      ],
+      "flavor": "A silent protector.",
+      "applied": false,
+      "note": "2 yellow calling pips. Same two slots as Ralph's green pips and Sabregryph's 2 yellow. The next slot is gold frame color (251,186,90) and is present on Ralph, who has no third pip. Counted as a pip by mistake. The image caption also says 3 on Sabregryph (2) and Shrompy (1), so that caption is not a count.",
+      "yellowCallingPips": 2,
+      "conflict": null
+    }
+  }
+}

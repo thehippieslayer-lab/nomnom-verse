@@ -1,0 +1,23 @@
+Trigger List
+Triggers are effects that automatically activate whenever their conditions are
+met. Triggers are not Actions and therefore cannot be responded to. If the
+condition for a Trigger is an Action, that Trigger will resolve immediately after
+any Responses to that Action.
+ATTACK: Effect triggers whenever this card resolves an Attack.
+DEFENSE Effect triggers whenever a declared Attack targets this card.
+CALL: Effect triggers whenever this card is Called into Play.
+RELEASE Effect triggers whenever this card is Released from Play.
+ENTER Effect triggers whenever this card Enters a Sector.
+MOVE:
+Effect triggers whenever this card resolves a Move.
+DIG:
+Effect triggers whenever this card Digs.
+SLAYER: Effect triggers whenever this card K.O.'s another card.
+Ko'dB
+Effect triggers whenever this card is K.O.'d.
+REST: Effect triggers whenever this card Rests.
+Triggers which appear on Sector Cards will activate when any Local card
+fulfills the condition of that Trigger -- ENTER: effects will activate when any
+Local Enters that Sector, REST: effects trigger will trigger when any Local Rests
+in that Sector, and so on.
+15

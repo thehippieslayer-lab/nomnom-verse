@@ -1,0 +1,283 @@
+/** Pathfinder is yellow pips + reminder. It is not a CardType. */
+
+export const MAX_XP = 5;
+export const MAX_DP_IN_PLAY = 5;
+export const PARTY_SLOTS = 3;
+export const NOMSTER_SLOTS = 6;
+export const STARTING_HAND = 8;
+export const SECTORS_PER_PLAYER = 5;
+
+export type CardType =
+  | "champion"
+  | "nomster"
+  | "item"
+  | "event"
+  | "relic"
+  | "transformation"
+  | "sector"
+  | "boss";
+
+export type GeneticId =
+  | "flying"
+  | "focus"
+  | "hunter"
+  | "quick-reflexes"
+  | "nimble"
+  | "siphon"
+  | "defense-mechanism"
+  | "boost"
+  | "tough-skin"
+  | "reach"
+  | "long-range"
+  | "digger"
+  | "genius"
+  | "imposing";
+
+export type GemColor = "green" | "red" | "yellow";
+
+export type CardDef = {
+  id: string;
+  setCode: string;
+  name: string;
+  type: CardType;
+  classLine: string;
+  classTypes: string[];
+  unique: boolean;
+  pathfinder: boolean;
+  /** Unset until owner or a face lock. Do not invent 3. */
+  perDeck?: number;
+  art: string;
+  /** Green XP / red DP / yellow pathfinder. */
+  callingColor?: GemColor;
+  callingCost?: number;
+  hearts?: number;
+  baseAP?: number;
+  move?: number;
+  power?: number;
+  utility?: number;
+  synergy?: string;
+  genetics: GeneticId[];
+  /** Glossary keyword on page vi. Not a gene. Ignores Tough Skin. */
+  piercing?: boolean;
+  /** Printed: this card's attacks do not cause Quick Reflexes or Evasive Maneuvers. */
+  quietAttack?: boolean;
+  /** +2 Attack Power on this body's first Attack each turn. */
+  demolishing?: boolean;
+  /** Once attached, Release cannot take it off. Yokey. */
+  sticky?: boolean;
+  /** While this card is in play, every ally whose name is `match` gains this much attack. */
+  aura?: { match: string; power: number };
+  /** 1 AP warp onto an adjacent card of this name. Alpha Horned Fly. */
+  warpTo?: { match: string; costAP: number };
+  xpWhenKilled?: number;
+  dp?: number;
+  /** Printed effect. Empty until FACE+encode. */
+  text: string;
+  ops: Op[];
+  mods?: CardMods;
+  ask: string[];
+  source: "owner" | "face" | "ask";
+};
+
+export type CardMods = {
+  power?: number;
+  powerVsKaiju?: number;
+  move?: number;
+  hearts?: number;
+  genetics?: GeneticId[];
+  ignoreRegional?: boolean;
+  /** Extra attack power while the bearer is in a Jungle sector. */
+  powerJungle?: number;
+  /** +2 Attack Power on this card's first Attack each turn. */
+  demolishing?: boolean;
+};
+
+export const OP_WHENS = [
+  "ATTACK",
+  "DEFENSE",
+  "CALL",
+  "RELEASE",
+  "ENTER",
+  "MOVE",
+  "DIG",
+  "SLAYER",
+  "KO",
+  "REST",
+  "START",
+  "activate",
+  "level",
+] as const;
+
+export type OpWhen = (typeof OP_WHENS)[number];
+
+export const OP_KINDS = [
+  "destroy-attach",
+  "stun-d6",
+  "heal-d6",
+  "heal",
+  "damage",
+  "gain-power",
+  "gain-hearts",
+  "search-call",
+  "release-self",
+  "warp-call",
+] as const;
+
+export type OpWho = "self" | "target" | "attacker" | "ally" | "any-ally" | "aoe-locals";
+
+/** A printed effect. `when` is a book trigger or an activate. `filter` is a type or synergy, never a card id. */
+export type Op = {
+  op: (typeof OP_KINDS)[number];
+  when: OpWhen;
+  costAP?: number;
+  /** Does not fire until the bearer is at least this level. Level-up is not a card action. */
+  level?: number;
+  /** Search-and-Call and Release. Must not be offered as Call. */
+  notAnAction?: boolean;
+  who?: OpWho;
+  n?: number;
+  min?: number;
+  filter?: string;
+  /** Named card for Search-and-Call. Not a type filter. */
+  cardId?: string;
+  /** XP generated when this op fires. Shrompy's leave is 1. */
+  xp?: number;
+};
+
+export function acceptOp(raw: unknown): raw is Op {
+  if (raw == null || typeof raw !== "object") return false;
+  const o = raw as Op;
+  if (!OP_KINDS.includes(o.op)) return false;
+  if (!OP_WHENS.includes(o.when)) return false;
+  if (o.op === "stun-d6" && typeof o.min !== "number") return false;
+  if (o.op === "heal-d6" && typeof o.costAP !== "number") return false;
+  if (o.op === "search-call" && (typeof o.cardId !== "string" || o.notAnAction !== true)) return false;
+  if (o.op === "gain-hearts" && typeof o.n !== "number") return false;
+  if (o.op === "heal" && (typeof o.n !== "number" || o.who == null)) return false;
+  if (o.op === "release-self" && o.when !== "REST") return false;
+  if (o.op === "warp-call" && (o.when !== "CALL" || o.notAnAction !== true)) return false;
+  if (o.op === "damage" && o.who === "aoe-locals" && typeof o.n !== "number") return false;
+  if (o.level != null && (typeof o.level !== "number" || o.level < 1)) return false;
+  return true;
+}
+
+/** A legal op that is allowed to fire at this level. */
+export function opReady(op: Op, level: number): boolean {
+  if (!acceptOp(op)) return false;
+  if (op.level != null && level < op.level) return false;
+  return true;
+}
+
+export type Phase =
+  | "roll_order"
+  | "choose_first"
+  | "mulligan"
+  | "starter"
+  | "reveal"
+  | "start"
+  | "waking"
+  | "party"
+  | "nomster"
+  | "last_call"
+  | "end"
+  | "game_over";
+
+export type Inst = {
+  id: string;
+  cardId: string;
+  owner: 0 | 1;
+  loc: "party" | "nomster" | "boss" | "attached" | "hand" | "deck" | "discard";
+  slot: number;
+  /** 0–4 is this explorer's row. -1 is Entrance. The enemy row uses the same numbers. */
+  space: number;
+  hearts: number;
+  damage: number;
+  ap: number;
+  resting: boolean;
+  level: number;
+  stunned: boolean;
+  attached: string[];
+  /** Equipped cards that are not in use. Caps at Utility, same as attached. */
+  packed: string[];
+  attackedThisTurn: boolean;
+  /** Attacks this body has resolved this turn. Demolishing Strike reads 0. */
+  attacksDeclared: number;
+  /** Called champion still on Entrance (-1). Must Move into play this turn. */
+  enteredThisTurn: boolean;
+};
+
+export type Player = {
+  id: 0 | 1;
+  name: string;
+  deck: string[];
+  hand: string[];
+  discard: string[];
+  sectors: string[];
+  bossId: string;
+  xp: number;
+  dpFree: number;
+  mulligans: number;
+  kept: boolean;
+  starter?: string;
+};
+
+export type GameState = {
+  seed: number;
+  turn: number;
+  active: 0 | 1;
+  first: 0 | 1 | null;
+  rolls: [number, number];
+  phase: Phase;
+  players: [Player, Player];
+  inst: Inst[];
+  nextInst: number;
+  /** Ally you must Rest before acting with another. */
+  activeAlly: string | null;
+  log: string[];
+  winner: 0 | 1 | null;
+  revealed: boolean;
+  firstTurnDrawSkip: [boolean, boolean];
+  combat: Combat | null;
+  /** A may-ability the other explorer has to answer before the turn continues. */
+  pending: { type: "yokey"; yokeyId: string; enemyId: string; resume: 0 | 1 } | null;
+};
+
+export type CombatStep = "response" | "defense" | "resolve" | "attack_trig";
+
+export type Combat = {
+  attackerId: string;
+  targetId: string;
+  step: CombatStep;
+  qrAfter: boolean;
+};
+
+export type GameAction =
+  | { type: "roll_order" }
+  | { type: "choose_first"; player: 0 | 1 }
+  | { type: "mulligan" }
+  | { type: "keep_hand" }
+  | { type: "choose_starter"; cardId: string }
+  | { type: "ack_reveal" }
+  | { type: "pass_phase" }
+  | { type: "call"; cardId: string; dest: "party" | "nomster"; slot: number; returnAlly?: string }
+  | { type: "attach"; cardId: string; targetId: string }
+  | { type: "call_event"; cardId: string }
+  | { type: "move"; instId: string; space: number }
+  | { type: "warp"; instId: string; space: number }
+  | { type: "attack"; instId: string; targetId: string }
+  | { type: "pass_combat" }
+  | { type: "activate"; instId: string; cardId: string }
+  | { type: "rest"; instId: string }
+  | { type: "level_up"; instId: string }
+  | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }
+  | { type: "release"; instId: string; cardId?: string }
+  | { type: "yokey_attach" }
+  | { type: "decline" };
+
+export type MatchSetup = {
+  seed: number;
+  names: [string, string];
+  decks: [string[], string[]];
+  sectors: [string[], string[]];
+  bosses: [string, string];
+};

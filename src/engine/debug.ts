@@ -1,0 +1,109 @@
+import { card } from "../data/cards.ts";
+import type { GameAction, GameState, Inst } from "./types.ts";
+
+function body(s: GameState, id: string): string {
+  const i = s.inst.find((x) => x.id === id);
+  return i ? card(i.cardId).name : id;
+}
+
+/** One line a person can read. Every action type is named here. */
+export function describeAction(s: GameState, a: GameAction): string {
+  switch (a.type) {
+    case "roll_order":
+      return "Roll for turn order";
+    case "choose_first":
+      return `${s.players[a.player]!.name} goes first`;
+    case "mulligan":
+      return "Mulligan";
+    case "keep_hand":
+      return "Keep hand";
+    case "choose_starter":
+      return `Start ${card(a.cardId).name}`;
+    case "ack_reveal":
+      return "Reveal dungeon";
+    case "pass_phase":
+      return "Pass phase";
+    case "call":
+      return a.returnAlly
+        ? `Call ${card(a.cardId).name} onto ${body(s, a.returnAlly)}'s sector, returning them`
+        : `Call ${card(a.cardId).name} into ${a.dest} slot ${a.slot + 1}`;
+    case "attach":
+      return `Attach ${card(a.cardId).name} to ${body(s, a.targetId)}`;
+    case "call_event":
+      return `Play ${card(a.cardId).name}`;
+    case "move":
+      return `Move ${body(s, a.instId)} to ${a.space < 0 ? "Entrance" : "sector " + a.space}`;
+    case "warp":
+      return `Warp ${body(s, a.instId)} to sector ${a.space}`;
+    case "attack":
+      return `Attack ${body(s, a.targetId)} with ${body(s, a.instId)}`;
+    case "pass_combat":
+      return "Pass combat";
+    case "activate":
+      return `Activate ${card(a.cardId).name} on ${body(s, a.instId)}`;
+    case "rest":
+      return `Rest ${body(s, a.instId)}`;
+    case "level_up":
+      return `Level up ${body(s, a.instId)}`;
+    case "swap":
+      return `Swap ${card(a.cardId).name} to ${a.to} on ${body(s, a.instId)}`;
+    case "release":
+      return a.cardId
+        ? `Release ${card(a.cardId).name} from ${body(s, a.instId)}`
+        : `Release ${body(s, a.instId)}`;
+    case "yokey_attach":
+      return "Attach Yokey";
+    case "decline":
+      return "Decline";
+    default: {
+      const _never: never = a;
+      return String(_never);
+    }
+  }
+}
+
+export function describeInst(i: Inst): string {
+  const c = card(i.cardId);
+  const hp = Math.max(0, i.hearts - i.damage);
+  const flags = [
+    i.resting ? "resting" : "",
+    i.stunned ? "stunned" : "",
+    i.enteredThisTurn ? "entrance" : "",
+  ].filter(Boolean);
+  return [
+    i.id,
+    c.name,
+    `p${i.owner}`,
+    i.loc,
+    `sp${i.space}`,
+    `${hp}/${i.hearts}hp`,
+    `ap${i.ap}`,
+    `lv${i.level}`,
+    flags.join(","),
+    i.attached.length ? `eq:${i.attached.map((id) => card(id).name).join(",")}` : "",
+    i.packed.length ? `pk:${i.packed.map((id) => card(id).name).join(",")}` : "",
+  ]
+    .filter(Boolean)
+    .join("  ");
+}
+
+/** The whole state, as text. No rules. */
+export function snapshot(s: GameState): string {
+  const lines = [
+    `seed ${s.seed}  phase ${s.phase}  turn ${s.turn}  active ${s.players[s.active]!.name}  winner ${s.winner === null ? "-" : s.players[s.winner]!.name}`,
+    `combat ${s.combat ? `${s.combat.step} ${body(s, s.combat.attackerId)} -> ${body(s, s.combat.targetId)}` : "-"}  pending ${s.pending?.type ?? "-"}  ally ${s.activeAlly ? body(s, s.activeAlly) : "-"}`,
+  ];
+  for (const p of s.players) {
+    lines.push(
+      `${p.name}  xp ${p.xp}  dp ${p.dpFree}  hand ${p.hand.length}  deck ${p.deck.length}  discard ${p.discard.length}`,
+    );
+  }
+  if (s.inst.length === 0) lines.push("(no bodies)");
+  for (const i of s.inst) lines.push(describeInst(i));
+  const tail = s.log.slice(-8);
+  if (tail.length) {
+    lines.push("---");
+    lines.push(...tail);
+  }
+  return lines.join("\n");
+}

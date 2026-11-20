@@ -1,0 +1,24 @@
+Card Types
+Transformations are cards which replace the Name, Stats and other
+effects of a target for as long as they remain in Play. Transformations are
+identified by the Transformation Icon and can be Called into Play by paying
+their Calling Cost and placing them on top of the target.
+Transformations will replace all aspects of the targeted card. Damage will
+remain and targets at Rest will remain at Rest unless effects say otherwise.
+Soa  os s  on n o in n ri ir
+effects carefully. If a Transformation is Called that lowers the Utility of a
+fully-equipped Champion, their controller must Release Items on the target
+until a legal number are equipped. If a Transformation leaves Play, cards
+under it will follow it to Discard or otherwise.
+Relics are unique cards that are Called into a Sector to provide certain
+effects for as long as they remain in Play. Relics are identified by the
+Relic Icon, a Heart Stat and a Red or Green Calling Cost. Relics can be
+Called into Play by paying their Calling Cost with the appropriate Resource
+and sliding them partially under target Sector. Relics are not considered
+Enemies or Allies regardless of their controller and may be Attacked by
+either Explorer's Party Members and/or Nomsters.
+Events are potent game-changing cards that can typically be Called for
+free! Events are identified by the Event Icon and can be Called into Play
+during the Party, Nomster or Last Call Phases by revealing them from your
+hand. Calling an Event is considered an action, even if no Calling Cost was
+paid, and it will go to Discard after resolving unless effects say otherwise.

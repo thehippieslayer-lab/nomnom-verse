@@ -1,0 +1,23 @@
+Phases of Combat
+There are 3 Phases in Combat, starting right when an Attack is declared.
+If Combat is Canceled at any point, the rest of the phases will fail to resolve and
+AP spent will not be returned. Combat resolves as follows:
+1. Declare the Attack
+-1AP () on the Attacker and choose a legal target. Combat Begins.
+2. Response Window
+Starting with the Defender, Explorers will have a chance to
+declare Responses. When there are no further Responses,
+the Response Stack will resolve in a first in, last out order.
+3. Trigger Window
+Explorers will check for any effects triggered by the declaration
+of that Attack, such as DEFENSE: effects, and resolve them in
+an order chosen by the Attacking Explorer.
+4. Attack Resolution
+Resolve the Attack, dealing Damage to the target equal to the
+Attack Power of the Attacker. Attack Power is calculated by adding
+) with any Active Modifiers, for example, Item effects the Power Stat
+or Level-Up effects.
+5. Trigger Window (2)
+Resolve any further effects triggered by the resolution of that Attack in
+an order chosen by the Attacking Explorer. End Combat.
+13

@@ -1,0 +1,25 @@
+Utility (vs) XP Prize
+Champions and Nomsters play different roles in the Dungeon. Although
+they share similarities, their Stats differ in one major way: Champions have a
+i   i Ss s   d e  Srs   Stitiy
+ahe s     e    e r  aed
+in the Nomster Lane, it will forfeit it's Utility and will have no XP Prize Stat.
+Likewise, if a Nomster Type Pathfinder is Called in the Party Lane, it will forfeit
+it's XP Prize Stat and will have no Utility unless effects say otherwise.
+Champion Types will always have a Utility Stat() below their
+Power Stat. Utility denotes how many Items a Champion can have
+Equipped and Packed at the same time. Pathfinders will only have
+Utility if they are a Champion Type and that Stat will only be
+Active if Called into the Party Lane.
+example: Udoni has a Utility of 3. This means that Udoni can
+have 3 Items Equipped (Active), and 3 Items Packed (Inactive).
+Nomsters will always have an XP Prize Stat (XP) below their
+Power Stat. If they are KO'd by an Enemy Attack or Ability, the
+Opponent will generate XP equal to the XP Prize. Pathfinders will
+空
+only have XP Prize if they are Nomster Type and that Stat will only
+be active when they are Called into the Nomster Lane. XP
+example: Beta 3 has an XP Prize of 4. This means that when
+Beta 3 is KO'd by an Attack or Ability, it will reward the Attacking
+Explorer with 4 XP at the end of Combat.
+14

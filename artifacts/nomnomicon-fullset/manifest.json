@@ -1,0 +1,1512 @@
+{
+  "source": "https://thenomnomicon.com/nomnom-verse-base-set/",
+  "fragment": "#dfb95807-full_set",
+  "base": "https://thenomnomicon.com/wp-content/uploads/2025/02/",
+  "note": "Unsized PNG is the original. 752\u00d71024 is a WP derivative. public/cards/*.jpg is that derivative.",
+  "count": 167,
+  "cards": [
+    {
+      "name": "KS-BS-1-Ralph-Branch.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-1-Ralph-Branch.png",
+      "bytes": 778340,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-1-Ralph-Branch.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-10-Gordon-Bleu.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-10-Gordon-Bleu.png",
+      "bytes": 963514,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-10-Gordon-Bleu.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-100-Saw-Blade.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-100-Saw-Blade.png",
+      "bytes": 668251,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-100-Saw-Blade.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-101-Belmonti_s-Scepter.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-101-Belmonti_s-Scepter.png",
+      "bytes": 704792,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-101-Belmonti_s-Scepter.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-102-Chatterbox.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-102-Chatterbox.png",
+      "bytes": 698083,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-102-Chatterbox.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-103-Smoke-Shell.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-103-Smoke-Shell.png",
+      "bytes": 734955,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-103-Smoke-Shell.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-104-Adrenaline-Rush.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-104-Adrenaline-Rush.png",
+      "bytes": 756395,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-104-Adrenaline-Rush.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-105-Rampant-Research.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-105-Rampant-Research.png",
+      "bytes": 861281,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-105-Rampant-Research.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-106-Cosmic-Banishment.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-106-Cosmic-Banishment.png",
+      "bytes": 845189,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-106-Cosmic-Banishment.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-107-Tag-Team.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-107-Tag-Team.png",
+      "bytes": 715024,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-107-Tag-Team.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-108-Belmonti_s-Arcanum.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-108-Belmonti_s-Arcanum.png",
+      "bytes": 800344,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-108-Belmonti_s-Arcanum.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-109-Cliffview-Labs.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-109-Cliffview-Labs.png",
+      "bytes": 769512,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-109-Cliffview-Labs.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-11-Udoni.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-11-Udoni.png",
+      "bytes": 715797,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-11-Udoni.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-110-Dino-Mart.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-110-Dino-Mart.png",
+      "bytes": 982421,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-110-Dino-Mart.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-111-Zoe_s-Garage.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-111-Zoe_s-Garage.png",
+      "bytes": 831529,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-111-Zoe_s-Garage.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-112-Hush-Street-Alley.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-112-Hush-Street-Alley.png",
+      "bytes": 787539,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-112-Hush-Street-Alley.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-113-Street-Top-Marketplace.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-113-Street-Top-Marketplace.png",
+      "bytes": 710575,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-113-Street-Top-Marketplace.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-114-Restful-Bonfire.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-114-Restful-Bonfire.png",
+      "bytes": 707456,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-114-Restful-Bonfire.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+      "bytes": 786019,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-116-Rain-Master_s-Canopy.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-116-Rain-Master_s-Canopy.png",
+      "bytes": 732956,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-116-Rain-Master_s-Canopy.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-117-Whispering-Swamplands.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-117-Whispering-Swamplands.png",
+      "bytes": 850206,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-117-Whispering-Swamplands.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-118-Tangleroot-Ravine.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-118-Tangleroot-Ravine.png",
+      "bytes": 703431,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-118-Tangleroot-Ravine.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-119-Grove-of-Silence.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-119-Grove-of-Silence.png",
+      "bytes": 746470,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-119-Grove-of-Silence.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-12-Ziegler.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-12-Ziegler.png",
+      "bytes": 884586,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-12-Ziegler.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-120-Dock-City-Market.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-120-Dock-City-Market.png",
+      "bytes": 764883,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-120-Dock-City-Market.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-121-Dark-and-Deep.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-121-Dark-and-Deep.png",
+      "bytes": 706904,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-121-Dark-and-Deep.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-122-Dockside-Kraken.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-122-Dockside-Kraken.png",
+      "bytes": 812702,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-122-Dockside-Kraken.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-123-Slippery-Caverns.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-123-Slippery-Caverns.png",
+      "bytes": 770877,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-123-Slippery-Caverns.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-124-Northstar-Barrier.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-124-Northstar-Barrier.png",
+      "bytes": 713025,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-124-Northstar-Barrier.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-125-Rockslide-Pass.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-125-Rockslide-Pass.png",
+      "bytes": 749399,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-125-Rockslide-Pass.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-126-Lightning-Jaw-Chasm.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-126-Lightning-Jaw-Chasm.png",
+      "bytes": 727173,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-126-Lightning-Jaw-Chasm.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-127-Drakkenspear-Peak.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-127-Drakkenspear-Peak.png",
+      "bytes": 769006,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-127-Drakkenspear-Peak.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-128-Gemstone-Oasis.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-128-Gemstone-Oasis.png",
+      "bytes": 729450,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-128-Gemstone-Oasis.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-129-Spiny-Gardens.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-129-Spiny-Gardens.png",
+      "bytes": 768011,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-129-Spiny-Gardens.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-13-Zara-Deena.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-13-Zara-Deena.png",
+      "bytes": 821937,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-13-Zara-Deena.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-130-Serpent_s-Ruins.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-130-Serpent_s-Ruins.png",
+      "bytes": 1078437,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-130-Serpent_s-Ruins.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-131-Light-Marin.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-131-Light-Marin.png",
+      "bytes": 902655,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-131-Light-Marin.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-132-Leo-Draxis.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-132-Leo-Draxis.png",
+      "bytes": 919317,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-132-Leo-Draxis.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-133-Cathulhu.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-133-Cathulhu.png",
+      "bytes": 818534,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-133-Cathulhu.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-134-Amplicat.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-134-Amplicat.png",
+      "bytes": 751043,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-134-Amplicat.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-135-Rio.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-135-Rio.png",
+      "bytes": 780868,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-135-Rio.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-136-Roland-1.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-136-Roland-1.png",
+      "bytes": 673728,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-136-Roland-1.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-137-Mako.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-137-Mako.png",
+      "bytes": 713820,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-137-Mako.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-138-Rocksnout.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-138-Rocksnout.png",
+      "bytes": 794182,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-138-Rocksnout.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-139-Shrompy.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-139-Shrompy.png",
+      "bytes": 764748,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-139-Shrompy.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-14-Waggz.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-14-Waggz.png",
+      "bytes": 711633,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-14-Waggz.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-140-Alpha-Bugadon.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-140-Alpha-Bugadon.png",
+      "bytes": 826772,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-140-Alpha-Bugadon.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-141-Nomkey-Lord.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-141-Nomkey-Lord.png",
+      "bytes": 895045,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-141-Nomkey-Lord.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-142-Voltaraptor-Amos.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-142-Voltaraptor-Amos.png",
+      "bytes": 852743,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-142-Voltaraptor-Amos.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-143-Molediga-Ralph.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-143-Molediga-Ralph.png",
+      "bytes": 829257,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-143-Molediga-Ralph.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-144-Game-Ghost-Blue.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-144-Game-Ghost-Blue.png",
+      "bytes": 775815,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-144-Game-Ghost-Blue.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-145-Game-Ghost-Yellow.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-145-Game-Ghost-Yellow.png",
+      "bytes": 860153,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-145-Game-Ghost-Yellow.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-146-Game-Ghost-Red.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-146-Game-Ghost-Red.png",
+      "bytes": 857719,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-146-Game-Ghost-Red.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-147-Game-Ghost-Volta.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-147-Game-Ghost-Volta.png",
+      "bytes": 873254,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-147-Game-Ghost-Volta.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-148-Game-Ghost-BDB.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-148-Game-Ghost-BDB.png",
+      "bytes": 843423,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-148-Game-Ghost-BDB.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-149-Doka-the-Wild.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-149-Doka-the-Wild.png",
+      "bytes": 867841,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-149-Doka-the-Wild.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-15-Lenny.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-15-Lenny.png",
+      "bytes": 832960,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-15-Lenny.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-150-Bugadon-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-150-Bugadon-ALT.png",
+      "bytes": 715465,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-150-Bugadon-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-151-Beta-3-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-151-Beta-3-ALT.png",
+      "bytes": 1202560,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-151-Beta-3-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-152-Gamma-Bat-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-152-Gamma-Bat-ALT.png",
+      "bytes": 1141747,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-152-Gamma-Bat-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-153-Amos-Saurus-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-153-Amos-Saurus-ALT.png",
+      "bytes": 1075268,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-153-Amos-Saurus-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-154-Kangoroh-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-154-Kangoroh-ALT.png",
+      "bytes": 1208512,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-154-Kangoroh-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-155-Peanut-the-Runt-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-155-Peanut-the-Runt-ALT.png",
+      "bytes": 1803619,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-155-Peanut-the-Runt-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-156-Voltaraptor-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-156-Voltaraptor-ALT.png",
+      "bytes": 1667215,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-156-Voltaraptor-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-157-Big-Daddy-Battleship-Boss-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-157-Big-Daddy-Battleship-Boss-ALT.png",
+      "bytes": 1298875,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-157-Big-Daddy-Battleship-Boss-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-158-Truth-Seeker-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-158-Truth-Seeker-ALT.png",
+      "bytes": 1220532,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-158-Truth-Seeker-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-159-Nomkey-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-159-Nomkey-ALT.png",
+      "bytes": 1250119,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-159-Nomkey-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-16-Lily-Boss.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-16-Lily-Boss.png",
+      "bytes": 920567,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-16-Lily-Boss.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-160-Last-3-Acorns.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-160-Last-3-Acorns.png",
+      "bytes": 1233435,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-160-Last-3-Acorns.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-161-Rain-Master-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-161-Rain-Master-ALT.png",
+      "bytes": 853864,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-161-Rain-Master-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-162-Ralph-Branch-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-162-Ralph-Branch-ALT.png",
+      "bytes": 893579,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-162-Ralph-Branch-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-163-Smandergeist-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-163-Smandergeist-ALT.png",
+      "bytes": 1067645,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-163-Smandergeist-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-164-Cactuarnasaur-ALT.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-164-Cactuarnasaur-ALT.png",
+      "bytes": 848147,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-164-Cactuarnasaur-ALT.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-165-Sir-Nameless_.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-165-Sir-Nameless_.png",
+      "bytes": 669079,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-165-Sir-Nameless_.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-166-Poji-King.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-166-Poji-King.png",
+      "bytes": 864559,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-166-Poji-King.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-167-Tamer-T.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-167-Tamer-T.png",
+      "bytes": 844118,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-167-Tamer-T.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-17-Asterex-Boss.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-17-Asterex-Boss.png",
+      "bytes": 869804,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-17-Asterex-Boss.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-18-Big-Daddy-Battleship-Boss.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-18-Big-Daddy-Battleship-Boss.png",
+      "bytes": 850762,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-18-Big-Daddy-Battleship-Boss.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-19-King-Regulos-Boss.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-19-King-Regulos-Boss.png",
+      "bytes": 706982,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-19-King-Regulos-Boss.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-2-Mugi.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-2-Mugi.png",
+      "bytes": 844806,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-2-Mugi.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-20-Dawn-Tree.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-20-Dawn-Tree.png",
+      "bytes": 1063778,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-20-Dawn-Tree.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-21-Alpha-Horned-Fly-Boss.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-21-Alpha-Horned-Fly-Boss.png",
+      "bytes": 784983,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-21-Alpha-Horned-Fly-Boss.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-22-Dawntree-Guardian.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-22-Dawntree-Guardian.png",
+      "bytes": 961991,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-22-Dawntree-Guardian.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-23-Peanut-the-Runt.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-23-Peanut-the-Runt.png",
+      "bytes": 888237,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-23-Peanut-the-Runt.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-24-Sabregryph.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-24-Sabregryph.png",
+      "bytes": 861398,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-24-Sabregryph.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-25-Bell-Dragon.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-25-Bell-Dragon.png",
+      "bytes": 838930,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-25-Bell-Dragon.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-26-Truth-Seeker.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-26-Truth-Seeker.png",
+      "bytes": 905555,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-26-Truth-Seeker.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-27-Dragon-of-Aeons.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-27-Dragon-of-Aeons.png",
+      "bytes": 905275,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-27-Dragon-of-Aeons.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-28-Rain-Master.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-28-Rain-Master.png",
+      "bytes": 892349,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-28-Rain-Master.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-29-Grand-Azura.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-29-Grand-Azura.png",
+      "bytes": 684195,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-29-Grand-Azura.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-3-Amos-Saurus.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-3-Amos-Saurus.png",
+      "bytes": 763771,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-3-Amos-Saurus.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-30-Sword-Head.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-30-Sword-Head.png",
+      "bytes": 820111,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-30-Sword-Head.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-31-Beta-3.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-31-Beta-3.png",
+      "bytes": 747432,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-31-Beta-3.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-32-Molediga.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-32-Molediga.png",
+      "bytes": 686271,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-32-Molediga.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-33-Gamma-Bat.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-33-Gamma-Bat.png",
+      "bytes": 747509,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-33-Gamma-Bat.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-34-Tsunomigator.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-34-Tsunomigator.png",
+      "bytes": 762187,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-34-Tsunomigator.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-35-Power-Porpoise.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-35-Power-Porpoise.png",
+      "bytes": 1060142,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-35-Power-Porpoise.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-36-Kangoroh.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-36-Kangoroh.png",
+      "bytes": 787092,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-36-Kangoroh.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-37-Voltaraptor.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-37-Voltaraptor.png",
+      "bytes": 846688,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-37-Voltaraptor.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-38-Tankylosaurus.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-38-Tankylosaurus.png",
+      "bytes": 688171,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-38-Tankylosaurus.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-39-Scytheratops.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-39-Scytheratops.png",
+      "bytes": 905711,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-39-Scytheratops.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-4-Vincen.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-4-Vincen.png",
+      "bytes": 709685,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-4-Vincen.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-40-Bugadon.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-40-Bugadon.png",
+      "bytes": 836315,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-40-Bugadon.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-41-Hammerdactyl.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-41-Hammerdactyl.png",
+      "bytes": 715953,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-41-Hammerdactyl.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-42-Cactuarnasaur.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-42-Cactuarnasaur.png",
+      "bytes": 686897,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-42-Cactuarnasaur.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-43-Dino-Wolf.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-43-Dino-Wolf.png",
+      "bytes": 746864,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-43-Dino-Wolf.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-44-Meowdew.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-44-Meowdew.png",
+      "bytes": 683216,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-44-Meowdew.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-45-Nomkey.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-45-Nomkey.png",
+      "bytes": 917060,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-45-Nomkey.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-46-Televine.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-46-Televine.png",
+      "bytes": 907361,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-46-Televine.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-47-Bubble-Crab.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-47-Bubble-Crab.png",
+      "bytes": 814666,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-47-Bubble-Crab.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-48-Sand-Turtle.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-48-Sand-Turtle.png",
+      "bytes": 836369,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-48-Sand-Turtle.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-49-Scorpion-Cactus.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-49-Scorpion-Cactus.png",
+      "bytes": 720438,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-49-Scorpion-Cactus.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-5-Leroy.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-5-Leroy.png",
+      "bytes": 883965,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-5-Leroy.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-50-Kuku-Goblin.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-50-Kuku-Goblin.png",
+      "bytes": 797110,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-50-Kuku-Goblin.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-51-Agobo.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-51-Agobo.png",
+      "bytes": 891038,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-51-Agobo.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-52-Traccoon.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-52-Traccoon.png",
+      "bytes": 815977,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-52-Traccoon.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-53-Pohm.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-53-Pohm.png",
+      "bytes": 869889,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-53-Pohm.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-54-Pitterpat.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-54-Pitterpat.png",
+      "bytes": 750395,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-54-Pitterpat.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-55-Prowlumbra.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-55-Prowlumbra.png",
+      "bytes": 857434,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-55-Prowlumbra.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-56-Acorn-Hydra.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-56-Acorn-Hydra.png",
+      "bytes": 862243,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-56-Acorn-Hydra.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-57-Garden-Sprites.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-57-Garden-Sprites.png",
+      "bytes": 740363,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-57-Garden-Sprites.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-58-Canoppi.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-58-Canoppi.png",
+      "bytes": 842641,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-58-Canoppi.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-59-Crocopossum.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-59-Crocopossum.png",
+      "bytes": 840377,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-59-Crocopossum.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-6-Zoe-Branch.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-6-Zoe-Branch.png",
+      "bytes": 903596,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-6-Zoe-Branch.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-60-Misthowler.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-60-Misthowler.png",
+      "bytes": 659309,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-60-Misthowler.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-61-Misthowler-Pack.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-61-Misthowler-Pack.png",
+      "bytes": 721103,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-61-Misthowler-Pack.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-62-Horned-Fly.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-62-Horned-Fly.png",
+      "bytes": 668311,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-62-Horned-Fly.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-63-Vox.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-63-Vox.png",
+      "bytes": 675472,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-63-Vox.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-64-Smandergeist.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-64-Smandergeist.png",
+      "bytes": 975626,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-64-Smandergeist.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-65-Blitzen.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-65-Blitzen.png",
+      "bytes": 774120,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-65-Blitzen.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-66-Catana.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-66-Catana.png",
+      "bytes": 880005,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-66-Catana.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-67-Kittersnat.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-67-Kittersnat.png",
+      "bytes": 860453,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-67-Kittersnat.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-68-Elecko.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-68-Elecko.png",
+      "bytes": 794163,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-68-Elecko.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-69-Purreocelium.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-69-Purreocelium.png",
+      "bytes": 843364,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-69-Purreocelium.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-7-Kaya.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-7-Kaya.png",
+      "bytes": 872402,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-7-Kaya.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-70-Yokey.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-70-Yokey.png",
+      "bytes": 757399,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-70-Yokey.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-71-Golden-Fish.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-71-Golden-Fish.png",
+      "bytes": 732776,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-71-Golden-Fish.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-72-Golden-Eagle.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-72-Golden-Eagle.png",
+      "bytes": 827887,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-72-Golden-Eagle.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-73-Golden-Boar.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-73-Golden-Boar.png",
+      "bytes": 989177,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-73-Golden-Boar.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-74-Golden-Wolf.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-74-Golden-Wolf.png",
+      "bytes": 552223,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-74-Golden-Wolf.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-75-Golden-Turtle.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-75-Golden-Turtle.png",
+      "bytes": 938271,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-75-Golden-Turtle.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-76-Swordhead_s-Arena.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-76-Swordhead_s-Arena.png",
+      "bytes": 673082,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-76-Swordhead_s-Arena.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-77-Egg-of-Aeons.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-77-Egg-of-Aeons.png",
+      "bytes": 745452,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-77-Egg-of-Aeons.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-78-Glaring-Obelisk.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-78-Glaring-Obelisk.png",
+      "bytes": 716687,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-78-Glaring-Obelisk.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-79-Big-Red.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-79-Big-Red.png",
+      "bytes": 737563,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-79-Big-Red.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-8-Belmonti.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-8-Belmonti.png",
+      "bytes": 817359,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-8-Belmonti.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-80-Kaiju-Cookies.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-80-Kaiju-Cookies.png",
+      "bytes": 754204,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-80-Kaiju-Cookies.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-81-Bubble-Crab-Chips.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-81-Bubble-Crab-Chips.png",
+      "bytes": 695291,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-81-Bubble-Crab-Chips.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-82-Howler-Bar.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-82-Howler-Bar.png",
+      "bytes": 704969,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-82-Howler-Bar.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-83-Spicy-Swoodlez.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-83-Spicy-Swoodlez.png",
+      "bytes": 691709,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-83-Spicy-Swoodlez.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-84-Shroom-Burger.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-84-Shroom-Burger.png",
+      "bytes": 780921,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-84-Shroom-Burger.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-85-Clown-Shark-Taiyaki.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-85-Clown-Shark-Taiyaki.png",
+      "bytes": 797524,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-85-Clown-Shark-Taiyaki.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-86-Fried-Bubble-Crab.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-86-Fried-Bubble-Crab.png",
+      "bytes": 694045,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-86-Fried-Bubble-Crab.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-87-Ralph_s-Arm.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-87-Ralph_s-Arm.png",
+      "bytes": 836559,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-87-Ralph_s-Arm.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-88-Medkit.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-88-Medkit.png",
+      "bytes": 668167,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-88-Medkit.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-89-Megaphone.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-89-Megaphone.png",
+      "bytes": 627503,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-89-Megaphone.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-9-Chikinhead.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-9-Chikinhead.png",
+      "bytes": 793630,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-9-Chikinhead.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-90-Dino-Blood.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-90-Dino-Blood.png",
+      "bytes": 903491,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-90-Dino-Blood.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-91-Dragon-Scale.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-91-Dragon-Scale.png",
+      "bytes": 763954,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-91-Dragon-Scale.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-92-Snake-Skin.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-92-Snake-Skin.png",
+      "bytes": 926511,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-92-Snake-Skin.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-93-Strong-Heart.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-93-Strong-Heart.png",
+      "bytes": 647453,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-93-Strong-Heart.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-94-Feather-Wings.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-94-Feather-Wings.png",
+      "bytes": 643382,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-94-Feather-Wings.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-95-Grandpa-Acorn.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-95-Grandpa-Acorn.png",
+      "bytes": 808071,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-95-Grandpa-Acorn.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-96-Rocket-Pack.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-96-Rocket-Pack.png",
+      "bytes": 799444,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-96-Rocket-Pack.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-97-Zoe_s-Holo-Ring.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-97-Zoe_s-Holo-Ring.png",
+      "bytes": 706357,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-97-Zoe_s-Holo-Ring.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-98-Dino-Gauntlets.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-98-Dino-Gauntlets.png",
+      "bytes": 655371,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-98-Dino-Gauntlets.png",
+      "w": 1630,
+      "h": 2220
+    },
+    {
+      "name": "KS-BS-99-Chef_s-Knife.png",
+      "path": "/workspace/artifacts/nomnomicon-fullset/KS-BS-99-Chef_s-Knife.png",
+      "bytes": 655624,
+      "cached": false,
+      "url": "https://thenomnomicon.com/wp-content/uploads/2025/02/KS-BS-99-Chef_s-Knife.png",
+      "w": 1630,
+      "h": 2220
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "t": "2026-11-20T04:51:58Z",
+  "pid": 482,
+  "interval_s": 90,
+  "what": "home daemon \u2014 runs overseer.py. not Grok.",
+  "phase": "overseer"
+}

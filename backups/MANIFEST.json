@@ -1,0 +1,21 @@
+{
+  "t": "20261120T0448Z",
+  "kind": "src",
+  "files": [
+    {
+      "path": "/workspace/backups/nomnom-src.tar.gz",
+      "bytes": 176013353,
+      "sha": "725985d88e7d1c63"
+    },
+    {
+      "path": "/workspace/artifacts/nomnom-backup/nomnom-src.tar.gz",
+      "bytes": 176013353,
+      "sha": "7387ae131b2fac7b"
+    },
+    {
+      "path": "/workspace/docs/nomnom/backup/nomnom-src.tar.gz",
+      "bytes": 176013353,
+      "sha": "e7a0e03337ccf62b"
+    }
+  ]
+}

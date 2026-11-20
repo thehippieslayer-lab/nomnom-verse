@@ -1,0 +1,26 @@
+Card Types
+Champions AKA Party Members are your primary offense in the
+Dungeon. They are identified by the Champion Icon as well as a Green or
+Yellow Calling Cost. Champions are Called into Party Slots by paying XP
+equal to their Calling Cost and are tracked with a Location Marker placed
+at the Entrance to your Party Lane, unless effects say otherwise.
+Champions must Move from the Dungeon Entrance into Play the turn they
+are Called into Play and cannot Move back to the Entrance afterwards.
+Resting your Champions will generate XP equal to their Calling Cost. Once
+Chaoo   mon on     o on a
+until that one Rests. Champions of either Party are permitted to occupy
+the same Space.
+Items are cards which Equip to your Party Members and provide effects.
+Items are identified by the Item Icon and a Green Calling Cost. Most Items
+will provide effects while Equipped but some Items (like Food) will provide
+effects once they are Released from Play. Party Members have a Utility
+Stat wh n y d     ny h hme.
+Nomsters are your primary defense in the Dungeon. They are identified
+by the Nomster Icon as well as a Red or Yellow Calling Cost. Nomsters
+are Called into Nomster Slots by paying their cost in Dungeon Points (DP)
+aor onr o r  r  or rr onr r or ne
+Unlike Party Members, a Nomster you've paid for and Called will hold that
+DP until they leave Play, at which time it will be given back to you.
+Expr  rn    od   n  ce
+(unls s  s os sos (s s ss sacce
+equip Items or generate XP at Rest.

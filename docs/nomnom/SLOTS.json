@@ -1,0 +1,18 @@
+{
+  "source": "Owner teaching plus rulebook p03 anatomy, p04 sector, p13 pips, p18 stats, p23-p24 genes. A read walks this list in order. A slot with no lock and no proved measurement stays ASK.",
+  "order": [
+    {"id": "10_name", "where": "Name plate", "means": "The card's name. First landmark."},
+    {"id": "1_type", "where": "Top-left category icon", "means": "The seat. Egg is Nomster. Champion figure is Champion. This is not the class."},
+    {"id": "11_types", "where": "Class line under the name", "means": "Additional types. Kaiju Hunter is one type. Egg Critter is Egg and Critter. The same class can be printed on more than one card. Read the words left to right."},
+    {"id": "13_key", "where": "Key icon on the class line, right of the class", "means": "Unique in play. If the icon is not there, the card is not a key."},
+    {"id": "12_limit", "where": "N per deck on the name plate", "means": "Printed deck limit. Not a default."},
+    {"id": "2_cost", "where": "Pips under the category icon", "means": "Green is XP. Red is DP, nomsters only. Yellow is Pathfinder, confirmed by the text-box reminder too. Count the pips. No pips means no cost."},
+    {"id": "9_synergy", "where": "Synergy icon, separate from the class", "means": "One of Jungle, City, Mountain, Desert, Water, Tundra. Champions, nomsters, and sectors have one."},
+    {"id": "8_hearts", "where": "Number in the heart, bottom-left of the art, above the text box", "means": "Hearts. Not attack power."},
+    {"id": "3_ap", "where": "Large blue pips, top-right of the text-box frame", "means": "Header AP. Not the corner of the card. Not the small blues inside the paragraph. Champions, bosses, nomsters, and transformations only. No pips means no AP."},
+    {"id": "4_genes", "where": "Vertical strip, top right, under the helix, top to bottom", "means": "The fourteen appendix genes. Helix alone means none. Do not name a gene by a shape word."},
+    {"id": "5_stats", "where": "Vertical column, bottom-right of the text box", "means": "Move, attack power, utility or the XP prize. The sword is attack power, not AP."},
+    {"id": "6_text", "where": "Ability parchment", "means": "Black pip is a trigger. Blue pip inside the paragraph is an activate cost."},
+    {"id": "7_flavor", "where": "Quote at the bottom of the parchment", "means": "Not rules."}
+  ]
+}

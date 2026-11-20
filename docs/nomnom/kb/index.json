@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "articles": [
+    {
+      "id": "web-ralph-starter-beta",
+      "title": "Ralph Branch starter BETA",
+      "tags": [
+        "nomnom",
+        "web",
+        "decks",
+        "beta"
+      ],
+      "source": "nomnomicon",
+      "url": "https://thenomnomicon.com/ralph-branch-starter-deck-kickstarter/",
+      "path": "docs/nomnom/kb/articles/web-ralph-starter-beta.md",
+      "chars": 1258,
+      "t": "2026-09-18T04:27:33Z"
+    },
+    {
+      "id": "web-amos-starter-beta",
+      "title": "Amos Saurus starter BETA",
+      "tags": [
+        "nomnom",
+        "web",
+        "decks",
+        "beta"
+      ],
+      "source": "nomnomicon",
+      "url": "https://thenomnomicon.com/amos-starter-deck-kickstarter-deck/",
+      "path": "docs/nomnom/kb/articles/web-amos-starter-beta.md",
+      "chars": 1195,
+      "t": "2026-09-18T04:27:33Z"
+    },
+    {
+      "id": "web-transformations",
+      "title": "Transformations NomNomicon",
+      "tags": [
+        "nomnom",
+        "web",
+        "rules"
+      ],
+      "source": "nomnomicon",
+      "url": "https://thenomnomicon.com/transformations-a-new-and-improved-you/",
+      "path": "docs/nomnom/kb/articles/web-transformations.md",
+      "chars": 1466,
+      "t": "2026-09-18T04:27:33Z"
+    },
+    {
+      "id": "web-kernel-patterns",
+      "title": "Deterministic kernel patterns",
+      "tags": [
+        "code",
+        "web",
+        "kernel"
+      ],
+      "source": "web",
+      "url": "https://www.mintlify.com/openfrontio/OpenFrontIO/technical/core-simulation",
+      "path": "docs/nomnom/kb/articles/web-kernel-patterns.md",
+      "chars": 922,
+      "t": "2026-09-18T04:27:33Z"
+    },
+    {
+      "id": "nomnom-transformations",
+      "title": "Transformations (NomNomicon)",
+      "tags": [
+        "nomnom",
+        "rules",
+        "web",
+        "transformations"
+      ],
+      "source": "browse_page",
+      "url": "https://thenomnomicon.com/transformations-a-new-and-improved-you/",
+      "path": "docs/nomnom/kb/articles/nomnom-transformations.md",
+      "chars": 1477,
+      "t": "2026-09-18T04:32:23Z"
+    },
+    {
+      "id": "code-determinism-riot",
+      "title": "Determinism lessons (Riot)",
+      "tags": [
+        "code",
+        "web",
+        "kernel",
+        "debug"
+      ],
+      "source": "browse_page",
+      "url": "https://www.riotgames.com/en/news/determinism-league-legends-implementation",
+      "path": "docs/nomnom/kb/articles/code-determinism-riot.md",
+      "chars": 721,
+      "t": "2026-09-18T04:32:23Z"
+    },
+    {
+      "id": "nomnomicon-home",
+      "title": "The NomNomicon home",
+      "tags": [
+        "web",
+        "nomnom"
+      ],
+      "source": "fetch",
+      "url": "https://thenomnomicon.com/",
+      "path": "docs/nomnom/kb/articles/nomnomicon-home.md",
+      "chars": 4126,
+      "t": "2026-09-18T04:32:24Z"
+    },
+    {
+      "id": "fetch-transformations",
+      "title": "NomNomicon transformations raw",
+      "tags": [
+        "web",
+        "nomnom",
+        "rules"
+      ],
+      "source": "fetch",
+      "url": "https://thenomnomicon.com/transformations-a-new-and-improved-you/",
+      "path": "docs/nomnom/kb/articles/fetch-transformations.md",
+      "chars": 5072,
+      "t": "2026-09-18T04:32:24Z"
+    },
+    {
+      "id": "fetch-rulebook-post",
+      "title": "NomNomicon rulebook v1.1 post",
+      "tags": [
+        "web",
+        "nomnom",
+        "rules"
+      ],
+      "source": "fetch",
+      "url": "https://thenomnomicon.com/nomnom-verse-v1-1-rulebook-and-tts-demo/",
+      "path": "docs/nomnom/kb/articles/fetch-rulebook-post.md",
+      "chars": 1009,
+      "t": "2026-09-18T04:32:25Z"
+    },
+    {
+      "id": "fetch-play-category",
+      "title": "NomNomicon Play category",
+      "tags": [
+        "web",
+        "nomnom"
+      ],
+      "source": "fetch",
+      "url": "https://thenomnomicon.com/category/play/",
+      "path": "docs/nomnom/kb/articles/fetch-play-category.md",
+      "chars": 3488,
+      "t": "2026-09-18T04:32:25Z"
+    },
+    {
+      "id": "owner-locks",
+      "title": "Owner plate locks JSON",
+      "tags": [
+        "nomnom",
+        "cards",
+        "owner"
+      ],
+      "source": "OWNER_LOCKS.json",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/owner-locks.md",
+      "chars": 13696,
+      "t": "2026-09-18T04:46:17Z"
+    },
+    {
+      "id": "builder-law",
+      "title": "Builder law \u2014 no theater",
+      "tags": [
+        "process",
+        "builder"
+      ],
+      "source": "BUILDER.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/builder-law.md",
+      "chars": 765,
+      "t": "2026-09-18T04:46:17Z"
+    },
+    {
+      "id": "input-index",
+      "title": "Chat input index",
+      "tags": [
+        "process",
+        "chat"
+      ],
+      "source": "INPUT_INDEX.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/input-index.md",
+      "chars": 10272,
+      "t": "2026-09-18T04:46:17Z"
+    },
+    {
+      "id": "roster",
+      "title": "Agent roster \u2014 roles that run",
+      "tags": [
+        "agents",
+        "process"
+      ],
+      "source": "ROSTER.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/roster.md",
+      "chars": 1736,
+      "t": "2026-09-18T04:46:17Z"
+    },
+    {
+      "id": "why-nomkey-televine",
+      "title": "Why Nomkey and Televine read wrong",
+      "tags": [
+        "nomnom",
+        "cards",
+        "lessons"
+      ],
+      "source": "look",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/why-nomkey-televine.md",
+      "chars": 1441,
+      "t": "2026-09-18T06:19:57Z"
+    },
+    {
+      "id": "plan-rule",
+      "title": "Plan then execute then verify",
+      "tags": [
+        "process",
+        "plan"
+      ],
+      "source": "local",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/plan-rule.md",
+      "chars": 1608,
+      "t": "2026-09-18T22:26:11Z"
+    },
+    {
+      "id": "debug-last-fail",
+      "title": "Last kernel test failure",
+      "tags": [
+        "debug",
+        "kernel",
+        "error"
+      ],
+      "source": "debug.py",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/debug-last-fail.md",
+      "chars": 2683,
+      "t": "2026-09-18T23:24:36Z"
+    },
+    {
+      "id": "game-law",
+      "title": "Printed game law (rulebook + owner)",
+      "tags": [
+        "nomnom",
+        "rules",
+        "kernel"
+      ],
+      "source": "GAME_LAW.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/game-law.md",
+      "chars": 7039,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "symbols",
+      "title": "Card landmarks and symbols from the book",
+      "tags": [
+        "nomnom",
+        "cards",
+        "symbols",
+        "rulebook"
+      ],
+      "source": "SYMBOLS.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/symbols.md",
+      "chars": 3305,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "play-memory",
+      "title": "How locked cards play",
+      "tags": [
+        "nomnom",
+        "rules",
+        "cards"
+      ],
+      "source": "PLAY.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/play-memory.md",
+      "chars": 7143,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "kernel-rebuild",
+      "title": "Kernel rebuild plan + card batches",
+      "tags": [
+        "kernel",
+        "plan",
+        "cards"
+      ],
+      "source": "KERNEL_REBUILD.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/kernel-rebuild.md",
+      "chars": 293,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "game-brain",
+      "title": "NomNom agent memory index",
+      "tags": [
+        "nomnom",
+        "agents",
+        "harvest"
+      ],
+      "source": "GAME_BRAIN.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/game-brain.md",
+      "chars": 1590,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "landmarks",
+      "title": "Walk a face from the rulebook",
+      "tags": [
+        "nomnom",
+        "cards",
+        "symbols"
+      ],
+      "source": "LANDMARKS.md",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/landmarks.md",
+      "chars": 3121,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "rulebook-visual-pass",
+      "title": "Rulebook visual pass all 28 pages",
+      "tags": [
+        "nomnom",
+        "rules",
+        "visual"
+      ],
+      "source": "p01\u2013p28",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/rulebook-visual-pass.md",
+      "chars": 16249,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "owner-locks-harvest",
+      "title": "Owner locks harvest",
+      "tags": [
+        "nomnom",
+        "cards",
+        "owner",
+        "harvest"
+      ],
+      "source": "OWNER_LOCKS.json",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/owner-locks-harvest.md",
+      "chars": 6778,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "gene-atlas",
+      "title": "Gene atlas from printed appendix",
+      "tags": [
+        "nomnom",
+        "symbols",
+        "harvest"
+      ],
+      "source": "GENE_ATLAS.json",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/gene-atlas.md",
+      "chars": 1065,
+      "t": "2026-11-19T08:07:35Z"
+    },
+    {
+      "id": "harvested-lessons",
+      "title": "Harvested process lessons from this thread",
+      "tags": [
+        "lessons",
+        "process",
+        "harvest"
+      ],
+      "source": "user-queries.jsonl",
+      "url": "",
+      "path": "docs/nomnom/kb/articles/harvested-lessons.md",
+      "chars": 1141,
+      "t": "2026-11-19T08:07:35Z"
+    }
+  ]
+}

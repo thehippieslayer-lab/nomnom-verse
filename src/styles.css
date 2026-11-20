@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #12110e;
+  --color-surface: #1c1a16;
+  --color-raised: #26231e;
+  --color-fg: #efe8dc;
+  --color-muted: #a39a8c;
+  --color-subtle: #6f685c;
+  --color-line: color-mix(in oklab, var(--color-fg) 12%, transparent);
+  --color-accent: #c9c4ba;
+  --color-accent-fg: #12110e;
+  --color-danger: #b4564a;
+  --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html,
+  body,
+  #app {
+    min-height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+}

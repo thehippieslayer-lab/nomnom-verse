@@ -1,0 +1,638 @@
+[
+  {
+    "name": "BOSS.jpg",
+    "sha16": "7c031f82e2dbc2e6",
+    "bytes": 642857,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7c031f82e2db-BOSS.jpg"
+  },
+  {
+    "name": "DRAGON_SCALE.jpg",
+    "sha16": "48c80d258bc6091e",
+    "bytes": 594182,
+    "saved": "/workspace/docs/nomnom/chat/attachments/48c80d258bc6-DRAGON_SCALE.jpg"
+  },
+  {
+    "name": "RALPH.jpg",
+    "sha16": "877c8e29d4282768",
+    "bytes": 585919,
+    "saved": "/workspace/docs/nomnom/chat/attachments/877c8e29d428-RALPH.jpg"
+  },
+  {
+    "name": "Rulebook_KS_BASE_SET_FINAL_1.pdf",
+    "sha16": "5579c68ad2451fcf",
+    "bytes": 20338259,
+    "saved": "/workspace/docs/nomnom/chat/attachments/5579c68ad245-Rulebook_KS_BASE_SET_FINAL_1.pdf"
+  },
+  {
+    "name": "YOKEY.jpg",
+    "sha16": "586341fb80b65256",
+    "bytes": 557734,
+    "saved": "/workspace/docs/nomnom/chat/attachments/586341fb80b6-YOKEY.jpg"
+  },
+  {
+    "name": "image-10.png",
+    "sha16": "1c7930f2d5b4d68d",
+    "bytes": 1262857,
+    "saved": "/workspace/docs/nomnom/chat/attachments/1c7930f2d5b4-image-10.png"
+  },
+  {
+    "name": "image-11.png",
+    "sha16": "08d90345f22c2865",
+    "bytes": 1231823,
+    "saved": "/workspace/docs/nomnom/chat/attachments/08d90345f22c-image-11.png"
+  },
+  {
+    "name": "image-12.png",
+    "sha16": "2035e195bdf3cf17",
+    "bytes": 1254384,
+    "saved": "/workspace/docs/nomnom/chat/attachments/2035e195bdf3-image-12.png"
+  },
+  {
+    "name": "image-13.png",
+    "sha16": "f2208f47058eeb0a",
+    "bytes": 1271533,
+    "saved": "/workspace/docs/nomnom/chat/attachments/f2208f47058e-image-13.png"
+  },
+  {
+    "name": "image-14.png",
+    "sha16": "e92b38ae21d6eb82",
+    "bytes": 1280109,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e92b38ae21d6-image-14.png"
+  },
+  {
+    "name": "image-15.png",
+    "sha16": "5f45534b12736612",
+    "bytes": 1220893,
+    "saved": "/workspace/docs/nomnom/chat/attachments/5f45534b1273-image-15.png"
+  },
+  {
+    "name": "image-16.png",
+    "sha16": "88f5ddb98fcfd793",
+    "bytes": 1196220,
+    "saved": "/workspace/docs/nomnom/chat/attachments/88f5ddb98fcf-image-16.png"
+  },
+  {
+    "name": "image-17.png",
+    "sha16": "7b3bd777bbec953c",
+    "bytes": 932170,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7b3bd777bbec-image-17.png"
+  },
+  {
+    "name": "image-18.png",
+    "sha16": "c276f0d407ebd0b9",
+    "bytes": 1417325,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c276f0d407eb-image-18.png"
+  },
+  {
+    "name": "image-19.png",
+    "sha16": "b2a9f4e5afedf251",
+    "bytes": 1190663,
+    "saved": "/workspace/docs/nomnom/chat/attachments/b2a9f4e5afed-image-19.png"
+  },
+  {
+    "name": "image-2.jpg",
+    "sha16": "c7ceaf1377528f8f",
+    "bytes": 1105936,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c7ceaf137752-image-2.jpg"
+  },
+  {
+    "name": "image-2.png",
+    "sha16": "48e3b2b338132a79",
+    "bytes": 610413,
+    "saved": "/workspace/docs/nomnom/chat/attachments/48e3b2b33813-image-2.png"
+  },
+  {
+    "name": "image-20.png",
+    "sha16": "2b07dd7333262d01",
+    "bytes": 1521118,
+    "saved": "/workspace/docs/nomnom/chat/attachments/2b07dd733326-image-20.png"
+  },
+  {
+    "name": "image-21.png",
+    "sha16": "dde6de996884562c",
+    "bytes": 1083404,
+    "saved": "/workspace/docs/nomnom/chat/attachments/dde6de996884-image-21.png"
+  },
+  {
+    "name": "image-22.png",
+    "sha16": "f5b3e1f633497517",
+    "bytes": 1257353,
+    "saved": "/workspace/docs/nomnom/chat/attachments/f5b3e1f63349-image-22.png"
+  },
+  {
+    "name": "image-23.png",
+    "sha16": "e7ace7a778289ac7",
+    "bytes": 1051709,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e7ace7a77828-image-23.png"
+  },
+  {
+    "name": "image-24.png",
+    "sha16": "e09bb1f653c545b1",
+    "bytes": 872295,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e09bb1f653c5-image-24.png"
+  },
+  {
+    "name": "image-25.png",
+    "sha16": "e12a6aa6796b4838",
+    "bytes": 1079308,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e12a6aa6796b-image-25.png"
+  },
+  {
+    "name": "image-26.png",
+    "sha16": "5ce985505bef2075",
+    "bytes": 1151455,
+    "saved": "/workspace/docs/nomnom/chat/attachments/5ce985505bef-image-26.png"
+  },
+  {
+    "name": "image-27.png",
+    "sha16": "b74d53ef069e4f6d",
+    "bytes": 1196176,
+    "saved": "/workspace/docs/nomnom/chat/attachments/b74d53ef069e-image-27.png"
+  },
+  {
+    "name": "image-28.png",
+    "sha16": "56836bd64661a99c",
+    "bytes": 1159183,
+    "saved": "/workspace/docs/nomnom/chat/attachments/56836bd64661-image-28.png"
+  },
+  {
+    "name": "image-29.png",
+    "sha16": "e4000fe5bae608b1",
+    "bytes": 1102450,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e4000fe5bae6-image-29.png"
+  },
+  {
+    "name": "image-3.jpg",
+    "sha16": "13f9ce1df1864ed7",
+    "bytes": 1027355,
+    "saved": "/workspace/docs/nomnom/chat/attachments/13f9ce1df186-image-3.jpg"
+  },
+  {
+    "name": "image-3.png",
+    "sha16": "54ad69f09ba147a4",
+    "bytes": 438158,
+    "saved": "/workspace/docs/nomnom/chat/attachments/54ad69f09ba1-image-3.png"
+  },
+  {
+    "name": "image-30.png",
+    "sha16": "b5e699f3d4f2398d",
+    "bytes": 253793,
+    "saved": "/workspace/docs/nomnom/chat/attachments/b5e699f3d4f2-image-30.png"
+  },
+  {
+    "name": "image-31.png",
+    "sha16": "89fa4c4cfe6b8b74",
+    "bytes": 4793078,
+    "saved": "/workspace/docs/nomnom/chat/attachments/89fa4c4cfe6b-image-31.png"
+  },
+  {
+    "name": "image-32.png",
+    "sha16": "331aef3d10c280c1",
+    "bytes": 3285871,
+    "saved": "/workspace/docs/nomnom/chat/attachments/331aef3d10c2-image-32.png"
+  },
+  {
+    "name": "image-33.png",
+    "sha16": "1863dafe735f0f90",
+    "bytes": 2652446,
+    "saved": "/workspace/docs/nomnom/chat/attachments/1863dafe735f-image-33.png"
+  },
+  {
+    "name": "image-34.png",
+    "sha16": "eefe99309f0fceeb",
+    "bytes": 4462778,
+    "saved": "/workspace/docs/nomnom/chat/attachments/eefe99309f0f-image-34.png"
+  },
+  {
+    "name": "image-35.png",
+    "sha16": "9e3c558b21cbd443",
+    "bytes": 3763424,
+    "saved": "/workspace/docs/nomnom/chat/attachments/9e3c558b21cb-image-35.png"
+  },
+  {
+    "name": "image-36.png",
+    "sha16": "34fdeb2f355f5e34",
+    "bytes": 4717717,
+    "saved": "/workspace/docs/nomnom/chat/attachments/34fdeb2f355f-image-36.png"
+  },
+  {
+    "name": "image-37.png",
+    "sha16": "8de4f33a6234ec32",
+    "bytes": 3419073,
+    "saved": "/workspace/docs/nomnom/chat/attachments/8de4f33a6234-image-37.png"
+  },
+  {
+    "name": "image-38.png",
+    "sha16": "1bc9f449c3a04a88",
+    "bytes": 6073318,
+    "saved": "/workspace/docs/nomnom/chat/attachments/1bc9f449c3a0-image-38.png"
+  },
+  {
+    "name": "image-39.png",
+    "sha16": "9e605f12c243293a",
+    "bytes": 6359492,
+    "saved": "/workspace/docs/nomnom/chat/attachments/9e605f12c243-image-39.png"
+  },
+  {
+    "name": "image-4.jpg",
+    "sha16": "7aeb7556a9f9cef3",
+    "bytes": 1067323,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7aeb7556a9f9-image-4.jpg"
+  },
+  {
+    "name": "image-4.png",
+    "sha16": "52ec2d2a9d27bcae",
+    "bytes": 554098,
+    "saved": "/workspace/docs/nomnom/chat/attachments/52ec2d2a9d27-image-4.png"
+  },
+  {
+    "name": "image-40.png",
+    "sha16": "ce7e2ec8d5b5996a",
+    "bytes": 6226720,
+    "saved": "/workspace/docs/nomnom/chat/attachments/ce7e2ec8d5b5-image-40.png"
+  },
+  {
+    "name": "image-41.png",
+    "sha16": "63bc9399a9ae7efa",
+    "bytes": 6627726,
+    "saved": "/workspace/docs/nomnom/chat/attachments/63bc9399a9ae-image-41.png"
+  },
+  {
+    "name": "image-42.png",
+    "sha16": "83a07de63fa81453",
+    "bytes": 4482823,
+    "saved": "/workspace/docs/nomnom/chat/attachments/83a07de63fa8-image-42.png"
+  },
+  {
+    "name": "image-43.png",
+    "sha16": "df45cfe319f88b09",
+    "bytes": 4181755,
+    "saved": "/workspace/docs/nomnom/chat/attachments/df45cfe319f8-image-43.png"
+  },
+  {
+    "name": "image-44.png",
+    "sha16": "0edbb9914e5ecb8b",
+    "bytes": 4544338,
+    "saved": "/workspace/docs/nomnom/chat/attachments/0edbb9914e5e-image-44.png"
+  },
+  {
+    "name": "image-45.png",
+    "sha16": "8f5115882486d15c",
+    "bytes": 1315616,
+    "saved": "/workspace/docs/nomnom/chat/attachments/8f5115882486-image-45.png"
+  },
+  {
+    "name": "image-46.png",
+    "sha16": "fa8bc0f541e1de99",
+    "bytes": 1570350,
+    "saved": "/workspace/docs/nomnom/chat/attachments/fa8bc0f541e1-image-46.png"
+  },
+  {
+    "name": "image-47.png",
+    "sha16": "2ec5758943600874",
+    "bytes": 2965799,
+    "saved": "/workspace/docs/nomnom/chat/attachments/2ec575894360-image-47.png"
+  },
+  {
+    "name": "image-48.png",
+    "sha16": "5469c8b4a5df6eb5",
+    "bytes": 5378496,
+    "saved": "/workspace/docs/nomnom/chat/attachments/5469c8b4a5df-image-48.png"
+  },
+  {
+    "name": "image-49.png",
+    "sha16": "7dc867afc077d049",
+    "bytes": 5445686,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7dc867afc077-image-49.png"
+  },
+  {
+    "name": "image-5.jpg",
+    "sha16": "c57ef89cfe765982",
+    "bytes": 1181609,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c57ef89cfe76-image-5.jpg"
+  },
+  {
+    "name": "image-5.png",
+    "sha16": "b1fe423dc0ab42ef",
+    "bytes": 534926,
+    "saved": "/workspace/docs/nomnom/chat/attachments/b1fe423dc0ab-image-5.png"
+  },
+  {
+    "name": "image-50.png",
+    "sha16": "abdf7c57036db0cf",
+    "bytes": 1871276,
+    "saved": "/workspace/docs/nomnom/chat/attachments/abdf7c57036d-image-50.png"
+  },
+  {
+    "name": "image-51.png",
+    "sha16": "7ea667875975e49b",
+    "bytes": 1347833,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7ea667875975-image-51.png"
+  },
+  {
+    "name": "image-52.png",
+    "sha16": "ac25dda05f888424",
+    "bytes": 4750046,
+    "saved": "/workspace/docs/nomnom/chat/attachments/ac25dda05f88-image-52.png"
+  },
+  {
+    "name": "image-53.png",
+    "sha16": "75575d1183ac0879",
+    "bytes": 4387649,
+    "saved": "/workspace/docs/nomnom/chat/attachments/75575d1183ac-image-53.png"
+  },
+  {
+    "name": "image-54.png",
+    "sha16": "e92b38ae21d6eb82",
+    "bytes": 1280109,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e92b38ae21d6-image-54.png"
+  },
+  {
+    "name": "image-55.png",
+    "sha16": "169e39ee797a3657",
+    "bytes": 1036677,
+    "saved": "/workspace/docs/nomnom/chat/attachments/169e39ee797a-image-55.png"
+  },
+  {
+    "name": "image-56.png",
+    "sha16": "be688adaddafc369",
+    "bytes": 558967,
+    "saved": "/workspace/docs/nomnom/chat/attachments/be688adaddaf-image-56.png"
+  },
+  {
+    "name": "image-57.png",
+    "sha16": "441248b3effd9dca",
+    "bytes": 630825,
+    "saved": "/workspace/docs/nomnom/chat/attachments/441248b3effd-image-57.png"
+  },
+  {
+    "name": "image-58.png",
+    "sha16": "f71e8edd6f7629be",
+    "bytes": 510970,
+    "saved": "/workspace/docs/nomnom/chat/attachments/f71e8edd6f76-image-58.png"
+  },
+  {
+    "name": "image-59.png",
+    "sha16": "7f440ca0dbbf7a85",
+    "bytes": 983147,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7f440ca0dbbf-image-59.png"
+  },
+  {
+    "name": "image-6.png",
+    "sha16": "913e9eeb6aae7d35",
+    "bytes": 673726,
+    "saved": "/workspace/docs/nomnom/chat/attachments/913e9eeb6aae-image-6.png"
+  },
+  {
+    "name": "image-60.png",
+    "sha16": "fdb0b24c4b94f20c",
+    "bytes": 953908,
+    "saved": "/workspace/docs/nomnom/chat/attachments/fdb0b24c4b94-image-60.png"
+  },
+  {
+    "name": "image-61.png",
+    "sha16": "d3bed8d66feed4f6",
+    "bytes": 1307227,
+    "saved": "/workspace/docs/nomnom/chat/attachments/d3bed8d66fee-image-61.png"
+  },
+  {
+    "name": "image-62.png",
+    "sha16": "4b50f01906cf6879",
+    "bytes": 94466,
+    "saved": "/workspace/docs/nomnom/chat/attachments/4b50f01906cf-image-62.png"
+  },
+  {
+    "name": "image-63.png",
+    "sha16": "956922a7312b9535",
+    "bytes": 472617,
+    "saved": "/workspace/docs/nomnom/chat/attachments/956922a7312b-image-63.png"
+  },
+  {
+    "name": "image-64.png",
+    "sha16": "3b05e7e3933e36dd",
+    "bytes": 391814,
+    "saved": "/workspace/docs/nomnom/chat/attachments/3b05e7e3933e-image-64.png"
+  },
+  {
+    "name": "image-65.png",
+    "sha16": "af34386a4199b77e",
+    "bytes": 402390,
+    "saved": "/workspace/docs/nomnom/chat/attachments/af34386a4199-image-65.png"
+  },
+  {
+    "name": "image-66.png",
+    "sha16": "e76deb40696e1a33",
+    "bytes": 545004,
+    "saved": "/workspace/docs/nomnom/chat/attachments/e76deb40696e-image-66.png"
+  },
+  {
+    "name": "image-67.png",
+    "sha16": "b6f0a8bb147cb20c",
+    "bytes": 452666,
+    "saved": "/workspace/docs/nomnom/chat/attachments/b6f0a8bb147c-image-67.png"
+  },
+  {
+    "name": "image-68.png",
+    "sha16": "c1ea65cf4dab4fc0",
+    "bytes": 184889,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c1ea65cf4dab-image-68.png"
+  },
+  {
+    "name": "image-69.png",
+    "sha16": "a18567c62edb7ff0",
+    "bytes": 326759,
+    "saved": "/workspace/docs/nomnom/chat/attachments/a18567c62edb-image-69.png"
+  },
+  {
+    "name": "image-7.png",
+    "sha16": "47e158ec9a5ec674",
+    "bytes": 670252,
+    "saved": "/workspace/docs/nomnom/chat/attachments/47e158ec9a5e-image-7.png"
+  },
+  {
+    "name": "image-70.png",
+    "sha16": "5f9bb6d9620e725d",
+    "bytes": 1216720,
+    "saved": "/workspace/docs/nomnom/chat/attachments/5f9bb6d9620e-image-70.png"
+  },
+  {
+    "name": "image-71.png",
+    "sha16": "6c86dc8eefeeb328",
+    "bytes": 167105,
+    "saved": "/workspace/docs/nomnom/chat/attachments/6c86dc8eefee-image-71.png"
+  },
+  {
+    "name": "image-72.png",
+    "sha16": "2b6c8643f831fe7c",
+    "bytes": 112584,
+    "saved": "/workspace/docs/nomnom/chat/attachments/2b6c8643f831-image-72.png"
+  },
+  {
+    "name": "image-73.png",
+    "sha16": "6119103c88142b75",
+    "bytes": 149003,
+    "saved": "/workspace/docs/nomnom/chat/attachments/6119103c8814-image-73.png"
+  },
+  {
+    "name": "image-74.png",
+    "sha16": "d0c628870f4fa099",
+    "bytes": 181579,
+    "saved": "/workspace/docs/nomnom/chat/attachments/d0c628870f4f-image-74.png"
+  },
+  {
+    "name": "image-75.png",
+    "sha16": "40cdc07978e0eb3f",
+    "bytes": 145304,
+    "saved": "/workspace/docs/nomnom/chat/attachments/40cdc07978e0-image-75.png"
+  },
+  {
+    "name": "image-76.png",
+    "sha16": "9aacd508bf0f79ec",
+    "bytes": 84049,
+    "saved": "/workspace/docs/nomnom/chat/attachments/9aacd508bf0f-image-76.png"
+  },
+  {
+    "name": "image-77.png",
+    "sha16": "7598d5563a580318",
+    "bytes": 120037,
+    "saved": "/workspace/docs/nomnom/chat/attachments/7598d5563a58-image-77.png"
+  },
+  {
+    "name": "image-78.png",
+    "sha16": "d9baa816c8e683e9",
+    "bytes": 165448,
+    "saved": "/workspace/docs/nomnom/chat/attachments/d9baa816c8e6-image-78.png"
+  },
+  {
+    "name": "image-79.png",
+    "sha16": "ab3e0b012738a519",
+    "bytes": 78289,
+    "saved": "/workspace/docs/nomnom/chat/attachments/ab3e0b012738-image-79.png"
+  },
+  {
+    "name": "image-8.png",
+    "sha16": "48ac5aeb67f9256d",
+    "bytes": 547182,
+    "saved": "/workspace/docs/nomnom/chat/attachments/48ac5aeb67f9-image-8.png"
+  },
+  {
+    "name": "image-80.png",
+    "sha16": "01357f3ecea094f2",
+    "bytes": 127969,
+    "saved": "/workspace/docs/nomnom/chat/attachments/01357f3ecea0-image-80.png"
+  },
+  {
+    "name": "image-81.png",
+    "sha16": "4d6fb36f9cedd348",
+    "bytes": 180209,
+    "saved": "/workspace/docs/nomnom/chat/attachments/4d6fb36f9ced-image-81.png"
+  },
+  {
+    "name": "image-82.png",
+    "sha16": "4b6a2471ac070e6a",
+    "bytes": 55553,
+    "saved": "/workspace/docs/nomnom/chat/attachments/4b6a2471ac07-image-82.png"
+  },
+  {
+    "name": "image-83.png",
+    "sha16": "f29cf80088f67216",
+    "bytes": 126053,
+    "saved": "/workspace/docs/nomnom/chat/attachments/f29cf80088f6-image-83.png"
+  },
+  {
+    "name": "image-84.png",
+    "sha16": "cb77f3e70792b256",
+    "bytes": 518195,
+    "saved": "/workspace/docs/nomnom/chat/attachments/cb77f3e70792-image-84.png"
+  },
+  {
+    "name": "image-85.png",
+    "sha16": "946574f9e8e478ac",
+    "bytes": 442298,
+    "saved": "/workspace/docs/nomnom/chat/attachments/946574f9e8e4-image-85.png"
+  },
+  {
+    "name": "image-86.png",
+    "sha16": "c442f8dbb43e56c5",
+    "bytes": 137156,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c442f8dbb43e-image-86.png"
+  },
+  {
+    "name": "image-87.png",
+    "sha16": "963adae46317ed51",
+    "bytes": 715242,
+    "saved": "/workspace/docs/nomnom/chat/attachments/963adae46317-image-87.png"
+  },
+  {
+    "name": "image-88.png",
+    "sha16": "c91bd12ba4caf7dc",
+    "bytes": 528860,
+    "saved": "/workspace/docs/nomnom/chat/attachments/c91bd12ba4ca-image-88.png"
+  },
+  {
+    "name": "image-89.png",
+    "sha16": "58033c69fea8ade1",
+    "bytes": 649363,
+    "saved": "/workspace/docs/nomnom/chat/attachments/58033c69fea8-image-89.png"
+  },
+  {
+    "name": "image-9.png",
+    "sha16": "0d87f6e596c52f8a",
+    "bytes": 228436,
+    "saved": "/workspace/docs/nomnom/chat/attachments/0d87f6e596c5-image-9.png"
+  },
+  {
+    "name": "image-90.png",
+    "sha16": "544c05f39da4c835",
+    "bytes": 696215,
+    "saved": "/workspace/docs/nomnom/chat/attachments/544c05f39da4-image-90.png"
+  },
+  {
+    "name": "image-91.png",
+    "sha16": "53aff9fe78fc830a",
+    "bytes": 510142,
+    "saved": "/workspace/docs/nomnom/chat/attachments/53aff9fe78fc-image-91.png"
+  },
+  {
+    "name": "image-92.png",
+    "sha16": "1328e5f42d90349b",
+    "bytes": 721324,
+    "saved": "/workspace/docs/nomnom/chat/attachments/1328e5f42d90-image-92.png"
+  },
+  {
+    "name": "image-93.png",
+    "sha16": "137232eec91197d6",
+    "bytes": 743522,
+    "saved": "/workspace/docs/nomnom/chat/attachments/137232eec911-image-93.png"
+  },
+  {
+    "name": "image-94.png",
+    "sha16": "4b271a5c02a43f24",
+    "bytes": 637524,
+    "saved": "/workspace/docs/nomnom/chat/attachments/4b271a5c02a4-image-94.png"
+  },
+  {
+    "name": "image-95.png",
+    "sha16": "4f23d1709ade2eac",
+    "bytes": 507658,
+    "saved": "/workspace/docs/nomnom/chat/attachments/4f23d1709ade-image-95.png"
+  },
+  {
+    "name": "image-96.png",
+    "sha16": "ce859de438548539",
+    "bytes": 636509,
+    "saved": "/workspace/docs/nomnom/chat/attachments/ce859de43854-image-96.png"
+  },
+  {
+    "name": "image.jpg",
+    "sha16": "be31ba668276640e",
+    "bytes": 1023785,
+    "saved": "/workspace/docs/nomnom/chat/attachments/be31ba668276-image.jpg"
+  },
+  {
+    "name": "image.png",
+    "sha16": "9279c485f93c6318",
+    "bytes": 849222,
+    "saved": "/workspace/docs/nomnom/chat/attachments/9279c485f93c-image.png"
+  }
+]

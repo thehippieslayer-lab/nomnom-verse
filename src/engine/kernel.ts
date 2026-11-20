@@ -1,0 +1,52 @@
+import { applyAction, createGame, getLegalActions } from "./engine.ts";
+import type { GameAction, GameState, MatchSetup } from "./types.ts";
+
+function stable(s: GameState): string {
+  return JSON.stringify({
+    seed: s.seed,
+    turn: s.turn,
+    active: s.active,
+    first: s.first,
+    rolls: s.rolls,
+    phase: s.phase,
+    winner: s.winner,
+    revealed: s.revealed,
+    players: s.players.map((p) => ({
+      deck: p.deck,
+      hand: p.hand,
+      discard: p.discard,
+      xp: p.xp,
+      dpFree: p.dpFree,
+      kept: p.kept,
+      starter: p.starter,
+    })),
+    inst: s.inst,
+    activeAlly: s.activeAlly,
+    combat: s.combat,
+  });
+}
+
+function hash32(str: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+export const Kernel = {
+  create: createGame,
+  legal: getLegalActions,
+  apply: applyAction,
+  hash(s: GameState): string {
+    return hash32(stable(s));
+  },
+  replay(setup: MatchSetup, actions: GameAction[]): GameState {
+    let s = createGame(setup);
+    for (const a of actions) s = applyAction(s, a);
+    return s;
+  },
+};
+
+export type { GameAction, GameState, MatchSetup };

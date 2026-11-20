@@ -1,0 +1,24 @@
+Resources
+Calling a card brings that card into Play! To Call a card, pay it's Calling Cost
+ot rte  pe  t t op  op pte  ety
+and Nomsters each have their own resource pool and mode of operation. The 3
+Ro    z  e o c o      r
+is being Called; Green/Party - XP, Red/Nomsters - DP, and Yellow costs can be
+pait     z    da  d e  at
+card into. Certain Effects can Call cards into Play for free.
+XP, Experience Points, are the Resource of your Party Lane. All cards
+with a Green Calling Cost and any card that is Called into a Party Slot or
+Item Slot must be paid for with XP, unless effects say otherwise. XP will
+not reset at the end of turn. Explorers may not store more than 5 XP
+at a time without effect permission.
+DP, Dungeon Points, are the Resource of your Nomster Lane. All cards
+with a Red Calling Cost and any card that is Called into a Nomster Slot
+must be paid with DP, which they will hold for as long as they are in
+Play. When a Nomster leaves Play for any reason, their controller will
+recover that DP. Explorers may have up to 5 DP held in Play at once
+antr s o sn u  is  o   ise
+A Yellow Calling Cost represents a Pathfinder. Pathfinders are
+cards that may be Called into Play as either a Champion or a Nomster.
+If Called into a Party Slot, Pathfinders behave exactly like other Party
+Members. If Called into a Nomster Slot, Pathfinders behave exactly like
+other Nomsters and cannot use Items, even if they have a Utility Stat.

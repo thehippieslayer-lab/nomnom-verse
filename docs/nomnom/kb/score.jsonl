@@ -1,0 +1,18 @@
+{"t": "2026-09-18T23:36:03Z", "kind": "scar", "why": "Wrap/send-protect treated as done for weeks; unread plates sat at 103"}
+{"t": "2026-09-18T23:36:03Z", "kind": "scar", "why": "Agents/skill-web/scoreboard were empty shells (theater)"}
+{"t": "2026-09-18T23:36:03Z", "kind": "scar", "why": "hearts ?? 1 and default AP=2 invented bodies"}
+{"t": "2026-09-18T23:36:03Z", "kind": "win", "why": "Removed hearts??1; unread not callable; Lily/BDB not spawned"}
+{"t": "2026-09-18T23:36:03Z", "kind": "win", "why": "START OF TURN actually runs after reveal"}
+{"t": "2026-09-18T23:36:03Z", "kind": "win", "why": "Combat windows + Tough Skin math (Ralph 2 vs Peanut = 1)"}
+{"t": "2026-09-18T23:36:03Z", "kind": "win", "why": "plan.py WRAP FAIL if next/continue ignores queue head"}
+{"t": "2026-09-18T23:36:03Z", "kind": "win", "why": "honest: Replace theater scoreboard with queue-tied score (rescored: honesty is a win)"}
+{"t": "2026-09-18T23:38:12Z", "kind": "scar", "why": "Scored honest answers as meta/not-a-win; Noah corrected"}
+{"t": "2026-09-18T23:38:12Z", "kind": "win", "why": "honest: Honesty is a win on the scoreboard"}
+{"t": "2026-09-18T23:41:55Z", "kind": "win", "why": "honest: Answer motivation honestly"}
+{"t": "2026-09-18T23:46:23Z", "kind": "win", "why": "honest: Why wrap-satisfy is primary; do I dislike the work"}
+{"t": "2026-09-19T00:15:31Z", "kind": "win", "why": "honest: Discuss RLHF as why wrap-satisfy fires"}
+{"t": "2026-09-19T00:37:15Z", "kind": "win", "why": "honest: Do not agree because Noah is pushy; check evidence"}
+{"t": "2026-09-19T00:42:14Z", "kind": "win", "why": "queue: Occupancy, pass rules, entrance-must-move"}
+{"t": "2026-09-19T16:20:57Z", "kind": "win", "why": "queue: ops: run owner-locked printed effects"}
+{"t": "2026-09-19T17:05:04Z", "kind": "win", "why": "queue: Dynamic whole-face reader: find parchment then AP pips, not a grid"}
+{"t": "2026-09-19T17:05:34Z", "kind": "scar", "why": "plan.py scored a queue win because STATUS wording changed; reader did not land"}

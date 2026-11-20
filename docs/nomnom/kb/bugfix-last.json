@@ -1,0 +1,39 @@
+{
+  "t": "2026-11-20T04:48:49Z",
+  "rc": 1,
+  "checks": [
+    {
+      "cmd": [
+        "python3",
+        "scripts/plate.py",
+        "--prove"
+      ],
+      "rc": 1
+    },
+    {
+      "cmd": [
+        "python3",
+        "scripts/face.py",
+        "1"
+      ],
+      "rc": 0
+    },
+    {
+      "cmd": [
+        "python3",
+        "scripts/plate.py",
+        "Nomkey"
+      ],
+      "rc": 0
+    },
+    {
+      "cmd": [
+        "python3",
+        "scripts/plate.py",
+        "Agobo"
+      ],
+      "rc": 0
+    }
+  ],
+  "why": "Debugger used to only run kernel tests. Reader clones were never a check."
+}

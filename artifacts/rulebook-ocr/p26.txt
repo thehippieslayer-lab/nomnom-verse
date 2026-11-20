@@ -1,0 +1,32 @@
+Equip: Attaching an Item to a Party Member. Cards must have a Utility Stat to
+Equip an Item.
+Event: A card type which resolves from the hand after Calling, resulting in unique
+and powerful effects. Most Events are Free to Call.
+Explorer: A term for players of NomNom Verse TCRPG, leading their Party
+through the Dungeon.
+Explorer Abilities: Activated by the Explorer, not the card, they will remain
+unaffected if that card is disabled. These include Calling, Level-Up, Releasing,
+Resting, and Responding.
+Final Sector: The Sector closest to each Explorer, containing their Boss.
+Genetics: Passive Abilities represented by icons in the upper right corner of
+many Champions, Nomsters and some Relics; see Appendix iii & iv for the names
+and icons.
+Hearts: A card's health, represented by a number on top of their heart icon.
+Items: Attachments which provide effects to their user while Equipped.
+Equipped Items are active, Packed Items remain disabled until Equipped, unless
+effects say otherwise.
+KO: When a card reaches O Hearts for any reason, that card is KO'd. KO'd
+cards are immediately sent to discard along with any attachments, Equipment, or
+Packed Items (unless stated otherwise). Some effects may also KO a card.
+Key cards: Uniquely important pieces of the NomNom Verse. If a card has a
+Key icon next to its subtype, you may only have 1 of that particular card under
+your control at a time.
+Level-Up: Effects which may be unlocked by paying that card's Calling Cost an
+additional time once it is in Play. Level-Up effects are displayed in the Effect
+Text and activate/resolve immediately after paying for the Level-Up and resolving
+Responses, if any were declared.
+Local: A term for cards located within a certain Lane and Sector as well as a
+range for effects. Effects which target or affect Locals will affect cards located
+within that Lane of the designated Sector.
+Location Marker: Any item used by an Explorer to represent a card's 51
+location. Markers must be agreed upon by both Explorers to be legal.

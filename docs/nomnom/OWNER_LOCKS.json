@@ -1,0 +1,721 @@
+{
+  "schema": 1,
+  "why": "Owner beats OCR. This file is the durable copy of Noah's chat corrections. Sandbox wipe deleted the skill web; these facts must live in artifacts/ and here.",
+  "law": {
+    "apPips": "Large blue pips on the TOP-RIGHT FRAME of the abilities text box = card AP. No pips = no AP. Never default unread AP to 2.",
+    "innerBlue": "Smaller blue pips IN the text = activate cost, not card AP.",
+    "innerBlack": "Black pip in text = trigger (ATTACK/ENTER/CALL/REST/KO/START).",
+    "whoHasAP": "Champions, Bosses, Nomsters, Transformations have header AP. Items/events/relics/sectors do not. Items may still have inner AP costs.",
+    "pathfinder": "Yellow pips + Pathfinder reminder in text. Can be champion or nomster. Not a CardType. Yellow calling: party pays XP, nomster pays DP, as if played normally.",
+    "pips": "Green = XP cost (champions, items, relics, transformations, events, Egg of Aeons, Chatterbox). Red = DP, nomsters only. Yellow = pathfinder.",
+    "types": "Egg icon = nomster. Champion icon = champion. Class line is types: 'Kaiju Hunter' is one type, 'Fishdon Chef' is two, 'Predator Dino' is two, 'Local Legend' is one, 'Dino Tamer' is one (not Dino).",
+    "unique": "Key icon in the type/class text box. Unique-in-play.",
+    "xpRest": "Champions (and pathfinders in party) generate XP = calling cost on Rest. Pool max 5; overflow thrown away. Rest is not blocked by a full pool. Level-up pays calling cost again. Start at level 0.",
+    "lastCall": "Items and events only.",
+    "starter": "Does not start Resting as a called card; starter is placed Resting in party 1 from hand, free.",
+    "attackPower": "The attack-power glyph is not AP and is not a snowflake. AP = action points.",
+    "piercing": "Piercing ignores Tough Skin.",
+    "noClone": "Never copy hearts, stats, genes, or text from one face onto another. A class is not one of those. Justicar, Kaiju Hunter, Chef, Adventurer, and the rest can be printed on more than one card. Do not throw a class read out because another card already has it.",
+    "noInvent": "Unset stays ASK.",
+    "hearts": "Bottom-left of the ART, above the parchment. Not upper-left.",
+    "genes": "Vertical strip TOP-RIGHT of the card. Helix first, gene icons under it.",
+    "statsColumn": "Move / Attack / Utility (or nomster XP prize) is a VERTICAL column, bottom-right, along the text box. Attack Power glyph lives here. Not AP.",
+    "geneticsPrinted": "See SYMBOLS.md and GAME_LAW.md. Effects are known. Individual gene ICONS are still ASK by sight."
+  },
+  "openAsks": [
+    "Beta-3 CALL vs ATTACK trigger (owner flagged, never closed)",
+    "Shrompy header AP (stats given, AP not)",
+    "Rocksnout header AP",
+    "Bubble-Crab header AP",
+    "Zoe Branch header AP",
+    "Belmonti header AP",
+    "Lily Boss header AP",
+    "Light Marin plate (nomster only; no stats)",
+    "Dino Blood printed bonuses (partial read; 'no other mutations' was invention)",
+    "Official Hunters vs Hunger deck lists — NomNomicon BETA in kb articles web-ralph-starter-beta / web-amos-starter-beta. Not owner-final. Page smears: Astarex vs Asterex, Cactaurnasaur vs Cactuarnasaur."
+  ],
+  "smearsFixedThisFile": [
+    "Saw Blade must not list Demolishing Strike (that is Dino Gauntlets).",
+    "Peanut +1 vs Kaiju belongs on Dragon Scale, not Peanut.",
+    "Doka the Wild: owner said 3 per deck AND key (unique in play). Was wrongly perDeck 1.",
+    "Ralph hearts 8 not 6 (labeled RALPH.jpg).",
+    "Ralph 3 per deck is printed slot 12, not a rulebook diagram label.",
+    "Dragon Scale is Mutation; Gain Tough Skin and +2 hearts. Not Peanut vs Kaiju.",
+    "Big Daddy 16 hearts, Attack 5, type11 Boss + Kaiju Hunter.",
+    "Type 1 = category icon. Type 11 = class line additional types. Yokey Egg AND Critter.",
+    "Gene strip reads TOP-DOWN under the helix (Ralph: Hunter, QR, Reach).",
+    "Big Daddy genes Boost and Reach (not ASK).",
+    "Agobo is Tough Skin, 4 hearts, AP 2 — not a Ralph clone (3/8/Hunter)."
+  ],
+  "cards": {
+    "ks-bs-1": {
+      "name": "Ralph Branch",
+      "type": "champion",
+      "classLine": "Kaiju Hunter",
+      "unique": true,
+      "perDeck": 3,
+      "callingColor": "green",
+      "callingCost": 2,
+      "hearts": 8,
+      "baseAP": 3,
+      "move": 3,
+      "power": 2,
+      "genetics": [
+        "hunter",
+        "quick-reflexes",
+        "reach"
+      ],
+      "text": "Lvl.1: Search & Call \"Ralph's Arm\" from any zone. Lvl.2: Gain +4 hearts. Lvl.3: 1 AP If There's a Will!: Roll d6 heal on self.",
+      "ops": [
+        {
+          "op": "search-call",
+          "when": "level",
+          "level": 1,
+          "cardId": "ks-bs-87",
+          "notAnAction": true
+        },
+        {
+          "op": "gain-hearts",
+          "when": "level",
+          "level": 2,
+          "n": 4
+        },
+        {
+          "op": "heal-d6",
+          "when": "activate",
+          "level": 3,
+          "costAP": 1
+        }
+      ],
+      "classTypes": [
+        "kaiju hunter"
+      ],
+      "utility": 2,
+      "flavor": "Quitting isn't in my vocabulary!",
+      "source": "owner-labeled-RALPH.jpg",
+      "notes": "Hearts 8 labeled. Genes top-down under helix: Hunter, Quick Reflexes, Reach. 3 per deck AND key."
+    },
+    "ks-bs-2": {
+      "name": "Mugi",
+      "type": "champion",
+      "classLine": "Kaiju Hunter",
+      "classTypes": [
+        "kaiju hunter"
+      ],
+      "callingColor": "green",
+      "callingCost": 2,
+      "baseAP": 3,
+      "hearts": 6,
+      "move": 2,
+      "power": 2,
+      "utility": 2,
+      "perDeck": 2,
+      "synergy": "City",
+      "genetics": [
+        "boost",
+        "quick-reflexes"
+      ],
+      "notes": "2 per deck. Class is Kaiju Hunter, one type. OCR returned the words backwards as Hunter kaiju. Hearts 6, move 2, attack 2, utility 2. Calling cost is 2 green. Green pips are the XP calling cost on a champion. Synergy is City. Genes top-down: Boost, Quick Reflexes."
+    },
+    "ks-bs-4": {
+      "name": "Vincen",
+      "type": "champion",
+      "classLine": "Justicar",
+      "baseAP": 3
+    },
+    "ks-bs-5": {
+      "name": "Leroy",
+      "type": "champion",
+      "classLine": "Justicar",
+      "classTypes": [
+        "justicar"
+      ],
+      "baseAP": 2,
+      "callingCost": 3,
+      "callingColor": "green",
+      "notes": "Class line read Justicar. Kept. A class is not unique to one champion. Vincen is also Justicar."
+    },
+    "ks-bs-6": {
+      "name": "Zoe Branch",
+      "type": "champion",
+      "classLine": "Artificer",
+      "callingCost": 3,
+      "callingColor": "green"
+    },
+    "ks-bs-7": {
+      "name": "Kaya",
+      "type": "champion",
+      "baseAP": 3,
+      "callingCost": 2,
+      "callingColor": "green"
+    },
+    "ks-bs-8": {
+      "name": "Belmonti",
+      "type": "champion",
+      "callingCost": 3,
+      "callingColor": "green"
+    },
+    "ks-bs-9": {
+      "name": "Chikinhead",
+      "type": "champion",
+      "classLine": "Chef",
+      "baseAP": 3,
+      "text": "Lvl.2: roll a d6 and heal a local by the result. Has inner activated pips."
+    },
+    "ks-bs-10": {
+      "name": "Gordon Bleu",
+      "type": "champion",
+      "classLine": "Fishdon Chef",
+      "baseAP": 2,
+      "text": "Lvl.3 inner pip: Gain +1 attack."
+    },
+    "ks-bs-11": {
+      "name": "Udoni",
+      "type": "champion",
+      "baseAP": 3,
+      "utility": 3,
+      "text": "Lvl.1 Heal, costs 1 AP. Lvl.3 search for Big Red. Inner pips. Utility 3 = 3 equipped + 3 packed (printed example in rulebook / GAME_LAW)."
+    },
+    "ks-bs-12": {
+      "name": "Ziegler",
+      "type": "champion",
+      "baseAP": 3,
+      "text": "No inner activated pips."
+    },
+    "ks-bs-13": {
+      "name": "Zara Deena",
+      "type": "champion",
+      "baseAP": 2,
+      "text": "Lvl.1 +1 AP is a level bonus. Lvl.2 has an activated pip."
+    },
+    "ks-bs-14": {
+      "name": "Waggz",
+      "type": "champion",
+      "classLine": "Companion Dino",
+      "baseAP": 2,
+      "text": "Companion: draw 1, gain +1 attack, gain Piercing."
+    },
+    "ks-bs-15": {
+      "name": "Lenny",
+      "type": "champion",
+      "classLine": "Companion",
+      "baseAP": 2,
+      "text": "Companion: +1 move, +2 attack, + Piercing."
+    },
+    "ks-bs-16": {
+      "name": "Lily",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1
+    },
+    "ks-bs-17": {
+      "name": "Asterex",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1,
+      "baseAP": 2,
+      "text": "START: you may warp 1 adjacent party member into this sector."
+    },
+    "ks-bs-18": {
+      "name": "Big Daddy Battleship",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1,
+      "baseAP": 2,
+      "text": "Immune to Regional Effects. 2 AP Inspiring Words: +1 AP / +1 Move to Kaiju Hunter Allies until the end of the turn. Demolishing Strike (+2 Attack Power to this card's 1st Attack each turn).",
+      "classLine": "Boss Kaiju Hunter",
+      "classTypes": [
+        "boss",
+        "kaiju hunter"
+      ],
+      "hearts": 16,
+      "power": 5,
+      "source": "owner-labeled-BOSS.jpg",
+      "notes": "Inner Inspiring Words 2 AP. Header AP 2 large frame pips. Genes top-down: Boost, Reach. Attack 5 printed. Move/utility not on stats column.",
+      "genetics": [
+        "boost",
+        "reach"
+      ]
+    },
+    "ks-bs-19": {
+      "name": "King Regulos",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1,
+      "baseAP": 1,
+      "power": 7,
+      "text": "Immune to regional effect. 1 AP Primal Roar: +1 attack power to Kaiju allies until end of turn. Quick Reflexes triggers on long range attacks targeting this card."
+    },
+    "ks-bs-20": {
+      "name": "Dawn Tree",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1,
+      "baseAP": 2,
+      "text": "Immune to regional effects. 1 AP Rejuvenate: Heal 1 heart on any ally. The first time this card is damaged each turn, you may search any zone for Dawn Tree Guardian."
+    },
+    "ks-bs-21": {
+      "name": "Alpha Horned Fly",
+      "type": "boss",
+      "unique": true,
+      "perDeck": 1,
+      "baseAP": 2,
+      "text": "Immune to regional effects. Horned Fly have +1 attack. If a Horned Fly is in an adjacent sector, this card may warp to that sector for 1 AP. Attack: Search and call a Horned Fly from your discard.",
+      "hearts": 10,
+      "notes": "Hearts 10. Owner confirmed. OCR returned 1+; the second glyph matched Sir Nameless's locked 0, not Big Daddy's 6."
+    },
+    "ks-bs-22": {
+      "name": "Dawntree Guardian",
+      "type": "nomster",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 2,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "notes": "Face reminder plus 2 yellow pips. The rest of the text box is not locked."
+    },
+    "ks-bs-23": {
+      "name": "Peanut the Runt",
+      "type": "nomster",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 3,
+      "baseAP": 1,
+      "genetics": [
+        "tough-skin"
+      ],
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster. ATTACK: destroy an item or equipment on the attack target. Gains Tough Skin (not Utility).",
+      "ops": [
+        {
+          "op": "destroy-attach",
+          "when": "ATTACK"
+        }
+      ],
+      "notes": "The face says Pathfinder. Three yellow pips. The old lock text omitted the reminder, so the reader never looked at the card."
+    },
+    "ks-bs-24": {
+      "name": "Sabregryph",
+      "type": "nomster",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 2,
+      "baseAP": 2,
+      "quietAttack": true,
+      "text": "Pathfinder. This card does not trigger Evasive Maneuvers or Quick Reflexes with attacks. +2 attack power vs Jungle and Water types."
+    },
+    "ks-bs-25": {
+      "name": "Bell Dragon",
+      "type": "nomster",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 3,
+      "baseAP": 3,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "notes": "Face reminder plus 3 yellow pips. The rest of the text box is not locked."
+    },
+    "ks-bs-26": {
+      "name": "Truth Seeker",
+      "type": "nomster",
+      "baseAP": 1
+    },
+    "ks-bs-27": {
+      "name": "Dragon of Aeons",
+      "type": "nomster",
+      "baseAP": 3
+    },
+    "ks-bs-28": {
+      "name": "Rain Master",
+      "type": "nomster",
+      "classLine": "Water God",
+      "baseAP": 2
+    },
+    "ks-bs-30": {
+      "name": "Sword Head",
+      "type": "nomster",
+      "baseAP": 2
+    },
+    "ks-bs-31": {
+      "name": "Beta 3",
+      "type": "nomster",
+      "baseAP": 2,
+      "notes": "CALL vs ATTACK still ASK."
+    },
+    "ks-bs-32": {
+      "name": "Molediga",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "CALL pip costs 1 AP."
+    },
+    "ks-bs-33": {
+      "name": "Gamma Bat",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "ATTACK: d6; 5–6 Stun.",
+      "ops": [
+        {
+          "op": "stun-d6",
+          "when": "ATTACK",
+          "min": 5
+        }
+      ]
+    },
+    "ks-bs-34": {
+      "name": "Tsunomigator",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "ENTER: sector becomes Water. −2 (min 1) to Non-Water Locals until it leaves."
+    },
+    "ks-bs-35": {
+      "name": "Power Porpoise",
+      "type": "nomster",
+      "baseAP": 2,
+      "piercing": true,
+      "text": "Piercing (ignores Tough Skin). Gain +3 attack while at 7 hearts or less."
+    },
+    "ks-bs-36": {
+      "name": "Kangoroh",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "Attack same enemy 2× → Destroy Artifact/Mod/Food on target. Cannot be Healed."
+    },
+    "ks-bs-37": {
+      "name": "Voltaraptor",
+      "type": "nomster",
+      "classLine": "Predator Dino",
+      "baseAP": 2,
+      "genetics": [
+        "hunter",
+        "quick-reflexes"
+      ],
+      "text": "Attack same target 2× → recover 1 AP."
+    },
+    "ks-bs-38": {
+      "name": "Tankylosaurus",
+      "type": "nomster",
+      "baseAP": 1,
+      "text": "Volley From Above: Attack is AOE to other Locals."
+    },
+    "ks-bs-39": {
+      "name": "Scytheratops",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "+2 move while in jungle sectors."
+    },
+    "ks-bs-40": {
+      "name": "Bugadon",
+      "type": "nomster",
+      "classLine": "Bug Dino",
+      "baseAP": 2,
+      "text": "CALL: Search and Call Bugadon from deck. KO'd: 2 AOE all Locals."
+    },
+    "ks-bs-41": {
+      "name": "Hammerdactyl",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "Allies’ Artifacts/Mods can’t be Destroyed while this card is in the Sector."
+    },
+    "ks-bs-42": {
+      "name": "Cactuarnasaur",
+      "type": "nomster",
+      "baseAP": 2,
+      "text": "Can’t be Passed; must be the target of Local Enemy Attacks."
+    },
+    "ks-bs-44": {
+      "name": "Meowdew",
+      "type": "nomster",
+      "baseAP": 2,
+      "genetics": [
+        "focus"
+      ]
+    },
+    "ks-bs-45": {
+      "name": "Nomkey",
+      "type": "nomster",
+      "dp": 1,
+      "synergy": "Jungle",
+      "hearts": 4,
+      "baseAP": 3,
+      "move": 4,
+      "power": 1,
+      "xpWhenKilled": 1,
+      "genetics": [
+        "nimble",
+        "reach"
+      ]
+    },
+    "ks-bs-46": {
+      "name": "Televine",
+      "type": "nomster",
+      "classLine": "Plant Critter",
+      "dp": 3,
+      "synergy": "Jungle",
+      "hearts": 7,
+      "baseAP": 3,
+      "move": 2,
+      "power": 2,
+      "xpWhenKilled": 3,
+      "genetics": [
+        "nimble",
+        "siphon",
+        "defense-mechanism"
+      ],
+      "text": "Channel Surf: 2 AP activated (two blue pips in front of the ability)."
+    },
+    "ks-bs-47": {
+      "name": "Bubble Crab",
+      "type": "nomster",
+      "genetics": [
+        "focus"
+      ],
+      "text": "KO'd: Heal 1 any Ally. RELEASE: Heal 2 on any ally.",
+      "notes": "Header AP never given."
+    },
+    "ks-bs-51": {
+      "name": "Agobo",
+      "type": "nomster",
+      "hearts": 4,
+      "baseAP": 2,
+      "genetics": [
+        "tough-skin"
+      ],
+      "source": "owner-chat",
+      "notes": "Noah: gene Tough Skin, hearts 4, AP 2. Other slots still ASK."
+    },
+    "ks-bs-55": {
+      "name": "Prowlumbra",
+      "hearts": 6,
+      "notes": "Hearts 6. Owner confirmed. The old text read of 9 was wrong. The glyph matched the locked 6."
+    },
+    "ks-bs-58": {
+      "name": "Canoppi",
+      "type": "nomster",
+      "baseAP": 2
+    },
+    "ks-bs-70": {
+      "name": "Yokey",
+      "type": "nomster",
+      "classLine": "Egg Critter",
+      "synergy": "City",
+      "perDeck": 4,
+      "baseAP": 1,
+      "move": 0,
+      "power": 1,
+      "xpWhenKilled": 1,
+      "genetics": [],
+      "text": "If an Enemy enters this Sector, you may Release this card and Attach it to that Enemy; deal 1 Damage to that Enemy at each Rest. This card cannot be unattached.",
+      "classTypes": [
+        "egg",
+        "critter"
+      ],
+      "callingColor": "red",
+      "callingCost": 1,
+      "dp": 1,
+      "hearts": 2,
+      "geneSlots": 0,
+      "flavor": "Ew, what did I just step in?!",
+      "source": "owner-labeled-YOKEY.jpg"
+    },
+    "ks-bs-79": {
+      "name": "Big Red",
+      "type": "transformation",
+      "callingColor": "green",
+      "callingCost": 5,
+      "notes": "Face + NomNomicon: 5 XP. Hearts/AP/genes not locked this pass (captioner said 14/3 — ASK)."
+    },
+    "ks-bs-87": {
+      "name": "Ralph's Arm",
+      "type": "item",
+      "text": "1 XP if Ralph. +1 Attack Power. +1 attack power vs Kaiju. Attack Power is not AP.",
+      "mods": {
+        "power": 1,
+        "powerVsKaiju": 1
+      }
+    },
+    "ks-bs-88": {
+      "name": "Medkit",
+      "type": "item",
+      "text": "Attached champion gains Where there's a will there's a way: roll a d6 and heal self for that much, cost 1 AP. No release ability.",
+      "ops": [
+        {
+          "op": "heal-d6",
+          "when": "activate",
+          "costAP": 1
+        }
+      ]
+    },
+    "ks-bs-90": {
+      "name": "Dino Blood",
+      "type": "item",
+      "notes": "Bonus stats were right in an old read; 'cannot equip other mutations' was invention. Re-read face. Do not restore the invention."
+    },
+    "ks-bs-91": {
+      "name": "Dragon Scale",
+      "type": "item",
+      "text": "Gain Tough Skin and +2 hearts while this card is equipped.",
+      "classLine": "Mutation",
+      "classTypes": [
+        "mutation"
+      ],
+      "perDeck": 3,
+      "callingColor": "green",
+      "callingCost": 4,
+      "flavor": "Splinter-proof, pinch-proof and arrow-resistant!",
+      "mods": {
+        "hearts": 2,
+        "genetics": [
+          "tough-skin"
+        ]
+      },
+      "source": "owner-labeled-DRAGON_SCALE.jpg",
+      "notes": "Old lock (Peanut +1 vs Kaiju / cannot equip mutations) was smear of Peanut rules onto this card. This is a Mutation item. Peanut cannot wear Mutation items remains a Peanut rule if owner said so, not this card's text."
+    },
+    "ks-bs-93": {
+      "name": "Strong Heart",
+      "type": "item",
+      "text": "No release. Equipped champion gains Ignore regional effect, +1 heart, and +1 move.",
+      "mods": {
+        "hearts": 1,
+        "move": 1,
+        "ignoreRegional": true
+      }
+    },
+    "ks-bs-94": {
+      "name": "Feather Wings",
+      "type": "item",
+      "text": "+2 move and Flying while attached.",
+      "mods": {
+        "move": 2,
+        "genetics": [
+          "flying"
+        ]
+      }
+    },
+    "ks-bs-97": {
+      "name": "Zoe's Holo-Ring",
+      "type": "item",
+      "text": "Focus (not Genius). Bonus XP on Rest for any champion. Calling cost reduced only for Zoe."
+    },
+    "ks-bs-98": {
+      "name": "Dino Gauntlets",
+      "type": "item",
+      "text": "+2 attack and Demolishing Strike when equipped to any champion. The second ability only works with Leroy's Fire with Fire. Demolishing Strike itself is for any champion. Synergy with Leroy."
+    },
+    "ks-bs-100": {
+      "name": "Saw Blade",
+      "type": "item",
+      "text": "+2 attack while attached, and another +1 attack if in a jungle sector."
+    },
+    "ks-bs-102": {
+      "name": "Chatterbox",
+      "type": "item",
+      "callingColor": "green",
+      "notes": "Green XP cost pips, not yellow. Shrompy does not call Chatterbox."
+    },
+    "ks-bs-108": {
+      "name": "Belmonti's Arcanum",
+      "type": "sector",
+      "synergy": "City",
+      "notes": "Sector. Regional text not locked this pass (captioner smeared Artificer extra AP)."
+    },
+    "ks-bs-131": {
+      "name": "Light Marin",
+      "type": "nomster",
+      "notes": "Nomster (egg). No plate given."
+    },
+    "ks-bs-132": {
+      "name": "Leo Draxis",
+      "type": "champion",
+      "baseAP": 2
+    },
+    "ks-bs-135": {
+      "name": "Rio",
+      "type": "champion",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 2,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster.",
+      "notes": "Face reminder plus 2 yellow pips. The rest of the text box is not locked."
+    },
+    "ks-bs-137": {
+      "name": "Mako",
+      "type": "champion",
+      "baseAP": 3
+    },
+    "ks-bs-138": {
+      "name": "Rocksnout",
+      "type": "nomster",
+      "hearts": 8,
+      "perDeck": 3,
+      "dp": 2,
+      "move": 2,
+      "power": 2,
+      "xpWhenKilled": 3,
+      "notes": "Header AP not given."
+    },
+    "ks-bs-139": {
+      "name": "Shrompy",
+      "type": "champion",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 1,
+      "perDeck": 3,
+      "unique": false,
+      "genetics": [
+        "defense-mechanism"
+      ],
+      "move": 2,
+      "power": 1,
+      "utility": 1,
+      "text": "Pathfinder (yellow pip + reminder). When this card leaves play generate 1 XP and heal any ally for 3 hearts. Does not call Chatterbox.",
+      "notes": "Header AP not given. 1 yellow pip."
+    },
+    "ks-bs-149": {
+      "name": "Doka the Wild",
+      "type": "champion",
+      "classLine": "Dino Tamer",
+      "unique": true,
+      "perDeck": 3,
+      "callingCost": 3,
+      "callingColor": "green",
+      "hearts": 5,
+      "genetics": [
+        "focus",
+        "hunter",
+        "quick-reflexes"
+      ],
+      "baseAP": 3,
+      "move": 3,
+      "power": 1,
+      "utility": 0,
+      "text": "Key card (only one in play). Once per game during the party phase, you may pay XP equal to the calling of a dino in this sector to attach them to this card as a companion. This card gains x hearts and x attack where x is the calling cost of that dino while attached."
+    },
+    "ks-bs-155": {
+      "name": "Peanut the Runt ALT",
+      "type": "nomster",
+      "pathfinder": true,
+      "callingColor": "yellow",
+      "callingCost": 3,
+      "text": "Pathfinder. This card may be played as either a Party Member or a Nomster. Cannot equip Mutations. +1 Attack Power vs Kaiju. ATTACK: roll a d6, if evens, destroy an item equipped to the target.",
+      "notes": "Same Pathfinder line as Peanut. 3 yellow pips."
+    },
+    "ks-bs-165": {
+      "name": "Sir Nameless",
+      "type": "champion",
+      "classLine": "Local Legend",
+      "unique": true,
+      "perDeck": 1,
+      "callingCost": 5,
+      "callingColor": "green",
+      "hearts": 10,
+      "genetics": [
+        "boost",
+        "flying",
+        "focus"
+      ],
+      "baseAP": 2,
+      "move": 5,
+      "power": 5,
+      "utility": 0,
+      "text": "CALL: You may return a party ally to your hand to warp this card to their location. REST: release this card."
+    }
+  }
+}

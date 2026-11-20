@@ -1,0 +1,21 @@
+Phases of the Turn
+START OF TURN 1
+■
+Start of Turn Effects resolve
+(in an order chosen by the Active Explorer)
+WAKING
+Wake All Resting Cards
+Active Explorer Draws 1, unless it is the 1st turn
+3.) PARTY
+Active Explorer may play cards and take Actions
+No Actions may be taken by their Nomsters in this phase
+4.) NOMSTER
+Active Explorer may play cards and take Actions
+No Actions may be taken by their Party in this phase
+5.) LAST CALL
+Active Explorer may Call Items and/or Events
+No other Actions may be taken
+6.) END OF TURN
+End of Turn Effects resolve
+(in an order chosen by the Active Explorer)
+4

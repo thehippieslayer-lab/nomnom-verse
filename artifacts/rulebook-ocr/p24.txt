@@ -1,0 +1,14 @@
+LONG RANGE: This card may Attack targets located in
+Adjacent Sectors of their Lane.
+NIMBLE: This card gains +2 Move while located in Jungle,
+City and Mountain Sectors.
+QUICK REFLEX: Whenever a successful Attack is declared
+on this card, roll a d6; if the result is evens, this card deals
+Damage equal to its Attack Power to the Attacker before the
+Attacker resolves their Attack; if odds, this card deals that same
+damage after the Attacker resolves their Attack, if able.
+REACH: This card is able to Attack cards with Flying.
+SIPHON: This card Heals 1 Heart each time they deal
+Damage to an Enemy.
+TOUGH SKIN: Each instance of Damage dealt to this card
+is reduced by 1 Damage.

@@ -1,0 +1,51 @@
+{
+  "files": [
+    {
+      "path": "docs/nomnom/chat/user-queries.jsonl",
+      "exists": true,
+      "bytes": 116903
+    },
+    {
+      "path": "docs/nomnom/chat/turns.jsonl",
+      "exists": true,
+      "bytes": 627
+    },
+    {
+      "path": "docs/nomnom/OWNER_LOCKS.json",
+      "exists": true,
+      "bytes": 13579
+    },
+    {
+      "path": "docs/nomnom/GAME_LAW.md",
+      "exists": true,
+      "bytes": 7969
+    },
+    {
+      "path": "docs/nomnom/INPUT_INDEX.md",
+      "exists": true,
+      "bytes": 10377
+    },
+    {
+      "path": "docs/nomnom/rulebook.pdf",
+      "exists": true,
+      "bytes": 20338259
+    },
+    {
+      "path": "src/engine/kernel.ts",
+      "exists": true,
+      "bytes": 1229
+    },
+    {
+      "path": "src/data/cards.ts",
+      "exists": true,
+      "bytes": 66282
+    }
+  ],
+  "faces": 167,
+  "ocr_files": 28,
+  "chat_attachments": [
+    "ce859de43854-image.png",
+    "c57ef89cfe76-image.jpg",
+    "5579c68ad245-Rulebook_KS_BASE_SET_FINAL_1.pdf"
+  ]
+}

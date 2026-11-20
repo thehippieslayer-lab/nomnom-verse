@@ -1,0 +1,24 @@
+Card Actions
+Actions are defined as, “Any Effect or Ability which has a cost; whether that
+cost is AP, DP, XP, or other". This definition applies to both Card Actions and
+Explorer Actions.
+AP, Action Points, are the Resource of Card Actions. If a Champion or
+Nomster declares a Move, Attack, or Item Swap -- it will cost them 1AP,
+even if that Action is Cancelled by an effect. Certain Abilities cost AP
+to activate. When a card reaches 0 AP, they must Rest. AP resets for
+each card during their controller's Waking Phase.
+Card Actions List:
+Move: This card declares a Move. Move this card's marker forward or backward
+bye e  ( s  s t s    ss r   ie
+Modifiers.
+Attack: This card declares an Attack. Attacks will deal Damage equal to the
+Attack Power of the Attacker to a target. Attack Power is equal to the Power
+Stat ()+ any active Modifiers.
+Activate Ability: This card declares the use of an Active Ability. An Active
+Ability is any Ability with an AP cost printed next to it. Abilities without a cost
+printed next to them are considered to be Passive Abilities, and do not cost AP.
+Swap Items: This card exchanges one of their Equipped Items with a Packed
+Item. Only Champions may Equip and Pack Items. Champions are able to Equip
+), or less; i.e. a card and Pack a number of Items equal to their Utility Stat
+with a Utility of 2 is able to Equip 2 Items and Pack 2 Items.
+10
