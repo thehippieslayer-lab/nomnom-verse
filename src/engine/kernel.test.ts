@@ -194,7 +194,7 @@ function fight(atk: Inst, def: Inst): GameState {
 test("declare spends AP and does not deal yet", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0 }),
-    inst({ id: "d", cardId: "ks-bs-23", owner: 1, loc: "nomster", hearts: 4, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-51", owner: 1, loc: "nomster", hearts: 4, ap: 1 }),
   );
   const s1 = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   assert.equal(s1.inst.find((i) => i.id === "a")!.ap, 2);
@@ -205,13 +205,13 @@ test("declare spends AP and does not deal yet", () => {
   assert.equal(s2.inst.find((i) => i.id === "d")!.damage, 0);
   const s3 = Kernel.apply(s2, { type: "pass_combat" });
   assert.equal(s3.combat?.step, "resolve");
-  assert.equal(s3.inst.find((i) => i.id === "d")!.damage, 1, "Ralph 2 vs Peanut Tough Skin");
+  assert.equal(s3.inst.find((i) => i.id === "d")!.damage, 1, "Ralph 2 vs Agobo Tough Skin");
 });
 
 test("Piercing ignores Tough Skin", () => {
   assert.equal(CARD_BY_ID["ks-bs-35"]?.piercing, true);
   assert.equal(CARD_BY_ID["ks-bs-35"]?.genetics.includes("piercing" as never), false);
-  assert.ok(CARD_BY_ID["ks-bs-23"]?.genetics.includes("tough-skin"));
+  assert.ok(CARD_BY_ID["ks-bs-51"]?.genetics.includes("tough-skin"));
   const pow = CARD_BY_ID["ks-bs-35"]!.power;
   if (pow == null) {
     assert.equal(pow, undefined, "Porpoise power still ASK — cannot prove ignore math");
@@ -219,7 +219,7 @@ test("Piercing ignores Tough Skin", () => {
   }
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-35", owner: 0, loc: "nomster", hearts: 8, ap: 2 }),
-    inst({ id: "d", cardId: "ks-bs-23", owner: 1, loc: "nomster", hearts: 4, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-51", owner: 1, loc: "nomster", hearts: 4, ap: 1 }),
   );
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   s = Kernel.apply(s, { type: "pass_combat" });
@@ -373,10 +373,10 @@ test("Quick Reflexes even die hits before the attack resolves", () => {
 });
 
 test("Focus on a 6 doubles the attack before Tough Skin", () => {
-  // seed 42, turn 1, space 0 → salt 31 → 6. Doka power 1 doubled, Peanut Tough Skin −1.
+  // seed 42, turn 1, space 0 → salt 31 → 6. Doka power 1 doubled, Agobo Tough Skin −1.
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-149", owner: 0, space: 0, hearts: 5, ap: 3 }),
-    inst({ id: "d", cardId: "ks-bs-23", owner: 1, loc: "nomster", space: 0, hearts: 4, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-51", owner: 1, loc: "nomster", space: 0, hearts: 4, ap: 1 }),
   );
   s0.turn = 1;
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
