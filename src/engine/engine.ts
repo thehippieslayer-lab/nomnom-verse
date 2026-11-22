@@ -1,4 +1,5 @@
 import { card } from "../data/cards.ts";
+import { bossSpace, describeSpace, homeSpaces, laneLength, laneOf, local, sectorOf, sectorsApart } from "./board.ts";
 import {
   activeGenes,
   afterToughSkin,
@@ -6,7 +7,7 @@ import {
   defenseMechanismDamage,
   focusPower,
   hunterXp,
-  longRangeSector,
+  longRange,
   mayHitFlying,
   nimbleExtra,
   quickReflexTiming,
@@ -48,10 +49,8 @@ function genesOf(inst: Inst): string[] {
 }
 
 function sectorSynergy(s: GameState, inst: Inst): string | undefined {
-  if (inst.space < 0 || inst.space > 4) return undefined;
-  const id = s.players[inst.owner]!.sectors[inst.space];
-  if (!id) return undefined;
-  return card(id).synergy;
+  const sec = sectorOf(s, inst);
+  return sec ? card(sec.cardId).synergy : undefined;
 }
 
 function powerOf(inst: Inst, vs?: Inst, s?: GameState): number {
@@ -90,7 +89,7 @@ function warpSpaces(s: GameState, inst: Inst): number[] {
   for (const other of s.inst) {
     if (other.id === inst.id || currentHearts(other) <= 0) continue;
     if (card(other.cardId).name !== spec.match) continue;
-    if (other.space < 0 || Math.abs(other.space - inst.space) !== 1) continue;
+    if (sectorsApart(s, inst, other) !== 1) continue;
     spaces.add(other.space);
   }
   return [...spaces];
@@ -135,11 +134,7 @@ function hasBody(c: CardDef): boolean {
 }
 
 function freeNomsterSpaces(s: GameState, who: 0 | 1): number[] {
-  const out: number[] = [];
-  for (let sp = 0; sp <= 4; sp++) {
-    if (!nomsterOn(s, who, sp)) out.push(sp);
-  }
-  return out;
+  return homeSpaces(s, who).filter((sp) => !nomsterOn(s, who, sp));
 }
 
 /** Key cards (rulebook p.vi): only one copy under your control at a time. */
@@ -190,13 +185,15 @@ function neverPassed(i: Inst): boolean {
 function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
   if (neverPassed(blocker)) return false;
   if (blocker.attackedThisTurn) return true;
-  return !targets(s, mover).some((t) => t.id === blocker.id);
+  // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
+  return !canHit(mover, blocker);
 }
 
 function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
   const from = mover.space < 0 ? -1 : mover.space;
   for (const b of s.inst) {
     if (b.loc !== "nomster" || b.owner === mover.owner) continue;
+    if (laneOf(b) !== laneOf(mover)) continue;
     if (currentHearts(b) <= 0) continue;
     const inWay = dest > from ? from <= b.space && dest > b.space : b.space < from && b.space > dest;
     if (!inWay) continue;
@@ -235,7 +232,7 @@ function spawn(
     owner,
     loc,
     slot,
-    space: loc === "party" ? -1 : loc === "boss" ? 9 : 0,
+    space: loc === "party" ? -1 : 0,
     hearts: c.hearts ?? 0,
     damage: 0,
     ap: 0,
@@ -249,7 +246,7 @@ function spawn(
     enteredThisTurn: false,
     ...extra,
   };
-  if (loc === "boss") inst.space = 4;
+  if (loc === "boss") inst.space = bossSpace(s, owner);
   s.inst.push(inst);
   return inst;
 }
@@ -448,12 +445,17 @@ function turnActions(s: GameState): GameAction[] {
     if (s.activeAlly && s.activeAlly !== a.id && !a.resting) continue;
     if (a.resting) continue;
     const cardActions = !a.stunned;
-    if (cardActions && a.ap > 0 && moveOf(s, a) > 0) {
+    // Rulebook p.8: a Boss remains in its Final Sector.
+    if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss") {
       const maxStep = moveOf(s, a);
       const from = a.space < 0 ? -1 : a.space;
+      // A Party walks the whole Lane. A Nomster keeps to its own five Sectors (rulebook p.5).
+      const home = a.loc === "nomster" ? homeSpaces(s, me) : null;
+      const lo = home ? home[0]! : 0;
+      const hi = home ? home[home.length - 1]! : laneLength(s, laneOf(a)) - 1;
       for (let step = 1; step <= maxStep; step++) {
         const space = from + step;
-        if (space > 4) break;
+        if (space > hi) break;
         if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
         if (pathBlocked(s, a, space)) continue;
         acts.push({ type: "move", instId: a.id, space });
@@ -461,8 +463,7 @@ function turnActions(s: GameState): GameAction[] {
       // Rulebook p.10: a Move goes forward or backward. Nothing moves back to the Entrance.
       for (let step = 1; step <= maxStep && from >= 0; step++) {
         const space = from - step;
-        if (space < 0) break;
-        if (a.loc === "boss") break;
+        if (space < lo) break;
         if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
         if (pathBlocked(s, a, space)) continue;
         acts.push({ type: "move", instId: a.id, space });
@@ -551,6 +552,16 @@ function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
+/** Could `a` Attack `t` if it were in range? Flying needs Flying, Reach or Long Range. */
+function canHit(a: Inst, t: Inst): boolean {
+  if (!genesOf(t).includes("flying")) return true;
+  return mayHitFlying(genesOf(a));
+}
+
+/**
+ * Range is the attacker's own Sector on its Lane (a Local, rulebook p.vi). Long Range adds the
+ * adjacent Sectors of that Lane (p.iv). Nothing reaches across to the other Lane.
+ */
 function targets(s: GameState, a: Inst): Inst[] {
   const enemy: 0 | 1 = a.owner === 0 ? 1 : 0;
   const mine = genesOf(a);
@@ -558,15 +569,11 @@ function targets(s: GameState, a: Inst): Inst[] {
     if (t.owner !== enemy) return false;
     if (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss") return false;
     if (currentHearts(t) <= 0) return false;
-    if (a.space < 0 || t.space < 0) return false;
-    if (t.space === a.space) return true;
-    const sameLane = t.loc === a.loc || t.loc === "boss";
-    return longRangeSector(mine, a.space, t.space, sameLane);
-  }).filter((t) => {
-    if (!genesOf(t).includes("flying")) return true;
-    return mayHitFlying(mine);
-  });
-  const taunt = pool.filter((t) => t.space === a.space && mustBeAttacked(t));
+    const apart = sectorsApart(s, a, t);
+    if (apart == null) return false;
+    return apart === 0 || longRange(mine, apart);
+  }).filter((t) => canHit(a, t));
+  const taunt = pool.filter((t) => local(s, a, t) && mustBeAttacked(t));
   return taunt.length ? taunt : pool;
 }
 
@@ -715,11 +722,12 @@ function run(s: GameState, a: GameAction) {
     }
     case "move": {
       const i = mustInst(s, a.instId);
+      const from = sectorOf(s, i)?.k;
       i.ap -= 1;
       i.space = a.space;
       s.activeAlly = i.id;
-      log(s, `${card(i.cardId).name} moves to space ${a.space}.`);
-      noticeEnter(s, i);
+      log(s, `${card(i.cardId).name} moves to ${describeSpace(s, laneOf(i), a.space)}.`);
+      if (sectorOf(s, i)?.k !== from) noticeEnter(s, i);
       return;
     }
     case "warp": {
@@ -727,7 +735,7 @@ function run(s: GameState, a: GameAction) {
       i.ap -= defOf(i).warpTo?.costAP ?? 1;
       i.space = a.space;
       s.activeAlly = i.id;
-      log(s, `${card(i.cardId).name} warps to sector ${a.space}.`);
+      log(s, `${card(i.cardId).name} warps to ${describeSpace(s, laneOf(i), a.space)}.`);
       noticeEnter(s, i);
       return;
     }
@@ -960,7 +968,7 @@ function noticeEnter(s: GameState, i: Inst) {
     (y) =>
       y.loc === "nomster" &&
       y.owner !== i.owner &&
-      y.space === i.space &&
+      local(s, y, i) &&
       card(y.cardId).sticky === true &&
       currentHearts(y) > 0,
   );
@@ -973,8 +981,7 @@ function otherLocals(s: GameState, t: Inst): Inst[] {
   return s.inst.filter(
     (i) =>
       i.id !== t.id &&
-      i.space === t.space &&
-      i.space >= 0 &&
+      local(s, i, t) &&
       (i.loc === "party" || i.loc === "nomster" || i.loc === "boss") &&
       currentHearts(i) > 0,
   );
@@ -1020,6 +1027,7 @@ function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
   else owner.discard.push(t.cardId);
   discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
+  if (s.activeAlly === t.id) s.activeAlly = null;
   log(s, `${c.name} is released.`);
 }
 
@@ -1056,11 +1064,14 @@ function ko(s: GameState, t: Inst, killer: 0 | 1) {
   // Rulebook p.vi: a KO'd card goes to discard with its Equipped and Packed Items.
   discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
+  // A card that has left play no longer holds your other Allies back.
+  if (s.activeAlly === t.id) s.activeAlly = null;
 }
 
 function wake(s: GameState, who: 0 | 1) {
   for (const i of s.inst.filter((x) => x.owner === who && (x.loc === "party" || x.loc === "nomster" || x.loc === "boss"))) {
     i.resting = false;
+    i.enteredThisTurn = false;
     i.attackedThisTurn = false;
     i.attacksDeclared = 0;
     const ap = defOf(i).baseAP;

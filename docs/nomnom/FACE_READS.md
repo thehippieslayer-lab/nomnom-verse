@@ -8,8 +8,16 @@ listed below have been written into `src/data/cards.ts`.** Every other entry is 
 - **Cost** = pills under the type icon: green (XP), red (DP, Nomster), yellow (Pathfinder).
 - **AP** = blue pills above the text box. `(1 AP)` before an ability = a blue pill printed in the text.
 - **Move / Power / Pack** = the three stacked numbers (foot, burst, backpack). Nomsters show **XP** in place of Pack.
-- **Key** = a key symbol on the class line. **Synergy** = the element icon at left; cards 1–9, 11 and 12 show City.
-- **Rarity** is the footer code (C, U, R, SR, SDR, PR, AR).
+- **Key** = a key symbol on the class line.
+- **Synergy** = the element icon at left, under the cost, on Champions, Nomsters and Bosses. On a Sector it is
+  the icon beside the name. Relics, Items and Events print no synergy icon (rulebook p20: only Champions,
+  Nomsters and Sectors have one). Every entry that has a synergy now states it.
+- **Rarity** is the footer code (C, U, R, SR, SDR, PR, AR), matching the gem at bottom right.
+- **Sectors** also print a **Region** and the **Spaces** markers down each side.
+- Not transcribed: flavor text, artist name and card number (footer metadata).
+
+**Not yet in the records:** none of the 23 Sector records in `src/data/cards.ts` has a synergy, region or
+space count, so the engine currently sees no Sector synergy. The sheet has all three for every Sector.
 - Hearts, power and move icons inside rules text are written as words. Flavor text is left out.
 - `?` marks anything I am unsure of.
 
@@ -45,63 +53,63 @@ missing from the records; 127 of 167 records have no rules text.
 ## Bodies, bosses, items, events (1–108, 131–167)
 
 ### 1 Ralph Branch — 3 per deck
-Kaiju Hunter, Key. Cost 2. Hearts 8. AP 3. Move 3 / Power 2 / Pack 2.
+Kaiju Hunter, Key. Cost 2. Hearts 8. AP 3. Move 3 / Power 2 / Pack 2. Rarity SDR. Synergy: City.
 Genes: Hunter, Quick Reflex, Reach.
 - Lvl.1: Search & Call "Ralph's Arm" from any zone.
 - Lvl.2: Gain +4 hearts.
 - Lvl.3: (1 AP) If There's a Will!: Roll d6 heal on self.
 
 ### 2 Mugi — 2 per deck
-Kaiju Hunter, Key. Cost 2. Hearts 6. AP 3. Move 2 / Power 2 / Pack 2.
+Kaiju Hunter, Key. Cost 2. Hearts 6. AP 3. Move 2 / Power 2 / Pack 2. Rarity PR. Synergy: City.
 Genes: Boost, Quick Reflex.
 - Lvl.1: Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack).
 - Lvl.2: (1 AP) Raise Shields: Nullify the next Damage dealt to this card.
 - Lvl.3: Search your deck for "Big Red".
 
 ### 3 Amos Saurus — 3 per deck
-Kaiju Hunter, Key. Cost 2. Hearts 8. AP 2. Move 3 / Power 3 / Pack 2.
+Kaiju Hunter, Key. Cost 2. Hearts 8. AP 2. Move 3 / Power 3 / Pack 2. Rarity SDR. Synergy: City.
 Genes: Focus, Hunter, Reach.
 - Lvl.1: Draw 1
 - Lvl.2: Gain +1AP
 - Lvl.3: Trained to the Bone (+1 heart / +1 move / +1 power)
 
 ### 4 Vincen — 3 per deck
-Justicar, Key. Cost 2. Hearts 7. AP 3. Move 3 / Power 2 / Pack 2.
+Justicar, Key. Cost 2. Hearts 7. AP 3. Move 3 / Power 2 / Pack 2. Rarity U. Synergy: City.
 Genes: Defense Mechanism, Siphon.
 - Lvl.1: Draw 1.
 - Lvl.2: Draw 1.
 - Lvl.3: Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack).
 
 ### 5 Leroy — 2 per deck
-Justicar, Key. Cost 3. Hearts 12. AP 2. Move 2 / Power 4 / Pack 1. Rarity R.
+Justicar, Key. Cost 3. Hearts 12. AP 2. Move 2 / Power 4 / Pack 1. Rarity R. Synergy: City.
 Genes: Boost, Reach.
 - Lvl.1: Fire with Fire (+X Attack Power this turn, where X is the amount of Damage on this card).
 - Lvl.2: Gain +1 move.
 - Lvl.3: Search and Call "Lenny" from your deck and Attach.
 
 ### 6 Zoe Branch — 2 per deck
-Artificer, Key. Cost 3. Hearts 7. AP 3. Move 2 / Power 1 / Pack 3. Rarity SDR.
+Artificer, Key. Cost 3. Hearts 7. AP 3. Move 2 / Power 1 / Pack 3. Rarity SDR. Synergy: City.
 Genes: Genius, Long Range.
 - Lvl.1: Gain +1 power.
 - Lvl.2: (1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order.
 - Lvl.3: Volley from Above (Attack Damage is now AOE Damage to other Locals).
 
 ### 7 Kaya — 3 per deck
-Artificer, Key. Cost 2. Hearts 6. AP 3. Move 2 / Power 2 / Pack 2. Rarity R.
+Artificer, Key. Cost 2. Hearts 6. AP 3. Move 2 / Power 2 / Pack 2. Rarity R. Synergy: City.
 Genes: Boost, Long Range.
 - Lvl.1: (1 AP) Raise Shields: Nullify the next Damage dealt to this card.
 - Lvl.2: Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack).
 - Lvl.3: Target Explorer Discards 2.
 
 ### 8 Belmonti — 3 per deck
-Nothing Artificer, Key. Cost 3. Hearts 6. AP 3. Move 1 / Power 2 / Pack 3. Rarity SR.
+Nothing Artificer, Key. Cost 3. Hearts 6. AP 3. Move 1 / Power 2 / Pack 3. Rarity SR. Synergy: City.
 Genes: Focus, Genius, Long Range.
 - Lvl.1: Draw 1.
 - Lvl.2: Draw 2.
 - Lvl.3: (1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order.
 
 ### 9 Chikinhead — 3 per deck
-Chef, Key. Cost 3. Hearts 10. AP 3. Move 2 / Power 2 / Pack 2. Rarity SR.
+Chef, Key. Cost 3. Hearts 10. AP 3. Move 2 / Power 2 / Pack 2. Rarity SR. Synergy: City.
 Genes: Tough Skin.
 - Lvl.1: Search your deck for a Food.
 - Lvl.2: (1 AP) Chef's Kiss: Roll a d6 and heal a Local by the result.
@@ -115,14 +123,14 @@ Genes: Hunter, Tough Skin.
 - Lvl.3: Gain +1 power.
 
 ### 11 Udoni — 2 per deck
-Chef, Key. Cost 3. Hearts 6. AP 3. Move 2 / Power 2 / Pack 3. Rarity PR.
+Chef, Key. Cost 3. Hearts 6. AP 3. Move 2 / Power 2 / Pack 3. Rarity PR. Synergy: City.
 Genes: Genius, Quick Reflex.
 - Lvl.1: (1 AP) Chef's Kiss: Roll a d6 and heal a Local by the result.
 - Lvl.2: I Need Backup: Search your deck for a Champion.
 - Lvl.3: Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack).
 
 ### 12 Ziegler — 2 per deck
-Adventurer, Key. Cost 3. Hearts 6. AP 3. Move 3 / Power 2 / Pack 3. Rarity SDR.
+Adventurer, Key. Cost 3. Hearts 6. AP 3. Move 3 / Power 2 / Pack 3. Rarity SDR. Synergy: City.
 Genes: Focus, Genius.
 - Lvl.1: Evasive Maneuvers ("DEFENSE: roll d6; if evens, cancel the Attack).
 - Lvl.2: Gain +4 hearts.
@@ -136,7 +144,7 @@ Genes: Genius, Defense Mechanism.
 - Lvl.3: Your Max DP is now 6.
 
 ### 14 Waggz — 3 per deck
-Companion Dino (no Key). Cost 1. Hearts 4. AP 2. Move 3 / Power 2 / Pack 1. Rarity C.
+Companion Dino (no Key). Cost 1. Hearts 4. AP 2. Move 3 / Power 2 / Pack 1. Rarity C. Synergy: City.
 Genes: Nimble, Quick Reflex.
 - Piercing (Damage dealt by this card ignores [Tough Skin icon]).
 - Companion: Draw 1, Gain +1 power and Piercing. (You may Call this card into play Attached to a Party Ally).

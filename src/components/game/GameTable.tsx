@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { CARD_BY_ID, card } from "@/data/cards";
+import { describeSpace, laneOf, laneSectors, type LaneSector } from "@/engine/board";
 import { describeAction } from "@/engine/debug";
 import { pickAi } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
@@ -22,12 +23,16 @@ function Face({ id, className }: { id: string; className?: string }) {
   );
 }
 
-function Mini({ inst }: { inst: Inst }) {
+function Mini({ inst, state }: { inst: Inst; state: GameState }) {
   const c = card(inst.cardId);
   const hp = heartsLeft(inst);
-  const where = inst.space < 0 ? "Entrance" : `S${inst.space}`;
+  const where = inst.loc === "boss" ? "Boss" : inst.loc === "party" ? `P${inst.slot + 1}` : `N${inst.slot + 1}`;
   return (
-    <button type="button" className="relative w-16 overflow-hidden rounded-[8px] border border-line bg-raised">
+    <button
+      type="button"
+      title={`${c.name}, ${describeSpace(state, laneOf(inst), inst.space)}`}
+      className={`relative w-14 shrink-0 overflow-hidden rounded-[8px] border bg-raised sm:w-16 ${inst.owner === 0 ? "border-accent" : "border-danger"}`}
+    >
       <Face id={c.id} className="block aspect-[5/7] w-full object-cover" />
       <span className="absolute left-0 right-0 top-0 bg-bg/80 px-1 py-0.5 text-[10px] tabular-nums">
         {where}
@@ -89,52 +94,7 @@ export function GameTable({ initial }: { initial: GameState }) {
 
       <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[1fr_220px]">
         <div className="flex flex-col gap-4">
-          <Lane
-            title={`${p1.name} party`}
-            inst={state.inst.filter((i) => i.owner === 1 && i.loc === "party")}
-            onInspect={(id) => setInspect(id)}
-          />
-          <Lane
-            title={`${p1.name} nomsters`}
-            inst={state.inst.filter((i) => i.owner === 1 && i.loc === "nomster")}
-            onInspect={(id) => setInspect(id)}
-          />
-          <div className="grid grid-cols-5 gap-2">
-            {[...p1.sectors].reverse().map((id) => (
-              <button key={id} type="button" onClick={() => setInspect(id)} className="overflow-hidden rounded-[12px] border border-line">
-                <Face id={id} className="aspect-[5/7] w-full object-cover" />
-              </button>
-            ))}
-          </div>
-          <div className="flex justify-center gap-6">
-            {state.inst
-              .filter((i) => i.loc === "boss")
-              .map((i) => (
-                <button key={i.id} type="button" onClick={() => setInspect(i.cardId)} className="w-28 overflow-hidden rounded-[12px] border border-line">
-                  <Face id={i.cardId} className="aspect-[5/7] w-full object-cover" />
-                  <p className="bg-raised px-2 py-1 text-center text-xs tabular-nums">
-                    {card(i.cardId).name} {heartsLeft(i)}♥
-                  </p>
-                </button>
-              ))}
-          </div>
-          <div className="grid grid-cols-5 gap-2">
-            {p0.sectors.map((id) => (
-              <button key={id} type="button" onClick={() => setInspect(id)} className="overflow-hidden rounded-[12px] border border-line">
-                <Face id={id} className="aspect-[5/7] w-full object-cover" />
-              </button>
-            ))}
-          </div>
-          <Lane
-            title={`${p0.name} nomsters`}
-            inst={state.inst.filter((i) => i.owner === 0 && i.loc === "nomster")}
-            onInspect={(id) => setInspect(id)}
-          />
-          <Lane
-            title={`${p0.name} party`}
-            inst={state.inst.filter((i) => i.owner === 0 && i.loc === "party")}
-            onInspect={(id) => setInspect(id)}
-          />
+          <Dungeon state={state} onInspect={(id) => setInspect(id)} />
           <div>
             <p className="mb-2 text-xs uppercase tracking-wide text-muted">Hand</p>
             <div className="flex flex-wrap gap-2">
@@ -202,26 +162,102 @@ export function GameTable({ initial }: { initial: GameState }) {
   );
 }
 
-function Lane({
-  title,
+/** The sector card files are portrait with the art lying sideways. Turn them to read across. */
+function SectorFace({ id }: { id: string }) {
+  const c = CARD_BY_ID[id];
+  if (!c) return null;
+  return (
+    <span className="relative block aspect-[7/5] w-full overflow-hidden rounded-[8px] border border-line bg-raised">
+      <img
+        src={c.art}
+        alt={c.name}
+        draggable={false}
+        crossOrigin="anonymous"
+        className="absolute left-1/2 top-1/2 aspect-[5/7] w-[71.43%] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90"
+      />
+    </span>
+  );
+}
+
+function Cell({
+  state,
   inst,
+  spaces,
+  first,
   onInspect,
+  align,
 }: {
-  title: string;
+  state: GameState;
   inst: Inst[];
+  spaces: number;
+  first: number;
   onInspect: (id: string) => void;
+  align: "start" | "end";
 }) {
   return (
-    <div>
-      <p className="mb-2 text-xs uppercase tracking-wide text-muted">{title}</p>
-      <div className="flex gap-2">
-        {inst.length === 0 && <p className="text-sm text-subtle">Empty</p>}
-        {inst.map((i) => (
-          <div key={i.id} onClick={() => onInspect(i.cardId)}>
-            <Mini inst={i} />
-          </div>
-        ))}
+    <div className={`flex min-h-16 flex-wrap items-center gap-1 ${align === "end" ? "justify-end" : "justify-start"}`}>
+      {inst.map((i) => (
+        <div key={i.id} onClick={() => onInspect(i.cardId)} className="flex flex-col items-center">
+          <Mini inst={i} state={state} />
+          {spaces > 1 && <span className="text-[10px] tabular-nums text-subtle">space {i.space - first + 1}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Rulebook p.5. Ten Sectors in a line, the far explorer's Final Sector at the top and yours at
+ * the bottom. Your Party walks up the left Lane; the far Party walks down the right one.
+ */
+function Dungeon({ state, onInspect }: { state: GameState; onInspect: (id: string) => void }) {
+  const near = state.players[0]!;
+  const far = state.players[1]!;
+  const left = laneSectors(state, 0);
+  const right = laneSectors(state, 1);
+  const bodies = state.inst.filter((i) => i.loc === "party" || i.loc === "nomster" || i.loc === "boss");
+  const inSector = (lane: 0 | 1, sec: LaneSector) =>
+    bodies.filter((i) => laneOf(i) === lane && i.space >= sec.first && i.space < sec.first + sec.spaces);
+  const waiting = (lane: 0 | 1) => bodies.filter((i) => laneOf(i) === lane && i.space < 0);
+  const rows = [...left].reverse();
+  return (
+    <div className="mx-auto w-full max-w-xl">
+      <div className="mb-2 grid grid-cols-[1fr_minmax(0,9rem)_1fr] items-end gap-2 text-[10px] uppercase tracking-wide text-muted sm:grid-cols-[1fr_11rem_1fr]">
+        <span>{near.name} party lane ↑</span>
+        <span className="text-center">{far.name}</span>
+        <span className="text-right">↓ {far.name} party lane</span>
       </div>
+      <div className="grid grid-cols-[1fr_minmax(0,9rem)_1fr] items-center gap-2 sm:grid-cols-[1fr_11rem_1fr]">
+        <span />
+        <span className="text-center text-[10px] uppercase tracking-wide text-subtle">Entrance</span>
+        <Cell state={state} inst={waiting(1)} spaces={1} first={-1} onInspect={onInspect} align="end" />
+      </div>
+      {rows.map((sec) => {
+        const mirror = right[right.length - 1 - sec.k]!;
+        const owner = state.players[sec.owner]!;
+        const edge = sec.k === 5;
+        return (
+          <div
+            key={sec.k}
+            className={`grid grid-cols-[1fr_minmax(0,9rem)_1fr] items-center gap-2 py-1 sm:grid-cols-[1fr_11rem_1fr] ${edge ? "mb-2 border-b border-line pb-3" : ""}`}
+          >
+            <Cell state={state} inst={inSector(0, sec)} spaces={sec.spaces} first={sec.first} onInspect={onInspect} align="end" />
+            <button type="button" onClick={() => onInspect(sec.cardId)} className="relative block w-full">
+              <SectorFace id={sec.cardId} />
+              <span className="absolute left-1 top-1 rounded-[4px] bg-bg/80 px-1 text-[10px] tabular-nums">
+                {owner.name} S{sec.index + 1}
+              </span>
+            </button>
+            <Cell state={state} inst={inSector(1, mirror)} spaces={mirror.spaces} first={mirror.first} onInspect={onInspect} align="start" />
+          </div>
+        );
+      })}
+      <div className="grid grid-cols-[1fr_minmax(0,9rem)_1fr] items-center gap-2 sm:grid-cols-[1fr_11rem_1fr]">
+        <Cell state={state} inst={waiting(0)} spaces={1} first={-1} onInspect={onInspect} align="end" />
+        <span className="text-center text-[10px] uppercase tracking-wide text-subtle">Entrance</span>
+        <span />
+      </div>
+      <p className="mt-2 text-center text-[10px] uppercase tracking-wide text-muted">{near.name}</p>
     </div>
   );
 }

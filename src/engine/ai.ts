@@ -19,13 +19,20 @@ export function pickAi(s: GameState): GameAction | null {
     "pass_phase",
   ];
   for (const t of prefer) {
-    const hit = legal.find((a) => a.type === t);
+    const hit = legal.find((a) => a.type === t && (a.type !== "move" || advances(s, a)));
     if (hit) {
       if (t === "choose_first") return { type: "choose_first", player: 0 };
       return hit;
     }
   }
-  return legal[0] ?? null;
+  // Never throw a card away just because nothing better is on the list.
+  return legal.find((a) => a.type !== "release") ?? legal[0] ?? null;
+}
+
+/** A Party member stepping toward the enemy Boss. Nomsters hold their ground. */
+function advances(s: GameState, a: Extract<GameAction, { type: "move" }>): boolean {
+  const i = s.inst.find((x) => x.id === a.instId);
+  return i != null && i.loc === "party" && a.space > i.space;
 }
 
 export function aiUntilHuman(s: GameState, human: 0 | 1, cap = 40): GameState {

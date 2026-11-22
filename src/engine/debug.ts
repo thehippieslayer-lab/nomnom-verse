@@ -1,6 +1,12 @@
 import { card } from "../data/cards.ts";
+import { describeSpace, laneOf } from "./board.ts";
 import { heartsLeft } from "./engine.ts";
 import type { GameAction, GameState, Inst } from "./types.ts";
+
+function where(s: GameState, instId: string, space: number): string {
+  const i = s.inst.find((x) => x.id === instId);
+  return i ? describeSpace(s, laneOf(i), space) : `space ${space}`;
+}
 
 function body(s: GameState, id: string): string {
   const i = s.inst.find((x) => x.id === id);
@@ -28,16 +34,16 @@ export function describeAction(s: GameState, a: GameAction): string {
       return a.returnAlly
         ? `Call ${card(a.cardId).name} onto ${body(s, a.returnAlly)}'s sector, returning them`
         : a.space != null
-          ? `Call ${card(a.cardId).name} onto sector ${a.space}`
+          ? `Call ${card(a.cardId).name} onto ${describeSpace(s, (s.active ^ 1) as 0 | 1, a.space)}`
           : `Call ${card(a.cardId).name} into ${a.dest} slot ${a.slot + 1}`;
     case "attach":
       return `Attach ${card(a.cardId).name} to ${body(s, a.targetId)}`;
     case "call_event":
       return `Play ${card(a.cardId).name}`;
     case "move":
-      return `Move ${body(s, a.instId)} to ${a.space < 0 ? "Entrance" : "sector " + a.space}`;
+      return `Move ${body(s, a.instId)} to ${where(s, a.instId, a.space)}`;
     case "warp":
-      return `Warp ${body(s, a.instId)} to sector ${a.space}`;
+      return `Warp ${body(s, a.instId)} to ${where(s, a.instId, a.space)}`;
     case "attack":
       return `Attack ${body(s, a.targetId)} with ${body(s, a.instId)}`;
     case "pass_combat":
@@ -78,7 +84,7 @@ export function describeInst(i: Inst): string {
     c.name,
     `p${i.owner}`,
     i.loc,
-    `sp${i.space}`,
+    `lane${laneOf(i)} sp${i.space}`,
     `${hp}/${i.hearts}hp`,
     `ap${i.ap}`,
     `lv${i.level}`,

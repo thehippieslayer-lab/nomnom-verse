@@ -56,6 +56,10 @@ export type CardDef = {
   power?: number;
   utility?: number;
   synergy?: string;
+  /** Sectors only: the Region line on the face. */
+  region?: string;
+  /** Sectors only: spaces marked along each side. Unset until the face is read. */
+  spaces?: number;
   genetics: GeneticId[];
   /** Printed keyword, not a gene. Ignores Tough Skin (owner ruling; the rulebook glossary has no entry). */
   piercing?: boolean;
@@ -188,7 +192,7 @@ export type Inst = {
   owner: 0 | 1;
   loc: "party" | "nomster" | "boss" | "attached" | "hand" | "deck" | "discard";
   slot: number;
-  /** 0–4 is this explorer's row. -1 is Entrance. The enemy row uses the same numbers. */
+  /** Spaces along this card's Lane in walking order (see board.ts). -1 is the Entrance. */
   space: number;
   hearts: number;
   damage: number;
@@ -269,7 +273,7 @@ export type GameAction =
       dest: "party" | "nomster";
       slot: number;
       returnAlly?: string;
-      /** Nomster Calls only: the space on your own lane the marker is placed on (rulebook p.6). */
+      /** Nomster Calls only: the space of your Nomster Lane the marker is placed on (rulebook p.5). */
       space?: number;
     }
   | { type: "attach"; cardId: string; targetId: string }
