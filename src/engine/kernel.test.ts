@@ -57,8 +57,10 @@ test("unread hearts are not invented as 1 and are not callable", () => {
   assert.ok(bubble);
   assert.equal(bubble.hearts, undefined);
   const a = Kernel.create(setup());
+  // Lily's plate is owner-confirmed (18 hearts, 2 AP, power 5), so she is on the board from the start.
   const lily = a.inst.find((i) => i.cardId === "ks-bs-16");
-  assert.equal(lily, undefined, "Lily has no hearts plate; must not spawn at 1");
+  assert.equal(lily?.hearts, 18);
+  assert.equal(lily?.ap, 2);
   a.phase = "nomster";
   a.revealed = true;
   a.active = 0;

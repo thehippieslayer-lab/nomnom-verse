@@ -33,8 +33,8 @@ Keys used, all from the rulebook (`artifacts/rulebook-pages/`):
 Checked by script against `src/data/cards.ts`. 220 values match; 589 values are on the faces but
 missing from the records; 127 of 167 records have no rules text.
 
-- **Cost colour** differs on eight unconfirmed records: 135 Rio (record green, face yellow), and 142, 143, 144, 145, 146, 148, 160 (record red, face green). Owner to rule.
-- **16 Lily** (Hunger boss): face shows 18 hearts, 2 AP, power 5; the record has hearts and AP unset. Owner to confirm.
+- Cost colour and Lily's stats were settled by the owner on 2026-11-22; see below.
+- Card type on 142, 143, 144, 145, 146, 148 and 160 was settled by the owner on 2026-11-22; see below.
 
 ## Owner rulings, 2026-11-20 (written into the records)
 
@@ -45,6 +45,14 @@ missing from the records; 127 of 167 records have no rules text.
 - **Events (104–107)** have no Calling Cost (recorded as cost 0).
 - **Bosses** are always 1 per deck.
 - **22 Dawntree Guardian** is a Pathfinder with yellow pips.
+
+## Owner rulings, 2026-11-22 (written into the records)
+
+- **135 Rio** is a Pathfinder, so its cost is yellow.
+- **142, 143, 144, 145, 146, 148, 160**: the cost is green.
+- **16 Lily**: 18 hearts, 2 AP, power 5.
+- **30 / 76**: the spelling is "Sword Head". Card 76 is recorded as "Sword Head's Arena".
+- **Card type**: 142 and 143 are Transformations; 144, 145, 146 and 160 are Relics; 148 is a Champion.
 
 ## Questions still open
 
@@ -495,11 +503,11 @@ Golden Idol, Key. Cost 5 green. Hearts 3. Badge: +2 power. Rarity PR.
 Golden Idol, Key. Cost 3 green. Hearts 5. No badge. Rarity SDR.
 - Enemies have -1 move (minimum 0) while Local or Adjacent.
 
-### 76 Swordhead's Arena — 1 per deck (RELIC)
+### 76 Sword Head's Arena — 1 per deck (RELIC)
 Structure, Key. Cost 3 green. Hearts 15. Rarity R.
-- CALL: Search your deck for a card named "Swordhead".
-- If a card named "Swordhead" is KO'd while here, Return it to their owner's hand.
-- Note: this card writes "Swordhead" (one word); card 30 is titled "Sword Head" and asks for "Sword Head's Arena".
+- CALL: Search your deck for a card named "Sword Head".
+- If a card named "Sword Head" is KO'd while here, Return it to their owner's hand.
+- Owner confirmed: the face prints "Swordhead" (one word); the correct spelling is "Sword Head", used here.
 
 ### 77 Egg of Aeons — 3 per deck (RELIC)
 Ancient Egg, Key. Cost 4 green. Hearts 12. Rarity R.
