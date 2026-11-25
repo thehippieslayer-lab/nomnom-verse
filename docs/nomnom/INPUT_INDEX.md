@@ -1,5 +1,7 @@
 # Entire-chat input index
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 ## Honest limit (do not skip this)
 
 I do **not** have a recording of every assistant reply from the start of this project. Those died with `/workspace` (and were never copied to `artifacts/`).

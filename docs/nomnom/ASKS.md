@@ -1,5 +1,7 @@
 # Asks
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Left after the blueprint run on 2026-11-03. These are the fields the engine will not invent. Everything else in this list was not encoded.
 
 ## Hearts

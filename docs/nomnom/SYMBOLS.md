@@ -1,5 +1,7 @@
 # Card landmarks + symbols (from the printed book)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Looked at p04–p05 (anatomy), p18–p19 (XP/DP/AP/Pathfinder), p23–p24 (genetics), p25–p26 (keywords). Crops live in `artifacts/visual-train/book-icons/`. Atlas: `gene-atlas.jpg`.
 
 ## Pips (p18–p19)

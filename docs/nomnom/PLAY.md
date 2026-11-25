@@ -1,5 +1,7 @@
 # How locked cards play (memory)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Not a face reader. This is **owner plates + printed law**, how they hook. Unread fields stay ASK. Do not re-look to “confirm” a lock.
 
 Kernel must implement these interactions. Tests should name them.

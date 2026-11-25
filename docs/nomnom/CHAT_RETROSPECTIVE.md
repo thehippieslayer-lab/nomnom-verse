@@ -1,5 +1,7 @@
 # Full-chat retrospective: what was lost, what we still have
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Last turn’s short wrap was **not** a full read. The full index is `INPUT_INDEX.md`. Printed rules harvested from surviving OCR are `GAME_LAW.md`. Genetics appendix was sitting in `artifacts/rulebook-ocr/p23–p24` and `rulebook-genetics/` the whole time.
 
 

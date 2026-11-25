@@ -1,5 +1,7 @@
 # Plan → reflect → execute → verify (global)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Applies to **every** task on this project. Not optional. Closing a message is not verification.
 
 ## Order (do not skip)

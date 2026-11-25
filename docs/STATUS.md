@@ -1,5 +1,7 @@
 # Status
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](nomnom/ROADMAP.md), [ENGINE_BLUEPRINT](nomnom/ENGINE_BLUEPRINT.md), [FACE_READS](nomnom/FACE_READS.md), and `node scripts/kg.mjs`.
+
 Not an accurate game. Kernel tests prove the **shell**, plus two honesty gates (no cloned AP=2, no invented hearts=1).
 
 **This pass (mistakes, not cards):**

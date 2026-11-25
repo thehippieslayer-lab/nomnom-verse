@@ -1,5 +1,7 @@
 # Chat log access
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 ## Attempted download (this turn)
 
 URL: `https://accounts.x.ai/download?file_reference=522eaba0-1695-499e-9845-5ca7f189009d.zip`

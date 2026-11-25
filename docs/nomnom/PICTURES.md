@@ -1,5 +1,7 @@
 # NomNom pictures on disk (do not rediscover)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 These were already here. Gene matcher used messy row-names instead of this index.
 
 | Where | What | Count |

@@ -1,5 +1,7 @@
 # Printed game law (rulebook v1.1 + owner)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Looked at **all 28 printed pages as pictures** (2026-09-18), plus genetics appendix crops. This file is what the kernel must do. Owner beats a captioner smear. OCR is not the book.
 
 **Captioner lies I will not encode:** “8 phases” (the book has **6**). “Level-Up is a card action” (it is an **Explorer ability**). Evasive Maneuvers as a **gene** (it is a **triggered ability** on cards, not in appendix iii–iv).

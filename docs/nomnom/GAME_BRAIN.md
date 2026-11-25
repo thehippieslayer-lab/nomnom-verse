@@ -1,5 +1,7 @@
 # NomNom agent memory (query this, do not rediscover)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 There is no separate daemon that “knows NomNom.” This file + the paths below **are** that agent. The home overseer only **copies** these files into the KB when they change.
 
 ## Query

@@ -1,5 +1,7 @@
 # Phases (post-wipe, 2026-09-17 evening)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](nomnom/ROADMAP.md), [ENGINE_BLUEPRINT](nomnom/ENGINE_BLUEPRINT.md), [FACE_READS](nomnom/FACE_READS.md), and `node scripts/kg.mjs`.
+
 `src/engine` **is back**. `/play` exists. It is a **turn shell**, not NomNom (`ENGINE_AUDIT.md`, `GAME_LAW.md`).
 
 Do **not** rebuild a skill web. Do **not** FACE cards while vault/law from the chat is still being harvested.

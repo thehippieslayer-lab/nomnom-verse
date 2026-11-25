@@ -1,5 +1,7 @@
 # Kernel audit
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 B1 of [KERNEL_BLUEPRINT.md](KERNEL_BLUEPRINT.md). Read against `src/engine/engine.ts`, `src/engine/kernel.test.ts`, and `src/data/cards.ts` on 2026-11-03.
 
 Status means:

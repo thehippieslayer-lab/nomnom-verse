@@ -1,5 +1,7 @@
 # Engine vs printed rules (2026-09-17)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](nomnom/ROADMAP.md), [ENGINE_BLUEPRINT](nomnom/ENGINE_BLUEPRINT.md), [FACE_READS](nomnom/FACE_READS.md), and `node scripts/kg.mjs`.
+
 Verdict: **not an accurate NomNom match.** It is a setup + turn-shell with stub combat.
 Faces and a few owner locks are real. `ops: []` on every card. Tests prove the shell, not the game.
 

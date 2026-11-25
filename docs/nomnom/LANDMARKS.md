@@ -1,5 +1,7 @@
 # How to read a whole face
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Noah’s labeled plates (`artifacts/visual-train/labeled/`): Big Daddy, Dragon Scale, Ralph, Yokey.
 
 Numbers are **slots**, not a crop grid. Walk the **whole** 1630. Art is not stats.

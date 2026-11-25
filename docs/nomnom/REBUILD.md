@@ -1,5 +1,7 @@
 # Rebuild plan (after wipe)
 
+> **Grok era, stale (marked 2026-11-25).** Left over from the Grok sandbox build; card data and rules here are not trusted. Current: [ROADMAP](ROADMAP.md), [ENGINE_BLUEPRINT](ENGINE_BLUEPRINT.md), [FACE_READS](FACE_READS.md), and `node scripts/kg.mjs`.
+
 Goal: a Base Set client that plays by the printed rulebook. Not a skill web.
 
 Vault rule: **every real artifact has two homes** — `/workspace` (run) and `artifacts/nomnom-backup/` (wipe). `npm run kernel` already refreshes the src tarball. Faces have their own tarball. `OWNER_LOCKS.json` is copied there as a raw file so a dead tar still leaves the locks.
