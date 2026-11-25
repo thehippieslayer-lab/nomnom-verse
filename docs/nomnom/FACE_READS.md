@@ -1,7 +1,16 @@
-# Card face reads — for owner review
+# Card face reads
 
-Read directly from the 167 images in `public/cards/` on 2026-11-20. **Only the owner rulings
-listed below have been written into `src/data/cards.ts`.** Every other entry is a read to confirm or correct.
+Read directly from the 167 images in `public/cards/` on 2026-11-20. **The owner approved this sheet on
+2026-11-22 and `scripts/apply-face-reads.mjs --write` wrote it into `src/data/cards.ts`** (1,227 values;
+records that were "ask" are now "face"). Correct a card here, then re-run the script.
+
+Still not in the records: the stats printed as "X" on 54 Pitterpat (hearts, move, power) and 56 Acorn Hydra
+(power), which need a rule to compute.
+
+Badges: the round "+N" icons beside the art on items, relics and companions repeat the stat effects already in
+the card's text (Dino Blood shows +2 power, +2 move, +2 hearts for "Gain +2 hearts / +2 move / +2 power";
+Fried Bubble Crab's "+X hearts" is its "Full Heal"). They are not an extra bonus and are not recorded. The
+"Badge:" notes below often name only one icon where the face shows two or three; the text is what counts.
 
 ## How to read an entry
 
@@ -15,9 +24,6 @@ listed below have been written into `src/data/cards.ts`.** Every other entry is 
 - **Rarity** is the footer code (C, U, R, SR, SDR, PR, AR), matching the gem at bottom right.
 - **Sectors** also print a **Region** and the **Spaces** markers down each side.
 - Not transcribed: flavor text, artist name and card number (footer metadata).
-
-**Not yet in the records:** none of the 23 Sector records in `src/data/cards.ts` has a synergy, region or
-space count, so the engine currently sees no Sector synergy. The sheet has all three for every Sector.
 - Hearts, power and move icons inside rules text are written as words. Flavor text is left out.
 - `?` marks anything I am unsure of.
 
@@ -30,8 +36,8 @@ Keys used, all from the rulebook (`artifacts/rulebook-pages/`):
 
 ## Where the faces disagree with the current records
 
-Checked by script against `src/data/cards.ts`. 220 values match; 589 values are on the faces but
-missing from the records; 127 of 167 records have no rules text.
+Before the import, 589 values on the faces were missing from the records and 127 of 167 records had no
+rules text. Both are now filled.
 
 - Cost colour and Lily's stats were settled by the owner on 2026-11-22; see below.
 - Card type on 142, 143, 144, 145, 146, 148 and 160 was settled by the owner on 2026-11-22; see below.

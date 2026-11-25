@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HUNGER_BOSS, HUNGER_DECK, HUNGER_SECTORS, HUNTERS_BOSS, HUNTERS_DECK, HUNTERS_SECTORS } from "../data/cards.ts";
+import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "../data/decks.ts";
 import { describeAction, snapshot } from "./debug.ts";
 import { Kernel } from "./kernel.ts";
 import type { GameAction } from "./types.ts";
@@ -8,10 +8,10 @@ import type { GameAction } from "./types.ts";
 test("every legal action has a readable line", () => {
   let s = Kernel.create({
     seed: 1,
-    names: ["Hunters", "Hunger"],
-    decks: [HUNTERS_DECK.slice(), HUNGER_DECK.slice()],
-    sectors: [HUNTERS_SECTORS.slice(), HUNGER_SECTORS.slice()],
-    bosses: [HUNTERS_BOSS, HUNGER_BOSS],
+    names: ["Ralph", "Amos"],
+    decks: [RALPH_DECK.slice(), AMOS_DECK.slice()],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()],
+    bosses: [RALPH_BOSS, AMOS_BOSS],
   });
   for (let n = 0; n < 12; n++) {
     const legal = Kernel.legal(s);
@@ -39,10 +39,10 @@ test("named actions say who", () => {
   ];
   const s = Kernel.create({
     seed: 1,
-    names: ["Hunters", "Hunger"],
+    names: ["Ralph", "Amos"],
     decks: [["ks-bs-1"], ["ks-bs-1"]],
-    sectors: [HUNTERS_SECTORS.slice(), HUNGER_SECTORS.slice()],
-    bosses: [HUNTERS_BOSS, HUNGER_BOSS],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()],
+    bosses: [RALPH_BOSS, AMOS_BOSS],
   });
   s.inst.push({
     id: "ralph",

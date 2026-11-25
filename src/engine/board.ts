@@ -99,7 +99,7 @@ export function sectorsApart(s: Board, a: Inst, b: Inst): number | undefined {
   return Math.abs(sa.k - sb.k);
 }
 
-/** "Hunger S3", "Hunger S3 space 2", or "Entrance". */
+/** "Amos S3", "Amos S3 space 2", or "Entrance". */
 export function describeSpace(s: Board, lane: 0 | 1, space: number): string {
   if (space < 0) return "Entrance";
   const sec = sectorAt(s, lane, space);

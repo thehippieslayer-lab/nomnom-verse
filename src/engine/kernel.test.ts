@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  CARD_BY_ID,
-  HUNGER_BOSS,
-  HUNGER_DECK,
-  HUNGER_SECTORS,
-  HUNTERS_BOSS,
-  HUNTERS_DECK,
-  HUNTERS_SECTORS,
-} from "../data/cards.ts";
+import { CARD_BY_ID } from "../data/cards.ts";
+import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "../data/decks.ts";
 import { bossSpace, homeSpaces, laneSectors } from "./board.ts";
 import { Kernel } from "./kernel.ts";
 import { MAX_XP, acceptOp, opReady } from "./types.ts";
@@ -17,10 +10,10 @@ import type { GameAction, GameState, Inst, MatchSetup } from "./types.ts";
 function setup(): MatchSetup {
   return {
     seed: 42,
-    names: ["Hunters", "Hunger"],
-    decks: [HUNTERS_DECK.slice(), HUNGER_DECK.slice()],
-    sectors: [HUNTERS_SECTORS.slice(), HUNGER_SECTORS.slice()],
-    bosses: [HUNTERS_BOSS, HUNGER_BOSS],
+    names: ["Ralph", "Amos"],
+    decks: [RALPH_DECK.slice(), AMOS_DECK.slice()],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()],
+    bosses: [RALPH_BOSS, AMOS_BOSS],
   };
 }
 
@@ -45,32 +38,47 @@ test("Mako AP is 3", () => {
   assert.equal(CARD_BY_ID["ks-bs-137"]?.baseAP, 3);
 });
 
-test("unset AP is not defaulted to 2 on unread nomsters", () => {
-  const bubble = CARD_BY_ID["ks-bs-47"];
-  assert.ok(bubble);
-  assert.equal(bubble.baseAP, undefined);
-  assert.ok(bubble.ask.includes("baseAP"));
+test("a stat printed as X is left unset, not guessed", () => {
+  // Pitterpat's hearts, power and move are "the number of Pitterpat you control".
+  const pitterpat = CARD_BY_ID["ks-bs-54"];
+  assert.ok(pitterpat);
+  assert.equal(pitterpat.hearts, undefined);
+  assert.equal(pitterpat.power, undefined);
+  assert.equal(pitterpat.move, undefined);
+  assert.equal(pitterpat.baseAP, 2, "the AP pills are printed, so they are recorded");
+  assert.ok(pitterpat.ask.includes("hearts"));
 });
 
-test("unread hearts are not invented as 1 and are not callable", () => {
-  const bubble = CARD_BY_ID["ks-bs-47"];
-  assert.ok(bubble);
-  assert.equal(bubble.hearts, undefined);
+test("every face read is in the records", () => {
+  const cards = Object.values(CARD_BY_ID);
+  assert.equal(cards.filter((c) => c.source === "ask").length, 0);
+  // Only Pitterpat, whose stats are printed as "X", still waits on a rule.
+  const waiting = cards.filter((c) => c.ask.length > 0).map((c) => c.id).sort();
+  assert.deepEqual(waiting, ["ks-bs-54"]);
+  for (const c of cards.filter((x) => x.type === "sector")) {
+    assert.ok(c.synergy && c.region && c.spaces! >= 1 && c.spaces! <= 3, c.name);
+  }
+});
+
+test("unset hearts are not invented as 1 and the card is not callable", () => {
   const a = Kernel.create(setup());
-  // Lily's plate is owner-confirmed (18 hearts, 2 AP, power 5), so she is on the board from the start.
-  const lily = a.inst.find((i) => i.cardId === "ks-bs-16");
-  assert.equal(lily?.hearts, 18);
-  assert.equal(lily?.ap, 2);
+  // Both Bosses are on the board from the start with their printed hearts and AP:
+  // Big Daddy Battleship (16 hearts, 2 AP) and Asterex (15 hearts, 2 AP).
+  const daddy = a.inst.find((i) => i.cardId === RALPH_BOSS);
+  const asterex = a.inst.find((i) => i.cardId === AMOS_BOSS);
+  assert.equal(daddy?.hearts, 16);
+  assert.equal(asterex?.hearts, 15);
+  assert.equal(asterex?.ap, 2);
   a.phase = "nomster";
   a.revealed = true;
   a.active = 0;
-  a.players[0]!.hand.push("ks-bs-47");
+  a.players[0]!.hand.push("ks-bs-54", "ks-bs-47");
   a.players[0]!.dpFree = 5;
-  const legal = Kernel.legal(a);
-  assert.equal(
-    legal.some((x) => x.type === "call" && "cardId" in x && x.cardId === "ks-bs-47"),
-    false,
-  );
+  const calls = Kernel.legal(a)
+    .filter((x) => x.type === "call")
+    .map((x) => (x.type === "call" ? x.cardId : ""));
+  assert.equal(calls.includes("ks-bs-54"), false, "Pitterpat has no hearts number yet");
+  assert.ok(calls.includes("ks-bs-47"), "Bubble Crab's plate is read, so it can be Called");
 });
 
 test("create → legal roll → replay hashes", () => {
@@ -135,8 +143,8 @@ test("reveal enters START, not Waking", () => {
     seed: 1,
     names: ["A", "B"],
     decks: [Array(12).fill(ralph), Array(12).fill(ralph)],
-    sectors: [HUNTERS_SECTORS.slice(), HUNGER_SECTORS.slice()],
-    bosses: [HUNTERS_BOSS, HUNGER_BOSS],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()],
+    bosses: [RALPH_BOSS, AMOS_BOSS],
   };
   const acts: GameAction[] = [{ type: "roll_order" }];
   let s = Kernel.replay(g, acts);
@@ -769,7 +777,7 @@ test("a local enemy must attack Cactuarnasaur", () => {
     inst({ id: "c", cardId: "ks-bs-42", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
   );
   // The other Local enemy in the Final Sector is the Boss itself.
-  s0.inst.push(inst({ id: "other", cardId: HUNGER_BOSS, owner: 1, loc: "boss", space: 9, hearts: 10, ap: 0 }));
+  s0.inst.push(inst({ id: "other", cardId: AMOS_BOSS, owner: 1, loc: "boss", space: 9, hearts: 10, ap: 0 }));
   const hits = Kernel.legal(s0)
     .filter((a) => a.type === "attack" && "instId" in a && a.instId === "a")
     .map((a) => ("targetId" in a ? a.targetId : ""));
@@ -811,8 +819,8 @@ test("the starter is placed Resting on sector 0 and does not have to move", () =
     seed: 1,
     names: ["A", "B"],
     decks: [Array(12).fill(ralph) as string[], Array(12).fill(ralph) as string[]],
-    sectors: [HUNTERS_SECTORS.slice(), HUNGER_SECTORS.slice()],
-    bosses: [HUNTERS_BOSS, HUNGER_BOSS],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()],
+    bosses: [RALPH_BOSS, AMOS_BOSS],
   };
   const acts: GameAction[] = [{ type: "roll_order" }];
   let s = Kernel.replay(g, acts);
@@ -871,7 +879,6 @@ test("Alpha Horned Fly warps onto an adjacent Horned Fly for 1 AP", () => {
 });
 
 test("a Horned Fly gains 1 attack while Alpha is in play", () => {
-  assert.equal(CARD_BY_ID["ks-bs-62"]?.power, undefined);
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-62", owner: 0, loc: "nomster", space: 7, hearts: 4, ap: 2 }),
     inst({ id: "d", cardId: "ks-bs-2", owner: 1, space: 7, hearts: 8, ap: 0 }),
@@ -921,7 +928,7 @@ test("Bugadon deals 2 to each other Local in the sector when KO'd", () => {
   // Locals share the Lane and the Sector: the attacker and, in the Final Sector, Bugadon's own Boss.
   const end = bossSpace(s0, 1);
   for (const id of ["a", "bug"]) s0.inst.find((i) => i.id === id)!.space = end;
-  s0.inst.push(inst({ id: "boss", cardId: HUNGER_BOSS, owner: 1, loc: "boss", space: end, hearts: 10, ap: 0 }));
+  s0.inst.push(inst({ id: "boss", cardId: AMOS_BOSS, owner: 1, loc: "boss", space: end, hearts: 10, ap: 0 }));
   s0.inst.push(inst({ id: "far", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: sectorStart(s0, 0, 8), hearts: 4, ap: 0 }));
   // Same end of the table, but the other Lane: explorer 1's Party in its own Final Sector.
   s0.inst.find((i) => i.id === "p1")!.space = 0;
@@ -929,7 +936,8 @@ test("Bugadon deals 2 to each other Local in the sector when KO'd", () => {
   while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
   assert.equal(s.inst.find((i) => i.id === "bug"), undefined);
   assert.equal(s.inst.find((i) => i.id === "a")!.damage, 2);
-  assert.equal(s.inst.find((i) => i.id === "boss")!.damage, 2);
+  // The Boss is Asterex, who has Tough Skin: the 2 AOE lands as 1.
+  assert.equal(s.inst.find((i) => i.id === "boss")!.damage, 1);
   assert.equal(s.inst.find((i) => i.id === "p1")!.damage, 0);
   assert.equal(s.inst.find((i) => i.id === "far")!.damage, 0);
 });
@@ -1095,7 +1103,7 @@ test("a Lane runs through your own five Sectors, then the enemy's five", () => {
     .map((x) => (x.type === "move" ? x.space : null));
   assert.deepEqual(spaces, [border, border + 1, border + 2, border - 2, border - 3, border - 4]);
   const crossed = Kernel.apply(s0, { type: "move", instId: "a", space: border });
-  assert.ok(crossed.log.at(-1)!.includes("Hunger S1"), crossed.log.at(-1));
+  assert.ok(crossed.log.at(-1)!.includes("Amos S1"), crossed.log.at(-1));
 });
 
 test("a Nomster keeps to its own five Sectors and a Boss does not Move", () => {
@@ -1103,7 +1111,7 @@ test("a Nomster keeps to its own five Sectors and a Boss does not Move", () => {
     inst({ id: "n", cardId: "ks-bs-46", owner: 0, loc: "nomster", space: 5, hearts: 7, ap: 3 }),
     inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 0, ap: 0 }),
   );
-  s0.inst.push(inst({ id: "boss", cardId: HUNTERS_BOSS, owner: 0, loc: "boss", space: 9, hearts: 16, ap: 2 }));
+  s0.inst.push(inst({ id: "boss", cardId: RALPH_BOSS, owner: 0, loc: "boss", space: 9, hearts: 16, ap: 2 }));
   s0.phase = "nomster";
   const moves = Kernel.legal(s0).filter((x) => x.type === "move");
   assert.ok(moves.length > 0);
