@@ -1,5 +1,7 @@
 # Kernel blueprint
 
+**STALE (Grok era). Do not follow this file.** The current engine design is [ENGINE_BLUEPRINT.md](ENGINE_BLUEPRINT.md) and the project plan is [ROADMAP.md](ROADMAP.md), both written 2026-11-25.
+
 Written 2026-11-03 from the files, not from an older plan. Spec is [GAME_LAW.md](GAME_LAW.md) and the locked plates in [PLAY.md](PLAY.md). Owner beats a read. A null field stays null.
 
 This file is the work order. [KERNEL_REBUILD.md](KERNEL_REBUILD.md) is retired.
