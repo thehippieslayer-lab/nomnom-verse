@@ -1,12 +1,13 @@
 // Query the NomNom knowledge graph. Rebuilds it first when any source is newer.
 //
 //   node scripts/kg.mjs 54                 card by number (or: pitterpat, "ralph's arm")
+//                                        shows the FACE stats; the cards.ts record only where it differs
 //   node scripts/kg.mjs gene flying        a gene: rule text, rulings, cards that have it
 //   node scripts/kg.mjs term pass          a rule term (also: ko, local, triggers, combat, phases, setup...)
-//   node scripts/kg.mjs deck hunger        deck list with boss and sectors
-//   node scripts/kg.mjs where type=nomster synergy=jungle gene=nimble deck=hunger   filter cards
+//   node scripts/kg.mjs deck amos          game deck (ralph|amos) with boss and sectors
+//   node scripts/kg.mjs where type=nomster synergy=jungle gene=nimble deck=amos   filter cards
 //   node scripts/kg.mjs find "Search & Call"   regex over card text, face reads and rules
-//   node scripts/kg.mjs open [kind]        open questions (kind filters, e.g. "X", badge, differs)
+//   node scripts/kg.mjs open [kind]        open questions (kind filters, e.g. "X", "stats differ", "text differs")
 //   node scripts/kg.mjs rulings | readings | questions | community | terms | genes | stats
 //   node scripts/kg.mjs deck ralph-starter-beta | amos-starter-beta   official NomNomicon beta lists
 //   node scripts/kg.mjs page p11           rulebook page note + verbatim text (where the PDF has a text layer)
@@ -46,18 +47,20 @@ function resolve(q, kind) {
 }
 
 function showCard(n) {
-  console.log(`#${n.num} ${n.name}  [${n.type}${n.pathfinder ? ", pathfinder" : ""}${n.unique ? ", key" : ""}]  source: ${n.source}`);
+  // Face first. The record (Grok-era, untrusted) appears only where it disagrees.
+  const f = n.face ? n.face.stats : recordView(n);
+  console.log(`#${n.num} ${n.name}  [${f.type}${f.pathfinder ? ", pathfinder" : ""}${f.unique ? ", key" : ""}]${f.rarity ? `  ${f.rarity}` : ""}${n.face ? "" : "  (NO FACE READ: record shown)"}`);
   console.log(`  types: ${n.types?.join(", ") || "–"}${n.perDeck ? `  ·  ${n.perDeck} per deck` : ""}  ·  art ${n.art}`);
-  if (n.type === "sector") console.log(`  synergy ${v(n.synergy)}  region ${v(n.region)}  spaces ${v(n.spaces)}/side`);
+  if (f.type === "sector") console.log(`  synergy ${v(f.synergy)}  region ${v(f.region)}  spaces ${v(f.spaces)}/side`);
   else {
-    console.log(`  cost ${v(n.cost)}  hearts ${v(n.hearts)}  AP ${v(n.ap)}  move ${v(n.move)}  power ${v(n.power)}  utility ${v(n.utility)}${n.xpPrize !== undefined ? `  xp prize ${n.xpPrize}` : ""}  synergy ${v(n.synergy)}`);
-    console.log(`  genes: ${n.genes.join(", ") || "none"}`);
+    const cost = f.cost === undefined ? "–" : `${f.cost} ${f.color ?? ""}`.trim();
+    console.log(`  cost ${cost}  hearts ${v(f.hearts)}  AP ${v(f.ap)}  move ${v(f.move)}  power ${v(f.power)}  utility ${v(f.utility)}${f.xpPrize !== undefined ? `  xp prize ${f.xpPrize}` : ""}  synergy ${v(f.synergy)}`);
+    console.log(`  genes: ${f.genes?.join(", ") || "none"}`);
   }
-  console.log(`  record text: ${n.text || "–"}${n.encoded ? "  (encoded as ops)" : ""}`);
-  if (n.face) {
-    console.log(`  face: ${n.face.head.join(" ")}`);
-    for (const r of n.face.rules) console.log(`    - ${r}`);
-  }
+  if (n.face) for (const r of n.face.rules) console.log(`  - ${r}`);
+  if (n.encoded) console.log("  (text partly running in the engine as ops)");
+  for (const d of n.recordDiffers ?? []) console.log(`  RECORD DIFFERS: ${d.field} is ${JSON.stringify(d.record)} in cards.ts, face says ${JSON.stringify(d.face)}`);
+  if (n.textDiffers) console.log(`  RECORD TEXT DIFFERS: ${n.text}`);
   const rel = (title, ns) => ns.length && console.log(`  ${title}: ${list(ns)}`);
   rel("names", out(n.id, "names"));
   rel("named by", inn(n.id, "names"));
@@ -67,6 +70,17 @@ function showCard(n) {
   for (const r of inn(n.id, "about")) console.log(`  ${r.name}: ${r.text}`);
   if (n.open.length) console.log(`  OPEN: ${n.open.join(" | ")}`);
 }
+
+/** The record's stats under the face's field names, for cards with no face read. */
+function recordView(n) {
+  const [cost, color] = String(n.cost ?? "").split(" ");
+  return {
+    type: n.type, unique: n.unique, pathfinder: n.pathfinder, cost: cost === "" ? undefined : +cost, color,
+    hearts: n.hearts, ap: n.ap, move: n.move, power: n.power, utility: n.utility, xpPrize: n.xpPrize,
+    synergy: n.synergy, region: n.region, spaces: n.spaces, genes: n.genes,
+  };
+}
+const fv = (n, k) => (n.face ? n.face.stats : recordView(n))[k];
 
 function showRule(n) {
   console.log(`${n.name}  [${n.kind}${n.page ? `, ${n.page}` : ""}]`);
@@ -126,12 +140,12 @@ switch (cmd) {
   case "where": {
     const tests = rest.map((kv) => kv.split("=")).map(([k, val]) => (n) => {
       const x = norm(val);
-      if (k === "gene") return n.genes.some((gg) => norm(gg).startsWith(x));
+      if (k === "gene") return (fv(n, "genes") ?? []).some((gg) => norm(gg).startsWith(x));
       if (k === "deck") return inn(n.id).some((d) => d.id === "deck:" + x);
       if (k === "term") return out(n.id, "uses").some((t) => norm(t.name).startsWith(x) || t.id === "term:" + val);
       if (k === "open") return n.open.some((o) => norm(o).includes(x));
       if (k === "class") return out(n.id, "class").some((c) => norm(c.name).includes(x));
-      return norm(n[k] ?? "") === x;
+      return norm(fv(n, k) ?? n[k] ?? "") === x;
     });
     const hits = cards().filter((n) => tests.every((t) => t(n)));
     console.log(`${hits.length} cards: ${list(hits)}`);
