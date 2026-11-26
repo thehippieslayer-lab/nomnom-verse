@@ -1,5 +1,6 @@
 /* Generated from docs/nomnom/OWNER_LOCKS.json. Owner wins. Unset AP is unset. */
 import type { CardDef } from "@/engine/types";
+import { abilitiesFor } from "./abilities.ts";
 
 export const CARDS: CardDef[] = [
   {
@@ -3890,6 +3891,8 @@ export const CARDS: CardDef[] = [
     source: "face",
   }
 ];
+
+for (const c of CARDS) c.abilities = abilitiesFor(Number(c.id.split("-")[2]));
 
 export const CARD_BY_ID: Record<string, CardDef> = Object.fromEntries(
   CARDS.map((c) => [c.id, c]),

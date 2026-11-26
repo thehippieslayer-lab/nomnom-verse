@@ -25,7 +25,7 @@ function Face({ id, className }: { id: string; className?: string }) {
 
 function Mini({ inst, state }: { inst: Inst; state: GameState }) {
   const c = card(inst.cardId);
-  const hp = heartsLeft(inst);
+  const hp = heartsLeft(state, inst);
   const where = inst.loc === "boss" ? "Boss" : inst.loc === "party" ? `P${inst.slot + 1}` : `N${inst.slot + 1}`;
   return (
     <button

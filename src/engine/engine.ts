@@ -1,7 +1,6 @@
 import { card } from "../data/cards.ts";
 import { bossSpace, describeSpace, homeSpaces, laneLength, laneOf, local, sectorOf, sectorsApart } from "./board.ts";
 import {
-  activeGenes,
   afterToughSkin,
   boostAp,
   defenseMechanismDamage,
@@ -9,11 +8,11 @@ import {
   hunterXp,
   longRange,
   mayHitFlying,
-  nimbleExtra,
   quickReflexTiming,
   siphonHeal,
 } from "./genes.ts";
 import { d6, shuffle } from "./rng.ts";
+import { genes as statGenes, hasKeyword, hearts as statHearts, stat } from "./stats.ts";
 import {
   MAX_DP_IN_PLAY,
   MAX_XP,
@@ -38,48 +37,13 @@ function defOf(inst: Inst): CardDef {
   return card(inst.cardId);
 }
 
-function attachedDefs(inst: Inst): CardDef[] {
-  return inst.attached.map((id) => card(id));
+function genesOf(s: GameState, inst: Inst): string[] {
+  return statGenes(s, inst);
 }
 
-function genesOf(inst: Inst): string[] {
-  const granted: string[] = [];
-  for (const c of attachedDefs(inst)) granted.push(...(c.mods?.genetics ?? []));
-  return activeGenes(inst.stunned, defOf(inst).genetics, granted);
-}
-
-function sectorSynergy(s: GameState, inst: Inst): string | undefined {
-  const sec = sectorOf(s, inst);
-  return sec ? card(sec.cardId).synergy : undefined;
-}
-
-function powerOf(inst: Inst, vs?: Inst, s?: GameState): number {
-  let p = defOf(inst).power ?? 0;
-  let demolishing = defOf(inst).demolishing === true;
-  for (const c of attachedDefs(inst)) {
-    p += c.mods?.power ?? 0;
-    if (c.mods?.demolishing) demolishing = true;
-    if (s && sectorSynergy(s, inst) === "Jungle") p += c.mods?.powerJungle ?? 0;
-    if (vs && c.mods?.powerVsKaiju) {
-      const line = (defOf(vs).classLine || "").toLowerCase();
-      const types = defOf(vs).classTypes.join(" ");
-      if (line.includes("kaiju") || types.includes("kaiju")) p += c.mods.powerVsKaiju;
-    }
-  }
-  if (demolishing && inst.attacksDeclared === 0) p += 2;
-  if (s) p += auraPower(s, inst);
-  return p;
-}
-
-function auraPower(s: GameState, inst: Inst): number {
-  const name = defOf(inst).name;
-  let n = 0;
-  for (const other of s.inst) {
-    if (other.owner !== inst.owner || currentHearts(other) <= 0) continue;
-    const aura = defOf(other).aura;
-    if (aura && aura.match === name) n += aura.power;
-  }
-  return n;
+/** Attack Power when `vs` is given; plain power otherwise. */
+function powerOf(s: GameState, inst: Inst, vs?: Inst): number {
+  return stat(s, inst, "power", vs);
 }
 
 function warpSpaces(s: GameState, inst: Inst): number[] {
@@ -87,7 +51,7 @@ function warpSpaces(s: GameState, inst: Inst): number[] {
   if (!spec || inst.ap < spec.costAP) return [];
   const spaces = new Set<number>();
   for (const other of s.inst) {
-    if (other.id === inst.id || currentHearts(other) <= 0) continue;
+    if (other.id === inst.id || currentHearts(s, other) <= 0) continue;
     if (card(other.cardId).name !== spec.match) continue;
     if (sectorsApart(s, inst, other) !== 1) continue;
     spaces.add(other.space);
@@ -96,15 +60,7 @@ function warpSpaces(s: GameState, inst: Inst): number[] {
 }
 
 function moveOf(s: GameState, inst: Inst): number {
-  let m = defOf(inst).move ?? 0;
-  for (const c of attachedDefs(inst)) m += c.mods?.move ?? 0;
-  return m + nimbleExtra(genesOf(inst), sectorSynergy(s, inst));
-}
-
-function extraHearts(inst: Inst): number {
-  let h = 0;
-  for (const c of attachedDefs(inst)) h += c.mods?.hearts ?? 0;
-  return h;
+  return stat(s, inst, "move");
 }
 
 function partyOf(s: GameState, p: 0 | 1): Inst[] {
@@ -160,8 +116,8 @@ function discardGear(s: GameState, body: Inst, ids: string[]) {
   }
 }
 
-export function heartsLeft(i: Inst): number {
-  return currentHearts(i);
+export function heartsLeft(s: GameState, i: Inst): number {
+  return currentHearts(s, i);
 }
 
 function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: string): boolean {
@@ -171,7 +127,7 @@ function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: string)
       i.owner === owner &&
       i.space === space &&
       i.id !== ignoreId &&
-      currentHearts(i) > 0,
+      currentHearts(s, i) > 0,
   );
 }
 
@@ -186,7 +142,7 @@ function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
   if (neverPassed(blocker)) return false;
   if (blocker.attackedThisTurn) return true;
   // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
-  return !canHit(mover, blocker);
+  return !canHit(s, mover, blocker);
 }
 
 function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
@@ -194,7 +150,7 @@ function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
   for (const b of s.inst) {
     if (b.loc !== "nomster" || b.owner === mover.owner) continue;
     if (laneOf(b) !== laneOf(mover)) continue;
-    if (currentHearts(b) <= 0) continue;
+    if (currentHearts(s, b) <= 0) continue;
     const inWay = dest > from ? from <= b.space && dest > b.space : b.space < from && b.space > dest;
     if (!inWay) continue;
     if (!mayPass(s, mover, b)) return true;
@@ -206,8 +162,8 @@ function entranceStuck(s: GameState): boolean {
   return partyOf(s, s.active).some((i) => i.space < 0 && defOf(i).type === "champion");
 }
 
-function currentHearts(i: Inst): number {
-  return Math.max(0, i.hearts + extraHearts(i) - i.damage);
+function currentHearts(s: GameState, i: Inst): number {
+  return statHearts(s, i);
 }
 
 function log(s: GameState, msg: string) {
@@ -378,7 +334,7 @@ function turnActions(s: GameState): GameAction[] {
     return acts;
   }
 
-  const bosses = s.inst.filter((i) => i.owner === me && i.loc === "boss" && currentHearts(i) > 0);
+  const bosses = s.inst.filter((i) => i.owner === me && i.loc === "boss" && currentHearts(s, i) > 0);
   const allies =
     s.phase === "party"
       ? [...partyOf(s, me), ...bosses]
@@ -553,9 +509,9 @@ function unique(ids: string[]): string[] {
 }
 
 /** Could `a` Attack `t` if it were in range? Flying needs Flying, Reach or Long Range. */
-function canHit(a: Inst, t: Inst): boolean {
-  if (!genesOf(t).includes("flying")) return true;
-  return mayHitFlying(genesOf(a));
+function canHit(s: GameState, a: Inst, t: Inst): boolean {
+  if (!genesOf(s, t).includes("flying")) return true;
+  return mayHitFlying(genesOf(s, a));
 }
 
 /**
@@ -564,15 +520,15 @@ function canHit(a: Inst, t: Inst): boolean {
  */
 function targets(s: GameState, a: Inst): Inst[] {
   const enemy: 0 | 1 = a.owner === 0 ? 1 : 0;
-  const mine = genesOf(a);
+  const mine = genesOf(s, a);
   const pool = s.inst.filter((t) => {
     if (t.owner !== enemy) return false;
     if (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss") return false;
-    if (currentHearts(t) <= 0) return false;
+    if (currentHearts(s, t) <= 0) return false;
     const apart = sectorsApart(s, a, t);
     if (apart == null) return false;
     return apart === 0 || longRange(mine, apart);
-  }).filter((t) => canHit(a, t));
+  }).filter((t) => canHit(s, a, t));
   const taunt = pool.filter((t) => local(s, a, t) && mustBeAttacked(t));
   return taunt.length ? taunt : pool;
 }
@@ -785,7 +741,7 @@ function run(s: GameState, a: GameAction) {
         if (!card(cid).sticky) continue;
         applyDamage(s, i, 1, false, null);
       }
-      if (currentHearts(i) <= 0) {
+      if (currentHearts(s, i) <= 0) {
         ko(s, i, i.owner === 0 ? 1 : 0);
         return;
       }
@@ -853,9 +809,9 @@ function run(s: GameState, a: GameAction) {
 }
 
 function applyDamage(s: GameState, t: Inst, raw: number, piercing: boolean, source: Inst | null): number {
-  const n = afterToughSkin(Math.max(0, raw), genesOf(t), piercing);
+  const n = afterToughSkin(Math.max(0, raw), genesOf(s, t), piercing);
   t.damage += n;
-  if (source && siphonHeal(genesOf(source), n) > 0) {
+  if (source && siphonHeal(genesOf(s, source), n) > 0) {
     source.damage = Math.max(0, source.damage - 1);
   }
   log(s, `${card(t.cardId).name} takes ${n} damage.`);
@@ -875,53 +831,53 @@ function advanceCombat(s: GameState) {
     s.active = atk.owner;
     cbt.step = "defense";
     log(s, "Defense trigger window.");
-    if (genesOf(def).includes("defense-mechanism")) {
-      applyDamage(s, atk, defenseMechanismDamage(genesOf(def)), false, def);
+    if (genesOf(s, def).includes("defense-mechanism")) {
+      applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
     }
     const quiet = defOf(atk).quietAttack === true;
-    const qr = !quiet && genesOf(def).includes("quick-reflexes") ? roll(s, s.turn * 17 + s.rolls[0]!) : 0;
-    const reflex = quickReflexTiming(genesOf(def), qr, quiet);
+    const qr = !quiet && genesOf(s, def).includes("quick-reflexes") ? roll(s, s.turn * 17 + s.rolls[0]!) : 0;
+    const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
     if (reflex) {
       log(s, `Quick Reflex rolls ${qr}.`);
-      if (reflex === "before") applyDamage(s, atk, powerOf(def), false, def);
+      if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
       else cbt.qrAfter = true;
     }
-    if (currentHearts(atk) <= 0) ko(s, atk, def.owner);
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
     return;
   }
   if (cbt.step === "defense") {
     cbt.step = "resolve";
-    if (currentHearts(atk) <= 0) {
+    if (currentHearts(s, atk) <= 0) {
       log(s, "Attacker is gone; resolve skipped.");
       s.combat = null;
       return;
     }
-    const focusRoll = genesOf(atk).includes("focus") ? roll(s, s.turn * 31 + atk.space) : 0;
-    const pow = focusPower(powerOf(atk, def, s), genesOf(atk), focusRoll);
+    const focusRoll = genesOf(s, atk).includes("focus") ? roll(s, s.turn * 31 + atk.space) : 0;
+    const pow = focusPower(powerOf(s, atk, def), genesOf(s, atk), focusRoll);
     atk.attacksDeclared += 1;
     if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
-    const piercing = defOf(atk).piercing === true;
+    const piercing = hasKeyword(s, atk, "piercing");
     applyDamage(s, def, pow, piercing, atk);
-    if (cbt.qrAfter && currentHearts(atk) > 0) {
-      applyDamage(s, atk, powerOf(def), false, def);
+    if (cbt.qrAfter && currentHearts(s, atk) > 0) {
+      applyDamage(s, atk, powerOf(s, def), false, def);
     }
-    if (currentHearts(def) <= 0) {
+    if (currentHearts(s, def) <= 0) {
       const k = s.players[atk.owner]!;
-      const gained = hunterXp(genesOf(atk));
+      const gained = hunterXp(genesOf(s, atk));
       if (gained) {
         k.xp = Math.min(MAX_XP, k.xp + gained);
         log(s, "Hunter: +1 XP.");
       }
-      atk.ap += boostAp(genesOf(atk));
+      atk.ap += boostAp(genesOf(s, atk));
       ko(s, def, atk.owner);
     }
-    if (currentHearts(atk) <= 0) ko(s, atk, def.owner);
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
     return;
   }
   if (cbt.step === "resolve") {
     cbt.step = "attack_trig";
     log(s, "ATTACK trigger window.");
-    if (currentHearts(atk) > 0 && s.inst.some((x) => x.id === def.id)) {
+    if (currentHearts(s, atk) > 0 && s.inst.some((x) => x.id === def.id)) {
       runAttackTrig(s, atk, def);
     }
     return;
@@ -970,7 +926,7 @@ function noticeEnter(s: GameState, i: Inst) {
       y.owner !== i.owner &&
       local(s, y, i) &&
       card(y.cardId).sticky === true &&
-      currentHearts(y) > 0,
+      currentHearts(s, y) > 0,
   );
   if (!trap) return;
   s.pending = { type: "yokey", yokeyId: trap.id, enemyId: i.id, resume: s.active };
@@ -983,7 +939,7 @@ function otherLocals(s: GameState, t: Inst): Inst[] {
       i.id !== t.id &&
       local(s, i, t) &&
       (i.loc === "party" || i.loc === "nomster" || i.loc === "boss") &&
-      currentHearts(i) > 0,
+      currentHearts(s, i) > 0,
   );
 }
 
@@ -995,7 +951,7 @@ function fireLeave(s: GameState, t: Inst, when: "RELEASE" | "KO") {
         (i) =>
           i.owner === t.owner &&
           i.id !== t.id &&
-          currentHearts(i) > 0 &&
+          currentHearts(s, i) > 0 &&
           (i.loc === "party" || i.loc === "nomster" || i.loc === "boss"),
       );
       if (ally) ally.damage = Math.max(0, ally.damage - op.n);
@@ -1005,7 +961,7 @@ function fireLeave(s: GameState, t: Inst, when: "RELEASE" | "KO") {
         const loc = s.inst.find((i) => i.id === id);
         if (!loc) continue;
         applyDamage(s, loc, op.n, false, null);
-        if (currentHearts(loc) <= 0) ko(s, loc, t.owner);
+        if (currentHearts(s, loc) <= 0) ko(s, loc, t.owner);
       }
     }
     if (op.xp) {
@@ -1123,7 +1079,7 @@ function checkWin(s: GameState) {
   if (s.winner !== null) return;
   for (const who of [0, 1] as const) {
     const b = bossOf(s, who);
-    if (b && currentHearts(b) <= 0) {
+    if (b && currentHearts(s, b) <= 0) {
       s.winner = (who ^ 1) as 0 | 1;
       s.phase = "game_over";
       log(s, `${s.players[s.winner]!.name} KOs the boss.`);

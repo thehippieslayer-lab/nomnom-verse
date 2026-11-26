@@ -195,6 +195,8 @@ function sectorStart(s: GameState, lane: 0 | 1, k: number): number {
   return laneSectors(s, lane)[k]!.first;
 }
 
+const NEUTRAL = "ks-bs-108";
+
 function fight(atk: Inst, def: Inst): GameState {
   const s = Kernel.create(setup());
   s.phase = "party";
@@ -202,6 +204,10 @@ function fight(atk: Inst, def: Inst): GameState {
   s.active = atk.owner;
   s.winner = null;
   s.combat = null;
+  // A neutral board for rule tests: Belmonti's Arcanum has one space and no stat or gene effect,
+  // so the starter Sectors' Regional Effects do not move the numbers. Tests that want a Sector set it.
+  s.players[0]!.sectors = Array(5).fill(NEUTRAL);
+  s.players[1]!.sectors = Array(5).fill(NEUTRAL);
   const bodies = [atk, def];
   if (atk.loc !== "party") bodies.push(inst({ id: "p0", cardId: "ks-bs-1", owner: 0, space: 0, ap: 0 }));
   if (def.loc !== "party") bodies.push(inst({ id: "p1", cardId: "ks-bs-1", owner: 1, space: 0, ap: 0 }));
@@ -512,7 +518,8 @@ test("Nimble is +2 move in a City sector", () => {
     inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 4, hearts: 8, ap: 0 }),
   );
   s0.phase = "nomster";
-  // Dock City Market is a Water sector; Nimble only helps in Jungle, City and Mountain.
+  // Dock City Market is a Water sector; Nimble only helps in Jungle, City and Mountain. Its Regional
+  // Effect, "-2 move (minimum 1) to Non-Water Locals", also takes Televine (Jungle) from 2 to 1.
   s0.players[0]!.sectors[0] = "ks-bs-120";
   // The first space of this explorer's Nomster Lane is in their own S1, the first Sector in their list.
   const stand = () => {
@@ -524,7 +531,7 @@ test("Nimble is +2 move in a City sector", () => {
   const plain = Kernel.legal(s0)
     .filter((a) => a.type === "move" && "instId" in a && a.instId === "a")
     .map((a) => ("space" in a ? a.space : -1));
-  assert.deepEqual(plain, home.slice(1, 3));
+  assert.deepEqual(plain, home.slice(1, 2));
   s0.players[0]!.sectors[0] = "ks-bs-108";
   home = stand();
   const city = Kernel.legal(s0)

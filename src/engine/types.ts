@@ -35,6 +35,36 @@ export type GeneticId =
 
 export type GemColor = "green" | "red" | "yellow";
 
+/** Stats the layer stack in stats.ts computes (ENGINE_BLUEPRINT §7). */
+export type StatKey = "hearts" | "ap" | "move" | "power" | "utility";
+
+/**
+ * Who an ability reaches. `local` is the source's Sector; for a Sector card it is the cards in it.
+ * `type` matches a class-line type ("critter", "dino"); `synergy` / `notSynergy` the card's own synergy.
+ */
+export type Scope = {
+  who: "self" | "all" | "allies" | "enemies";
+  where?: "local" | "local-or-adjacent" | "anywhere";
+  type?: string;
+  synergy?: string;
+  notSynergy?: string;
+  other?: boolean;
+};
+
+/** Card text as data (ENGINE_BLUEPRINT §5). Only the static kinds exist so far. */
+export type Ability =
+  | {
+      kind: "static";
+      scope: Scope;
+      mod: Partial<Record<StatKey, number>>;
+      /** "(minimum 1)": this modifier never takes the stat below `min`. */
+      min?: number;
+    }
+  | { kind: "genes"; scope: Scope; grant?: GeneticId[]; disable?: GeneticId[] | "all" }
+  | { kind: "keyword"; scope: Scope; keyword: Keyword };
+
+export type Keyword = "piercing" | "immune-regional";
+
 export type CardDef = {
   id: string;
   setCode: string;
@@ -78,6 +108,8 @@ export type CardDef = {
   /** Printed effect. Empty until FACE+encode. */
   text: string;
   ops: Op[];
+  /** Printed text as data, from src/data/abilities.ts. Replaces `ops`, `mods` and the one-off flags over time. */
+  abilities?: Ability[];
   mods?: CardMods;
   ask: string[];
   source: "owner" | "face" | "ask";

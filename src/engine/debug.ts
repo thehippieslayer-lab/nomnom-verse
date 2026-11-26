@@ -71,9 +71,9 @@ export function describeAction(s: GameState, a: GameAction): string {
   }
 }
 
-export function describeInst(i: Inst): string {
+export function describeInst(s: GameState, i: Inst): string {
   const c = card(i.cardId);
-  const hp = heartsLeft(i);
+  const hp = heartsLeft(s, i);
   const flags = [
     i.resting ? "resting" : "",
     i.stunned ? "stunned" : "",
@@ -108,7 +108,7 @@ export function snapshot(s: GameState): string {
     );
   }
   if (s.inst.length === 0) lines.push("(no bodies)");
-  for (const i of s.inst) lines.push(describeInst(i));
+  for (const i of s.inst) lines.push(describeInst(s, i));
   const tail = s.log.slice(-8);
   if (tail.length) {
     lines.push("---");
