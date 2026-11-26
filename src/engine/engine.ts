@@ -12,6 +12,7 @@ import {
   siphonHeal,
 } from "./genes.ts";
 import { d6, shuffle } from "./rng.ts";
+import { endOfTurn, hasFlag, leftPlay, rested } from "./effects.ts";
 import { genes as statGenes, hasKeyword, hearts as statHearts, stat } from "./stats.ts";
 import {
   MAX_DP_IN_PLAY,
@@ -233,6 +234,8 @@ export function createGame(setup: MatchSetup): GameState {
     pending: null,
     dice: 0,
     nomsterCalled: false,
+    effects: [],
+    counters: {},
   };
   spawnBoss(s, setup.bosses[0], 0);
   spawnBoss(s, setup.bosses[1], 1);
@@ -405,7 +408,7 @@ function turnActions(s: GameState): GameAction[] {
     if (a.resting) continue;
     const cardActions = !a.stunned;
     // Rulebook p.8: a Boss remains in its Final Sector.
-    if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss") {
+    if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss" && !hasFlag(s, a, "no-move")) {
       const maxStep = moveOf(s, a);
       const from = a.space < 0 ? -1 : a.space;
       // A Party walks the whole Lane. A Nomster keeps to its own five Sectors (rulebook p.5).
@@ -429,8 +432,8 @@ function turnActions(s: GameState): GameAction[] {
       }
     }
     if (cardActions && a.ap > 0) {
-      for (const t of targets(s, a)) {
-        acts.push({ type: "attack", instId: a.id, targetId: t.id });
+      if (!hasFlag(s, a, "no-attack")) {
+        for (const t of targets(s, a)) acts.push({ type: "attack", instId: a.id, targetId: t.id });
       }
       for (const space of warpSpaces(s, a)) {
         acts.push({ type: "warp", instId: a.id, space });
@@ -733,6 +736,7 @@ function run(s: GameState, a: GameAction) {
       i.resting = true;
       i.ap = 0;
       i.stunned = false;
+      rested(s, i.id);
       s.activeAlly = null;
       const c = defOf(i);
       if (c.type === "champion" || (isPathfinder(c) && i.loc === "party")) {
@@ -988,6 +992,7 @@ function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
   else owner.discard.push(t.cardId);
   discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
+  leftPlay(s, t.id);
   if (s.activeAlly === t.id) s.activeAlly = null;
   log(s, `${c.name} is released.`);
 }
@@ -1025,6 +1030,7 @@ function ko(s: GameState, t: Inst, killer: 0 | 1) {
   // Rulebook p.vi: a KO'd card goes to discard with its Equipped and Packed Items.
   discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
+  leftPlay(s, t.id);
   // A card that has left play no longer holds your other Allies back.
   if (s.activeAlly === t.id) s.activeAlly = null;
 }
@@ -1035,8 +1041,7 @@ function wake(s: GameState, who: 0 | 1) {
     i.enteredThisTurn = false;
     i.attackedThisTurn = false;
     i.attacksDeclared = 0;
-    const ap = defOf(i).baseAP;
-    if (ap != null) i.ap = ap;
+    if (defOf(i).baseAP != null) i.ap = stat(s, i, "ap");
   }
   s.activeAlly = null;
 }
@@ -1065,6 +1070,7 @@ function advance(s: GameState) {
   }
   if (s.phase === "end") {
     log(s, `${p.name} ends the turn.`);
+    endOfTurn(s);
     const next = (s.active ^ 1) as 0 | 1;
     s.turn += 1;
     s.active = next;

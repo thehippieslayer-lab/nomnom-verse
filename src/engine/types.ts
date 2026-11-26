@@ -280,6 +280,26 @@ export type GameState = {
   dice: number;
   /** Rulebook p.9: one Nomster Call per turn. */
   nomsterCalled: boolean;
+  /** Timed modifiers and flags (effects.ts). */
+  effects: TimedEffect[];
+  /** Once-per-turn ("turn:…") and once-per-game ("game:…") counters. */
+  counters: Record<string, number>;
+};
+
+/** Flags a timed effect can put on a card. */
+export type EffectFlag = "no-attack" | "no-move" | "shield" | "disabled-items" | "disabled-genes";
+
+/** A modifier or flag with a lifetime (ENGINE_BLUEPRINT §4.3). */
+export type TimedEffect = {
+  id: string;
+  /** The instance or card that made it. */
+  source?: string;
+  /** The instance it applies to. */
+  target: string;
+  label?: string;
+  mod?: Partial<Record<StatKey, number>>;
+  flag?: EffectFlag;
+  until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent";
 };
 
 export type CombatStep = "response" | "defense" | "resolve" | "attack_trig";

@@ -9,10 +9,13 @@
  *   8 attack-only bonuses, when the stat is asked for an Attack
  *   9 clamps: a modifier with `min` never takes the stat below it; nothing goes below 0
  *
- * Levels (2) and timed effects (7) arrive with K3/K6.
+ *   7 timed effects ("+3 power until the end of turn", effects.ts)
+ *
+ * Level lines (2) arrive with K6.
  */
 import { card } from "../data/cards.ts";
 import { sectorOf } from "./board.ts";
+import { timedMod } from "./effects.ts";
 import { activeGenes, nimbleExtra } from "./genes.ts";
 import type { Ability, CardDef, GameState, GeneticId, Inst, Keyword, Scope, StatKey } from "./types.ts";
 
@@ -123,6 +126,7 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst): Part[] 
   if (key === "move") add("Nimble", nimbleExtra(genes(s, i), sectorSynergy(s, i)));
   if (key === "power") add("aura", auraPower(s, i));
   for (const { from, a } of regional(s, i)) if (a.kind === "static") add(from.name, a.mod[key], a.min);
+  for (const t of timedMod(s, i, key)) add(t.source, t.amount);
 
   if (vs && key === "power") {
     const demolishing = c.demolishing === true || gear.some((g) => g.mods?.demolishing);

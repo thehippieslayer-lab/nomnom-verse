@@ -29,6 +29,8 @@ function stable(s: GameState): string {
     firstTurnDrawSkip: s.firstTurnDrawSkip,
     dice: s.dice,
     nomsterCalled: s.nomsterCalled,
+    effects: s.effects,
+    counters: s.counters,
   });
 }
 
