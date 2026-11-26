@@ -45,8 +45,15 @@ function fits(scope: Scope, i: Inst): boolean {
   return true;
 }
 
-function selfAbilities(i: Inst): { from: CardDef; a: Ability }[] {
-  return carried(i).filter(({ a }) => a.scope.who === "self" && fits({ ...a.scope, who: "self" }, i));
+/** Level lines and "while in X Sectors" conditions. */
+function gateOpen(s: GameState | null, i: Inst, a: Ability): boolean {
+  if (a.level != null && i.level < a.level) return false;
+  if (a.inSynergy != null && (!s || sectorSynergy(s, i) !== a.inSynergy)) return false;
+  return true;
+}
+
+function selfAbilities(i: Inst, s: GameState | null = null): { from: CardDef; a: Ability }[] {
+  return carried(i).filter(({ a }) => a.scope.who === "self" && fits({ ...a.scope, who: "self" }, i) && gateOpen(s, i, a));
 }
 
 export function immuneRegional(i: Inst): boolean {
@@ -73,7 +80,7 @@ export function sectorSynergy(s: GameState, i: Inst): string | undefined {
 export function genes(s: GameState, i: Inst): string[] {
   const granted: string[] = [];
   for (const c of i.attached.map((id) => card(id))) granted.push(...(c.mods?.genetics ?? []));
-  const all = [...selfAbilities(i), ...regional(s, i)].map((x) => x.a);
+  const all = [...selfAbilities(i, s), ...regional(s, i)].map((x) => x.a);
   for (const a of all) if (a.kind === "genes") granted.push(...(a.grant ?? []));
   let out = activeGenes(i.stunned, defOf(i).genetics, granted);
   for (const a of all) {
@@ -86,7 +93,7 @@ export function genes(s: GameState, i: Inst): string[] {
 
 export function hasKeyword(s: GameState, i: Inst, k: Keyword): boolean {
   if (k === "piercing" && defOf(i).piercing === true) return true;
-  return [...selfAbilities(i), ...regional(s, i)].some(({ a }) => a.kind === "keyword" && a.keyword === k);
+  return [...selfAbilities(i, s), ...regional(s, i)].some(({ a }) => a.kind === "keyword" && a.keyword === k);
 }
 
 function auraPower(s: GameState, i: Inst): number {
@@ -122,7 +129,7 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst): Part[] 
     if (key === "hearts" || key === "move" || key === "power") add(g.name, g.mods?.[key]);
     if (key === "power" && sectorSynergy(s, i) === "Jungle") add(`${g.name} (Jungle)`, g.mods?.powerJungle);
   }
-  for (const { from, a } of selfAbilities(i)) if (a.kind === "static") add(from.name, a.mod[key], a.min);
+  for (const { from, a } of selfAbilities(i, s)) if (a.kind === "static") add(from.name, a.mod[key], a.min);
   if (key === "move") add("Nimble", nimbleExtra(genes(s, i), sectorSynergy(s, i)));
   if (key === "power") add("aura", auraPower(s, i));
   for (const { from, a } of regional(s, i)) if (a.kind === "static") add(from.name, a.mod[key], a.min);

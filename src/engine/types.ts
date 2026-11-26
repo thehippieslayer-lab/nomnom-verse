@@ -51,8 +51,17 @@ export type Scope = {
   other?: boolean;
 };
 
+/** Conditions an ability can carry. */
+export type AbilityGate = {
+  /** A Champion level line: does nothing below this level. */
+  level?: number;
+  /** "While in City Sectors": the Sector the card stands in has this synergy. */
+  inSynergy?: string;
+};
+
 /** Card text as data (ENGINE_BLUEPRINT §5). Only the static kinds exist so far. */
-export type Ability =
+export type Ability = AbilityGate &
+  (
   | {
       kind: "static";
       scope: Scope;
@@ -61,9 +70,22 @@ export type Ability =
       min?: number;
     }
   | { kind: "genes"; scope: Scope; grant?: GeneticId[]; disable?: GeneticId[] | "all" }
-  | { kind: "keyword"; scope: Scope; keyword: Keyword };
+  | { kind: "keyword"; scope: Scope; keyword: Keyword }
+  );
 
-export type Keyword = "piercing" | "immune-regional";
+export type Keyword =
+  | "piercing"
+  | "immune-regional"
+  /** DEFENSE: Roll a d6; if evens, Cancel the Attack. */
+  | "evasive-maneuvers"
+  /** This card will not trigger Evasive Maneuvers with Attacks. */
+  | "no-evasive"
+  | "nullify-attack-damage"
+  | "immune-aoe"
+  | "cannot-be-healed"
+  | "cannot-be-stunned"
+  /** Truth Seeker: Local Enemies roll a d6 whenever they declare an Action; if odds, Cancel it. */
+  | "truth-seeker";
 
 export type CardDef = {
   id: string;

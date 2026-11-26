@@ -1,7 +1,6 @@
 import { card } from "../data/cards.ts";
 import { bossSpace, describeSpace, homeSpaces, laneLength, laneOf, local, sectorOf, sectorsApart } from "./board.ts";
 import {
-  afterToughSkin,
   boostAp,
   defenseMechanismDamage,
   focusPower,
@@ -13,6 +12,7 @@ import {
 } from "./genes.ts";
 import { d6, shuffle } from "./rng.ts";
 import { endOfTurn, hasFlag, leftPlay, rested } from "./effects.ts";
+import { canBeStunned, damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
 import { genes as statGenes, hasKeyword, hearts as statHearts, stat } from "./stats.ts";
 import {
   MAX_DP_IN_PLAY,
@@ -557,6 +557,7 @@ function sameAction(a: GameAction, b: GameAction): boolean {
 
 function run(s: GameState, a: GameAction) {
   const p = s.players[s.active]!;
+  if (cancelledOnDeclare(s, a)) return;
   switch (a.type) {
     case "roll_order": {
       // Rulebook p.06: roll; the higher roll chooses. A tie rolls again.
@@ -730,7 +731,7 @@ function run(s: GameState, a: GameAction) {
       i.ap -= op.costAP;
       s.activeAlly = i.id;
       const healed = roll(s);
-      i.damage = Math.max(0, i.damage - healed);
+      i.damage -= healTaken(s, i, healed);
       log(s, `${card(i.cardId).name} uses ${c.name}: heal ${healed}.`);
       return;
     }
@@ -874,17 +875,54 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
 
 function heal(s: GameState, t: Inst, n: number): void {
   const before = t.damage;
-  t.damage = Math.max(0, t.damage - n);
+  t.damage -= healTaken(s, t, n);
   log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
 }
 
-function applyDamage(s: GameState, t: Inst, raw: number, piercing: boolean, source: Inst | null): number {
-  const n = afterToughSkin(Math.max(0, raw), genesOf(s, t), piercing);
+/**
+ * on-declare (ENGINE_BLUEPRINT §6.3). Truth Seeker: "Local Enemies must roll a d6 whenever they declare
+ * an Action; if odds, Cancel that Action." A cancelled card action still costs its AP (p.14).
+ */
+function cancelledOnDeclare(s: GameState, a: GameAction): boolean {
+  if (a.type !== "move" && a.type !== "warp" && a.type !== "attack" && a.type !== "activate" && a.type !== "swap") return false;
+  const i = s.inst.find((x) => x.id === a.instId);
+  if (!i) return false;
+  const seers = s.inst.filter(
+    (x) => x.owner !== i.owner && currentHearts(s, x) > 0 && local(s, x, i) && hasKeyword(s, x, "truth-seeker"),
+  );
+  for (const seer of seers) {
+    const r = roll(s);
+    log(s, `${card(i.cardId).name} declares an Action by ${card(seer.cardId).name}: rolls ${r}.`);
+    if (r % 2 === 1) {
+      const cost =
+        a.type === "activate"
+          ? (card(a.cardId).ops.find((o) => o.when === "activate")?.costAP ?? 1)
+          : a.type === "warp"
+            ? (defOf(i).warpTo?.costAP ?? 1)
+            : 1;
+      i.ap = Math.max(0, i.ap - cost);
+      s.activeAlly = i.id;
+      log(s, "The Action is cancelled.");
+      return true;
+    }
+  }
+  return false;
+}
+
+function applyDamage(
+  s: GameState,
+  t: Inst,
+  raw: number,
+  piercing: boolean,
+  source: Inst | null,
+  kind: DamageKind = "effect",
+): number {
+  const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
   t.damage += n;
   if (source && siphonHeal(genesOf(s, source), n) > 0) {
-    source.damage = Math.max(0, source.damage - 1);
+    source.damage -= healTaken(s, source, 1);
   }
-  log(s, `${card(t.cardId).name} takes ${n} damage.`);
+  log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
   return n;
 }
 
@@ -901,6 +939,16 @@ function advanceCombat(s: GameState) {
     s.active = atk.owner;
     cbt.step = "defense";
     log(s, "Defense trigger window.");
+    // Evasive Maneuvers resolves first: if it cancels, no later DEFENSE trigger or step happens (p.17).
+    if (evasiveApplies(s, atk, def)) {
+      const r = roll(s);
+      log(s, `${card(def.cardId).name}: Evasive Maneuvers rolls ${r}.`);
+      if (r % 2 === 0) {
+        log(s, "The Attack is cancelled.");
+        s.combat = null;
+        return;
+      }
+    }
     if (genesOf(s, def).includes("defense-mechanism")) {
       applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
     }
@@ -927,7 +975,7 @@ function advanceCombat(s: GameState) {
     atk.attacksDeclared += 1;
     if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
     const piercing = hasKeyword(s, atk, "piercing");
-    applyDamage(s, def, pow, piercing, atk);
+    applyDamage(s, def, pow, piercing, atk, "attack");
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {
       applyDamage(s, atk, powerOf(s, def), false, def);
     }
@@ -971,7 +1019,7 @@ function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
     if (op.op === "stun-d6") {
       const stun = roll(s);
       log(s, `${card(atk.cardId).name} stun roll ${stun}.`);
-      if (op.min != null && stun >= op.min) {
+      if (op.min != null && stun >= op.min && canBeStunned(s, def)) {
         def.stunned = true;
         log(s, `${card(def.cardId).name} is stunned.`);
       }
@@ -1049,7 +1097,7 @@ function fireLeave(s: GameState, t: Inst, when: "RELEASE" | "KO") {
       for (const id of otherLocals(s, t).map((i) => i.id)) {
         const loc = s.inst.find((i) => i.id === id);
         if (!loc) continue;
-        applyDamage(s, loc, op.n, false, null);
+        applyDamage(s, loc, op.n, false, null, "aoe");
         if (currentHearts(s, loc) <= 0) ko(s, loc, t.owner);
       }
     }
