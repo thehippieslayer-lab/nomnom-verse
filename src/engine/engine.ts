@@ -101,9 +101,12 @@ function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
   );
 }
 
-/** One d6. The counter keeps two rolls in the same turn and place from repeating. */
-function roll(s: GameState, salt: number): number {
-  const r = d6(s.seed, salt + s.dice * 7919);
+/**
+ * One d6 from the match's single dice stream (ENGINE_BLUEPRINT §8): roll number `s.dice` of this seed.
+ * Nothing else salts it, so a replay reproduces every roll.
+ */
+function roll(s: GameState): number {
+  const r = d6(s.seed, s.dice);
   s.dice += 1;
   return r;
 }
@@ -550,9 +553,11 @@ function run(s: GameState, a: GameAction) {
   const p = s.players[s.active]!;
   switch (a.type) {
     case "roll_order": {
-      s.rolls = [d6(s.seed, 11), d6(s.seed, 17)];
+      // Rulebook p.06: roll; the higher roll chooses. A tie rolls again.
+      do s.rolls = [roll(s), roll(s)];
+      while (s.rolls[0] === s.rolls[1]);
       s.phase = "choose_first";
-      const hi = s.rolls[0] >= s.rolls[1] ? 0 : 1;
+      const hi = s.rolls[0] > s.rolls[1] ? 0 : 1;
       s.active = hi as 0 | 1;
       log(s, `${s.players[0]!.name} rolled ${s.rolls[0]}, ${s.players[1]!.name} rolled ${s.rolls[1]}.`);
       return;
@@ -718,7 +723,7 @@ function run(s: GameState, a: GameAction) {
       if (!op || op.op !== "heal-d6" || op.costAP == null) return;
       i.ap -= op.costAP;
       s.activeAlly = i.id;
-      const healed = roll(s, s.turn * 19 + i.space);
+      const healed = roll(s);
       i.damage = Math.max(0, i.damage - healed);
       log(s, `${card(i.cardId).name} uses ${c.name}: heal ${healed}.`);
       return;
@@ -835,7 +840,7 @@ function advanceCombat(s: GameState) {
       applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
     }
     const quiet = defOf(atk).quietAttack === true;
-    const qr = !quiet && genesOf(s, def).includes("quick-reflexes") ? roll(s, s.turn * 17 + s.rolls[0]!) : 0;
+    const qr = !quiet && genesOf(s, def).includes("quick-reflexes") ? roll(s) : 0;
     const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
     if (reflex) {
       log(s, `Quick Reflex rolls ${qr}.`);
@@ -852,7 +857,7 @@ function advanceCombat(s: GameState) {
       s.combat = null;
       return;
     }
-    const focusRoll = genesOf(s, atk).includes("focus") ? roll(s, s.turn * 31 + atk.space) : 0;
+    const focusRoll = genesOf(s, atk).includes("focus") ? roll(s) : 0;
     const pow = focusPower(powerOf(s, atk, def), genesOf(s, atk), focusRoll);
     atk.attacksDeclared += 1;
     if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
@@ -895,7 +900,7 @@ function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
       log(s, `${card(atk.cardId).name} destroys ${card(gone).name}.`);
     }
     if (op.op === "stun-d6") {
-      const stun = roll(s, s.turn * 41 + def.space);
+      const stun = roll(s);
       log(s, `${card(atk.cardId).name} stun roll ${stun}.`);
       if (op.min != null && stun >= op.min) {
         def.stunned = true;

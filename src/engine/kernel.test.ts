@@ -4,6 +4,7 @@ import { CARD_BY_ID } from "../data/cards.ts";
 import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "../data/decks.ts";
 import { bossSpace, homeSpaces, laneSectors } from "./board.ts";
 import { Kernel } from "./kernel.ts";
+import { d6 } from "./rng.ts";
 import { MAX_XP, acceptOp, opReady } from "./types.ts";
 import type { GameAction, GameState, Inst, MatchSetup } from "./types.ts";
 
@@ -167,6 +168,17 @@ test("reveal enters START, not Waking", () => {
   s = Kernel.apply(s, { type: "pass_phase" });
   assert.equal(s.phase, "party");
 });
+
+/** Make the next die of this match show `faces` in order, by moving the dice stream to where it does. */
+function pinDice(s: GameState, ...faces: number[]): void {
+  for (let n = 0; n < 10000; n++) {
+    if (faces.every((f, k) => d6(s.seed, n + k) === f)) {
+      s.dice = n;
+      return;
+    }
+  }
+  throw new Error("no such run of dice for this seed");
+}
 
 function inst(p: Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner">): Inst {
   return {
@@ -387,11 +399,12 @@ test("an effect when must be a printed trigger", () => {
 });
 
 test("Quick Reflexes even die hits before the attack resolves", () => {
-  // seed 42, turn 0, roll salt 0 → 4, even. Doka's printed power is 1.
+  // The Quick Reflex roll is a 4: even. Doka's printed power is 1.
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, hearts: 8, ap: 3 }),
     inst({ id: "d", cardId: "ks-bs-149", owner: 1, loc: "nomster", hearts: 5, ap: 3 }),
   );
+  pinDice(s0, 4);
   const declared = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   assert.equal(declared.inst.find((i) => i.id === "a")!.damage, 0);
   const defense = Kernel.apply(declared, { type: "pass_combat" });
@@ -401,12 +414,13 @@ test("Quick Reflexes even die hits before the attack resolves", () => {
 });
 
 test("Focus on a 6 doubles the attack before Tough Skin", () => {
-  // seed 42, turn 1, space 6 → salt 37 → 6. Doka power 1 doubled, Agobo Tough Skin −1.
+  // The Focus roll is a 6. Doka power 1 doubled, Agobo Tough Skin −1.
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-149", owner: 0, space: 6, hearts: 5, ap: 3 }),
     inst({ id: "d", cardId: "ks-bs-51", owner: 1, loc: "nomster", space: 6, hearts: 4, ap: 1 }),
   );
   s0.turn = 1;
+  pinDice(s0, 6);
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   s = Kernel.apply(s, { type: "pass_combat" });
   s = Kernel.apply(s, { type: "pass_combat" });
@@ -448,6 +462,7 @@ test("Quick Reflexes odd die hits after the attack resolves", () => {
     inst({ id: "d", cardId: "ks-bs-149", owner: 1, loc: "nomster", hearts: 5, ap: 3 }),
   );
   s0.turn = 2;
+  pinDice(s0, 3); // odd: Quick Reflex hits after the attack
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   s = Kernel.apply(s, { type: "pass_combat" });
   assert.equal(s.inst.find((i) => i.id === "a")!.damage, 0);
@@ -1166,16 +1181,27 @@ test("Long Range reaches the next Sector of its own Lane", () => {
 });
 
 test("when the acting ally is KO'd, your other allies are free to act", () => {
-  // Doka (Quick Reflexes) stands as a Nomster; seed 42, turn 0 rolls even, so it hits first.
+  // Doka (Quick Reflexes) stands as a Nomster; its roll is even, so it hits first.
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, hearts: 1, ap: 3 }),
     inst({ id: "d", cardId: "ks-bs-149", owner: 1, loc: "nomster", hearts: 5, ap: 3 }),
   );
   s0.inst.push(inst({ id: "b", cardId: "ks-bs-2", owner: 0, space: 3, hearts: 6, ap: 3 }));
+  pinDice(s0, 2);
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
   assert.equal(s.inst.find((i) => i.id === "a"), undefined, "the attacker fell to Quick Reflexes");
   assert.equal(s.winner, null);
   assert.equal(s.activeAlly, null);
   assert.ok(Kernel.legal(s).some((x) => x.type === "move" && x.instId === "b"));
+});
+
+test("K2: one dice stream; the order roll never ties, and a replay rolls the same dice", () => {
+  for (let seed = 1; seed <= 60; seed++) {
+    const a = Kernel.apply(Kernel.create({ ...setup(), seed }), { type: "roll_order" });
+    assert.notEqual(a.rolls[0], a.rolls[1], `seed ${seed}`);
+    assert.equal(a.dice >= 2, true);
+  }
+  const acts: GameAction[] = [{ type: "roll_order" }];
+  assert.equal(Kernel.hash(Kernel.replay(setup(), acts)), Kernel.hash(Kernel.replay(setup(), acts)));
 });
