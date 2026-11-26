@@ -30,8 +30,7 @@ test("every legal action has a readable line", () => {
 test("named actions say who", () => {
   const samples: GameAction[] = [
     { type: "pass_combat" },
-    { type: "yokey_attach" },
-    { type: "decline" },
+    { type: "choose", index: 0 },
     { type: "swap", instId: "ralph", cardId: "ks-bs-94", to: "packed" },
     { type: "release", instId: "ralph", cardId: "ks-bs-88" },
     { type: "release", instId: "ralph" },
@@ -63,11 +62,11 @@ test("named actions say who", () => {
     attacksDeclared: 0,
     enteredThisTurn: false,
   });
+  s.queue = [{ who: 1, prompt: "Yokey", options: [{ label: "Attach Yokey to Ralph Branch", value: "yes" }, { label: "Decline", value: null }], then: { do: "yokey", ctx: {} } }];
   const lines = samples.map((a) => describeAction(s, a));
   assert.deepEqual(lines, [
     "Pass combat",
-    "Attach Yokey",
-    "Decline",
+    "Attach Yokey to Ralph Branch",
     "Swap Feather Wings to packed on Ralph Branch",
     "Release Medkit from Ralph Branch",
     "Release Ralph Branch",

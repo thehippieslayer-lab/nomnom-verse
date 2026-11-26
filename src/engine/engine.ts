@@ -22,10 +22,12 @@ import {
   STARTING_HAND,
   opReady,
   type CardDef,
+  type ChoiceOption,
   type GameAction,
   type GameState,
   type Inst,
   type MatchSetup,
+  type Pending,
   type Phase,
   type Player,
 } from "./types.ts";
@@ -231,7 +233,8 @@ export function createGame(setup: MatchSetup): GameState {
     revealed: false,
     firstTurnDrawSkip: [true, true],
     combat: null,
-    pending: null,
+    queue: [],
+    queueResume: null,
     dice: 0,
     nomsterCalled: false,
     effects: [],
@@ -285,7 +288,7 @@ function draw(p: Player, n: number) {
 
 export function getLegalActions(s: GameState): GameAction[] {
   if (s.winner !== null || s.phase === "game_over") return [];
-  if (s.pending) return [{ type: "yokey_attach" }, { type: "decline" }];
+  if (s.queue.length) return s.queue[0]!.options.map((_, index) => ({ type: "choose" as const, index }));
   if (s.combat) return [{ type: "pass_combat" }];
   const p = s.players[s.active]!;
   switch (s.phase) {
@@ -796,25 +799,83 @@ function run(s: GameState, a: GameAction) {
       releaseBody(s, i);
       return;
     }
-    case "yokey_attach": {
-      const pend = s.pending;
-      if (!pend) return;
-      const y = s.inst.find((i) => i.id === pend.yokeyId);
-      const enemy = s.inst.find((i) => i.id === pend.enemyId);
-      s.pending = null;
-      s.active = pend.resume;
-      if (!y || !enemy) return;
-      releaseBody(s, y, enemy);
-      return;
-    }
-    case "decline": {
-      if (!s.pending) return;
-      s.active = s.pending.resume;
-      s.pending = null;
-      log(s, "Declined.");
+    case "choose": {
+      answer(s, a.index);
       return;
     }
   }
+}
+
+/**
+ * Put a decision to an explorer (ENGINE_BLUEPRINT §6.2). Play passes to them until it is answered.
+ * A decision with one option and no way to decline is not a decision: it resolves at once.
+ */
+function ask(s: GameState, who: 0 | 1, prompt: string, options: ChoiceOption[], then: Pending["then"]): void {
+  if (!options.length) return;
+  if (options.length === 1 && options[0]!.value !== null) {
+    resolveChoice(s, then, options[0]!.value);
+    return;
+  }
+  if (!s.queue.length) s.queueResume = s.active;
+  s.queue.push({ who, prompt, options, then });
+  s.active = s.queue[0]!.who;
+}
+
+function answer(s: GameState, index: number): void {
+  const front = s.queue.shift();
+  if (!front) return;
+  const picked = front.options[index];
+  if (!picked) return;
+  log(s, `${s.players[front.who]!.name}: ${picked.label}.`);
+  resolveChoice(s, front.then, picked.value);
+  if (s.queue.length) s.active = s.queue[0]!.who;
+  else if (s.queueResume !== null) {
+    s.active = s.queueResume;
+    s.queueResume = null;
+  }
+}
+
+/** What each kind of decision does with its answer. A null answer is "decline". */
+function resolveChoice(s: GameState, then: Pending["then"], value: string | null): void {
+  const ctx = then.ctx;
+  switch (then.do) {
+    case "yokey": {
+      if (value === null) return;
+      const y = s.inst.find((i) => i.id === ctx.yokeyId);
+      const enemy = s.inst.find((i) => i.id === ctx.enemyId);
+      if (y && enemy) releaseBody(s, y, enemy);
+      return;
+    }
+    case "heal-ally": {
+      if (value === null) return;
+      const t = s.inst.find((i) => i.id === value);
+      if (t) heal(s, t, Number(ctx.n));
+      const xp = Number(ctx.xp ?? 0);
+      if (xp) {
+        const pl = s.players[Number(ctx.owner) as 0 | 1]!;
+        pl.xp = Math.min(MAX_XP, pl.xp + xp);
+      }
+      return;
+    }
+    case "destroy-item": {
+      const t = s.inst.find((i) => i.id === ctx.targetId);
+      if (!t || value === null) return;
+      const ix = t.attached.indexOf(value);
+      if (ix < 0) return;
+      t.attached.splice(ix, 1);
+      discardGear(s, t, [value]);
+      log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(value).name}.`);
+      return;
+    }
+    default:
+      throw new Error("no handler for decision " + then.do);
+  }
+}
+
+function heal(s: GameState, t: Inst, n: number): void {
+  const before = t.damage;
+  t.damage = Math.max(0, t.damage - n);
+  log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
 }
 
 function applyDamage(s: GameState, t: Inst, raw: number, piercing: boolean, source: Inst | null): number {
@@ -899,9 +960,13 @@ function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
   for (const op of defOf(atk).ops) {
     if (!opReady(op, atk.level) || op.when !== "ATTACK") continue;
     if (op.op === "destroy-attach" && def.attached.length) {
-      const gone = def.attached.shift()!;
-      discardGear(s, def, [gone]);
-      log(s, `${card(atk.cardId).name} destroys ${card(gone).name}.`);
+      ask(
+        s,
+        atk.owner,
+        `${card(atk.cardId).name}: destroy which Item on ${card(def.cardId).name}?`,
+        def.attached.map((id) => ({ label: `Destroy ${card(id).name}`, value: id })),
+        { do: "destroy-item", ctx: { targetId: def.id, by: atk.cardId } },
+      );
     }
     if (op.op === "stun-d6") {
       const stun = roll(s);
@@ -938,8 +1003,16 @@ function noticeEnter(s: GameState, i: Inst) {
       currentHearts(s, y) > 0,
   );
   if (!trap) return;
-  s.pending = { type: "yokey", yokeyId: trap.id, enemyId: i.id, resume: s.active };
-  s.active = trap.owner;
+  ask(
+    s,
+    trap.owner,
+    `Yokey: an Enemy entered. Release Yokey and Attach it to ${card(i.cardId).name}?`,
+    [
+      { label: `Attach Yokey to ${card(i.cardId).name}`, value: "yes" },
+      { label: "Decline", value: null },
+    ],
+    { do: "yokey", ctx: { yokeyId: trap.id, enemyId: i.id } },
+  );
 }
 
 function otherLocals(s: GameState, t: Inst): Inst[] {
@@ -956,14 +1029,21 @@ function fireLeave(s: GameState, t: Inst, when: "RELEASE" | "KO") {
   for (const op of defOf(t).ops) {
     if (op.when !== when) continue;
     if (op.op === "heal" && op.n != null) {
-      const ally = s.inst.find(
+      // "Heal N hearts on any Ally": the owner picks one of their cards in play.
+      const allies = s.inst.filter(
         (i) =>
           i.owner === t.owner &&
           i.id !== t.id &&
           currentHearts(s, i) > 0 &&
           (i.loc === "party" || i.loc === "nomster" || i.loc === "boss"),
       );
-      if (ally) ally.damage = Math.max(0, ally.damage - op.n);
+      const options: ChoiceOption[] = allies.map((i) => ({ label: `Heal ${card(i.cardId).name} by ${op.n}`, value: i.id }));
+      if (op.may) options.push({ label: "Decline", value: null });
+      ask(s, t.owner, `${defOf(t).name} leaves play: heal any Ally by ${op.n}`, options, {
+        do: "heal-ally",
+        ctx: { n: op.n, xp: op.xp ?? 0, owner: t.owner },
+      });
+      continue;
     }
     if (op.op === "damage" && op.who === "aoe-locals" && op.n != null) {
       for (const id of otherLocals(s, t).map((i) => i.id)) {

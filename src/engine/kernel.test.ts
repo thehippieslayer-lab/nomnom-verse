@@ -740,7 +740,7 @@ test("Release returns DP and does not pay the prize", () => {
   assert.ok(s1.players[0]!.discard.includes("ks-bs-46"));
 });
 
-test("Bubble Crab release heals 2 and a KO heals 1", () => {
+test("Bubble Crab: RELEASE and KO'd both Heal 2 hearts on any Ally (face 47)", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3, damage: 3 }),
     inst({ id: "d", cardId: "ks-bs-47", owner: 0, loc: "nomster", hearts: 4, ap: 0 }),
@@ -757,7 +757,53 @@ test("Bubble Crab release heals 2 and a KO heals 1", () => {
   let s = Kernel.apply(s1, { type: "attack", instId: "a", targetId: "d" });
   while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
   assert.equal(s.inst.find((i) => i.id === "d"), undefined);
-  assert.equal(s.inst.find((i) => i.id === "friend")!.damage, 2);
+  assert.equal(s.inst.find((i) => i.id === "friend")!.damage, 1, "one Ally to pick: it resolves at once");
+});
+
+test("K4: 'any Ally' is the owner's choice when there is more than one", () => {
+  const s1 = fight(
+    inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3 }),
+    inst({ id: "d", cardId: "ks-bs-47", owner: 1, loc: "nomster", hearts: 1, ap: 0 }),
+  );
+  s1.inst = s1.inst.filter((i) => i.id === "a" || i.id === "d");
+  s1.inst.push(inst({ id: "f1", cardId: "ks-bs-2", owner: 1, hearts: 6, ap: 0, damage: 3 }));
+  s1.inst.push(inst({ id: "f2", cardId: "ks-bs-4", owner: 1, slot: 1, hearts: 7, ap: 0, damage: 3 }));
+  let s = Kernel.apply(s1, { type: "attack", instId: "a", targetId: "d" });
+  while (s.combat && !s.queue.length) s = Kernel.apply(s, { type: "pass_combat" });
+  assert.equal(s.active, 1, "the Bubble Crab's owner decides");
+  assert.deepEqual(s.queue[0]!.options.map((o) => o.label), ["Heal Mugi by 2", "Heal Vincen by 2"]);
+  assert.deepEqual(Kernel.legal(s).map((a) => a.type), ["choose", "choose"]);
+  s = Kernel.apply(s, { type: "choose", index: 1 });
+  assert.equal(s.inst.find((i) => i.id === "f2")!.damage, 1);
+  assert.equal(s.inst.find((i) => i.id === "f1")!.damage, 3);
+  assert.equal(s.active, 0, "play returns to the attacker");
+});
+
+test("K4: Shrompy 'you may' can be declined, and then makes no XP", () => {
+  const s0 = fight(
+    inst({ id: "sh", cardId: "ks-bs-139", owner: 0, hearts: 5, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", hearts: 4, ap: 0 }),
+  );
+  s0.inst.push(inst({ id: "m", cardId: "ks-bs-2", owner: 0, slot: 1, hearts: 6, ap: 0, damage: 2 }));
+  const asked = Kernel.apply(s0, { type: "release", instId: "sh" });
+  assert.deepEqual(asked.queue[0]!.options.map((o) => o.label), ["Heal Mugi by 3", "Decline"]);
+  const no = Kernel.apply(asked, { type: "choose", index: 1 });
+  assert.equal(no.players[0]!.xp, 0);
+  assert.equal(no.inst.find((i) => i.id === "m")!.damage, 2);
+  const yes = Kernel.apply(asked, { type: "choose", index: 0 });
+  assert.equal(yes.players[0]!.xp, 1);
+  assert.equal(yes.inst.find((i) => i.id === "m")!.damage, 0);
+});
+
+test("K4: while a decision waits, nothing else is legal and a wrong index changes nothing", () => {
+  const s0 = fight(
+    inst({ id: "sh", cardId: "ks-bs-139", owner: 0, hearts: 5, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", hearts: 4, ap: 0 }),
+  );
+  s0.inst.push(inst({ id: "m", cardId: "ks-bs-2", owner: 0, slot: 1, hearts: 6, ap: 0, damage: 2 }));
+  const asked = Kernel.apply(s0, { type: "release", instId: "sh" });
+  assert.equal(Kernel.apply(asked, { type: "pass_phase" }), asked);
+  assert.equal(Kernel.apply(asked, { type: "choose", index: 5 }), asked);
 });
 
 test("Sir Nameless Rest releases him after the XP", () => {
@@ -783,8 +829,9 @@ test("Yokey may attach when an enemy enters, then cannot be taken off", () => {
   s0.players[1]!.dpFree = 4;
   const moved = Kernel.apply(s0, { type: "move", instId: "a", space: border });
   assert.equal(moved.active, 1);
-  assert.deepEqual(Kernel.legal(moved).map((a) => a.type), ["yokey_attach", "decline"]);
-  const stuck = Kernel.apply(moved, { type: "yokey_attach" });
+  assert.deepEqual(Kernel.legal(moved), [{ type: "choose", index: 0 }, { type: "choose", index: 1 }]);
+  assert.deepEqual(moved.queue[0]!.options.map((o) => o.label), ["Attach Yokey to Ralph Branch", "Decline"]);
+  const stuck = Kernel.apply(moved, { type: "choose", index: 0 });
   assert.equal(stuck.active, 0);
   assert.equal(stuck.players[1]!.dpFree, 5);
   assert.deepEqual(stuck.inst.find((i) => i.id === "a")!.attached, ["ks-bs-70"]);
@@ -1079,7 +1126,7 @@ test("each roll is its own die, and the hash sees it", () => {
   assert.notEqual(Kernel.hash(same), Kernel.hash(s2));
 });
 
-test("the hash tells a pending Yokey prompt from none", () => {
+test("the hash tells a waiting Yokey decision from none", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 4, ap: 3 }),
     inst({ id: "y", cardId: "ks-bs-70", owner: 1, loc: "nomster", space: 5, hearts: 2, ap: 0 }),
@@ -1089,9 +1136,9 @@ test("the hash tells a pending Yokey prompt from none", () => {
   s0.inst.find((i) => i.id === "a")!.space = border - 1;
   s0.inst.find((i) => i.id === "y")!.space = border;
   const moved = Kernel.apply(s0, { type: "move", instId: "a", space: border });
-  assert.ok(moved.pending);
+  assert.equal(moved.queue.length, 1);
   const cleared = structuredClone(moved);
-  cleared.pending = null;
+  cleared.queue = [];
   assert.notEqual(Kernel.hash(cleared), Kernel.hash(moved));
 });
 

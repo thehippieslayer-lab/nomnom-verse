@@ -176,6 +176,8 @@ export type Op = {
   filter?: string;
   /** Named card for Search-and-Call. Not a type filter. */
   cardId?: string;
+  /** "You may": the explorer is asked and can decline. */
+  may?: boolean;
   /** XP generated when this op fires. Shrompy's leave is 1. */
   xp?: number;
 };
@@ -274,8 +276,13 @@ export type GameState = {
   revealed: boolean;
   firstTurnDrawSkip: [boolean, boolean];
   combat: Combat | null;
-  /** A may-ability the other explorer has to answer before the turn continues. */
-  pending: { type: "yokey"; yokeyId: string; enemyId: string; resume: 0 | 1 } | null;
+  /**
+   * Decisions waiting on an explorer (ENGINE_BLUEPRINT §6.2): every "may", "choose" and "any Ally".
+   * While it is not empty, `legal()` offers only the front one's options, to its explorer.
+   */
+  queue: Pending[];
+  /** Whose turn it was when the queue started; play returns to them when it empties. */
+  queueResume: 0 | 1 | null;
   /** Dice rolled so far this match. Keeps two rolls in one turn from repeating. */
   dice: number;
   /** Rulebook p.9: one Nomster Call per turn. */
@@ -300,6 +307,17 @@ export type TimedEffect = {
   mod?: Partial<Record<StatKey, number>>;
   flag?: EffectFlag;
   until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent";
+};
+
+/** One option of a decision. `value` is what the handler gets: an instance id, a card id, "yes", or null. */
+export type ChoiceOption = { label: string; value: string | null };
+
+/** A decision waiting on an explorer, and what to do with the answer (by handler name, so state stays data). */
+export type Pending = {
+  who: 0 | 1;
+  prompt: string;
+  options: ChoiceOption[];
+  then: { do: string; ctx: Record<string, string | number | null> };
 };
 
 export type CombatStep = "response" | "defense" | "resolve" | "attack_trig";
@@ -339,8 +357,8 @@ export type GameAction =
   | { type: "level_up"; instId: string }
   | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }
   | { type: "release"; instId: string; cardId?: string }
-  | { type: "yokey_attach" }
-  | { type: "decline" };
+  /** Answer the decision at the front of the queue with option `index`. */
+  | { type: "choose"; index: number };
 
 export type MatchSetup = {
   seed: number;

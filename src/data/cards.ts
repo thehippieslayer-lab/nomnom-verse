@@ -1182,7 +1182,7 @@ export const CARDS: CardDef[] = [
     dp: 1,
     text: "KO'd: Heal 2 hearts on any Ally. RELEASE: Heal 2 hearts on any Ally.",
     ops: [
-      { op: "heal", n: 1, who: "any-ally", when: "KO" },
+      { op: "heal", n: 2, who: "any-ally", when: "KO" },
       { op: "heal", n: 2, who: "any-ally", when: "RELEASE" },
     ],
     ask: [],
@@ -3192,8 +3192,8 @@ export const CARDS: CardDef[] = [
     genetics: ["defense-mechanism"],
     text: "Pathfinder (this card may be played as either a Party Member or a Nomster). When this card leaves Play, you may Generate 1XP and Heal any Ally by 3 hearts.",
     ops: [
-      { op: "heal", n: 3, who: "any-ally", when: "RELEASE", xp: 1 },
-      { op: "heal", n: 3, who: "any-ally", when: "KO", xp: 1 },
+      { op: "heal", n: 3, who: "any-ally", when: "RELEASE", xp: 1, may: true },
+      { op: "heal", n: 3, who: "any-ally", when: "KO", xp: 1, may: true },
     ],
     ask: [],
     source: "face",

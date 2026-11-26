@@ -60,10 +60,8 @@ export function describeAction(s: GameState, a: GameAction): string {
       return a.cardId
         ? `Release ${card(a.cardId).name} from ${body(s, a.instId)}`
         : `Release ${body(s, a.instId)}`;
-    case "yokey_attach":
-      return "Attach Yokey";
-    case "decline":
-      return "Decline";
+    case "choose":
+      return s.queue[0]?.options[a.index]?.label ?? `Choose option ${a.index + 1}`;
     default: {
       const _never: never = a;
       return String(_never);
@@ -100,7 +98,7 @@ export function describeInst(s: GameState, i: Inst): string {
 export function snapshot(s: GameState): string {
   const lines = [
     `seed ${s.seed}  phase ${s.phase}  turn ${s.turn}  active ${s.players[s.active]!.name}  winner ${s.winner === null ? "-" : s.players[s.winner]!.name}`,
-    `combat ${s.combat ? `${s.combat.step} ${body(s, s.combat.attackerId)} -> ${body(s, s.combat.targetId)}` : "-"}  pending ${s.pending?.type ?? "-"}  ally ${s.activeAlly ? body(s, s.activeAlly) : "-"}`,
+    `combat ${s.combat ? `${s.combat.step} ${body(s, s.combat.attackerId)} -> ${body(s, s.combat.targetId)}` : "-"}  asking ${s.queue[0] ? `${s.players[s.queue[0].who]!.name}: ${s.queue[0].prompt}` : "-"}  ally ${s.activeAlly ? body(s, s.activeAlly) : "-"}`,
   ];
   for (const p of s.players) {
     lines.push(
