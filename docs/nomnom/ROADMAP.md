@@ -30,13 +30,19 @@ Written 2026-11-25. This is the plan for the whole project. The rules engine is 
 
 Small, quick, and it protects everything after it.
 
+**Done 2026-11-25.**
+- 0.1–0.4 are committed. `kg.mjs open differ` is now empty.
+- 0.5: `npm run check` (typecheck, the 74 engine tests, build) passes on this machine.
+- The npm scripts run Vite through Node, so they work on Windows.
+- The Grok template's own tests moved to `npm run test:platform`. 8 of them fail: they expect no baked share card, but the app has one ("NomNom Verse"). They test the Grok hosting layer, not the game.
+
 | # | Task | Done when |
 |---|---|---|
 | 0.1 | **Commit** the face import, board, decks, knowledge web and the dedupe, in a few logical commits on `fix/engine-rulebook-alignment`. | Owner says go; branch pushed; nothing important left untracked. |
 | 0.2 | **Retire the Grok-era docs.** Put a "stale, do not follow" line at the top of `KERNEL_BLUEPRINT.md`, `KERNEL_REBUILD.md`, `REBUILD.md`, `ASKS.md`, `SYMBOLS.md`, `LANDMARKS.md`, `GAME_LAW.md`, `PLAY.md` (or move them to `docs/nomnom/grok-era/`). | A new reader lands on ROADMAP, ENGINE_BLUEPRINT, FACE_READS and the knowledge web, nothing else. |
 | 0.3 | **Face-first knowledge web.** Parse the FACE_READS headers into structured face stats (cost, colour, hearts, AP, move, power, utility, synergy, genes, rarity). The card view shows the face stats; the record shows only where it differs. | `kg.mjs 23` shows Peanut from the face; `kg.mjs open differs` lists every record field that disagrees. |
 | 0.4 | **Fix the records from the faces.** Replace the 37 differing texts with the face wording; correct stats that disagree; fix the two alt-art Champions stored as Nomsters (Amos Saurus ALT 153, Ralph Branch ALT 162). | `open differs` is empty, or each remaining row has an owner note. |
-| 0.5 | **CI basics.** `npm run typecheck`, the engine tests and `npm run build` as one script, run before each commit. Today `npm run kernel` and `npm test` end in `python3 scripts/backup.py`, which this machine cannot run, and `test` omits `debug.test.ts`; rewrite them in Node. | One command, green, on this machine. |
+| 0.5 | **CI basics.** `npm run typecheck`, the engine tests and `npm run build` as one script (`npm run check`), run before each commit. The Python backup step and the Python `backup`/`restore` scripts are gone (git is the backup); `debug.test.ts` is included. | One command, green, on this machine. |
 
 ## Phase 1: Owner rulings
 
