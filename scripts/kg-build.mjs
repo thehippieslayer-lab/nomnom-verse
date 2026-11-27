@@ -127,7 +127,7 @@ export async function build() {
       spaces: c.spaces,
       genes: c.genetics,
       text: c.text,
-      encoded: (c.ops?.length ?? 0) > 0,
+      encoded: (c.abilities?.length ?? 0) > 0,
       source: c.source,
       ask: c.ask,
       art: c.art,
@@ -138,6 +138,13 @@ export async function build() {
     if (n.face) n.recordDiffers = statDiffs(n.face.stats, recordStats(c));
     for (const k of [norm(c.name), norm(face?.title ?? "")]) if (k) byName.set(k, [...new Set([...(byName.get(k) ?? []), n.id])]);
   }
+
+  const namedIn = (abs) => {
+    const out = [];
+    const walk = (es) => { for (const e of es ?? []) { if (e.named) out.push(e.named); if (e.then) walk(e.then); } };
+    for (const a of abs) { if (a.scope?.named) out.push(a.scope.named); if (a.to?.named) out.push(a.to.named); walk(a.do); }
+    return out;
+  };
 
   // ---- card edges and open questions
   const terms = rules.terms.filter((t) => t.match).map((t) => [t.id, new RegExp(t.match)]);
@@ -152,11 +159,11 @@ export async function build() {
     for (const t of n.types) edge(id, "class", ensure("class:" + norm(t), { kind: "class", name: t }));
     if (c.synergy) edge(id, "synergy", "synergy:" + c.synergy.toLowerCase());
     for (const g of c.genetics) edge(id, "has_gene", "gene:" + g);
-    if (c.piercing) edge(id, "uses", "term:piercing");
     const body = [c.text, ...(n.face?.rules ?? [])].join("\n");
     for (const [tid, re] of terms) if (re.test(body)) edge(id, "uses", "term:" + tid);
     for (const m of body.matchAll(quoted)) for (const other of byName.get(norm(m[1])) ?? []) if (other !== id) edge(id, "names", other);
-    for (const op of c.ops ?? []) if (op.cardId) edge(id, "names", "card:" + numOf(op.cardId));
+    // Cards an ability names ("Search & Call \"Ralph's Arm\"", "\"Horned Fly\" have +1 power").
+    for (const nm of namedIn(c.abilities ?? [])) for (const other of byName.get(norm(nm)) ?? []) if (other !== id) edge(id, "names", other);
     for (const other of byName.get(norm(c.name)) ?? []) if (other !== id) edge(id, "same_name", other);
 
     // open questions
@@ -172,7 +179,7 @@ export async function build() {
     }
     if (n.recordDiffers?.length) n.open.push(`record stats differ from the face: ${n.recordDiffers.map((d) => d.field).join(", ")}`);
     if (!n.face) n.open.push("no face read");
-    if (c.text && !n.encoded && !["sector"].includes(c.type)) n.open.push("rules text not encoded as engine ops");
+    if (c.text && !n.encoded && !["sector"].includes(c.type)) n.open.push("rules text not encoded as engine abilities");
   }
   function ensure(id, v) {
     if (!nodes[id]) add(id, v);

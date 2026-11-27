@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CARD_BY_ID } from "../data/cards.ts";
+import { CARDS, CARD_BY_ID } from "../data/cards.ts";
 import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "../data/decks.ts";
 import { bossSpace, homeSpaces, laneSectors } from "./board.ts";
 import { Kernel } from "./kernel.ts";
 import { d6 } from "./rng.ts";
-import { MAX_XP, acceptOp, opReady } from "./types.ts";
-import type { GameAction, GameState, Inst, MatchSetup } from "./types.ts";
+import { heartsLeft } from "./engine.ts";
+import { MAX_XP } from "./types.ts";
+import type { Ability, Effect, GameAction, GameState, Inst, MatchSetup } from "./types.ts";
 
 function setup(): MatchSetup {
   return {
@@ -245,7 +246,7 @@ test("declare spends AP and does not deal yet", () => {
 });
 
 test("Piercing ignores Tough Skin", () => {
-  assert.equal(CARD_BY_ID["ks-bs-35"]?.piercing, true);
+  assert.ok(CARD_BY_ID["ks-bs-35"]?.abilities?.some((a) => a.kind === "keyword" && a.keyword === "piercing"));
   assert.equal(CARD_BY_ID["ks-bs-35"]?.genetics.includes("piercing" as never), false);
   assert.ok(CARD_BY_ID["ks-bs-51"]?.genetics.includes("tough-skin"));
   const pow = CARD_BY_ID["ks-bs-35"]!.power;
@@ -360,8 +361,8 @@ test("Cactuarnasaur cannot be Passed even after Attack", () => {
   );
 });
 
-test("unread cards still have empty ops", () => {
-  assert.deepEqual(CARD_BY_ID["ks-bs-43"]?.ops, []);
+test("cards whose text is not written yet carry no abilities", () => {
+  assert.deepEqual(CARD_BY_ID["ks-bs-43"]?.abilities, []);
 });
 
 test("Peanut ATTACK destroys an attached item", () => {
@@ -386,16 +387,24 @@ test("Medkit activate heals the bearer for d6, costs 1 AP", () => {
   assert.ok(s1.inst.find((i) => i.id === "a")!.damage < 5);
 });
 
-test("an effect when must be a printed trigger", () => {
-  assert.equal(acceptOp({ op: "destroy-attach", when: "attack-trig" }), false);
-  assert.equal(acceptOp({ op: "heal-d6", when: "banana" }), false);
-  assert.equal(acceptOp({ op: "stun-d6", when: "ATTACK" }), false);
-  for (const id of ["ks-bs-23", "ks-bs-33", "ks-bs-88"] as const) {
-    for (const op of CARD_BY_ID[id]!.ops) assert.equal(acceptOp(op), true);
+test("every card an ability names by name exists", () => {
+  const names = new Set(CARDS.map((c) => c.name));
+  const named: string[] = [];
+  const walk = (es: Effect[]) => {
+    for (const e of es) {
+      if (e.do === "search-call") named.push(e.named);
+      if (e.do === "roll") walk(e.then);
+    }
+  };
+  for (const c of CARDS) {
+    for (const a of (c.abilities ?? []) as Ability[]) {
+      if ("scope" in a && a.scope.named) named.push(a.scope.named);
+      if (a.kind === "warp" && a.to.named) named.push(a.to.named);
+      if (a.kind === "trigger" || a.kind === "activate") walk(a.do);
+    }
   }
-  const levelLine = { op: "heal" as const, when: "activate" as const, level: 1, n: 1, who: "self" as const };
-  assert.equal(opReady(levelLine, 0), false);
-  assert.equal(opReady(levelLine, 1), true);
+  assert.ok(named.length > 0);
+  for (const n of named) assert.ok(names.has(n), `no card named "${n}"`);
 });
 
 test("Quick Reflexes even die hits before the attack resolves", () => {
@@ -679,7 +688,7 @@ test("Ralph level 2 gains 4 hearts and level 3 heal stays shut until then", () =
   s.players[0]!.xp = 3;
   s = Kernel.apply(s, { type: "level_up", instId: "a" });
   assert.equal(s.inst.find((i) => i.id === "a")!.level, 2);
-  assert.equal(s.inst.find((i) => i.id === "a")!.hearts, 12);
+  assert.equal(heartsLeft(s, s.inst.find((i) => i.id === "a")!), 12);
   assert.equal(Kernel.legal(s).some((a) => a.type === "activate"), false);
   s.players[0]!.xp = 3;
   s = Kernel.apply(s, { type: "level_up", instId: "a" });

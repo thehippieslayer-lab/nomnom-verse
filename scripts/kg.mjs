@@ -58,7 +58,7 @@ function showCard(n) {
     console.log(`  genes: ${f.genes?.join(", ") || "none"}`);
   }
   if (n.face) for (const r of n.face.rules) console.log(`  - ${r}`);
-  if (n.encoded) console.log("  (text partly running in the engine as ops)");
+  if (n.encoded) console.log("  (text partly running in the engine as abilities)");
   for (const d of n.recordDiffers ?? []) console.log(`  RECORD DIFFERS: ${d.field} is ${JSON.stringify(d.record)} in cards.ts, face says ${JSON.stringify(d.face)}`);
   if (n.textDiffers) console.log(`  RECORD TEXT DIFFERS: ${n.text}`);
   const rel = (title, ns) => ns.length && console.log(`  ${title}: ${list(ns)}`);
@@ -171,7 +171,7 @@ switch (cmd) {
       if (o.length) console.log(`${n.num} ${n.name}: ${o.join(" | ")}`);
     }
     if (!x) for (const q of Object.values(N).filter((n) => n.kind === "question")) console.log(`question: ${q.text}`);
-    if (!x) console.log(`(not listed: ${cards().filter((n) => n.open.some((s) => s.startsWith("rules text not encoded"))).length} cards whose text is not encoded as ops; use: open encoded)`);
+    if (!x) console.log(`(not listed: ${cards().filter((n) => n.open.some((s) => s.startsWith("rules text not encoded"))).length} cards whose text is not encoded as abilities; use: open encoded)`);
     break;
   }
   case "rulings":

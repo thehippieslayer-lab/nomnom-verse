@@ -13,23 +13,36 @@ import {
 import { d6, shuffle } from "./rng.ts";
 import { endOfTurn, hasFlag, leftPlay, rested } from "./effects.ts";
 import { canBeStunned, damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
-import { genes as statGenes, hasKeyword, hearts as statHearts, stat } from "./stats.ts";
+import {
+  carried,
+  fits,
+  gateOpen,
+  genes as statGenes,
+  hasKeyword,
+  hearts as statHearts,
+  inReach,
+  printsKeyword,
+  stat,
+} from "./stats.ts";
 import {
   MAX_DP_IN_PLAY,
   MAX_XP,
   NOMSTER_SLOTS,
   PARTY_SLOTS,
   STARTING_HAND,
-  opReady,
+  type Ability,
   type CardDef,
   type ChoiceOption,
+  type Effect,
   type GameAction,
   type GameState,
   type Inst,
+  type Job,
   type MatchSetup,
   type Pending,
   type Phase,
   type Player,
+  type TriggerOn,
 } from "./types.ts";
 
 function clone<T>(x: T): T {
@@ -49,14 +62,30 @@ function powerOf(s: GameState, inst: Inst, vs?: Inst): number {
   return stat(s, inst, "power", vs);
 }
 
+type Ab<K extends Ability["kind"]> = Extract<Ability, { kind: K }>;
+
+/** The open lines of one kind this card (and what it has equipped) carries. */
+function lines<K extends Ability["kind"]>(s: GameState, i: Inst, kind: K): { cardId: string; a: Ab<K>; attached: boolean }[] {
+  return carried(i)
+    .filter((x) => x.a.kind === kind && gateOpen(s, i, x))
+    .map((x) => ({ cardId: x.from.id, a: x.a as Ab<K>, attached: x.attached }));
+}
+
+function warpLine(s: GameState, i: Inst): Ab<"warp"> | undefined {
+  return lines(s, i, "warp")[0]?.a;
+}
+
+/** Spaces a "may Warp to that Sector" line reaches: the Sector of each card its scope names. */
 function warpSpaces(s: GameState, inst: Inst): number[] {
-  const spec = defOf(inst).warpTo;
-  if (!spec || inst.ap < spec.costAP) return [];
+  const w = warpLine(s, inst);
+  if (!w || inst.ap < w.cost.ap) return [];
   const spaces = new Set<number>();
   for (const other of s.inst) {
     if (other.id === inst.id || currentHearts(s, other) <= 0) continue;
-    if (card(other.cardId).name !== spec.match) continue;
-    if (sectorsApart(s, inst, other) !== 1) continue;
+    if (other.loc !== "party" && other.loc !== "nomster" && other.loc !== "boss") continue;
+    if (w.to.who === "allies" && other.owner !== inst.owner) continue;
+    if (w.to.who === "enemies" && other.owner === inst.owner) continue;
+    if (!fits(w.to, other) || !inReach(s, inst, other, w.to.where)) continue;
     spaces.add(other.space);
   }
   return [...spaces];
@@ -114,12 +143,14 @@ function roll(s: GameState): number {
   return r;
 }
 
-/** Gear leaving a body goes to its owner's discard. A sticky card belongs to the other explorer. */
+/** Who controls a card attached to `body`: its bearer's explorer, unless it Attaches to Enemies. */
+function gearOwner(body: Inst, id: string): 0 | 1 {
+  return printsKeyword(id, "attaches-to-enemy") ? ((body.owner ^ 1) as 0 | 1) : body.owner;
+}
+
+/** Gear leaving a body goes to its controller's discard. */
 function discardGear(s: GameState, body: Inst, ids: string[]) {
-  const other = (body.owner ^ 1) as 0 | 1;
-  for (const id of ids) {
-    s.players[card(id).sticky ? other : body.owner]!.discard.push(id);
-  }
+  for (const id of ids) s.players[gearOwner(body, id)]!.discard.push(id);
 }
 
 export function heartsLeft(s: GameState, i: Inst): number {
@@ -137,15 +168,8 @@ function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: string)
   );
 }
 
-function neverPassed(i: Inst): boolean {
-  const id = i.cardId;
-  if (id === "ks-bs-42" || id === "ks-bs-164") return true;
-  const t = (defOf(i).text || "").toLowerCase();
-  return t.includes("can't be passed") || t.includes("cannot be passed") || t.includes("can’t be passed");
-}
-
 function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
-  if (neverPassed(blocker)) return false;
+  if (hasKeyword(s, blocker, "cannot-be-passed")) return false;
   if (blocker.attackedThisTurn) return true;
   // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
   return !canHit(s, mover, blocker);
@@ -235,6 +259,7 @@ export function createGame(setup: MatchSetup): GameState {
     combat: null,
     queue: [],
     queueResume: null,
+    stack: [],
     dice: 0,
     nomsterCalled: false,
     effects: [],
@@ -365,8 +390,7 @@ function turnActions(s: GameState): GameAction[] {
           for (let slot = 0; slot < PARTY_SLOTS; slot++) {
             const sitting = partyOf(s, me).find((i) => i.slot === slot);
             if (!sitting) acts.push({ type: "call", cardId: id, dest: "party", slot });
-            const warpCall = c.ops.some((op) => op.op === "warp-call" && op.when === "CALL");
-            if (warpCall && sitting) {
+            if (sitting && printsKeyword(id, "call-return-ally")) {
               acts.push({ type: "call", cardId: id, dest: "party", slot, returnAlly: sitting.id });
             }
           }
@@ -453,17 +477,11 @@ function turnActions(s: GameState): GameAction[] {
     if (!(defOf(a).type === "champion" && a.space < 0)) {
       acts.push({ type: "rest", instId: a.id });
     }
-    for (const cid of a.attached) {
-      for (const op of card(cid).ops) {
-        if (op.op === "heal-d6" && op.when === "activate" && opReady(op, a.level) && a.ap >= (op.costAP ?? 99)) {
-          acts.push({ type: "activate", instId: a.id, cardId: cid });
-        }
-      }
-    }
-    for (const op of defOf(a).ops) {
-      if (op.op === "heal-d6" && op.when === "activate" && a.ap >= (op.costAP ?? 99)) {
-        acts.push({ type: "activate", instId: a.id, cardId: a.cardId });
-      }
+    const seen = new Set<string>();
+    for (const { cardId, a: line } of lines(s, a, "activate")) {
+      if (a.ap < line.cost.ap || seen.has(cardId)) continue;
+      seen.add(cardId);
+      acts.push({ type: "activate", instId: a.id, cardId });
     }
     const c = defOf(a);
     if (c.type === "champion" && (c.callingCost ?? 99) <= p.xp) {
@@ -477,7 +495,7 @@ function turnActions(s: GameState): GameAction[] {
       const ownPhase = (s.phase === "party" && body.loc === "party") || (s.phase === "nomster" && body.loc === "nomster");
       if (ownPhase) acts.push({ type: "release", instId: body.id });
       for (const cid of body.attached) {
-        if (card(cid).sticky) continue;
+        if (printsKeyword(cid, "cannot-unattach")) continue;
         acts.push({ type: "release", instId: body.id, cardId: cid });
       }
     }
@@ -499,9 +517,6 @@ function utilityOf(inst: Inst): number | null {
   return u == null ? null : u;
 }
 
-function mustBeAttacked(i: Inst): boolean {
-  return (defOf(i).text || "").toLowerCase().includes("must be the target");
-}
 
 function roomToEquip(inst: Inst): boolean {
   const u = utilityOf(inst);
@@ -538,7 +553,7 @@ function targets(s: GameState, a: Inst): Inst[] {
     if (apart == null) return false;
     return apart === 0 || longRange(mine, apart);
   }).filter((t) => canHit(s, a, t));
-  const taunt = pool.filter((t) => local(s, a, t) && mustBeAttacked(t));
+  const taunt = pool.filter((t) => local(s, a, t) && hasKeyword(s, t, "must-be-targeted"));
   return taunt.length ? taunt : pool;
 }
 
@@ -700,7 +715,7 @@ function run(s: GameState, a: GameAction) {
     }
     case "warp": {
       const i = mustInst(s, a.instId);
-      i.ap -= defOf(i).warpTo?.costAP ?? 1;
+      i.ap -= warpLine(s, i)?.cost.ap ?? 1;
       i.space = a.space;
       s.activeAlly = i.id;
       log(s, `${card(i.cardId).name} warps to ${describeSpace(s, laneOf(i), a.space)}.`);
@@ -725,14 +740,12 @@ function run(s: GameState, a: GameAction) {
     }
     case "activate": {
       const i = mustInst(s, a.instId);
-      const c = card(a.cardId);
-      const op = c.ops.find((o) => o.op === "heal-d6" && o.when === "activate" && opReady(o, i.level));
-      if (!op || op.op !== "heal-d6" || op.costAP == null) return;
-      i.ap -= op.costAP;
+      const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
+      if (!line) return;
+      i.ap -= line.a.cost.ap;
       s.activeAlly = i.id;
-      const healed = roll(s);
-      i.damage -= healTaken(s, i, healed);
-      log(s, `${card(i.cardId).name} uses ${c.name}: heal ${healed}.`);
+      log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
+      pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do)]);
       return;
     }
     case "rest": {
@@ -750,15 +763,7 @@ function run(s: GameState, a: GameAction) {
       } else {
         log(s, `${c.name} rests.`);
       }
-      for (const cid of [...i.attached]) {
-        if (!card(cid).sticky) continue;
-        applyDamage(s, i, 1, false, null);
-      }
-      if (currentHearts(s, i) <= 0) {
-        ko(s, i, i.owner === 0 ? 1 : 0);
-        return;
-      }
-      if (c.ops.some((op) => op.op === "release-self" && op.when === "REST")) releaseBody(s, i);
+      emit(s, "REST", i);
       return;
     }
     case "level_up": {
@@ -766,12 +771,8 @@ function run(s: GameState, a: GameAction) {
       const c = defOf(i);
       p.xp -= c.callingCost ?? 0;
       i.level += 1;
-      for (const op of c.ops) {
-        if (op.when !== "level" || op.level !== i.level || !opReady(op, i.level)) continue;
-        if (op.op === "gain-hearts" && op.n != null) i.hearts += op.n;
-        if (op.op === "search-call" && op.cardId) searchCall(s, p, i, op.cardId);
-      }
       log(s, `${c.name} levels to ${i.level}.`);
+      emit(s, "LEVEL", i);
       return;
     }
     case "swap": {
@@ -817,7 +818,8 @@ function ask(s: GameState, who: 0 | 1, prompt: string, options: ChoiceOption[], 
     resolveChoice(s, then, options[0]!.value);
     return;
   }
-  if (!s.queue.length) s.queueResume = s.active;
+  // Remember whose turn it was only for the first decision: a decision that follows one is still theirs.
+  if (!s.queue.length && s.queueResume === null) s.queueResume = s.active;
   s.queue.push({ who, prompt, options, then });
   s.active = s.queue[0]!.who;
 }
@@ -829,6 +831,7 @@ function answer(s: GameState, index: number): void {
   if (!picked) return;
   log(s, `${s.players[front.who]!.name}: ${picked.label}.`);
   resolveChoice(s, front.then, picked.value);
+  drain(s);
   if (s.queue.length) s.active = s.queue[0]!.who;
   else if (s.queueResume !== null) {
     s.active = s.queueResume;
@@ -840,22 +843,34 @@ function answer(s: GameState, index: number): void {
 function resolveChoice(s: GameState, then: Pending["then"], value: string | null): void {
   const ctx = then.ctx;
   switch (then.do) {
-    case "yokey": {
-      if (value === null) return;
-      const y = s.inst.find((i) => i.id === ctx.yokeyId);
-      const enemy = s.inst.find((i) => i.id === ctx.enemyId);
-      if (y && enemy) releaseBody(s, y, enemy);
+    case "order": {
+      // The picked trigger goes first; the others of its batch wait their turn.
+      const ix = s.stack.findIndex((j) => j.id === value);
+      if (ix < 0) return;
+      const [j] = s.stack.splice(ix, 1);
+      j!.ordered = true;
+      s.stack.unshift(j!);
+      return;
+    }
+    case "may": {
+      // Yes: the trigger resolves. Decline: it is gone.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (!j) return;
+      if (value === null) s.stack = s.stack.filter((x) => x !== j);
+      else j.may = false;
       return;
     }
     case "heal-ally": {
-      if (value === null) return;
+      if (value === null) {
+        // "You may Heal … and gain 1 XP": declining the heal declines the whole line.
+        s.stack = s.stack.filter((x) => x.id !== ctx.job);
+        return;
+      }
+      // Picking an Ally is the "yes" to a may: the rest of the line resolves without asking again.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (j) j.may = false;
       const t = s.inst.find((i) => i.id === value);
       if (t) heal(s, t, Number(ctx.n));
-      const xp = Number(ctx.xp ?? 0);
-      if (xp) {
-        const pl = s.players[Number(ctx.owner) as 0 | 1]!;
-        pl.xp = Math.min(MAX_XP, pl.xp + xp);
-      }
       return;
     }
     case "destroy-item": {
@@ -896,9 +911,9 @@ function cancelledOnDeclare(s: GameState, a: GameAction): boolean {
     if (r % 2 === 1) {
       const cost =
         a.type === "activate"
-          ? (card(a.cardId).ops.find((o) => o.when === "activate")?.costAP ?? 1)
+          ? (lines(s, i, "activate").find((x) => x.cardId === a.cardId)?.a.cost.ap ?? 1)
           : a.type === "warp"
-            ? (defOf(i).warpTo?.costAP ?? 1)
+            ? (warpLine(s, i)?.cost.ap ?? 1)
             : 1;
       i.ap = Math.max(0, i.ap - cost);
       s.activeAlly = i.id;
@@ -952,7 +967,7 @@ function advanceCombat(s: GameState) {
     if (genesOf(s, def).includes("defense-mechanism")) {
       applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
     }
-    const quiet = defOf(atk).quietAttack === true;
+    const quiet = hasKeyword(s, atk, "quiet-attack");
     const qr = !quiet && genesOf(s, def).includes("quick-reflexes") ? roll(s) : 0;
     const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
     if (reflex) {
@@ -1005,112 +1020,248 @@ function advanceCombat(s: GameState) {
 }
 
 function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
-  for (const op of defOf(atk).ops) {
-    if (!opReady(op, atk.level) || op.when !== "ATTACK") continue;
-    if (op.op === "destroy-attach" && def.attached.length) {
-      ask(
-        s,
-        atk.owner,
-        `${card(atk.cardId).name}: destroy which Item on ${card(def.cardId).name}?`,
-        def.attached.map((id) => ({ label: `Destroy ${card(id).name}`, value: id })),
-        { do: "destroy-item", ctx: { targetId: def.id, by: atk.cardId } },
-      );
-    }
-    if (op.op === "stun-d6") {
-      const stun = roll(s);
-      log(s, `${card(atk.cardId).name} stun roll ${stun}.`);
-      if (op.min != null && stun >= op.min && canBeStunned(s, def)) {
-        def.stunned = true;
-        log(s, `${card(def.cardId).name} is stunned.`);
-      }
-    }
-  }
+  emit(s, "ATTACK", atk, def);
 }
 
-function searchCall(s: GameState, p: Player, bearer: Inst, cardId: string): void {
+function searchCall(s: GameState, p: Player, bearer: Inst, named: string): void {
   const zones: string[][] = [p.deck, p.hand, p.discard];
   for (const zone of zones) {
-    const ix = zone.indexOf(cardId);
+    const ix = zone.findIndex((id) => card(id).name === named);
     if (ix < 0) continue;
-    zone.splice(ix, 1);
+    const [cardId] = zone.splice(ix, 1);
     // Rulebook p.viii: a deck that was searched is shuffled after.
     if (zone === p.deck) p.deck = shuffle(p.deck, s.seed + 700 + s.dice);
-    bearer.attached.push(cardId);
-    log(s, `${card(bearer.cardId).name} searches ${card(cardId).name}.`);
+    bearer.attached.push(cardId!);
+    log(s, `${card(bearer.cardId).name} searches ${card(cardId!).name}.`);
     return;
   }
 }
 
 function noticeEnter(s: GameState, i: Inst) {
-  const trap = s.inst.find(
-    (y) =>
-      y.loc === "nomster" &&
-      y.owner !== i.owner &&
-      local(s, y, i) &&
-      card(y.cardId).sticky === true &&
-      currentHearts(s, y) > 0,
-  );
-  if (!trap) return;
-  ask(
-    s,
-    trap.owner,
-    `Yokey: an Enemy entered. Release Yokey and Attach it to ${card(i.cardId).name}?`,
-    [
-      { label: `Attach Yokey to ${card(i.cardId).name}`, value: "yes" },
-      { label: "Decline", value: null },
-    ],
-    { do: "yokey", ctx: { yokeyId: trap.id, enemyId: i.id } },
-  );
+  emit(s, "ENEMY_ENTERS", i);
 }
 
-function otherLocals(s: GameState, t: Inst): Inst[] {
+function otherLocals(s: GameState, at: Inst, exclude: string): Inst[] {
   return s.inst.filter(
     (i) =>
-      i.id !== t.id &&
-      local(s, i, t) &&
+      i.id !== exclude &&
+      local(s, i, at) &&
       (i.loc === "party" || i.loc === "nomster" || i.loc === "boss") &&
       currentHearts(s, i) > 0,
   );
 }
 
-function fireLeave(s: GameState, t: Inst, when: "RELEASE" | "KO") {
-  for (const op of defOf(t).ops) {
-    if (op.when !== when) continue;
-    if (op.op === "heal" && op.n != null) {
-      // "Heal N hearts on any Ally": the owner picks one of their cards in play.
-      const allies = s.inst.filter(
-        (i) =>
-          i.owner === t.owner &&
-          i.id !== t.id &&
-          currentHearts(s, i) > 0 &&
-          (i.loc === "party" || i.loc === "nomster" || i.loc === "boss"),
-      );
-      const options: ChoiceOption[] = allies.map((i) => ({ label: `Heal ${card(i.cardId).name} by ${op.n}`, value: i.id }));
-      if (op.may) options.push({ label: "Decline", value: null });
-      ask(s, t.owner, `${defOf(t).name} leaves play: heal any Ally by ${op.n}`, options, {
-        do: "heal-ally",
-        ctx: { n: op.n, xp: op.xp ?? 0, owner: t.owner },
-      });
-      continue;
+// ---- Triggers (ENGINE_BLUEPRINT §6.1-6.2) -------------------------------------------------------
+
+function job(s: GameState, owner: 0 | 1, cardId: string, event: Job["event"], self: Inst, effects: Effect[], target?: Inst): Job {
+  return {
+    id: `j${s.nextInst++}`,
+    owner,
+    cardId,
+    event,
+    self: self.id,
+    at: clone(self),
+    ...(target ? { target: target.id } : {}),
+    effects: clone(effects),
+    batch: 0,
+  };
+}
+
+const ON_BOARD = new Set<Inst["loc"]>(["party", "nomster", "boss"]);
+
+/**
+ * Every trigger that `on` happening to `subject` sets off: the subject's own lines (and its Items'),
+ * and for ENEMY_ENTERS the lines of each Local Enemy of the card that entered.
+ */
+function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): Job[] {
+  const out: Job[] = [];
+  const take = (holder: Inst, target?: Inst) => {
+    for (const x of lines(s, holder, "trigger")) {
+      if (x.a.on !== on) continue;
+      if (on === "LEVEL" && x.a.level != null && x.a.level !== holder.level) continue;
+      const owner = x.attached ? gearOwner(holder, x.cardId) : holder.owner;
+      const j = job(s, owner, x.cardId, on, holder, x.a.do, target);
+      if (x.a.may) j.may = true;
+      if (x.a.prompt) j.prompt = x.a.prompt;
+      out.push(j);
     }
-    if (op.op === "damage" && op.who === "aoe-locals" && op.n != null) {
-      for (const id of otherLocals(s, t).map((i) => i.id)) {
-        const loc = s.inst.find((i) => i.id === id);
-        if (!loc) continue;
-        applyDamage(s, loc, op.n, false, null, "aoe");
-        if (currentHearts(s, loc) <= 0) ko(s, loc, t.owner);
+  };
+  if (on === "ENEMY_ENTERS") {
+    for (const l of s.inst) {
+      if (l.owner === subject.owner || !ON_BOARD.has(l.loc) || currentHearts(s, l) <= 0) continue;
+      if (local(s, l, subject)) take(l, subject);
+    }
+  } else take(subject, other);
+  return out;
+}
+
+/** Put triggers on the stack: the active explorer's first, then the other's (p.08, p.19). */
+function pushJobs(s: GameState, jobs: Job[]): void {
+  if (!jobs.length) return;
+  const batch = s.nextInst++;
+  const mine = jobs.filter((j) => j.owner === s.active);
+  const theirs = jobs.filter((j) => j.owner !== s.active);
+  for (const j of [...mine, ...theirs]) {
+    j.batch = batch;
+    s.stack.push(j);
+  }
+  drain(s);
+}
+
+function emit(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): void {
+  pushJobs(s, collect(s, on, subject, other));
+}
+
+let draining = false;
+
+/** Resolve the stack until it is empty, a decision waits, or the match is over. */
+function drain(s: GameState): void {
+  if (draining) return;
+  draining = true;
+  try {
+    while (!s.queue.length && s.stack.length && s.winner === null) {
+      const j = s.stack[0]!;
+      if (!j.ordered) {
+        // One explorer with triggers from two different cards at once picks the order (p.19).
+        const mates = s.stack.filter((x) => x.batch === j.batch && x.owner === j.owner && !x.ordered);
+        if (new Set(mates.map((m) => m.cardId)).size > 1) {
+          ask(
+            s,
+            j.owner,
+            "Which trigger resolves first?",
+            mates.map((m) => ({ label: `${card(m.cardId).name} (${m.event})`, value: m.id })),
+            { do: "order", ctx: {} },
+          );
+          continue;
+        }
+        j.ordered = true;
       }
+      if (j.may && !choiceFirst(j)) {
+        const t = j.target ? s.inst.find((x) => x.id === j.target) : undefined;
+        const label = describe(j, t);
+        ask(s, j.owner, `${card(j.cardId).name}: ${j.prompt ?? label}?`, [{ label, value: "yes" }, { label: "Decline", value: null }], {
+          do: "may",
+          ctx: { job: j.id },
+        });
+        continue;
+      }
+      const eff = j.effects.shift();
+      if (!eff) {
+        s.stack.shift();
+        continue;
+      }
+      runEffect(s, j, eff);
     }
-    if (op.xp) {
-      const pl = s.players[t.owner]!;
-      pl.xp = Math.min(MAX_XP, pl.xp + op.xp);
+  } finally {
+    draining = false;
+  }
+}
+
+/** A "may" whose first effect is itself a choice carries its Decline in that choice. */
+function choiceFirst(j: Job): boolean {
+  const e = j.effects[0];
+  return e?.do === "heal" && e.who === "any-ally";
+}
+
+function describe(j: Job, t: Inst | undefined): string {
+  const e = j.effects[0];
+  const name = card(j.cardId).name;
+  if (e?.do === "attach-self" && t) return `Attach ${name} to ${card(t.cardId).name}`;
+  return `Use ${name}`;
+}
+
+/** The effect primitives (ENGINE_BLUEPRINT §5.3): the only code that changes the game for a card. */
+function runEffect(s: GameState, j: Job, e: Effect): void {
+  const self = s.inst.find((x) => x.id === j.self);
+  const target = j.target ? s.inst.find((x) => x.id === j.target) : undefined;
+  const name = card(j.cardId).name;
+  const pl = s.players[j.owner]!;
+  switch (e.do) {
+    case "heal": {
+      if (e.who === "self") {
+        if (!self) return;
+        let n = 0;
+        if (e.amount === "roll") {
+          n = roll(s);
+          log(s, `${name} rolls ${n}.`);
+        } else n = e.amount;
+        heal(s, self, n);
+        return;
+      }
+      // "Heal N hearts on any Ally": the controller picks one of their other cards in play.
+      const allies = s.inst.filter(
+        (i) => i.owner === j.owner && i.id !== j.self && currentHearts(s, i) > 0 && ON_BOARD.has(i.loc),
+      );
+      const n = e.amount === "roll" ? roll(s) : e.amount;
+      if (!allies.length) {
+        if (j.may) s.stack = s.stack.filter((x) => x !== j);
+        return;
+      }
+      const options: ChoiceOption[] = allies.map((i) => ({ label: `Heal ${card(i.cardId).name} by ${n}`, value: i.id }));
+      if (j.may) options.push({ label: "Decline", value: null });
+      ask(s, j.owner, `${name}: heal any Ally by ${n}`, options, { do: "heal-ally", ctx: { n, job: j.id } });
+      return;
+    }
+    case "damage": {
+      if (e.who === "self") {
+        if (!self) return;
+        applyDamage(s, self, e.amount, false, null, e.aoe ? "aoe" : "effect");
+        if (currentHearts(s, self) <= 0) ko(s, self, j.owner);
+        return;
+      }
+      const hit = otherLocals(s, j.at, j.self);
+      for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
+      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), j.owner);
+      return;
+    }
+    case "stun": {
+      if (!target) return;
+      if (canBeStunned(s, target)) {
+        target.stunned = true;
+        log(s, `${card(target.cardId).name} is stunned.`);
+      }
+      return;
+    }
+    case "destroy-item": {
+      if (!target || !target.attached.length) return;
+      ask(
+        s,
+        j.owner,
+        `${name}: destroy which Item on ${card(target.cardId).name}?`,
+        target.attached.map((id) => ({ label: `Destroy ${card(id).name}`, value: id })),
+        { do: "destroy-item", ctx: { targetId: target.id, by: j.cardId } },
+      );
+      return;
+    }
+    case "search-call": {
+      if (self) searchCall(s, pl, self, e.named);
+      return;
+    }
+    case "release-self": {
+      if (self) releaseBody(s, self);
+      return;
+    }
+    case "attach-self": {
+      if (self && target) releaseBody(s, self, target);
+      return;
+    }
+    case "gain-xp": {
+      pl.xp = Math.min(MAX_XP, pl.xp + e.n);
+      return;
+    }
+    case "roll": {
+      const r = roll(s);
+      log(s, `${name} ${e.label ?? "rolls"} ${r}.`);
+      const pass = (e.atLeast == null || r >= e.atLeast) && (e.parity == null || (r % 2 === 0) === (e.parity === "even"));
+      if (pass) j.effects.unshift(...clone(e.then));
+      return;
     }
   }
 }
 
-function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
+/** Take a card off the board to its owner's Discard (or onto `attachTo`), with its gear. */
+function leaveBoard(s: GameState, t: Inst, attachTo?: Inst) {
   const c = defOf(t);
-  fireLeave(s, t, "RELEASE");
   const owner = s.players[t.owner]!;
   if (t.loc === "nomster") {
     const cost = c.dp ?? c.callingCost ?? 0;
@@ -1118,11 +1269,19 @@ function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
   }
   if (attachTo) attachTo.attached.push(t.cardId);
   else owner.discard.push(t.cardId);
+  // Rulebook p.vi: a card leaving goes with its Equipped and Packed Items.
   discardGear(s, t, [...t.attached, ...t.packed]);
   s.inst = s.inst.filter((x) => x.id !== t.id);
   leftPlay(s, t.id);
+  // A card that has left play no longer holds your other Allies back.
   if (s.activeAlly === t.id) s.activeAlly = null;
-  log(s, `${c.name} is released.`);
+}
+
+function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
+  const jobs = collect(s, "RELEASE", t);
+  leaveBoard(s, t, attachTo);
+  log(s, `${defOf(t).name} is released.`);
+  pushJobs(s, jobs);
 }
 
 function takeFromHand(p: Player, id: string) {
@@ -1137,30 +1296,30 @@ function mustInst(s: GameState, id: string): Inst {
 }
 
 function ko(s: GameState, t: Inst, killer: 0 | 1) {
-  const c = defOf(t);
-  log(s, `${c.name} is KO'd.`);
-  fireLeave(s, t, "KO");
-  if (t.loc === "boss") {
-    s.winner = killer;
-    s.phase = "game_over";
-    return;
+  koMany(s, [t], killer);
+}
+
+/** Cards KO'd at the same moment: their KO'd triggers go on the stack as one batch. */
+function koMany(s: GameState, ts: Inst[], killer: 0 | 1) {
+  const jobs: Job[] = [];
+  for (const t of ts) {
+    if (!s.inst.includes(t)) continue;
+    const c = defOf(t);
+    log(s, `${c.name} is KO'd.`);
+    jobs.push(...collect(s, "KO", t));
+    if (t.loc === "boss") {
+      s.winner = killer;
+      s.phase = "game_over";
+      return;
+    }
+    // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
+    if (c.xpWhenKilled && t.loc === "nomster") {
+      const k = s.players[killer]!;
+      k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
+    }
+    leaveBoard(s, t);
   }
-  // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
-  if (c.xpWhenKilled && t.loc === "nomster") {
-    const k = s.players[killer]!;
-    k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
-  }
-  if (t.loc === "nomster") {
-    const cost = c.dp ?? c.callingCost ?? 0;
-    s.players[t.owner]!.dpFree = Math.min(MAX_DP_IN_PLAY, s.players[t.owner]!.dpFree + cost);
-  }
-  s.players[t.owner]!.discard.push(t.cardId);
-  // Rulebook p.vi: a KO'd card goes to discard with its Equipped and Packed Items.
-  discardGear(s, t, [...t.attached, ...t.packed]);
-  s.inst = s.inst.filter((x) => x.id !== t.id);
-  leftPlay(s, t.id);
-  // A card that has left play no longer holds your other Allies back.
-  if (s.activeAlly === t.id) s.activeAlly = null;
+  pushJobs(s, jobs);
 }
 
 function wake(s: GameState, who: 0 | 1) {

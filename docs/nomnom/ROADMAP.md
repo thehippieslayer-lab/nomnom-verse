@@ -73,15 +73,16 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K9 | Events and Relics | The 4 Events and the 12 Relics. |
 | K10 | Split `engine.ts` | Files small enough to read in one go. |
 
-**Progress (2026-11-26):** K1–K5 are done and pushed, with 106 tests.
+**Progress (2026-11-26):** K1–K6 are done and pushed, with 113 tests.
 
 | Step | Status |
 |---|---|
 | K1 | Done. `stats.ts` holds the stat layers; the Regional Effects of 20 Sectors are written as data in `src/data/abilities.ts`. |
 | K2 | Done. All dice come from one stream, and the turn-order roll rerolls ties. |
 | K3 | Done. `effects.ts` handles timed effects and the per-turn and per-game counters. |
-| K4 | Partly done. The decision queue and the `choose` action replace the Yokey-only prompt. Collecting trigger abilities from the event bus waits for K6, when triggers become data. |
+| K4 | Done. The decision queue and the `choose` action replace the Yokey-only prompt; since K6, triggers go on a stack (active explorer first) and one explorer with two at once picks the order. |
 | K5 | Done. `replace.ts` holds the replacement hooks, and Evasive Maneuvers is on the 12 cards that print it. |
+| K6 | Done. `ops`, `mods`, `aura`, `warpTo`, `sticky`, `demolishing`, `quietAttack` and `piercing` are gone from the card records. Trigger, activate and warp abilities plus ten effect primitives replace them, and no rules file names a card. The "cannot be Passed" and "must be the target" text checks are keywords now. |
 
 **Done when:** all invariants in ENGINE_BLUEPRINT §11 run on 1,000 simulated games per commit without a failure, and the 8 already-encoded cards behave exactly as before.
 

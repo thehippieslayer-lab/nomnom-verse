@@ -26,6 +26,7 @@ function stable(s: GameState): string {
     combat: s.combat,
     queue: s.queue,
     queueResume: s.queueResume,
+    stack: s.stack,
     nextInst: s.nextInst,
     firstTurnDrawSkip: s.firstTurnDrawSkip,
     dice: s.dice,

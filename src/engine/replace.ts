@@ -5,7 +5,6 @@
  * Card text reaches these through keyword abilities (src/data/abilities.ts) and timed effects
  * (a shield from Raise Shields), never through card names.
  */
-import { card } from "../data/cards.ts";
 import { consume } from "./effects.ts";
 import { afterToughSkin } from "./genes.ts";
 import { genes, hasKeyword } from "./stats.ts";
@@ -42,6 +41,6 @@ export function canBeStunned(s: GameState, t: Inst): boolean {
 /** Does this Attack make the defender roll Evasive Maneuvers? */
 export function evasiveApplies(s: GameState, atk: Inst, def: Inst): boolean {
   if (!hasKeyword(s, def, "evasive-maneuvers")) return false;
-  if (card(atk.cardId).quietAttack === true) return false;
+  if (hasKeyword(s, atk, "quiet-attack")) return false;
   return !hasKeyword(s, atk, "no-evasive");
 }

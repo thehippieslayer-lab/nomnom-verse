@@ -25,7 +25,83 @@ const evasive = (level?: number): Ability =>
 const piercing: Ability = { kind: "keyword", scope: SELF, keyword: "piercing" };
 const key = (keyword: Keyword): Ability => ({ kind: "keyword", scope: SELF, keyword });
 
+/** "(1 AP) If There's a Will!: Roll d6 heal on self." Ralph Branch Lvl.3, and Medkit while equipped. */
+const ifTheresAWill = (level?: number): Ability => ({
+  kind: "activate",
+  cost: { ap: 1 },
+  name: "If There's a Will!",
+  do: [{ do: "heal", who: "self", amount: "roll" }],
+  ...(level == null ? {} : { level }),
+});
+/** "Demolishing Strike": +2 Attack Power on the first Attack each turn. */
+const demolishing: Ability = { kind: "static", scope: SELF, mod: { power: 2 }, attack: { first: true }, label: "Demolishing Strike" };
+const wall: Ability[] = [key("cannot-be-passed"), key("must-be-targeted")];
+
 export const ABILITIES: Record<number, Ability[]> = {
+  // ---- Triggers, activates and the rest of the printed text the engine ran by hand before K6
+  1: [
+    // Ralph Branch
+    { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "search-call", named: "Ralph's Arm" }] },
+    { level: 2, kind: "static", scope: SELF, mod: { hearts: 4 } },
+    ifTheresAWill(3),
+  ],
+  18: [immune, demolishing], // Big Daddy Battleship
+  21: [
+    // Alpha Horned Fly: "Horned Fly" have +1 power. If a Horned Fly Ally is located in an Adjacent Sector,
+    // this card may Warp to that Sector for 1AP.
+    immune,
+    { kind: "static", scope: { who: "allies", where: "anywhere", named: "Horned Fly" }, mod: { power: 1 } },
+    { kind: "warp", to: { who: "allies", where: "adjacent", named: "Horned Fly" }, cost: { ap: 1 } },
+  ],
+  // Peanut the Runt, ATTACK: destroy an Item on the target (its d6 evens roll waits for Phase 3a).
+  23: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target" }] }],
+  24: [key("quiet-attack")], // Sabregryph
+  // Gamma Bat, ATTACK: Roll a d6; on 5-6 the target is Stunned.
+  33: [{ kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] }],
+  35: [piercing], // Power Porpoise
+  // Bugadon, KO'd: Deal 2 AOE Damage to all Locals.
+  40: [{ kind: "trigger", on: "KO", do: [{ do: "damage", who: "other-locals", amount: 2, aoe: true }] }],
+  42: wall, // Cactuarnasaur
+  // Bubble Crab, KO'd or Released: Heal 2 hearts on any Ally.
+  47: [
+    { kind: "trigger", on: "KO", do: [{ do: "heal", who: "any-ally", amount: 2 }] },
+    { kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "any-ally", amount: 2 }] },
+  ],
+  // Yokey: "If an Enemy enters this Sector, you may Release this card and Attach it to that Enemy;
+  // deal 1 Damage to that Enemy at each Rest. This card cannot be unattached."
+  70: [
+    { as: "body", kind: "trigger", on: "ENEMY_ENTERS", may: true, prompt: "Release Yokey and Attach it", do: [{ do: "attach-self", to: "target" }] },
+    { as: "attached", kind: "trigger", on: "REST", do: [{ do: "damage", who: "self", amount: 1 }] },
+    { as: "attached", ...key("cannot-unattach") },
+    { as: "attached", ...key("attaches-to-enemy") },
+  ],
+  // Ralph's Arm: +1 power, +1 more against Kaiju.
+  87: [
+    { kind: "static", scope: SELF, mod: { power: 1 } },
+    { kind: "static", scope: SELF, mod: { power: 1 }, attack: { vsType: "kaiju" }, label: "Ralph's Arm (vs Kaiju)" },
+  ],
+  88: [ifTheresAWill()], // Medkit
+  89: wall, // Megaphone: Gain "Cannot be Passed and must be the target of Local Enemy Attacks" while Equipped.
+  // Dragon Scale: +2 hearts and Tough Skin.
+  91: [{ kind: "static", scope: SELF, mod: { hearts: 2 } }, { kind: "genes", scope: SELF, grant: ["tough-skin"] }],
+  // Feather Wings: +2 move and Flying.
+  94: [{ kind: "static", scope: SELF, mod: { move: 2 } }, { kind: "genes", scope: SELF, grant: ["flying"] }],
+  98: [{ kind: "static", scope: SELF, mod: { power: 2 } }, demolishing], // Dino Gauntlets
+  // Saw Blade: +2 power; +1 additional power while located in Jungle Sectors.
+  100: [
+    { kind: "static", scope: SELF, mod: { power: 2 } },
+    { kind: "static", scope: SELF, mod: { power: 1 }, inSynergy: "Jungle", label: "Saw Blade (Jungle)" },
+  ],
+  138: wall, // Rocksnout
+  // Shrompy, Released or KO'd: you may Heal 3 hearts on any Ally and gain 1 XP.
+  139: [
+    { kind: "trigger", on: "RELEASE", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
+    { kind: "trigger", on: "KO", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
+  ],
+  141: [key("cannot-be-passed")], // Nomkey Lord (its Move roll waits for the trigger wave)
+  // Sir Nameless: CALL: you may Return a Party Ally to your hand to Warp this card to their location. REST: Release this card.
+  165: [key("call-return-ally"), { kind: "trigger", on: "REST", do: [{ do: "release-self" }] }],
+
   // ---- Evasive Maneuvers and other replacements (K5)
   2: [evasive(1)], // Mugi Lvl.1
   4: [evasive(3)], // Vincen Lvl.3
@@ -51,14 +127,12 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Bosses: "Immune to Regional Effects."
   16: [immune],
   17: [immune],
-  18: [immune],
   19: [immune],
   20: [immune],
-  21: [immune],
   // Mako: "Immune to Regional Effects." Lvl.2: Evasive Maneuvers.
   137: [immune, evasive(2)],
   // Strong Heart: Gain "Ignore Regional Effects" while this card is equipped.
-  93: [immune],
+  93: [immune, { kind: "static", scope: SELF, mod: { hearts: 1, move: 1 } }],
 
   // Dino Mart: "Dinos have +1 heart while Local."
   110: [{ kind: "static", scope: { who: "all", where: "local", type: "dino" }, mod: { hearts: 1 } }],

@@ -1,20 +1,16 @@
 /**
  * Derived stats: one layer stack for every stat question (docs/nomnom/ENGINE_BLUEPRINT.md §7).
  *
- *   1 printed face (hearts start from the instance, which carries level gains)
- *   3 attachments equipped (Item mods)
- *   4 self statics (abilities on the card or its equipped Items, scope "self")
- *   5 auras from other cards in play (the legacy `aura` field until K6)
+ *   1 printed face (hearts start from the instance)
+ *   3-4 self statics: the card's own lines and its equipped Items' (scope "self"), level lines included
+ *   5 auras: statics other cards in play print for their Allies or Enemies
  *   6 Regional Effects of the Sector the card stands in, unless it is immune
- *   8 attack-only bonuses, when the stat is asked for an Attack
- *   9 clamps: a modifier with `min` never takes the stat below it; nothing goes below 0
- *
  *   7 timed effects ("+3 power until the end of turn", effects.ts)
- *
- * Level lines (2) arrive with K6.
+ *   8 attack-only lines (`attack` gate), when the stat is asked for an Attack
+ *   9 clamps: a modifier with `min` never takes the stat below it; nothing goes below 0
  */
 import { card } from "../data/cards.ts";
-import { sectorOf } from "./board.ts";
+import { sectorOf, sectorsApart } from "./board.ts";
 import { timedMod } from "./effects.ts";
 import { activeGenes, nimbleExtra } from "./genes.ts";
 import type { Ability, CardDef, GameState, GeneticId, Inst, Keyword, Scope, StatKey } from "./types.ts";
@@ -27,33 +23,62 @@ function defOf(i: Inst): CardDef {
   return card(i.cardId);
 }
 
+/** One printed line and where it sits: on the card itself, or on an Item it has equipped. */
+export type Carried = { from: CardDef; a: Ability; attached: boolean };
+
 /** Abilities printed on the card and on what it has equipped. */
-function carried(i: Inst): { from: CardDef; a: Ability }[] {
-  const out: { from: CardDef; a: Ability }[] = [];
-  for (const c of [defOf(i), ...i.attached.map((id) => card(id))]) for (const a of c.abilities ?? []) out.push({ from: c, a });
+export function carried(i: Inst): Carried[] {
+  const out: Carried[] = [];
+  for (const a of defOf(i).abilities ?? []) out.push({ from: defOf(i), a, attached: false });
+  for (const id of i.attached) for (const a of card(id).abilities ?? []) out.push({ from: card(id), a, attached: true });
   return out;
 }
 
-function fits(scope: Scope, i: Inst): boolean {
+/** Does the card itself print this keyword (whatever it is attached to)? */
+export function printsKeyword(cardId: string, k: Keyword): boolean {
+  return (card(cardId).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === k);
+}
+
+/** Class-line type match. "kaiju" also matches a class line such as "Kaiju Hunter". */
+export function isType(c: CardDef, type: string): boolean {
+  const t = type.toLowerCase();
+  if (c.classTypes.some((x) => x === t || x.split(" ").includes(t))) return true;
+  return (c.classLine || "").toLowerCase().split(/[^a-z]+/).includes(t);
+}
+
+export function fits(scope: Scope, i: Inst): boolean {
   const c = defOf(i);
-  if (scope.type) {
-    const t = scope.type.toLowerCase();
-    if (!c.classTypes.some((x) => x === t || x.split(" ").includes(t))) return false;
-  }
+  if (scope.type && !isType(c, scope.type)) return false;
   if (scope.synergy && c.synergy !== scope.synergy) return false;
   if (scope.notSynergy && c.synergy === scope.notSynergy) return false;
+  if (scope.named && c.name !== scope.named) return false;
   return true;
 }
 
-/** Level lines and "while in X Sectors" conditions. */
-function gateOpen(s: GameState | null, i: Inst, a: Ability): boolean {
+/** Level lines, "while in X Sectors", body-or-attached, and Attack-only lines (open only when `vs` is given). */
+export function gateOpen(s: GameState | null, i: Inst, x: { a: Ability; attached: boolean }, vs?: Inst): boolean {
+  const a = x.a;
   if (a.level != null && i.level < a.level) return false;
+  if (a.as === "body" && x.attached) return false;
+  if (a.as === "attached" && !x.attached) return false;
   if (a.inSynergy != null && (!s || sectorSynergy(s, i) !== a.inSynergy)) return false;
+  if (a.attack) {
+    if (!vs) return false;
+    if (a.attack.first && i.attacksDeclared !== 0) return false;
+    if (a.attack.vsType && !isType(defOf(vs), a.attack.vsType)) return false;
+  }
   return true;
 }
 
-function selfAbilities(i: Inst, s: GameState | null = null): { from: CardDef; a: Ability }[] {
-  return carried(i).filter(({ a }) => a.scope.who === "self" && fits({ ...a.scope, who: "self" }, i) && gateOpen(s, i, a));
+function scoped(a: Ability): Scope | null {
+  return "scope" in a ? a.scope : null;
+}
+
+function selfAbilities(i: Inst, s: GameState | null = null, vs?: Inst): Carried[] {
+  return carried(i).filter((x) => {
+    const sc = scoped(x.a);
+    return sc?.who === "self" && fits({ ...sc, who: "self" }, i) && gateOpen(s, i, x, vs);
+  });
 }
 
 export function immuneRegional(i: Inst): boolean {
@@ -61,14 +86,17 @@ export function immuneRegional(i: Inst): boolean {
 }
 
 /** The Regional Effects that reach this card where it stands. */
-export function regional(s: GameState, i: Inst): { from: CardDef; a: Ability }[] {
+export function regional(s: GameState, i: Inst): Carried[] {
   if (!IN_PLAY.has(i.loc) || immuneRegional(i)) return [];
   const sec = sectorOf(s, i);
   if (!sec) return [];
   const sector = card(sec.cardId);
   return (sector.abilities ?? [])
-    .filter((a) => a.scope.where === "local" && a.scope.who === "all" && fits(a.scope, i))
-    .map((a) => ({ from: sector, a }));
+    .filter((a) => {
+      const sc = scoped(a);
+      return sc?.where === "local" && sc.who === "all" && fits(sc, i);
+    })
+    .map((a) => ({ from: sector, a, attached: false }));
 }
 
 export function sectorSynergy(s: GameState, i: Inst): string | undefined {
@@ -79,7 +107,6 @@ export function sectorSynergy(s: GameState, i: Inst): string | undefined {
 /** Genes in force: printed, plus granted, minus disabled. Stun turns them all off. */
 export function genes(s: GameState, i: Inst): string[] {
   const granted: string[] = [];
-  for (const c of i.attached.map((id) => card(id))) granted.push(...(c.mods?.genetics ?? []));
   const all = [...selfAbilities(i, s), ...regional(s, i)].map((x) => x.a);
   for (const a of all) if (a.kind === "genes") granted.push(...(a.grant ?? []));
   let out = activeGenes(i.stunned, defOf(i).genetics, granted);
@@ -92,32 +119,46 @@ export function genes(s: GameState, i: Inst): string[] {
 }
 
 export function hasKeyword(s: GameState, i: Inst, k: Keyword): boolean {
-  if (k === "piercing" && defOf(i).piercing === true) return true;
   return [...selfAbilities(i, s), ...regional(s, i)].some(({ a }) => a.kind === "keyword" && a.keyword === k);
 }
 
-function auraPower(s: GameState, i: Inst): number {
-  const name = defOf(i).name;
-  let n = 0;
-  for (const other of s.inst) {
-    if (other.owner !== i.owner || !IN_PLAY.has(other.loc) || hearts(s, other) <= 0) continue;
-    const aura = defOf(other).aura;
-    if (aura && aura.match === name) n += aura.power;
-  }
-  return n;
+/** Is `i` where `where` reaches from `src`? */
+export function inReach(s: GameState, src: Inst, i: Inst, where: Scope["where"]): boolean {
+  if (!where || where === "anywhere") return true;
+  const apart = sectorsApart(s, src, i);
+  if (apart == null) return false;
+  if (where === "local") return apart === 0;
+  if (where === "adjacent") return apart === 1;
+  return apart <= 1;
 }
 
-function isKaiju(c: CardDef): boolean {
-  return (c.classLine || "").toLowerCase().includes("kaiju") || c.classTypes.join(" ").includes("kaiju");
+/** Statics other cards in play print for their Allies or Enemies ("Horned Fly" have +1 power). */
+function auras(s: GameState, i: Inst): Carried[] {
+  const out: Carried[] = [];
+  for (const other of s.inst) {
+    // Alive without counting auras, so two aura cards never ask each other forever.
+    if (other.id === i.id || !IN_PLAY.has(other.loc) || total(explain(s, other, "hearts", undefined, false)) <= other.damage) continue;
+    for (const x of carried(other)) {
+      const sc = scoped(x.a);
+      if (!sc || sc.who === "self" || x.a.kind !== "static") continue;
+      if (sc.who === "allies" && other.owner !== i.owner) continue;
+      if (sc.who === "enemies" && other.owner === i.owner) continue;
+      if (!fits(sc, i) || !inReach(s, other, i, sc.where) || !gateOpen(s, other, x)) continue;
+      out.push(x);
+    }
+  }
+  return out;
 }
 
 /** Every layer that touched one stat, in order. `vs` makes it an Attack on that card. */
-export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst): Part[] {
+export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAuras = true): Part[] {
   const c = defOf(i);
-  const gear = i.attached.map((id) => card(id));
   const parts: Part[] = [];
   const add = (source: string, amount: number | undefined, min?: number) => {
     if (amount) parts.push(min === undefined ? { source, amount } : { source, amount, min });
+  };
+  const line = ({ from, a }: Carried) => {
+    if (a.kind === "static") add(a.label ?? from.name, a.mod[key], a.min);
   };
 
   if (key === "hearts") parts.push({ source: "printed", amount: i.hearts });
@@ -125,21 +166,11 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst): Part[] 
   else if (key === "utility") parts.push({ source: "printed", amount: c.utility ?? 0 });
   else parts.push({ source: "printed", amount: c[key] ?? 0 });
 
-  for (const g of gear) {
-    if (key === "hearts" || key === "move" || key === "power") add(g.name, g.mods?.[key]);
-    if (key === "power" && sectorSynergy(s, i) === "Jungle") add(`${g.name} (Jungle)`, g.mods?.powerJungle);
-  }
-  for (const { from, a } of selfAbilities(i, s)) if (a.kind === "static") add(from.name, a.mod[key], a.min);
+  for (const x of selfAbilities(i, s, key === "power" ? vs : undefined)) line(x);
   if (key === "move") add("Nimble", nimbleExtra(genes(s, i), sectorSynergy(s, i)));
-  if (key === "power") add("aura", auraPower(s, i));
-  for (const { from, a } of regional(s, i)) if (a.kind === "static") add(from.name, a.mod[key], a.min);
+  if (withAuras) for (const x of auras(s, i)) line(x);
+  for (const x of regional(s, i)) line(x);
   for (const t of timedMod(s, i, key)) add(t.source, t.amount);
-
-  if (vs && key === "power") {
-    const demolishing = c.demolishing === true || gear.some((g) => g.mods?.demolishing);
-    if (demolishing && i.attacksDeclared === 0) add("Demolishing Strike", 2);
-    if (isKaiju(defOf(vs))) for (const g of gear) add(`${g.name} (vs Kaiju)`, g.mods?.powerVsKaiju);
-  }
   return parts;
 }
 

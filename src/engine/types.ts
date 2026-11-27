@@ -44,22 +44,89 @@ export type StatKey = "hearts" | "ap" | "move" | "power" | "utility";
  */
 export type Scope = {
   who: "self" | "all" | "allies" | "enemies";
-  where?: "local" | "local-or-adjacent" | "anywhere";
+  /** `adjacent`: one Sector away along the Lane. */
+  where?: "local" | "adjacent" | "local-or-adjacent" | "anywhere";
   type?: string;
   synergy?: string;
   notSynergy?: string;
+  /** A card name, exactly as printed in quotes ("Horned Fly"). */
+  named?: string;
   other?: boolean;
 };
 
 /** Conditions an ability can carry. */
 export type AbilityGate = {
-  /** A Champion level line: does nothing below this level. */
+  /** A Champion level line: does nothing below this level. A LEVEL trigger fires on reaching it. */
   level?: number;
   /** "While in City Sectors": the Sector the card stands in has this synergy. */
   inSynergy?: string;
+  /**
+   * Where the card must be for the line to work. `body`: in play as a card of its own.
+   * `attached`: equipped to another card (for which `who: "self"` then means the bearer).
+   * Unset: either (an Item is only ever attached, a Nomster only ever a body).
+   */
+  as?: "body" | "attached";
+  /** Attack Power only: counts when the stat is asked for an Attack. */
+  attack?: { first?: boolean; vsType?: string };
+  /** The name the explain view and the log give this line. Defaults to the card's name. */
+  label?: string;
 };
 
-/** Card text as data (ENGINE_BLUEPRINT §5). Only the static kinds exist so far. */
+/** The book's trigger words (ENGINE_BLUEPRINT §6.1). */
+export type TriggerOn =
+  /** Reaching the level the ability carries. */
+  | "LEVEL"
+  /** After this card's Attack resolves; `target` is the defender. */
+  | "ATTACK"
+  /** This card is KO'd. */
+  | "KO"
+  /** This card is Released. */
+  | "RELEASE"
+  /** This card (or, attached, its bearer) Rests. */
+  | "REST"
+  /** An Enemy enters this card's Sector; `target` is that Enemy. */
+  | "ENEMY_ENTERS";
+
+/**
+ * What a trigger or activate does (ENGINE_BLUEPRINT §5.3). `self` is the card, or its bearer when attached.
+ * `target` is the other card of the event: the defender, the Enemy that entered.
+ */
+export type Effect =
+  | { do: "heal"; who: "self" | "any-ally"; amount: number | "roll" }
+  /** `other-locals`: every other card in play in this card's Sector, either side. */
+  | { do: "damage"; who: "self" | "other-locals"; amount: number; aoe?: boolean }
+  | { do: "stun"; who: "target" }
+  /** Destroy one Item equipped to the target; the card's controller picks which. */
+  | { do: "destroy-item"; who: "target" }
+  /** Search and Call a card by name from deck, hand or discard, attached to self. Not an action (p.27). */
+  | { do: "search-call"; named: string }
+  | { do: "release-self" }
+  /** Release this card and Attach it to the target. */
+  | { do: "attach-self"; to: "target" }
+  | { do: "gain-xp"; n: number }
+  /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
+  | { do: "roll"; atLeast?: number; parity?: "even" | "odd"; then: Effect[]; label?: string };
+
+/**
+ * A trigger or activate waiting to resolve (ENGINE_BLUEPRINT §6.2). `self` is the instance the text
+ * speaks for (the card, or its bearer), `at` where it stood when the event happened (it may be gone).
+ */
+export type Job = {
+  id: string;
+  owner: 0 | 1;
+  cardId: string;
+  event: TriggerOn | "ACTIVATE";
+  self: string;
+  at: Inst;
+  target?: string;
+  effects: Effect[];
+  may?: boolean;
+  prompt?: string;
+  /** Triggers of one event share a batch; one explorer with two from different cards picks the order. */
+  batch: number;
+  ordered?: boolean;
+};
+
 export type Ability = AbilityGate &
   (
   | {
@@ -71,6 +138,12 @@ export type Ability = AbilityGate &
     }
   | { kind: "genes"; scope: Scope; grant?: GeneticId[]; disable?: GeneticId[] | "all" }
   | { kind: "keyword"; scope: Scope; keyword: Keyword }
+  /** "KO'd: …", "ATTACK: …". `may`: the controller is asked and can decline. */
+  | { kind: "trigger"; on: TriggerOn; may?: boolean; prompt?: string; do: Effect[] }
+  /** "(1 AP) Name: …": an Action the card (or its bearer) takes. */
+  | { kind: "activate"; cost: { ap: number }; name?: string; do: Effect[] }
+  /** "May Warp to a [scope] card's Sector for N AP." */
+  | { kind: "warp"; to: Scope; cost: { ap: number } }
   );
 
 export type Keyword =
@@ -85,7 +158,18 @@ export type Keyword =
   | "cannot-be-healed"
   | "cannot-be-stunned"
   /** Truth Seeker: Local Enemies roll a d6 whenever they declare an Action; if odds, Cancel it. */
-  | "truth-seeker";
+  | "truth-seeker"
+  /** "This card will not trigger Evasive Maneuvers or [Quick Reflex] with Attacks." */
+  | "quiet-attack"
+  | "cannot-be-passed"
+  /** "Must be the target of Local Enemy Attacks." */
+  | "must-be-targeted"
+  /** On an attached card: Release cannot take it off ("This card cannot be unattached"). */
+  | "cannot-unattach"
+  /** On an attached card: it sits on an Enemy, so it leaves to the other explorer's Discard. */
+  | "attaches-to-enemy"
+  /** "CALL: You may Return a Party Ally to your hand to Warp this card to their location." */
+  | "call-return-ally";
 
 export type CardDef = {
   id: string;
@@ -113,120 +197,16 @@ export type CardDef = {
   /** Sectors only: spaces marked along each side. Unset until the face is read. */
   spaces?: number;
   genetics: GeneticId[];
-  /** Printed keyword, not a gene. Ignores Tough Skin (owner ruling; the rulebook glossary has no entry). */
-  piercing?: boolean;
-  /** Printed: this card's attacks do not cause Quick Reflexes or Evasive Maneuvers. */
-  quietAttack?: boolean;
-  /** +2 Attack Power on this body's first Attack each turn. */
-  demolishing?: boolean;
-  /** Once attached, Release cannot take it off. Yokey. */
-  sticky?: boolean;
-  /** While this card is in play, every ally whose name is `match` gains this much attack. */
-  aura?: { match: string; power: number };
-  /** 1 AP warp onto an adjacent card of this name. Alpha Horned Fly. */
-  warpTo?: { match: string; costAP: number };
   xpWhenKilled?: number;
   dp?: number;
   /** Printed effect. Empty until FACE+encode. */
   text: string;
-  ops: Op[];
-  /** Printed text as data, from src/data/abilities.ts. Replaces `ops`, `mods` and the one-off flags over time. */
+  /** Printed text as data, from src/data/abilities.ts (filled in when cards.ts loads). */
   abilities?: Ability[];
-  mods?: CardMods;
   ask: string[];
   source: "owner" | "face" | "ask";
 };
 
-export type CardMods = {
-  power?: number;
-  powerVsKaiju?: number;
-  move?: number;
-  hearts?: number;
-  genetics?: GeneticId[];
-  ignoreRegional?: boolean;
-  /** Extra attack power while the bearer is in a Jungle sector. */
-  powerJungle?: number;
-  /** +2 Attack Power on this card's first Attack each turn. */
-  demolishing?: boolean;
-};
-
-export const OP_WHENS = [
-  "ATTACK",
-  "DEFENSE",
-  "CALL",
-  "RELEASE",
-  "ENTER",
-  "MOVE",
-  "DIG",
-  "SLAYER",
-  "KO",
-  "REST",
-  "START",
-  "activate",
-  "level",
-] as const;
-
-export type OpWhen = (typeof OP_WHENS)[number];
-
-export const OP_KINDS = [
-  "destroy-attach",
-  "stun-d6",
-  "heal-d6",
-  "heal",
-  "damage",
-  "gain-power",
-  "gain-hearts",
-  "search-call",
-  "release-self",
-  "warp-call",
-] as const;
-
-export type OpWho = "self" | "target" | "attacker" | "ally" | "any-ally" | "aoe-locals";
-
-/** A printed effect. `when` is a book trigger or an activate. `filter` is a type or synergy, never a card id. */
-export type Op = {
-  op: (typeof OP_KINDS)[number];
-  when: OpWhen;
-  costAP?: number;
-  /** Does not fire until the bearer is at least this level. Level-up is not a card action. */
-  level?: number;
-  /** Search-and-Call and Release. Must not be offered as Call. */
-  notAnAction?: boolean;
-  who?: OpWho;
-  n?: number;
-  min?: number;
-  filter?: string;
-  /** Named card for Search-and-Call. Not a type filter. */
-  cardId?: string;
-  /** "You may": the explorer is asked and can decline. */
-  may?: boolean;
-  /** XP generated when this op fires. Shrompy's leave is 1. */
-  xp?: number;
-};
-
-export function acceptOp(raw: unknown): raw is Op {
-  if (raw == null || typeof raw !== "object") return false;
-  const o = raw as Op;
-  if (!OP_KINDS.includes(o.op)) return false;
-  if (!OP_WHENS.includes(o.when)) return false;
-  if (o.op === "stun-d6" && typeof o.min !== "number") return false;
-  if (o.op === "heal-d6" && typeof o.costAP !== "number") return false;
-  if (o.op === "search-call" && (typeof o.cardId !== "string" || o.notAnAction !== true)) return false;
-  if (o.op === "gain-hearts" && typeof o.n !== "number") return false;
-  if (o.op === "heal" && (typeof o.n !== "number" || o.who == null)) return false;
-  if (o.op === "release-self" && o.when !== "REST") return false;
-  if (o.op === "warp-call" && (o.when !== "CALL" || o.notAnAction !== true)) return false;
-  if (o.op === "damage" && o.who === "aoe-locals" && typeof o.n !== "number") return false;
-  if (o.level != null && (typeof o.level !== "number" || o.level < 1)) return false;
-  return true;
-}
-
-/** A legal op that is allowed to fire at this level. */
-export function opReady(op: Op, level: number): boolean {
-  if (!acceptOp(op)) return false;
-  if (op.level != null && level < op.level) return false;
-  return true;
-}
 
 export type Phase =
   | "roll_order"
@@ -305,6 +285,8 @@ export type GameState = {
   queue: Pending[];
   /** Whose turn it was when the queue started; play returns to them when it empties. */
   queueResume: 0 | 1 | null;
+  /** Triggers and activates waiting to resolve, front first. */
+  stack: Job[];
   /** Dice rolled so far this match. Keeps two rolls in one turn from repeating. */
   dice: number;
   /** Rulebook p.9: one Nomster Call per turn. */
