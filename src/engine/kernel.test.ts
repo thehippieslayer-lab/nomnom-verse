@@ -8,6 +8,7 @@ import { d6 } from "./rng.ts";
 import { heartsLeft } from "./engine.ts";
 import { MAX_XP } from "./types.ts";
 import type { Ability, Effect, GameAction, GameState, Inst, MatchSetup } from "./types.ts";
+import { equipped, gearFor, packedOf, type Fixture } from "./testkit.ts";
 
 function setup(): MatchSetup {
   return {
@@ -181,7 +182,8 @@ function pinDice(s: GameState, ...faces: number[]): void {
   throw new Error("no such run of dice for this seed");
 }
 
-function inst(p: Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner">): Inst {
+function inst(f: Fixture): Inst {
+  const { attached, packed, ...p } = f;
   return {
     loc: "party",
     slot: 0,
@@ -194,8 +196,7 @@ function inst(p: Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner">): Inst {
     resting: false,
     level: 0,
     stunned: false,
-    attached: [],
-    packed: [],
+    gear: gearFor(p.id, p.owner, attached, packed),
     attackedThisTurn: false,
     attacksDeclared: 0,
     enteredThisTurn: false,
@@ -373,7 +374,7 @@ test("Peanut ATTACK destroys an attached item", () => {
   s0.phase = "nomster";
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
   while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
-  assert.deepEqual(s.inst.find((i) => i.id === "d")!.attached, []);
+  assert.deepEqual(equipped(s.inst.find((i) => i.id === "d")!), []);
 });
 
 test("Medkit activate heals the bearer for d6, costs 1 AP", () => {
@@ -671,7 +672,7 @@ test("Ralph level 1 searches his Arm and does not offer it as a Call", () => {
   s0.players[0]!.xp = 3;
   s0.players[0]!.deck = ["ks-bs-87"];
   const up = Kernel.apply(s0, { type: "level_up", instId: "a" });
-  assert.deepEqual(up.inst.find((i) => i.id === "a")!.attached, ["ks-bs-87"]);
+  assert.deepEqual(equipped(up.inst.find((i) => i.id === "a")!), ["ks-bs-87"]);
   assert.equal(up.players[0]!.deck.length, 0);
   assert.equal(
     Kernel.legal(up).some((a) => a.type === "call" && "cardId" in a && a.cardId === "ks-bs-87"),
@@ -707,7 +708,7 @@ test("Doka's Utility 0 cannot equip or pack", () => {
   );
   s0.players[0]!.xp = 3;
   s0.players[0]!.hand = ["ks-bs-91"];
-  s0.inst.find((i) => i.id === "a")!.attached = ["ks-bs-94"];
+  s0.inst.find((i) => i.id === "a")!.gear = gearFor("a", 0, ["ks-bs-94"]);
   assert.equal(Kernel.legal(s0).some((a) => a.type === "attach" || a.type === "swap"), false);
 });
 
@@ -728,7 +729,7 @@ test("Udoni equips 3 and packs 3, and a packed item does nothing", () => {
   const swapped = Kernel.apply(s0, { type: "swap", instId: "a", cardId: "ks-bs-94", to: "packed" });
   const u = swapped.inst.find((i) => i.id === "a")!;
   assert.equal(u.ap, 2);
-  assert.deepEqual(u.packed, ["ks-bs-94"]);
+  assert.deepEqual(packedOf(u), ["ks-bs-94"]);
   swapped.active = 1;
   swapped.phase = "nomster";
   swapped.activeAlly = null;
@@ -843,7 +844,7 @@ test("Yokey may attach when an enemy enters, then cannot be taken off", () => {
   const stuck = Kernel.apply(moved, { type: "choose", index: 0 });
   assert.equal(stuck.active, 0);
   assert.equal(stuck.players[1]!.dpFree, 5);
-  assert.deepEqual(stuck.inst.find((i) => i.id === "a")!.attached, ["ks-bs-70"]);
+  assert.deepEqual(equipped(stuck.inst.find((i) => i.id === "a")!), ["ks-bs-70"]);
   assert.equal(Kernel.legal(stuck).some((a) => a.type === "release" && "cardId" in a && a.cardId === "ks-bs-70"), false);
   const rested = Kernel.apply(stuck, { type: "rest", instId: "a" });
   assert.equal(rested.inst.find((i) => i.id === "a")!.damage, 1);

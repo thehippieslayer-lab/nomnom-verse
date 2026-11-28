@@ -2,7 +2,8 @@
  * Derived stats: one layer stack for every stat question (docs/nomnom/ENGINE_BLUEPRINT.md §7).
  *
  *   1 printed face (hearts start from the instance)
- *   3-4 self statics: the card's own lines and its equipped Items' (scope "self"), level lines included
+ *   1 the printed face is the top card: a Transformation replaces the card under it (p.11)
+ *   3-4 self statics: the card's own lines and its attached cards' (scope "self"), level lines included
  *   5 auras: statics other cards in play print for their Allies or Enemies
  *   6 Regional Effects of the Sector the card stands in, unless it is immune
  *   7 timed effects ("+3 power until the end of turn", effects.ts)
@@ -11,9 +12,9 @@
  */
 import { card } from "../data/cards.ts";
 import { sectorOf, sectorsApart } from "./board.ts";
-import { timedMod } from "./effects.ts";
+import { effectsOn, timedMod } from "./effects.ts";
 import { activeGenes, nimbleExtra } from "./genes.ts";
-import type { Ability, CardDef, GameState, GeneticId, Inst, Keyword, Scope, StatKey } from "./types.ts";
+import type { Ability, CardDef, GameState, Gear, GeneticId, Inst, Keyword, Scope, StatKey } from "./types.ts";
 
 export type Part = { source: string; amount: number; min?: number };
 
@@ -23,14 +24,26 @@ function defOf(i: Inst): CardDef {
   return card(i.cardId);
 }
 
-/** One printed line and where it sits: on the card itself, or on an Item it has equipped. */
-export type Carried = { from: CardDef; a: Ability; attached: boolean };
+/** One printed line and where it sits: on the card itself, or on a card attached to it. */
+export type Carried = { from: CardDef; a: Ability; attached: boolean; gear?: Gear };
 
-/** Abilities printed on the card and on what it has equipped. */
+/** Attached cards that are in use: everything but packed Items. */
+export function inUse(i: Inst): Gear[] {
+  return i.gear.filter((g) => g.role !== "packed");
+}
+
+/** Abilities printed on the card and on what is attached to it (packed Items give nothing). */
 export function carried(i: Inst): Carried[] {
   const out: Carried[] = [];
   for (const a of defOf(i).abilities ?? []) out.push({ from: defOf(i), a, attached: false });
-  for (const id of i.attached) for (const a of card(id).abilities ?? []) out.push({ from: card(id), a, attached: true });
+  for (const g of inUse(i)) for (const a of card(g.cardId).abilities ?? []) out.push({ from: card(g.cardId), a, attached: true, gear: g });
+  return out;
+}
+
+/** The card's synergies: printed, plus any it gained for a while ("gain Water Synergy until the end of turn"). */
+export function synergies(s: GameState | null, i: Inst): string[] {
+  const out = defOf(i).synergy ? [defOf(i).synergy!] : [];
+  if (s) for (const e of effectsOn(s, i.id)) if (e.synergy && !out.includes(e.synergy)) out.push(e.synergy);
   return out;
 }
 
@@ -46,11 +59,12 @@ export function isType(c: CardDef, type: string): boolean {
   return (c.classLine || "").toLowerCase().split(/[^a-z]+/).includes(t);
 }
 
-export function fits(scope: Scope, i: Inst): boolean {
+export function fits(scope: Scope, i: Inst, s: GameState | null = null): boolean {
   const c = defOf(i);
+  const syn = synergies(s, i);
   if (scope.type && !isType(c, scope.type)) return false;
-  if (scope.synergy && c.synergy !== scope.synergy) return false;
-  if (scope.notSynergy && c.synergy === scope.notSynergy) return false;
+  if (scope.synergy && !syn.includes(scope.synergy)) return false;
+  if (scope.notSynergy && syn.includes(scope.notSynergy)) return false;
   if (scope.named && c.name !== scope.named) return false;
   return true;
 }
@@ -77,7 +91,7 @@ function scoped(a: Ability): Scope | null {
 function selfAbilities(i: Inst, s: GameState | null = null, vs?: Inst): Carried[] {
   return carried(i).filter((x) => {
     const sc = scoped(x.a);
-    return sc?.who === "self" && fits({ ...sc, who: "self" }, i) && gateOpen(s, i, x, vs);
+    return sc?.who === "self" && fits({ ...sc, who: "self" }, i, s) && gateOpen(s, i, x, vs);
   });
 }
 
@@ -94,7 +108,7 @@ export function regional(s: GameState, i: Inst): Carried[] {
   return (sector.abilities ?? [])
     .filter((a) => {
       const sc = scoped(a);
-      return sc?.where === "local" && sc.who === "all" && fits(sc, i);
+      return sc?.where === "local" && sc.who === "all" && fits(sc, i, s);
     })
     .map((a) => ({ from: sector, a, attached: false }));
 }
@@ -143,7 +157,7 @@ function auras(s: GameState, i: Inst): Carried[] {
       if (!sc || sc.who === "self" || x.a.kind !== "static") continue;
       if (sc.who === "allies" && other.owner !== i.owner) continue;
       if (sc.who === "enemies" && other.owner === i.owner) continue;
-      if (!fits(sc, i) || !inReach(s, other, i, sc.where) || !gateOpen(s, other, x)) continue;
+      if (!fits(sc, i, s) || !inReach(s, other, i, sc.where) || !gateOpen(s, other, x)) continue;
       out.push(x);
     }
   }

@@ -22,7 +22,7 @@ function board(sector: string): GameState {
 function put(s: GameState, cardId: string, extra: Partial<Inst> = {}): Inst {
   const i: Inst = {
     id: `t${s.inst.length}`, cardId, owner: 0, loc: "party", slot: 0, space: 0, hearts: 6, damage: 0, ap: 3,
-    resting: false, level: 0, stunned: false, attached: [], packed: [], attackedThisTurn: false,
+    resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false,
     attacksDeclared: 0, enteredThisTurn: false, ...extra,
   };
   s.inst.push(i);
@@ -65,7 +65,7 @@ test("Mountain Sector: -1 power to all Non-Mountain Locals; Bosses are Immune to
 
 test("Strong Heart: Gain \"Ignore Regional Effects\" while this card is equipped", () => {
   const s = board("ks-bs-126");
-  const ralph = put(s, "ks-bs-1", { attached: ["ks-bs-93"] });
+  const ralph = put(s, "ks-bs-1", { gear: [{ id: "g", cardId: "ks-bs-93", owner: 0, role: "equipped" }] });
   assert.equal(stat(s, ralph, "power"), 2, "no Mountain penalty");
   assert.equal(stat(s, ralph, "move"), 4, "Strong Heart's own +1 move still counts");
 });
@@ -100,7 +100,7 @@ test("Dino Mart: Dinos have +1 heart while Local", () => {
 
 test("explain names every layer that touched a stat", () => {
   const s = board("ks-bs-116");
-  const ralph = put(s, "ks-bs-1", { attached: ["ks-bs-100"] }); // Saw Blade: +2, +1 more in Jungle
+  const ralph = put(s, "ks-bs-1", { gear: [{ id: "g", cardId: "ks-bs-100", owner: 0, role: "equipped" }] }); // Saw Blade: +2, +1 more in Jungle
   const parts = explain(s, ralph, "power");
   assert.deepEqual(parts.map((p) => [p.source, p.amount]), [["printed", 2], ["Saw Blade", 2], ["Saw Blade (Jungle)", 1]]);
   assert.equal(stat(s, ralph, "power"), 5);

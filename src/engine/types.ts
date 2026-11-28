@@ -85,21 +85,41 @@ export type TriggerOn =
   /** This card (or, attached, its bearer) Rests. */
   | "REST"
   /** An Enemy enters this card's Sector; `target` is that Enemy. */
-  | "ENEMY_ENTERS";
+  | "ENEMY_ENTERS"
+  /** This card is Called into play: as a card of its own, Attached (a Companion), or on top (a Transformation). */
+  | "CALL";
+
+/** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
+export type EffectWho = "self" | "target";
 
 /**
  * What a trigger or activate does (ENGINE_BLUEPRINT §5.3). `self` is the card, or its bearer when attached.
  * `target` is the other card of the event: the defender, the Enemy that entered.
  */
 export type Effect =
-  | { do: "heal"; who: "self" | "any-ally"; amount: number | "roll" }
+  /** `full`: "Full Heal", all damage. */
+  | { do: "heal"; who: EffectWho | "any-ally"; amount: number | "roll" | "full" }
+  /** "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn". */
+  | { do: "boost"; who: EffectWho; mod?: Partial<Record<StatKey, number>>; synergy?: string }
+  /** "+1AP until the end of turn": AP to spend now. */
+  | { do: "gain-ap"; n: number }
+  | { do: "draw"; n: number }
+  /** "Search your deck for …": a card by name, or of a class type, into the hand. */
+  | { do: "search"; named?: string; type?: string }
+  /** "Target Local …": the controller picks a card in this card's Sector, then `then` runs on it as `target`. */
+  | { do: "pick"; who: "local"; then: Effect[] }
+  /** "Release all Items and other attachments from the target" (Big Red's CALL, on what it lands on). */
+  | { do: "release-gear" }
   /** `other-locals`: every other card in play in this card's Sector, either side. */
   | { do: "damage"; who: "self" | "other-locals"; amount: number; aoe?: boolean }
   | { do: "stun"; who: "target" }
   /** Destroy one Item equipped to the target; the card's controller picks which. */
   | { do: "destroy-item"; who: "target" }
-  /** Search and Call a card by name from deck, hand or discard, attached to self. Not an action (p.27). */
-  | { do: "search-call"; named: string }
+  /**
+   * Search and Call a card by name, attached to self (an Item equipped, a Companion as one). Not an action (p.27).
+   * From deck, hand or discard ("from any zone"), or only the deck.
+   */
+  | { do: "search-call"; named: string; from?: "deck" }
   | { do: "release-self" }
   /** Release this card and Attach it to the target. */
   | { do: "attach-self"; to: "target" }
@@ -144,6 +164,8 @@ export type Ability = AbilityGate &
   | { kind: "activate"; cost: { ap: number }; name?: string; do: Effect[] }
   /** "May Warp to a [scope] card's Sector for N AP." */
   | { kind: "warp"; to: Scope; cost: { ap: number } }
+  /** A Transformation: what it may be Called on top of ("Only for cards named 'Mugi'"). */
+  | { kind: "transform"; onto: Scope }
   );
 
 export type Keyword =
@@ -169,7 +191,21 @@ export type Keyword =
   /** On an attached card: it sits on an Enemy, so it leaves to the other explorer's Discard. */
   | "attaches-to-enemy"
   /** "CALL: You may Return a Party Ally to your hand to Warp this card to their location." */
-  | "call-return-ally";
+  | "call-return-ally"
+  /** "Companion: … (You may Call this card into play Attached to a Party Ally)." */
+  | "companion"
+  /** "Cards cannot be equipped or attached to this card." */
+  | "no-attachments";
+
+/**
+ * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
+ * carried, giving nothing. `companion`: a card Called Attached to a Party Ally. `hex`: a card that
+ * Attaches to an Enemy (Yokey). Only Items count against Utility.
+ */
+export type GearRole = "equipped" | "packed" | "companion" | "hex";
+
+/** A card attached to an instance. `owner` is the explorer who controls it, and whose Discard it goes to. */
+export type Gear = { id: string; cardId: string; owner: 0 | 1; role: GearRole };
 
 export type CardDef = {
   id: string;
@@ -236,9 +272,13 @@ export type Inst = {
   resting: boolean;
   level: number;
   stunned: boolean;
-  attached: string[];
-  /** Equipped cards that are not in use. Caps at Utility, same as attached. */
-  packed: string[];
+  /** Cards attached to this one, each with its role and controller. */
+  gear: Gear[];
+  /**
+   * Cards under a Transformation, oldest first (rulebook p.11). `cardId` is then the form on top;
+   * when it leaves play these follow it.
+   */
+  under?: string[];
   attackedThisTurn: boolean;
   /** Attacks this body has resolved this turn. Demolishing Strike reads 0. */
   attacksDeclared: number;
@@ -309,6 +349,8 @@ export type TimedEffect = {
   target: string;
   label?: string;
   mod?: Partial<Record<StatKey, number>>;
+  /** "Gain Water Synergy": the card has this synergy as well as its printed one. */
+  synergy?: string;
   flag?: EffectFlag;
   until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent";
 };
@@ -350,7 +392,10 @@ export type GameAction =
       /** Nomster Calls only: the space of your Nomster Lane the marker is placed on (rulebook p.5). */
       space?: number;
     }
+  /** An Item equipped, or a Companion Called Attached, to a Party Ally. */
   | { type: "attach"; cardId: string; targetId: string }
+  /** A Transformation Called on top of a card in play. */
+  | { type: "transform"; cardId: string; targetId: string }
   | { type: "call_event"; cardId: string }
   | { type: "move"; instId: string; space: number }
   | { type: "warp"; instId: string; space: number }

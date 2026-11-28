@@ -11,7 +11,7 @@ import {
   siphonHeal,
 } from "./genes.ts";
 import { d6, shuffle } from "./rng.ts";
-import { endOfTurn, hasFlag, leftPlay, rested } from "./effects.ts";
+import { addEffect, endOfTurn, hasFlag, leftPlay, rested } from "./effects.ts";
 import { canBeStunned, damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
 import {
   carried,
@@ -21,6 +21,7 @@ import {
   hasKeyword,
   hearts as statHearts,
   inReach,
+  isType,
   printsKeyword,
   stat,
 } from "./stats.ts";
@@ -35,6 +36,8 @@ import {
   type ChoiceOption,
   type Effect,
   type GameAction,
+  type Gear,
+  type GearRole,
   type GameState,
   type Inst,
   type Job,
@@ -65,10 +68,14 @@ function powerOf(s: GameState, inst: Inst, vs?: Inst): number {
 type Ab<K extends Ability["kind"]> = Extract<Ability, { kind: K }>;
 
 /** The open lines of one kind this card (and what it has equipped) carries. */
-function lines<K extends Ability["kind"]>(s: GameState, i: Inst, kind: K): { cardId: string; a: Ab<K>; attached: boolean }[] {
+function lines<K extends Ability["kind"]>(
+  s: GameState,
+  i: Inst,
+  kind: K,
+): { cardId: string; a: Ab<K>; attached: boolean; gear?: Gear }[] {
   return carried(i)
     .filter((x) => x.a.kind === kind && gateOpen(s, i, x))
-    .map((x) => ({ cardId: x.from.id, a: x.a as Ab<K>, attached: x.attached }));
+    .map((x) => ({ cardId: x.from.id, a: x.a as Ab<K>, attached: x.attached, ...(x.gear ? { gear: x.gear } : {}) }));
 }
 
 function warpLine(s: GameState, i: Inst): Ab<"warp"> | undefined {
@@ -105,6 +112,11 @@ function bossOf(s: GameState, p: 0 | 1): Inst | undefined {
   return s.inst.find((i) => i.owner === p && i.loc === "boss");
 }
 
+/** A Champion, or a Transformation whose class line makes it one ("Transform: Champion"). */
+function isChampion(c: CardDef): boolean {
+  return c.type === "champion" || (c.type === "transformation" && c.classTypes.includes("champion"));
+}
+
 function isPathfinder(c: CardDef): boolean {
   return c.pathfinder === true;
 }
@@ -129,7 +141,9 @@ function freeNomsterSpaces(s: GameState, who: 0 | 1): number[] {
 function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
   if (!c.unique) return false;
   return s.inst.some(
-    (i) => i.owner === who && (i.cardId === c.id || i.attached.includes(c.id) || i.packed.includes(c.id)),
+    (i) =>
+      (i.owner === who && (i.cardId === c.id || (i.under ?? []).includes(c.id))) ||
+      i.gear.some((g) => g.owner === who && g.cardId === c.id),
   );
 }
 
@@ -143,14 +157,33 @@ function roll(s: GameState): number {
   return r;
 }
 
-/** Who controls a card attached to `body`: its bearer's explorer, unless it Attaches to Enemies. */
-function gearOwner(body: Inst, id: string): 0 | 1 {
-  return printsKeyword(id, "attaches-to-enemy") ? ((body.owner ^ 1) as 0 | 1) : body.owner;
+/** Attach a card to `body` (ENGINE_BLUEPRINT §4.2). */
+function addGear(s: GameState, body: Inst, cardId: string, owner: 0 | 1, role: GearRole): Gear {
+  const g: Gear = { id: `g${s.nextInst++}`, cardId, owner, role };
+  body.gear.push(g);
+  return g;
 }
 
-/** Gear leaving a body goes to its controller's discard. */
-function discardGear(s: GameState, body: Inst, ids: string[]) {
-  for (const id of ids) s.players[gearOwner(body, id)]!.discard.push(id);
+/** Attached cards leaving go to their controller's Discard. */
+function discardGear(s: GameState, gear: Gear[]) {
+  for (const g of gear) s.players[g.owner]!.discard.push(g.cardId);
+}
+
+/** Can this card take a card attached to it at all? */
+function takesGear(s: GameState, body: Inst): boolean {
+  return !hasKeyword(s, body, "no-attachments");
+}
+
+/** "Companion: … Attached to a Party Ally": one Companion per Ally (a reading; see ROADMAP open rulings). */
+function roomForCompanion(s: GameState, body: Inst): boolean {
+  return body.loc === "party" && takesGear(s, body) && !body.gear.some((g) => g.role === "companion");
+}
+
+/** The cards a Transformation may be Called on top of. */
+function transformOnto(s: GameState, me: 0 | 1, c: CardDef): Inst[] {
+  const line = (c.abilities ?? []).find((a) => a.kind === "transform");
+  if (!line || line.kind !== "transform") return [];
+  return partyOf(s, me).filter((t) => fits(line.onto, t, s) && currentHearts(s, t) > 0);
 }
 
 export function heartsLeft(s: GameState, i: Inst): number {
@@ -189,7 +222,7 @@ function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
 }
 
 function entranceStuck(s: GameState): boolean {
-  return partyOf(s, s.active).some((i) => i.space < 0 && defOf(i).type === "champion");
+  return partyOf(s, s.active).some((i) => i.space < 0 && isChampion(defOf(i)));
 }
 
 function currentHearts(s: GameState, i: Inst): number {
@@ -225,8 +258,7 @@ function spawn(
     resting: loc === "party",
     level: 0,
     stunned: false,
-    attached: [],
-    packed: [],
+    gear: [],
     attackedThisTurn: false,
     attacksDeclared: 0,
     enteredThisTurn: false,
@@ -357,7 +389,7 @@ function turnActions(s: GameState): GameAction[] {
       const c = card(id);
       if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
         for (const t of partyOf(s, me)) {
-          if (!roomToEquip(t)) continue;
+          if (!roomToEquip(s, t)) continue;
           acts.push({ type: "attach", cardId: id, targetId: t.id });
         }
       }
@@ -397,9 +429,19 @@ function turnActions(s: GameState): GameAction[] {
         }
         if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
           for (const t of partyOf(s, me)) {
-            if (!roomToEquip(t)) continue;
+            if (!roomToEquip(s, t)) continue;
             acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
+        }
+        // "You may Call this card into play Attached to a Party Ally."
+        if (printsKeyword(id, "companion") && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const t of partyOf(s, me)) {
+            if (roomForCompanion(s, t)) acts.push({ type: "attach", cardId: id, targetId: t.id });
+          }
+        }
+        // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
+        if (c.type === "transformation" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
         }
       }
       // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
@@ -467,14 +509,16 @@ function turnActions(s: GameState): GameAction[] {
       }
     }
     if (cardActions && a.ap > 0 && a.loc === "party") {
-      for (const cid of a.attached) {
-        if (roomToPack(a)) acts.push({ type: "swap", instId: a.id, cardId: cid, to: "packed" });
-      }
-      for (const cid of a.packed) {
-        if (roomToEquip(a)) acts.push({ type: "swap", instId: a.id, cardId: cid, to: "equipped" });
+      const seenSwap = new Set<string>();
+      for (const g of a.gear) {
+        const to = g.role === "equipped" ? "packed" : g.role === "packed" ? "equipped" : null;
+        if (!to || seenSwap.has(g.cardId + to)) continue;
+        if (to === "packed" ? !roomToPack(a) : !roomToEquip(s, a)) continue;
+        seenSwap.add(g.cardId + to);
+        acts.push({ type: "swap", instId: a.id, cardId: g.cardId, to });
       }
     }
-    if (!(defOf(a).type === "champion" && a.space < 0)) {
+    if (!(isChampion(defOf(a)) && a.space < 0)) {
       acts.push({ type: "rest", instId: a.id });
     }
     const seen = new Set<string>();
@@ -494,9 +538,11 @@ function turnActions(s: GameState): GameAction[] {
       if (body.loc !== "party" && body.loc !== "nomster") continue;
       const ownPhase = (s.phase === "party" && body.loc === "party") || (s.phase === "nomster" && body.loc === "nomster");
       if (ownPhase) acts.push({ type: "release", instId: body.id });
-      for (const cid of body.attached) {
-        if (printsKeyword(cid, "cannot-unattach")) continue;
-        acts.push({ type: "release", instId: body.id, cardId: cid });
+      const seenRel = new Set<string>();
+      for (const g of releasable(body, me)) {
+        if (seenRel.has(g.cardId)) continue;
+        seenRel.add(g.cardId);
+        acts.push({ type: "release", instId: body.id, cardId: g.cardId });
       }
     }
   }
@@ -518,14 +564,20 @@ function utilityOf(inst: Inst): number | null {
 }
 
 
-function roomToEquip(inst: Inst): boolean {
+/** Equip and pack each cap at Utility (p.11). Only Items count: a Companion or a hex does not. */
+function roomToEquip(s: GameState, inst: Inst): boolean {
   const u = utilityOf(inst);
-  return u != null && inst.attached.length < u;
+  return u != null && takesGear(s, inst) && inst.gear.filter((g) => g.role === "equipped").length < u;
 }
 
 function roomToPack(inst: Inst): boolean {
   const u = utilityOf(inst);
-  return u != null && inst.packed.length < u;
+  return u != null && inst.gear.filter((g) => g.role === "packed").length < u;
+}
+
+/** Attached cards an explorer may Release: their own, in use, and not "cannot be unattached". */
+function releasable(body: Inst, who: 0 | 1): Gear[] {
+  return body.gear.filter((g) => g.owner === who && g.role !== "packed" && !printsKeyword(g.cardId, "cannot-unattach"));
 }
 
 function unique(ids: string[]): string[] {
@@ -659,40 +711,64 @@ function run(s: GameState, a: GameAction) {
           space = ally.space;
           entered = false;
           p.hand.push(ally.cardId);
-          p.discard.push(...ally.attached, ...ally.packed);
+          discardGear(s, ally.gear);
+          p.discard.push(...(ally.under ?? []));
           s.inst = s.inst.filter((x) => x.id !== ally.id);
           if (s.activeAlly === ally.id) s.activeAlly = null;
         }
         p.xp -= c.callingCost ?? 0;
-        spawn(s, a.cardId, p.id, "party", a.slot, {
+        const body = spawn(s, a.cardId, p.id, "party", a.slot, {
           resting: false,
           ap: c.baseAP ?? 0,
           space,
           level: 0,
           enteredThisTurn: entered,
         });
+        log(s, `${p.name} calls ${c.name}.`);
+        emit(s, "CALL", body);
+        return;
       } else {
         const cost = c.dp ?? c.callingCost ?? 0;
         p.dpFree -= cost;
         const space = a.space ?? freeNomsterSpaces(s, p.id)[0];
         if (space == null) return;
         s.nomsterCalled = true;
-        spawn(s, a.cardId, p.id, "nomster", a.slot, {
+        const body = spawn(s, a.cardId, p.id, "nomster", a.slot, {
           resting: false,
           ap: c.baseAP!,
           space,
         });
+        log(s, `${p.name} calls ${c.name}.`);
+        emit(s, "CALL", body);
       }
-      log(s, `${p.name} calls ${c.name}.`);
       return;
     }
     case "attach": {
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
       p.xp -= c.callingCost ?? 0;
-      const t = s.inst.find((i) => i.id === a.targetId);
-      if (t) t.attached.push(a.cardId);
-      log(s, `${c.name} attaches to ${t ? card(t.cardId).name : "?"}.`);
+      const t = mustInst(s, a.targetId);
+      const g = addGear(s, t, a.cardId, p.id, c.type === "item" ? "equipped" : "companion");
+      log(s, `${c.name} attaches to ${card(t.cardId).name}${g.role === "companion" ? " as a Companion" : ""}.`);
+      pushJobs(s, collectGear(s, "CALL", t, g));
+      return;
+    }
+    case "transform": {
+      // Rulebook p.11: the form goes on top and replaces the card; damage and Rest stay.
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      const t = mustInst(s, a.targetId);
+      const was = card(t.cardId).name;
+      t.under = [...(t.under ?? []), t.cardId];
+      t.cardId = a.cardId;
+      t.hearts = c.hearts ?? t.hearts;
+      log(s, `${was} transforms into ${c.name}.`);
+      if (currentHearts(s, t) <= 0) {
+        ko(s, t, null);
+        return;
+      }
+      emit(s, "CALL", t);
       return;
     }
     case "call_event": {
@@ -756,7 +832,7 @@ function run(s: GameState, a: GameAction) {
       rested(s, i.id);
       s.activeAlly = null;
       const c = defOf(i);
-      if (c.type === "champion" || (isPathfinder(c) && i.loc === "party")) {
+      if (isChampion(c) || (isPathfinder(c) && i.loc === "party")) {
         const gain = c.callingCost ?? 0;
         p.xp = Math.min(MAX_XP, p.xp + gain);
         log(s, `${c.name} rests. +${gain} XP (pool ${p.xp}).`);
@@ -779,23 +855,16 @@ function run(s: GameState, a: GameAction) {
       const i = mustInst(s, a.instId);
       i.ap -= 1;
       s.activeAlly = i.id;
-      if (a.to === "packed") {
-        i.attached = i.attached.filter((id) => id !== a.cardId);
-        i.packed.push(a.cardId);
-      } else {
-        i.packed = i.packed.filter((id) => id !== a.cardId);
-        i.attached.push(a.cardId);
-      }
+      const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
+      if (g) g.role = a.to;
       log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} to ${a.to}.`);
       return;
     }
     case "release": {
       const i = mustInst(s, a.instId);
       if (a.cardId) {
-        i.attached = i.attached.filter((id) => id !== a.cardId);
-        i.packed = i.packed.filter((id) => id !== a.cardId);
-        p.discard.push(a.cardId);
-        log(s, `${card(a.cardId).name} is released.`);
+        const g = releasable(i, p.id).find((x) => x.cardId === a.cardId);
+        if (g) releaseGear(s, i, g);
         return;
       }
       releaseBody(s, i);
@@ -875,12 +944,17 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
     }
     case "destroy-item": {
       const t = s.inst.find((i) => i.id === ctx.targetId);
-      if (!t || value === null) return;
-      const ix = t.attached.indexOf(value);
-      if (ix < 0) return;
-      t.attached.splice(ix, 1);
-      discardGear(s, t, [value]);
-      log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(value).name}.`);
+      const g = t?.gear.find((x) => x.id === value);
+      if (!t || !g) return;
+      t.gear = t.gear.filter((x) => x !== g);
+      discardGear(s, [g]);
+      log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(g.cardId).name}.`);
+      return;
+    }
+    case "pick": {
+      // "Target Local …": the rest of the line runs on the card picked.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (j && value !== null) j.target = value;
       return;
     }
     default:
@@ -1023,16 +1097,18 @@ function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
   emit(s, "ATTACK", atk, def);
 }
 
-function searchCall(s: GameState, p: Player, bearer: Inst, named: string): void {
-  const zones: string[][] = [p.deck, p.hand, p.discard];
+function searchCall(s: GameState, p: Player, bearer: Inst, named: string, from?: "deck"): void {
+  const zones: string[][] = from === "deck" ? [p.deck] : [p.deck, p.hand, p.discard];
   for (const zone of zones) {
     const ix = zone.findIndex((id) => card(id).name === named);
     if (ix < 0) continue;
     const [cardId] = zone.splice(ix, 1);
     // Rulebook p.viii: a deck that was searched is shuffled after.
     if (zone === p.deck) p.deck = shuffle(p.deck, s.seed + 700 + s.dice);
-    bearer.attached.push(cardId!);
+    const role: GearRole = printsKeyword(cardId!, "companion") ? "companion" : "equipped";
+    const g = addGear(s, bearer, cardId!, p.id, role);
     log(s, `${card(bearer.cardId).name} searches ${card(cardId!).name}.`);
+    pushJobs(s, collectGear(s, "CALL", bearer, g));
     return;
   }
 }
@@ -1079,7 +1155,9 @@ function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): Job[
     for (const x of lines(s, holder, "trigger")) {
       if (x.a.on !== on) continue;
       if (on === "LEVEL" && x.a.level != null && x.a.level !== holder.level) continue;
-      const owner = x.attached ? gearOwner(holder, x.cardId) : holder.owner;
+      // A body arriving or leaving: the lines of what it carries speak only for their own arrival (collectGear).
+      if (x.attached && (on === "RELEASE" || on === "KO" || on === "CALL")) continue;
+      const owner = x.gear?.owner ?? holder.owner;
       const j = job(s, owner, x.cardId, on, holder, x.a.do, target);
       if (x.a.may) j.may = true;
       if (x.a.prompt) j.prompt = x.a.prompt;
@@ -1092,6 +1170,19 @@ function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): Job[
       if (local(s, l, subject)) take(l, subject);
     }
   } else take(subject, other);
+  return out;
+}
+
+/** The triggers of one attached card on its own CALL or RELEASE ("Food resolves on Release", p.11). */
+function collectGear(s: GameState, on: TriggerOn, body: Inst, g: Gear): Job[] {
+  const out: Job[] = [];
+  for (const a of card(g.cardId).abilities ?? []) {
+    if (a.kind !== "trigger" || a.on !== on || !gateOpen(s, body, { a, attached: true })) continue;
+    const j = job(s, g.owner, g.cardId, on, body, a.do);
+    if (a.may) j.may = true;
+    if (a.prompt) j.prompt = a.prompt;
+    out.push(j);
+  }
   return out;
 }
 
@@ -1178,21 +1269,22 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
   const pl = s.players[j.owner]!;
   switch (e.do) {
     case "heal": {
-      if (e.who === "self") {
-        if (!self) return;
+      if (e.who !== "any-ally") {
+        const t = e.who === "self" ? self : target;
+        if (!t) return;
         let n = 0;
         if (e.amount === "roll") {
           n = roll(s);
           log(s, `${name} rolls ${n}.`);
-        } else n = e.amount;
-        heal(s, self, n);
+        } else n = e.amount === "full" ? t.damage : e.amount;
+        heal(s, t, n);
         return;
       }
       // "Heal N hearts on any Ally": the controller picks one of their other cards in play.
       const allies = s.inst.filter(
         (i) => i.owner === j.owner && i.id !== j.self && currentHearts(s, i) > 0 && ON_BOARD.has(i.loc),
       );
-      const n = e.amount === "roll" ? roll(s) : e.amount;
+      const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
       if (!allies.length) {
         if (j.may) s.stack = s.stack.filter((x) => x !== j);
         return;
@@ -1211,7 +1303,8 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
       }
       const hit = otherLocals(s, j.at, j.self);
       for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
-      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), j.owner);
+      // Owner ruling 2026-11-27: nobody gains the XP Prize of a Nomster KO'd by Bugadon's explosion.
+      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), e.aoe ? null : j.owner);
       return;
     }
     case "stun": {
@@ -1223,18 +1316,77 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "destroy-item": {
-      if (!target || !target.attached.length) return;
+      const items = target ? target.gear.filter((g) => g.role === "equipped") : [];
+      if (!target || !items.length) return;
       ask(
         s,
         j.owner,
         `${name}: destroy which Item on ${card(target.cardId).name}?`,
-        target.attached.map((id) => ({ label: `Destroy ${card(id).name}`, value: id })),
+        items.map((g) => ({ label: `Destroy ${card(g.cardId).name}`, value: g.id })),
         { do: "destroy-item", ctx: { targetId: target.id, by: j.cardId } },
       );
       return;
     }
     case "search-call": {
-      if (self) searchCall(s, pl, self, e.named);
+      if (self) searchCall(s, pl, self, e.named, e.from);
+      return;
+    }
+    case "search": {
+      const ix = pl.deck.findIndex((id) => (e.named ? card(id).name === e.named : !!e.type && isType(card(id), e.type)));
+      if (ix < 0) {
+        log(s, `${name}: nothing found.`);
+        return;
+      }
+      const [found] = pl.deck.splice(ix, 1);
+      pl.hand.push(found!);
+      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      log(s, `${pl.name} searches ${card(found!).name} into their hand.`);
+      return;
+    }
+    case "draw": {
+      draw(pl, e.n);
+      log(s, `${pl.name} draws ${e.n}.`);
+      return;
+    }
+    case "boost": {
+      const t = e.who === "self" ? self : target;
+      if (!t) return;
+      addEffect(s, {
+        source: j.self,
+        target: t.id,
+        label: name,
+        ...(e.mod ? { mod: e.mod } : {}),
+        ...(e.synergy ? { synergy: e.synergy } : {}),
+        until: "end-of-turn",
+      });
+      const what = [
+        ...Object.entries(e.mod ?? {}).map(([k, v]) => `+${v} ${k}`),
+        ...(e.synergy ? [`${e.synergy} Synergy`] : []),
+      ].join(" and ");
+      log(s, `${card(t.cardId).name} gains ${what} until the end of turn.`);
+      return;
+    }
+    case "gain-ap": {
+      if (self) self.ap += e.n;
+      return;
+    }
+    case "pick": {
+      const pool = s.inst.filter((i) => ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && local(s, i, j.at));
+      if (!pool.length) return;
+      j.effects.unshift(...clone(e.then));
+      ask(
+        s,
+        j.owner,
+        `${name}: target which Local?`,
+        pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id })),
+        { do: "pick", ctx: { job: j.id } },
+      );
+      return;
+    }
+    case "release-gear": {
+      // "Release all Items and other attachments": what cannot be unattached stays (see ROADMAP open rulings).
+      if (!self) return;
+      for (const g of [...self.gear]) if (!printsKeyword(g.cardId, "cannot-unattach")) releaseGear(s, self, g);
       return;
     }
     case "release-self": {
@@ -1267,14 +1419,27 @@ function leaveBoard(s: GameState, t: Inst, attachTo?: Inst) {
     const cost = c.dp ?? c.callingCost ?? 0;
     owner.dpFree = Math.min(MAX_DP_IN_PLAY, owner.dpFree + cost);
   }
-  if (attachTo) attachTo.attached.push(t.cardId);
-  else owner.discard.push(t.cardId);
+  if (attachTo) {
+    const hex = attachTo.owner !== t.owner && printsKeyword(t.cardId, "attaches-to-enemy");
+    addGear(s, attachTo, t.cardId, t.owner, hex ? "hex" : "equipped");
+  } else owner.discard.push(t.cardId);
+  // Rulebook p.11: cards under a Transformation follow it.
+  owner.discard.push(...(t.under ?? []));
   // Rulebook p.vi: a card leaving goes with its Equipped and Packed Items.
-  discardGear(s, t, [...t.attached, ...t.packed]);
+  discardGear(s, t.gear);
   s.inst = s.inst.filter((x) => x.id !== t.id);
   leftPlay(s, t.id);
   // A card that has left play no longer holds your other Allies back.
   if (s.activeAlly === t.id) s.activeAlly = null;
+}
+
+/** An attached card is Released: off its bearer to its controller's Discard; a Food resolves (p.11). */
+function releaseGear(s: GameState, body: Inst, g: Gear): void {
+  const jobs = collectGear(s, "RELEASE", body, g);
+  body.gear = body.gear.filter((x) => x !== g);
+  discardGear(s, [g]);
+  log(s, `${card(g.cardId).name} is released.`);
+  pushJobs(s, jobs);
 }
 
 function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
@@ -1295,12 +1460,13 @@ function mustInst(s: GameState, id: string): Inst {
   return i;
 }
 
-function ko(s: GameState, t: Inst, killer: 0 | 1) {
+/** `killer`: the explorer who gains the XP Prize, or null when nobody does. */
+function ko(s: GameState, t: Inst, killer: 0 | 1 | null) {
   koMany(s, [t], killer);
 }
 
 /** Cards KO'd at the same moment: their KO'd triggers go on the stack as one batch. */
-function koMany(s: GameState, ts: Inst[], killer: 0 | 1) {
+function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null) {
   const jobs: Job[] = [];
   for (const t of ts) {
     if (!s.inst.includes(t)) continue;
@@ -1308,12 +1474,12 @@ function koMany(s: GameState, ts: Inst[], killer: 0 | 1) {
     log(s, `${c.name} is KO'd.`);
     jobs.push(...collect(s, "KO", t));
     if (t.loc === "boss") {
-      s.winner = killer;
+      s.winner = (t.owner ^ 1) as 0 | 1;
       s.phase = "game_over";
       return;
     }
     // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
-    if (c.xpWhenKilled && t.loc === "nomster") {
+    if (c.xpWhenKilled && t.loc === "nomster" && killer !== null) {
       const k = s.players[killer]!;
       k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
     }

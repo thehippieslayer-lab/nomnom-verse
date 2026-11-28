@@ -29,7 +29,7 @@ function table(): GameState {
 function put(s: GameState, cardId: string, extra: Partial<Inst> = {}): Inst {
   const i: Inst = {
     id: `t${s.inst.length}`, cardId, owner: 0, loc: "party", slot: 0, space: 2, hearts: 8, damage: 0, ap: 3,
-    resting: false, level: 0, stunned: false, attached: [], packed: [], attackedThisTurn: false,
+    resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false,
     attacksDeclared: 0, enteredThisTurn: false, ...extra,
   };
   s.inst.push(i);

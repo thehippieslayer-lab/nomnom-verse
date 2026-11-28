@@ -38,6 +38,8 @@ export function describeAction(s: GameState, a: GameAction): string {
           : `Call ${card(a.cardId).name} into ${a.dest} slot ${a.slot + 1}`;
     case "attach":
       return `Attach ${card(a.cardId).name} to ${body(s, a.targetId)}`;
+    case "transform":
+      return `Transform ${body(s, a.targetId)} into ${card(a.cardId).name}`;
     case "call_event":
       return `Play ${card(a.cardId).name}`;
     case "move":
@@ -87,8 +89,11 @@ export function describeInst(s: GameState, i: Inst): string {
     `ap${i.ap}`,
     `lv${i.level}`,
     flags.join(","),
-    i.attached.length ? `eq:${i.attached.map((id) => card(id).name).join(",")}` : "",
-    i.packed.length ? `pk:${i.packed.map((id) => card(id).name).join(",")}` : "",
+    i.under?.length ? `on:${i.under.map((id) => card(id).name).join(",")}` : "",
+    ...(["equipped", "packed", "companion", "hex"] as const).map((role) => {
+      const ids = i.gear.filter((g) => g.role === role).map((g) => card(g.cardId).name);
+      return ids.length ? `${{ equipped: "eq", packed: "pk", companion: "co", hex: "hex" }[role]}:${ids.join(",")}` : "";
+    }),
   ]
     .filter(Boolean)
     .join("  ");

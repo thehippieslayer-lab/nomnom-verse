@@ -52,7 +52,8 @@ Questions only the owner can answer. Each one gets the card face attached. They 
 2. Grok chat #312, "Does not start Resting".
 3. The five unruled engine readings (`kg.mjs readings`).
 4. Timing details listed in ENGINE_BLUEPRINT §13, asked as each card comes up.
-5. Card 20's face title "The Dawn Tree" vs the record "Dawn Tree"; Molediga's spelling.
+5. K7 readings, to confirm with the faces: a Companion does not use a Utility slot, and an Ally takes one Companion; "Target Local" (Spicy Swoodlez) can be any Local, the bearer and Enemies included; Big Red's "Release all … attachments" leaves Yokey on ("cannot be unattached"); a Transformed Champion keeps its AP and level, cannot Level-Up, and Rests for the form's Calling Cost in XP.
+6. Card 20's face title "The Dawn Tree" vs the record "Dawn Tree"; Molediga's spelling.
 
 Done when: every answer is in `graph/rules.json` as a ruling, and the readings it settles are removed.
 
@@ -73,7 +74,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K9 | Events and Relics | The 4 Events and the 12 Relics. |
 | K10 | Split `engine.ts` | Files small enough to read in one go. |
 
-**Progress (2026-11-26):** K1–K6 are done and pushed, with 113 tests.
+**Progress (2026-11-27):** K1–K7 are done and pushed, with 126 tests.
 
 | Step | Status |
 |---|---|
@@ -83,6 +84,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K4 | Done. The decision queue and the `choose` action replace the Yokey-only prompt; since K6, triggers go on a stack (active explorer first) and one explorer with two at once picks the order. |
 | K5 | Done. `replace.ts` holds the replacement hooks, and Evasive Maneuvers is on the 12 cards that print it. |
 | K6 | Done. `ops`, `mods`, `aura`, `warpTo`, `sticky`, `demolishing`, `quietAttack` and `piercing` are gone from the card records. Trigger, activate and warp abilities plus ten effect primitives replace them, and no rules file names a card. The "cannot be Passed" and "must be the target" text checks are keywords now. |
+| K7 | Done. Attached cards are records with a role (equipped, packed, Companion, hex) and a controller. Foods resolve when Released, Waggz and Lenny can be Called as Companions, and Big Red goes on top of Mugi as a Transformation. The seven Foods, Waggz, Lenny, Big Red, Leroy Lvl.2–3 and Mugi Lvl.3 are encoded. |
 
 **Done when:** all invariants in ENGINE_BLUEPRINT §11 run on 1,000 simulated games per commit without a failure, and the 8 already-encoded cards behave exactly as before.
 

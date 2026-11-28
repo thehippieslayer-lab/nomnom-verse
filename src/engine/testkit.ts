@@ -2,17 +2,39 @@
 import { AMOS_BOSS, AMOS_DECK, RALPH_BOSS, RALPH_DECK } from "../data/decks.ts";
 import { Kernel } from "./kernel.ts";
 import { d6 } from "./rng.ts";
-import type { GameAction, GameState, Inst } from "./types.ts";
+import { printsKeyword } from "./stats.ts";
+import type { GameAction, GameState, Gear, Inst } from "./types.ts";
 
 /** Belmonti's Arcanum: one space, City, no stat or gene effect. */
 export const NEUTRAL = "ks-bs-108";
 
-export function inst(p: Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner">): Inst {
+/** Fixture shorthand: `attached` cards are in use (a card that Attaches to Enemies as the other explorer's hex), `packed` are packed. */
+export type Fixture = Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner"> & { attached?: string[]; packed?: string[] };
+
+export function gearFor(id: string, owner: 0 | 1, attached: string[] = [], packed: string[] = []): Gear[] {
+  const hex = (c: string) => printsKeyword(c, "attaches-to-enemy");
+  return [
+    ...attached.map((c, n): Gear => ({
+      id: `${id}-g${n}`,
+      cardId: c,
+      owner: hex(c) ? ((owner ^ 1) as 0 | 1) : owner,
+      role: hex(c) ? "hex" : printsKeyword(c, "companion") ? "companion" : "equipped",
+    })),
+    ...packed.map((c, n): Gear => ({ id: `${id}-p${n}`, cardId: c, owner, role: "packed" })),
+  ];
+}
+
+export function inst(p: Fixture): Inst {
+  const { attached, packed, ...rest } = p;
   return {
     loc: "party", slot: 0, space: 7, hearts: 6, damage: 0, ap: 3, resting: false, level: 0, stunned: false,
-    attached: [], packed: [], attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false, ...p,
+    gear: gearFor(p.id, p.owner, attached, packed), attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false, ...rest,
   };
 }
+
+/** Card ids attached and in use (not packed). */
+export const equipped = (i: Inst): string[] => i.gear.filter((g) => g.role !== "packed").map((g) => g.cardId);
+export const packedOf = (i: Inst): string[] => i.gear.filter((g) => g.role === "packed").map((g) => g.cardId);
 
 /**
  * A board of ten one-space neutral Sectors (`sector` to change them), in the Party phase of `atk`'s owner.

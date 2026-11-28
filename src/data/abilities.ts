@@ -102,8 +102,59 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Sir Nameless: CALL: you may Return a Party Ally to your hand to Warp this card to their location. REST: Release this card.
   165: [key("call-return-ally"), { kind: "trigger", on: "REST", do: [{ do: "release-self" }] }],
 
+  // ---- Attachments (K7)
+  // Leroy: Lvl.2 Gain +1 move. Lvl.3 Search and Call "Lenny" from your deck and Attach.
+  5: [
+    { level: 2, kind: "static", scope: SELF, mod: { move: 1 } },
+    { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search-call", named: "Lenny", from: "deck" }] },
+  ],
+  // Waggz: Piercing. Companion: Draw 1, Gain +1 power and Piercing.
+  14: [
+    { ...piercing, as: "body" },
+    key("companion"),
+    { as: "attached", kind: "trigger", on: "CALL", do: [{ do: "draw", n: 1 }] },
+    { as: "attached", kind: "static", scope: SELF, mod: { power: 1 }, label: "Waggz (Companion)" },
+    { ...piercing, as: "attached" },
+  ],
+  // Lenny: Demolishing Strike. Companion: +1 move / +2 power / + Tough Skin.
+  15: [
+    { ...demolishing, as: "body" },
+    key("companion"),
+    { as: "attached", kind: "static", scope: SELF, mod: { move: 1, power: 2 }, label: "Lenny (Companion)" },
+    { as: "attached", kind: "genes", scope: SELF, grant: ["tough-skin"] },
+  ],
+  // Big Red: Only for cards named "Mugi". CALL: Release all Items and other attachments from the target.
+  // Cards cannot be equipped or attached to this card. This card cannot be Stunned.
+  79: [
+    { kind: "transform", onto: { who: "self", named: "Mugi" } },
+    { kind: "trigger", on: "CALL", do: [{ do: "release-gear" }] },
+    key("no-attachments"),
+    key("cannot-be-stunned"),
+  ],
+  // Foods resolve when Released (p.11); `self` is the card they were equipped to.
+  80: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 5 }] }], // Kaiju Cookies
+  // Bubble Crab Chips: Heal 2 hearts and gain Water Synergy until the end of turn.
+  81: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", synergy: "Water" }] }],
+  // Howler Bar: Heal 2 hearts and Gain +2 move until the end of turn.
+  82: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", mod: { move: 2 } }] }],
+  // Spicy Swoodlez: Target Local Heals 3 hearts and gains +1 power until the end of turn.
+  83: [
+    {
+      kind: "trigger",
+      on: "RELEASE",
+      do: [{ do: "pick", who: "local", then: [{ do: "heal", who: "target", amount: 3 }, { do: "boost", who: "target", mod: { power: 1 } }] }],
+    },
+  ],
+  // Shroom Burger: Heal 3 hearts and gain +3 power until the end of turn.
+  84: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 3 }, { do: "boost", who: "self", mod: { power: 3 } }] }],
+  // Clown Shark Taiyaki: Heal 3 hearts and gain +1AP until the end of turn.
+  85: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 3 }, { do: "gain-ap", n: 1 }] }],
+  // Fried Bubble Crab: Full Heal; Gain +2 power and +1 move until the end of turn.
+  86: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: "full" }, { do: "boost", who: "self", mod: { power: 2, move: 1 } }] }],
+
   // ---- Evasive Maneuvers and other replacements (K5)
-  2: [evasive(1)], // Mugi Lvl.1
+  // Mugi: Lvl.1 Evasive Maneuvers. Lvl.3 Search your deck for "Big Red".
+  2: [evasive(1), { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search", named: "Big Red" }] }],
   4: [evasive(3)], // Vincen Lvl.3
   7: [evasive(2)], // Kaya Lvl.2
   11: [evasive(3)], // Udoni Lvl.3
@@ -119,7 +170,6 @@ export const ABILITIES: Record<number, Ability[]> = {
   60: [evasive()], // Misthowler
   63: [evasive(), piercing], // Vox
   65: [evasive()], // Blitzen
-  79: [key("cannot-be-stunned")], // Big Red: "This card cannot be Stunned."
   136: [key("cannot-be-stunned")], // Roland 1: "Cannot be Stunned."
   // Voltaraptor Amos: "This card will not trigger Evasive Maneuvers with Attacks."
   142: [key("no-evasive")],
