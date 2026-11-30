@@ -165,6 +165,12 @@ function auras(s: GameState, i: Inst): Carried[] {
 }
 
 /** Every layer that touched one stat, in order. `vs` makes it an Attack on that card. */
+/** "X": the cards with this name under the owner's control in play, itself included (owner ruling 2026-11-29). */
+export function xCount(s: GameState, i: Inst): number {
+  const name = defOf(i).name;
+  return s.inst.filter((o) => o.owner === i.owner && (o.loc === "party" || o.loc === "nomster" || o.loc === "boss") && defOf(o).name === name).length;
+}
+
 export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAuras = true): Part[] {
   const c = defOf(i);
   const parts: Part[] = [];
@@ -175,7 +181,9 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAura
     if (a.kind === "static") add(a.label ?? from.name, a.mod[key], a.min);
   };
 
-  if (key === "hearts") parts.push({ source: "printed", amount: i.hearts });
+  const x = key === "hearts" || key === "power" || key === "move" ? c.xStats?.includes(key) : false;
+  if (x) parts.push({ source: "X", amount: xCount(s, i) });
+  else if (key === "hearts") parts.push({ source: "printed", amount: i.hearts });
   else if (key === "ap") parts.push({ source: "printed", amount: c.baseAP ?? 0 });
   else if (key === "utility") parts.push({ source: "printed", amount: c.utility ?? 0 });
   else parts.push({ source: "printed", amount: c[key] ?? 0 });

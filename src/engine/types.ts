@@ -234,6 +234,8 @@ export type CardDef = {
   spaces?: number;
   genetics: GeneticId[];
   xpWhenKilled?: number;
+  /** Stats printed "X": equal to the cards with this name under the owner's control in play, itself included (owner ruling 2026-11-29). */
+  xStats?: ("hearts" | "power" | "move")[];
   dp?: number;
   /** Printed effect. Empty until FACE+encode. */
   text: string;
@@ -373,6 +375,8 @@ export type Combat = {
   targetId: string;
   step: CombatStep;
   qrAfter: boolean;
+  /** DEFENSE triggers in the order the defending explorer chose (owner ruling 2026-11-29). */
+  order?: string[];
 };
 
 export type GameAction =

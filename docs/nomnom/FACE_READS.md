@@ -42,6 +42,8 @@ rules text. Both are now filled.
 - Cost colour and Lily's stats were settled by the owner on 2026-11-22; see below.
 - Card type on 142, 143, 144, 145, 146, 148 and 160 was settled by the owner on 2026-11-22; see below.
 
+> Since 2026-11-28 the rulings and open questions live in the knowledge web (`node scripts/kg.mjs rulings`, `questions`). The two lists below are the historical copy; new ones go in with `kg.mjs add ruling`.
+
 ## Owner rulings, 2026-11-20 (written into the records)
 
 - **23 / 155 Peanut the Runt**: genes are Boost and Reach, not Tough Skin.

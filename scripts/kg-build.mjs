@@ -1,7 +1,8 @@
-// Build the NomNom knowledge graph: docs/nomnom/graph/graph.json and INDEX.md.
+// Build the DERIVED half of the NomNom knowledge web: docs/nomnom/graph/graph.json (a cache) and INDEX.md.
 // Sources: src/data/cards.ts (what the engine plays), docs/nomnom/FACE_READS.md (what the faces print),
-// docs/nomnom/graph/rules.json (rulebook genes, terms, owner rulings, engine readings),
-// docs/nomnom/RULEBOOK_SEEN.md (one line per rulebook page).
+// docs/nomnom/RULEBOOK_SEEN.md (one line per rulebook page), src/data/decks.ts (the game decks).
+// Hand knowledge (genes, terms, rulings, readings, questions, notes, official decks) is NOT built: it lives in
+// docs/nomnom/graph/web.jsonl and scripts/kg-web.mjs lays it over this cache on every query.
 // Run: node scripts/kg-build.mjs   (scripts/kg.mjs rebuilds on its own when a source is newer)
 import { readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,7 +14,6 @@ const p = (f) => join(ROOT, f);
 export const SOURCES = [
   "src/data/cards.ts",
   "docs/nomnom/FACE_READS.md",
-  "docs/nomnom/graph/rules.json",
   "docs/nomnom/RULEBOOK_SEEN.md",
   "src/data/decks.ts",
   "scripts/kg-build.mjs",
@@ -24,11 +24,12 @@ const INDEX = "docs/nomnom/graph/INDEX.md";
 
 const numOf = (id) => +id.split("-")[2];
 const read = (f) => readFileSync(p(f), "utf8").replace(/\r\n/g, "\n");
+// Owner rule (Grok chat #367-#371): these two-word class names are one type each.
+const SINGLE_TYPES = ["Kaiju Hunter", "Dino Tamer", "Local Legend"];
 const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 
 export async function build() {
   const data = await import(pathToFileURL(p("src/data/cards.ts")).href + "?t=" + Date.now());
-  const rules = JSON.parse(read("docs/nomnom/graph/rules.json"));
   const nodes = {};
   const edges = [];
   const edge = (a, rel, b) => {
@@ -52,23 +53,13 @@ export async function build() {
     if (t.split(" ").length >= 20) n.verbatim = t;
   }
 
-  // ---- genes, terms, synergies, types
-  for (const g of rules.genes) add("gene:" + g.id, { kind: "gene", name: g.name, page: g.page, text: g.text });
-  for (const t of rules.terms) add("term:" + t.id, { kind: "term", name: t.name, page: t.page, text: t.text, match: t.match });
-  for (const x of [...rules.genes.map((g) => ["gene:" + g.id, g.page]), ...rules.terms.map((t) => ["term:" + t.id, t.page])]) {
-    edge(x[0], "defined_on", "page:" + x[1]);
-  }
   for (const s of ["Jungle", "City", "Mountain", "Desert", "Water", "Tundra"]) add("synergy:" + s.toLowerCase(), { kind: "synergy", name: s });
 
   // ---- face reads
   const faces = {};
   let cur = null;
-  let section = "";
-  const rulingBullets = [];
-  const openBullets = [];
   for (const line of read("docs/nomnom/FACE_READS.md").split("\n")) {
     if (line.startsWith("## ")) {
-      section = line.slice(3);
       cur = null;
       continue;
     }
@@ -79,20 +70,16 @@ export async function build() {
     }
     if (line.startsWith("#")) cur = null;
     if (cur && line.trim() && !line.startsWith(">")) cur.lines.push(line.trim());
-    else if (!cur && line.startsWith("- ")) {
-      if (section.startsWith("Owner rulings")) rulingBullets.push({ date: section.match(/\d{4}-\d\d-\d\d/)?.[0], text: line.slice(2) });
-      if (section.startsWith("Questions still open")) openBullets.push(line.slice(2));
-    }
   }
 
   // ---- decks
-  // The decks the game plays (src/data/decks.ts). Checked against the official lists further down.
+  // The decks the game plays (src/data/decks.ts). Checked against the official lists (web.jsonl) in kg-web.mjs.
   const dk = await import(pathToFileURL(p("src/data/decks.ts")).href + "?t=" + Date.now());
   const decks = [
     ["deck:ralph", "Ralph (game deck)", dk.RALPH_DECK, dk.RALPH_SECTORS, dk.RALPH_BOSS, "ralph-starter-beta"],
     ["deck:amos", "Amos (game deck)", dk.AMOS_DECK, dk.AMOS_SECTORS, dk.AMOS_BOSS, "amos-starter-beta"],
   ];
-  for (const [id, name, , , , official] of decks) add(id, { kind: "deck", name, text: `What the game plays (src/data/decks.ts); meant to equal deck:${official}.`, counts: {} });
+  for (const [id, name, , , , official] of decks) add(id, { kind: "deck", name, official, text: `What the game plays (src/data/decks.ts); meant to equal deck:${official}.`, counts: {} });
 
   // ---- cards
   const byName = new Map();
@@ -147,7 +134,6 @@ export async function build() {
   };
 
   // ---- card edges and open questions
-  const terms = rules.terms.filter((t) => t.match).map((t) => [t.id, new RegExp(t.match)]);
   const quoted = /"([^"]+)"/g;
   for (const c of data.CARDS) {
     const id = "card:" + numOf(c.id);
@@ -155,12 +141,10 @@ export async function build() {
     edge(id, "type", ensure("type:" + c.type, { kind: "type", name: c.type }));
     // Types from the face's class line (owner rule, chat #367-#371): split into words, except the
     // two-word names that are one type. "Food: Sweet" is Food + Sweet. Sectors have no class line.
-    n.types = classTypes(n.face?.head?.[0] ?? "", rules.singleTypes);
+    n.types = classTypes(n.face?.head?.[0] ?? "", SINGLE_TYPES);
     for (const t of n.types) edge(id, "class", ensure("class:" + norm(t), { kind: "class", name: t }));
     if (c.synergy) edge(id, "synergy", "synergy:" + c.synergy.toLowerCase());
-    for (const g of c.genetics) edge(id, "has_gene", "gene:" + g);
     const body = [c.text, ...(n.face?.rules ?? [])].join("\n");
-    for (const [tid, re] of terms) if (re.test(body)) edge(id, "uses", "term:" + tid);
     for (const m of body.matchAll(quoted)) for (const other of byName.get(norm(m[1])) ?? []) if (other !== id) edge(id, "names", other);
     // Cards an ability names ("Search & Call \"Ralph's Arm\"", "\"Horned Fly\" have +1 power").
     for (const nm of namedIn(c.abilities ?? [])) for (const other of byName.get(norm(nm)) ?? []) if (other !== id) edge(id, "names", other);
@@ -170,7 +154,7 @@ export async function build() {
     for (const a of c.ask) n.open.push(`record field "${a}" is unset`);
     const headTxt = (n.face?.head ?? []).join(" ");
     const xs = [...headTxt.matchAll(/\b(Hearts|Move|Power) X\b|\/ (Power|Move) X\b/g)].map((m) => m[1] ?? m[2]);
-    if (xs.length) n.open.push(`printed "X" for ${[...new Set(xs)].join(", ").toLowerCase()}; needs a rule to compute`);
+    if (xs.length && !c.xStats) n.open.push(`printed "X" for ${[...new Set(xs)].join(", ").toLowerCase()}; needs a rule to compute`);
     // Badges (the "+N" icons beside the art) repeat the stat effects in the text; the text is what counts.
     if (n.face && /\?/.test([...n.face.head, ...n.face.rules].join(" ")))n.open.push("face read has a '?' (unsure)");
     if (n.face && n.face.rules.length && c.text && norm(c.text) !== norm(n.face.rules.join(" "))) {
@@ -197,78 +181,6 @@ export async function build() {
     edge(did, "boss", "card:" + numOf(boss));
   }
 
-  // ---- rulings and readings
-  const rangeNums = (s) => {
-    const out = [];
-    for (const m of s.matchAll(/(\d+)\s*[–-]\s*(\d+)|(\d+)/g)) {
-      if (m[3]) out.push(+m[3]);
-      else for (let i = +m[1]; i <= +m[2]; i++) out.push(i);
-    }
-    return out;
-  };
-  let r = 0;
-  for (const x of rules.rulings) {
-    const id = add("ruling:" + ++r, { kind: "ruling", name: `Owner ruling ${x.date}`, date: x.date, text: x.text }).id;
-    for (const a of x.about) edge(id, "about", a);
-  }
-  for (const b of rulingBullets) {
-    const bold = b.text.match(/^\*\*([^*]+)\*\*/)?.[1] ?? "";
-    const id = add("ruling:" + ++r, { kind: "ruling", name: `Owner ruling ${b.date}`, date: b.date, text: b.text.replace(/\*\*/g, "") }).id;
-    for (const num of rangeNums(bold)) edge(id, "about", "card:" + num);
-    if (/Bosses/.test(bold)) edge(id, "about", "term:boss");
-    if (/Events/.test(bold)) edge(id, "about", "term:event");
-  }
-  for (const x of rules.chatRulings?.items ?? []) {
-    const id = add("ruling:" + ++r, { kind: "ruling", name: `Owner ruling (Grok chat #${x.msg})`, date: "2026-09", text: x.text }).id;
-    for (const a of x.about) edge(id, "about", a);
-  }
-  let k = 0;
-  for (const x of rules.community?.items ?? []) {
-    const id = add("community:" + ++k, { kind: "community", name: "Community note (NomNomicon, not a rule)", text: x.text }).id;
-    for (const a of x.about) edge(id, "about", a);
-  }
-  // Official starter decks from the NomNomicon site, resolved to cards by name (lowest card number wins,
-  // so an alt-art copy is never picked).
-  const cardByName = (name) => (byName.get(norm(name)) ?? []).sort((a, b) => nodes[a].num - nodes[b].num)[0];
-  for (const d of rules.officialDecks ?? []) {
-    const did = add("deck:" + d.id, { kind: "deck", name: d.name, text: `${d.source} ${d.notes ?? ""}`.trim(), counts: {}, unresolved: [] }).id;
-    const link = (rel, name, n = 1) => {
-      const cid = cardByName(name);
-      if (!cid) return nodes[did].unresolved.push(name);
-      edge(did, rel, cid);
-      if (rel === "contains") nodes[did].counts[cid] = n;
-    };
-    for (const [n, name] of d.cards) link("contains", name, n);
-    for (const s of d.sectors) link("sector", s);
-    link("boss", d.boss);
-  }
-  // Does each game deck equal its official list? Any difference becomes an open note on the deck.
-  for (const [did, , , , , official] of decks) {
-    const o = nodes["deck:" + official];
-    if (!o) continue;
-    const key = (id) => JSON.stringify([
-      Object.entries(nodes[id].counts).sort(),
-      g(id, "sector"), g(id, "boss"),
-    ]);
-    nodes[did].matchesOfficial = key(did) === key(o.id);
-  }
-  function g(id, rel) {
-    return edges.filter((e) => e[0] === id && e[1] === rel).map((e) => e[2]).sort();
-  }
-  for (const x of rules.readings) {
-    const id = add("reading:" + x.id, { kind: "reading", name: "Engine reading (not ruled)", text: x.text }).id;
-    for (const a of x.about) edge(id, "about", a);
-  }
-  let q = 0;
-  for (const x of rules.questions ?? []) {
-    const id = add("question:" + ++q, { kind: "question", name: `Open question (Grok chat #${x.msg})`, text: x.text }).id;
-    for (const a of x.about) edge(id, "about", a);
-  }
-  for (const b of openBullets) {
-    const id = add("question:" + ++q, { kind: "question", name: "Open question", text: b.replace(/\*\*/g, "") }).id;
-    for (const num of rangeNums(b.match(/^\*\*([^*]+)\*\*/)?.[1] ?? "")) edge(id, "about", "card:" + num);
-  }
-
   const sources = Object.fromEntries(SOURCES.map((f) => [f, statSync(p(f)).mtimeMs]));
   const graph = { built: new Date().toISOString(), sources, counts: count(nodes, edges), nodes, edges };
   mkdirSync(p("docs/nomnom/graph"), { recursive: true });
@@ -278,7 +190,7 @@ export async function build() {
 }
 
 /** Types named by a face-read class line, e.g. "Predator Dino, Key." -> ["Predator", "Dino"]. */
-export function classTypes(line, single = []) {
+export function classTypes(line, single = SINGLE_TYPES) {
   if (!line || /^(Synergy|Cost|No cost)\b/.test(line)) return [];
   let s = line.split(/\.(\s|$)/)[0].replace(/,\s*Key\b.*$/, "").replace(/\s*\([^)]*\)/g, "").trim();
   if (/^Transform:/.test(s)) return [];

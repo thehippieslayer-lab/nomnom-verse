@@ -24,7 +24,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 17 | Asterex | boss | – | H15 AP2 M– P6 U– | Mountain | imposing, reach, tough-skin |
 | 18 | Big Daddy Battleship | boss | – | H16 AP2 M– P5 U– | City | boost, reach |
 | 19 | King Regulos | boss | – | H15 AP1 M– P7 U– | City | boost, quick-reflexes, reach |
-| 20 | Dawn Tree | boss | – | H20 AP2 M– P0 U– | Jungle | imposing, reach, siphon |
+| 20 | The Dawn Tree | boss | – | H20 AP2 M– P0 U– | Jungle | imposing, reach, siphon |
 | 21 | Alpha Horned Fly | boss | – | H10 AP2 M– P5 U– | Jungle | reach, siphon, defense-mechanism |
 | 22 | Dawntree Guardian | champion | 2 yellow | H8 AP3 M2 P2 U1 | Jungle | boost, quick-reflexes, reach |
 | 23 | Peanut the Runt | champion | 3 yellow | H13 AP1 M4 P5 U1 | Mountain | boost, reach |
@@ -58,9 +58,9 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 51 | Agobo | nomster | 1 red | H4 AP2 M2 P2 U– | Mountain | tough-skin |
 | 52 | Traccoon | nomster | 1 red | H4 AP2 M2 P1 U– | City | nimble, tough-skin |
 | 53 | Pohm | nomster | 2 red | H1 AP2 M2 P1 U– | City | – |
-| 54 | Pitterpat ⚠ | nomster | 1 red | HX AP2 MX PX U– | Jungle | nimble |
+| 54 | Pitterpat | nomster | 1 red | HX AP2 MX PX U– | Jungle | nimble |
 | 55 | Prowlumbra | nomster | 2 red | H6 AP2 M2 P3 U– | Jungle | boost, focus, quick-reflexes |
-| 56 | Acorn Hydra ⚠ | nomster | 1 red | H3 AP1 M2 PX U– | Mountain | siphon, tough-skin |
+| 56 | Acorn Hydra | nomster | 1 red | H3 AP1 M2 PX U– | Mountain | siphon, tough-skin |
 | 57 | Garden Sprites | nomster | 2 red | H4 AP1 M3 P1 U– | Jungle | defense-mechanism, siphon |
 | 58 | Canoppi | nomster | 2 red | H6 AP2 M3 P2 U– | Jungle | nimble, defense-mechanism |
 | 59 | Crocopossum | nomster | 2 red | H5 AP2 M2 P2 U– | Mountain | tough-skin |

@@ -41,29 +41,30 @@ test("Mako AP is 3", () => {
   assert.equal(CARD_BY_ID["ks-bs-137"]?.baseAP, 3);
 });
 
-test("a stat printed as X is left unset, not guessed", () => {
-  // Pitterpat's hearts, power and move are "the number of Pitterpat you control".
+test("a stat printed as X is recorded as X, not as a number", () => {
+  // Pitterpat's hearts, power and move are "the number of Pitterpat you control" (owner ruling 2026-11-29).
   const pitterpat = CARD_BY_ID["ks-bs-54"];
   assert.ok(pitterpat);
   assert.equal(pitterpat.hearts, undefined);
   assert.equal(pitterpat.power, undefined);
   assert.equal(pitterpat.move, undefined);
+  assert.deepEqual(pitterpat.xStats, ["hearts", "power", "move"]);
   assert.equal(pitterpat.baseAP, 2, "the AP pills are printed, so they are recorded");
-  assert.ok(pitterpat.ask.includes("hearts"));
+  assert.deepEqual(CARD_BY_ID["ks-bs-56"]!.xStats, ["power"]);
 });
 
 test("every face read is in the records", () => {
   const cards = Object.values(CARD_BY_ID);
   assert.equal(cards.filter((c) => c.source === "ask").length, 0);
-  // Only Pitterpat, whose stats are printed as "X", still waits on a rule.
+  // Nothing waits on a rule any more: Pitterpat's "X" was ruled on 2026-11-29.
   const waiting = cards.filter((c) => c.ask.length > 0).map((c) => c.id).sort();
-  assert.deepEqual(waiting, ["ks-bs-54"]);
+  assert.deepEqual(waiting, []);
   for (const c of cards.filter((x) => x.type === "sector")) {
     assert.ok(c.synergy && c.region && c.spaces! >= 1 && c.spaces! <= 3, c.name);
   }
 });
 
-test("unset hearts are not invented as 1 and the card is not callable", () => {
+test("Bosses start with printed hearts; an X-hearts Nomster can be Called", () => {
   const a = Kernel.create(setup());
   // Both Bosses are on the board from the start with their printed hearts and AP:
   // Big Daddy Battleship (16 hearts, 2 AP) and Asterex (15 hearts, 2 AP).
@@ -80,7 +81,7 @@ test("unset hearts are not invented as 1 and the card is not callable", () => {
   const calls = Kernel.legal(a)
     .filter((x) => x.type === "call")
     .map((x) => (x.type === "call" ? x.cardId : ""));
-  assert.equal(calls.includes("ks-bs-54"), false, "Pitterpat has no hearts number yet");
+  assert.ok(calls.includes("ks-bs-54"), "Pitterpat's hearts are X: one copy in play is 1");
   assert.ok(calls.includes("ks-bs-47"), "Bubble Crab's plate is read, so it can be Called");
 });
 
@@ -556,13 +557,14 @@ test("Nimble is +2 move in a City sector", () => {
   const plain = Kernel.legal(s0)
     .filter((a) => a.type === "move" && "instId" in a && a.instId === "a")
     .map((a) => ("space" in a ? a.space : -1));
-  assert.deepEqual(plain, home.slice(1, 2));
+  // Owner ruling 2026-11-29: a Nomster may also walk back onto the enemy side; only forward steps are checked here.
+  assert.deepEqual(plain.filter((x) => x! > home[0]!), home.slice(1, 2));
   s0.players[0]!.sectors[0] = "ks-bs-108";
   home = stand();
   const city = Kernel.legal(s0)
     .filter((a) => a.type === "move" && "instId" in a && a.instId === "a")
     .map((a) => ("space" in a ? a.space : -1));
-  assert.deepEqual(city, home.slice(1, 5));
+  assert.deepEqual(city.filter((x) => x! > home[0]!), home.slice(1, 5));
 });
 
 test("a boss stands in the final sector and can be attacked there", () => {
@@ -892,7 +894,7 @@ test("Saw Blade is +2 attack", () => {
   assert.equal(s.inst.find((i) => i.id === "d")!.damage, 4);
 });
 
-test("the starter is placed Resting on sector 0 and does not have to move", () => {
+test("the starter stands at the Entrance, not Resting (owner rulings 2026-11-29)", () => {
   const ralph = "ks-bs-1";
   const g: MatchSetup = {
     seed: 1,
@@ -914,8 +916,9 @@ test("the starter is placed Resting on sector 0 and does not have to move", () =
   const starters = s.inst.filter((i) => i.cardId === ralph && i.loc === "party");
   assert.equal(starters.length, 2);
   for (const starter of starters) {
-    assert.equal(starter.space, 0);
-    assert.equal(starter.resting, true);
+    assert.equal(starter.space, -1);
+    assert.equal(starter.resting, false);
+    assert.equal(starter.ap, 3, "Ralph's printed AP");
     assert.equal(starter.enteredThisTurn, false);
   }
 });
@@ -1185,7 +1188,7 @@ test("a Lane runs through your own five Sectors, then the enemy's five", () => {
   assert.ok(crossed.log.at(-1)!.includes("Amos S1"), crossed.log.at(-1));
 });
 
-test("a Nomster keeps to its own five Sectors and a Boss does not Move", () => {
+test("a Nomster may walk onto the enemy side, never into the Entrance; a Boss does not Move", () => {
   const s0 = fight(
     inst({ id: "n", cardId: "ks-bs-46", owner: 0, loc: "nomster", space: 5, hearts: 7, ap: 3 }),
     inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 0, ap: 0 }),
@@ -1196,8 +1199,9 @@ test("a Nomster keeps to its own five Sectors and a Boss does not Move", () => {
   assert.ok(moves.length > 0);
   for (const m of moves) {
     assert.equal(m.type === "move" && m.instId, "n");
-    assert.ok(m.type === "move" && m.space >= 5 && m.space <= 9);
+    assert.ok(m.type === "move" && m.space >= 0 && m.space <= 9);
   }
+  assert.ok(moves.some((m) => m.type === "move" && m.space < 5), "owner ruling 2026-11-29: onto the enemy side");
 });
 
 test("an enemy Nomster blocks the Lane until it has been Attacked", () => {

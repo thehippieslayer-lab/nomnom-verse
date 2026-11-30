@@ -446,7 +446,7 @@ export const CARDS: CardDef[] = [
   {
     id: "ks-bs-20",
     setCode: "KS-BS-20",
-    name: "Dawn Tree",
+    name: "The Dawn Tree",
     type: "boss",
     classLine: "Boss",
     classTypes: ["boss"],
@@ -1297,8 +1297,9 @@ export const CARDS: CardDef[] = [
     genetics: ["nimble"],
     xpWhenKilled: 2,
     dp: 1,
+    xStats: ["hearts", "power", "move"],
     text: "This card's hearts / power / move stats are equal to the number of cards named \"Pitterpat\" under your control.",
-    ask: ["hearts"],
+    ask: [],
     source: "face",
   },
   {
@@ -1346,6 +1347,7 @@ export const CARDS: CardDef[] = [
     genetics: ["siphon", "tough-skin"],
     xpWhenKilled: 1,
     dp: 1,
+    xStats: ["power"],
     text: "This card's power is equal to the number of cards named \"Acorn Hydra\" under your control.",
     ask: [],
     source: "face",

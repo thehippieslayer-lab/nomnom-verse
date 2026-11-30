@@ -50,12 +50,12 @@ Questions only the owner can answer. Each one gets the card face attached. They 
 
 1. Pitterpat (54) and Acorn Hydra (56): the "X" rules.
 2. Grok chat #312, "Does not start Resting".
-3. The five unruled engine readings (`kg.mjs readings`).
+3. The unruled engine readings (`kg.mjs readings`).
 4. Timing details listed in ENGINE_BLUEPRINT §13, asked as each card comes up.
-5. K7 readings, to confirm with the faces: a Companion does not use a Utility slot, and an Ally takes one Companion; "Target Local" (Spicy Swoodlez) can be any Local, the bearer and Enemies included; Big Red's "Release all … attachments" leaves Yokey on ("cannot be unattached"); a Transformed Champion keeps its AP and level, cannot Level-Up, and Rests for the form's Calling Cost in XP.
+5. K7 readings, to confirm with the faces (`kg.mjs readings`, from=K7).
 6. Card 20's face title "The Dawn Tree" vs the record "Dawn Tree"; Molediga's spelling.
 
-Done when: every answer is in `graph/rules.json` as a ruling, and the readings it settles are removed.
+Status 2026-11-29: every open ask was answered and recorded (`kg.mjs rulings`); the engine changes they need are listed in `kg.mjs rulings` dated 2026-11-29. Done when: every answer is a ruling in the knowledge web (`node scripts/kg.mjs settle <reading> "answer"`), which marks the reading it settles. New readings go in with `kg.mjs add reading "…" about=… from=K8`.
 
 ## Phase 2: Rebuild the kernel (ENGINE_BLUEPRINT §12)
 
@@ -175,7 +175,7 @@ The first playable milestone that feels like the real game: **K1–K9 plus wave 
 | Risk | What we do |
 |---|---|
 | A face read is wrong. | Each card's test names the face line it proves. A wrong read is fixed in FACE_READS first, then the data, then the test. |
-| The rulebook leaves a timing question open. | Ask the owner, record the ruling in `rules.json`, and cite it in the test. |
+| The rulebook leaves a timing question open. | Ask the owner, record the ruling with `kg.mjs settle` (or `kg.mjs add ruling`), and cite it in the test. |
 | Card text needs a mechanism the blueprint lacks. | Add a primitive or hook, not a card-specific branch. Fewer than ten named scripts in total. |
 | Engine rewrite breaks working play. | Migration in small steps with all tests green; the simulator runs 1,000 games per change. |
 | The AI is slow once it looks ahead. | Search runs in a Web Worker with a time budget. |

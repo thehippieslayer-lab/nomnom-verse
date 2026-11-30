@@ -73,7 +73,7 @@ Labels used below:
 |---|---|---|
 | `FACE_READS.md` | TRUTH | All 167 faces read by eye, with owner rulings. Source for the records and the graph. |
 | `RULEBOOK_SEEN.md` | TRUTH | One line per rulebook page, plus the engine's unruled readings. |
-| `graph/` | TRUTH | Knowledge web: `rules.json` (genes, terms, rulings), `icons.json` + `icons/` (52 icon crops), `LEGEND.png` (every face symbol on one sheet), `INDEX.md` (one line per card), `graph.json` (generated, gitignored). |
+| `graph/` | TRUTH | Knowledge web: `web.jsonl` (live store: genes, terms, rulings, readings, questions, notes; edit with `kg.mjs add/set/settle`, no rebuild), `icons.json` + `icons/` (52 icon crops), `LEGEND.png` (every face symbol on one sheet), `INDEX.md` (one line per card), `graph.json` (generated, gitignored). |
 | `INVENTORY.md` | TRUTH | This file. |
 | `rulebook.pdf` | SOURCE / DUP | Rulebook v1.1 (also in `attachments/` and twice in the chat archive). |
 | `GAME_LAW.md`, `LANDMARKS.md`, `SYMBOLS.md`, `PICTURES.md`, `PLAY.md`, `KERNEL_*.md`, `REBUILD.md`, `READER.md`, `FACE_PASS.md`, `VISUAL_QUEUE.md`, `PLAN_RULE.md`, `GAME_BRAIN.md`, `BUILDER.md`, `ASKS.md`, `INPUT_INDEX.md`, `CHAT_LOG.md`, `CHAT_RETROSPECTIVE.md` | GROK | Grok's notes. Some are useful history (`LANDMARKS.md` has the owner's slot labels), but icon and card claims are unreliable (`SYMBOLS.md` names Quick Reflex as a lightning bolt; the book's is a crescent). |

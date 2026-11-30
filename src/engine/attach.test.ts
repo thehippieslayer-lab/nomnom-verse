@@ -85,7 +85,7 @@ test("Waggz — Companion: Draw 1, Gain +1 power and Piercing (Called Attached t
   assert.equal(s.players[0]!.xp, 0);
   assert.equal(stat(s, a, "power"), 3);
   assert.ok(hasKeyword(s, a, "piercing"));
-  // A Companion is not an Item: Ralph's two Utility slots are still free. One Companion per Ally.
+  // Owner ruling 2026-11-29: a Companion uses a Utility slot, so Ralph has one left. One Companion per Ally.
   s.players[0]!.xp = 5;
   s.players[0]!.hand = ["ks-bs-88", "ks-bs-14"];
   const legal = Kernel.legal(s);
@@ -145,7 +145,8 @@ test("Big Red — Only for \"Mugi\"; CALL: Release all Items from the target; no
   assert.deepEqual(big.gear, []);
   assert.ok(s.players[0]!.discard.includes("ks-bs-88") && s.players[0]!.discard.includes("ks-bs-80"));
   assert.equal(big.damage, 0, "Kaiju Cookies was Released, so it resolved: 3 damage, healed 5");
-  assert.equal(big.ap, 1, "AP stays");
+  assert.equal(big.ap, 3, "owner ruling 2026-11-29: AP resets to Big Red's printed AP");
+  assert.equal(big.level, 0, "and the level is lost");
   assert.equal(stat(s, big, "power"), 5);
   assert.equal(stat(s, big, "hearts"), 14);
 

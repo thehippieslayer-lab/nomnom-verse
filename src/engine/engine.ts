@@ -130,7 +130,7 @@ function needsBody(c: CardDef): boolean {
 }
 
 function hasBody(c: CardDef): boolean {
-  return c.hearts != null && c.hearts > 0;
+  return (c.hearts != null && c.hearts > 0) || (c.xStats?.includes("hearts") ?? false);
 }
 
 function freeNomsterSpaces(s: GameState, who: 0 | 1): number[] {
@@ -174,9 +174,9 @@ function takesGear(s: GameState, body: Inst): boolean {
   return !hasKeyword(s, body, "no-attachments");
 }
 
-/** "Companion: … Attached to a Party Ally": one Companion per Ally (a reading; see ROADMAP open rulings). */
+/** "Companion: … Attached to a Party Ally": one per Ally, and it uses a Utility slot (owner rulings 2026-11-29). */
 function roomForCompanion(s: GameState, body: Inst): boolean {
-  return body.loc === "party" && takesGear(s, body) && !body.gear.some((g) => g.role === "companion");
+  return body.loc === "party" && roomToEquip(s, body) && !body.gear.some((g) => g.role === "companion");
 }
 
 /** The cards a Transformation may be Called on top of. */
@@ -221,8 +221,10 @@ function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
   return false;
 }
 
+/** In the Party phase a Champion that can act must leave the Entrance before the phase ends. */
 function entranceStuck(s: GameState): boolean {
-  return partyOf(s, s.active).some((i) => i.space < 0 && isChampion(defOf(i)));
+  if (s.phase !== "party") return false;
+  return partyOf(s, s.active).some((i) => i.space < 0 && isChampion(defOf(i)) && i.ap > 0 && !i.stunned && !i.resting);
 }
 
 function currentHearts(s: GameState, i: Inst): number {
@@ -480,10 +482,10 @@ function turnActions(s: GameState): GameAction[] {
     if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss" && !hasFlag(s, a, "no-move")) {
       const maxStep = moveOf(s, a);
       const from = a.space < 0 ? -1 : a.space;
-      // A Party walks the whole Lane. A Nomster keeps to its own five Sectors (rulebook p.5).
-      const home = a.loc === "nomster" ? homeSpaces(s, me) : null;
-      const lo = home ? home[0]! : 0;
-      const hi = home ? home[home.length - 1]! : laneLength(s, laneOf(a)) - 1;
+      // Both walk the whole Lane: a Nomster may cross onto the enemy side to Attack their Party
+      // (owner ruling 2026-11-29). Nothing walks into the Entrance.
+      const lo = 0;
+      const hi = laneLength(s, laneOf(a)) - 1;
       for (let step = 1; step <= maxStep; step++) {
         const space = from + step;
         if (space > hi) break;
@@ -522,7 +524,8 @@ function turnActions(s: GameState): GameAction[] {
       acts.push({ type: "rest", instId: a.id });
     }
     const seen = new Set<string>();
-    for (const { cardId, a: line } of lines(s, a, "activate")) {
+    // Stun turns off card actions, Activate included (rulebook p.vii; owner ruling 2026-11-29).
+    for (const { cardId, a: line } of cardActions ? lines(s, a, "activate") : []) {
       if (a.ap < line.cost.ap || seen.has(cardId)) continue;
       seen.add(cardId);
       acts.push({ type: "activate", instId: a.id, cardId });
@@ -564,10 +567,10 @@ function utilityOf(inst: Inst): number | null {
 }
 
 
-/** Equip and pack each cap at Utility (p.11). Only Items count: a Companion or a hex does not. */
+/** Equip and pack each cap at Utility (p.11). Items, a Companion and a hex (Yokey) all use a slot (owner rulings 2026-11-29). */
 function roomToEquip(s: GameState, inst: Inst): boolean {
   const u = utilityOf(inst);
-  return u != null && takesGear(s, inst) && inst.gear.filter((g) => g.role === "equipped").length < u;
+  return u != null && takesGear(s, inst) && inst.gear.filter((g) => g.role !== "packed").length < u;
 }
 
 function roomToPack(inst: Inst): boolean {
@@ -600,6 +603,8 @@ function targets(s: GameState, a: Inst): Inst[] {
   const pool = s.inst.filter((t) => {
     if (t.owner !== enemy) return false;
     if (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss") return false;
+    // Owner ruling 2026-11-29: Nomsters cannot Attack the enemy Boss.
+    if (a.loc === "nomster" && t.loc === "boss") return false;
     if (currentHearts(s, t) <= 0) return false;
     const apart = sectorsApart(s, a, t);
     if (apart == null) return false;
@@ -614,8 +619,15 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   if (!legal.some((x) => sameAction(x, a))) return s;
   const n = clone(s);
   run(n, a);
+  shrinkKO(n);
   checkWin(n);
   return n;
+}
+
+/** Owner ruling 2026-11-29: when an "X" heart total shrinks to the damage taken, that card is KO'd at once. */
+function shrinkKO(s: GameState) {
+  const gone = s.inst.filter((i) => defOf(i).xStats?.includes("hearts") && currentHearts(s, i) <= 0);
+  if (gone.length) koMany(s, gone, null);
 }
 
 function sameAction(a: GameAction, b: GameAction): boolean {
@@ -666,14 +678,15 @@ function run(s: GameState, a: GameAction) {
     }
     case "choose_starter": {
       takeFromHand(p, a.cardId);
+      // Owner rulings 2026-11-29: the starter does not enter play Resting, and stands at the Entrance.
       const inst = spawn(s, a.cardId, p.id, "party", 0, {
-        resting: true,
-        ap: 0,
-        space: 0,
+        resting: false,
+        ap: card(a.cardId).baseAP ?? 0,
+        space: -1,
         enteredThisTurn: false,
       });
       p.starter = a.cardId;
-      log(s, `${p.name} starts ${card(a.cardId).name} resting in party 1.`);
+      log(s, `${p.name} starts ${card(a.cardId).name} at the Entrance in party 1.`);
       const other = s.players[(p.id ^ 1) as 0 | 1]!;
       if (!other.kept) {
         s.active = other.id;
@@ -763,6 +776,9 @@ function run(s: GameState, a: GameAction) {
       t.under = [...(t.under ?? []), t.cardId];
       t.cardId = a.cardId;
       t.hearts = c.hearts ?? t.hearts;
+      // Owner ruling 2026-11-29: AP resets to the form's printed AP, and the level is lost.
+      t.ap = c.baseAP ?? 0;
+      t.level = 0;
       log(s, `${was} transforms into ${c.name}.`);
       if (currentHearts(s, t) <= 0) {
         ko(s, t, null);
@@ -951,6 +967,15 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
       log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(g.cardId).name}.`);
       return;
     }
+    case "defense-first": {
+      const cbt = s.combat;
+      if (!cbt?.order || value === null) return;
+      cbt.order.push(value);
+      const left = String(ctx.all).split(",").filter((x) => !cbt.order!.includes(x));
+      if (left.length > 1) askDefenseOrder(s, Number(ctx.who) as 0 | 1, left, String(ctx.all));
+      else cbt.order.push(...left);
+      return;
+    }
     case "pick": {
       // "Target Local …": the rest of the line runs on the card picked.
       const j = s.stack.find((x) => x.id === ctx.job);
@@ -960,6 +985,22 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
     default:
       throw new Error("no handler for decision " + then.do);
   }
+}
+
+const DEFENSE_NAMES: Record<string, string> = {
+  evasive: "Evasive Maneuvers",
+  "defense-mechanism": "Defense Mechanism",
+  "quick-reflexes": "Quick Reflex",
+};
+
+function askDefenseOrder(s: GameState, who: 0 | 1, left: string[], all = left.join(",")): void {
+  ask(
+    s,
+    who,
+    "Which DEFENSE trigger resolves first?",
+    left.map((x) => ({ label: DEFENSE_NAMES[x] ?? x, value: x })),
+    { do: "defense-first", ctx: { all, who } },
+  );
 }
 
 function heal(s: GameState, t: Inst, n: number): void {
@@ -1025,29 +1066,44 @@ function advanceCombat(s: GameState) {
     return;
   }
   if (cbt.step === "response") {
+    const quiet = hasKeyword(s, atk, "quiet-attack");
+    if (!cbt.order) {
+      const trig = [
+        evasiveApplies(s, atk, def) ? "evasive" : null,
+        genesOf(s, def).includes("defense-mechanism") ? "defense-mechanism" : null,
+        !quiet && genesOf(s, def).includes("quick-reflexes") ? "quick-reflexes" : null,
+      ].filter((x): x is string => x !== null);
+      // Owner ruling 2026-11-29: with more than one DEFENSE trigger, the defending explorer orders them.
+      if (trig.length > 1) {
+        cbt.order = [];
+        askDefenseOrder(s, def.owner, trig);
+        if (s.queue.length) return;
+      } else cbt.order = trig;
+    }
     s.active = atk.owner;
     cbt.step = "defense";
     log(s, "Defense trigger window.");
-    // Evasive Maneuvers resolves first: if it cancels, no later DEFENSE trigger or step happens (p.17).
-    if (evasiveApplies(s, atk, def)) {
-      const r = roll(s);
-      log(s, `${card(def.cardId).name}: Evasive Maneuvers rolls ${r}.`);
-      if (r % 2 === 0) {
-        log(s, "The Attack is cancelled.");
-        s.combat = null;
-        return;
+    for (const tr of cbt.order) {
+      if (currentHearts(s, atk) <= 0) break;
+      if (tr === "evasive") {
+        const r = roll(s);
+        log(s, `${card(def.cardId).name}: Evasive Maneuvers rolls ${r}.`);
+        if (r % 2 === 0) {
+          log(s, "The Attack is cancelled.");
+          s.combat = null;
+          return;
+        }
+      } else if (tr === "defense-mechanism") {
+        applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
+      } else if (tr === "quick-reflexes") {
+        const qr = roll(s);
+        const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
+        if (reflex) {
+          log(s, `Quick Reflex rolls ${qr}.`);
+          if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
+          else cbt.qrAfter = true;
+        }
       }
-    }
-    if (genesOf(s, def).includes("defense-mechanism")) {
-      applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
-    }
-    const quiet = hasKeyword(s, atk, "quiet-attack");
-    const qr = !quiet && genesOf(s, def).includes("quick-reflexes") ? roll(s) : 0;
-    const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
-    if (reflex) {
-      log(s, `Quick Reflex rolls ${qr}.`);
-      if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
-      else cbt.qrAfter = true;
     }
     if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
     return;
@@ -1394,7 +1450,13 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "attach-self": {
-      if (self && target) releaseBody(s, self, target);
+      if (!self || !target) return;
+      // Owner ruling 2026-11-29: a hex uses a Utility slot and cannot attach to a card with none free.
+      if (target.owner !== self.owner && !roomToEquip(s, target)) {
+        log(s, `${defOf(self).name} cannot attach: ${defOf(target).name} has no free Utility slot.`);
+        return;
+      }
+      releaseBody(s, self, target);
       return;
     }
     case "gain-xp": {
@@ -1503,8 +1565,9 @@ function beginWaking(s: GameState, who: 0 | 1) {
   s.active = who;
   s.phase = "waking";
   wake(s, who);
+  // Owner ruling 2026-11-29: only the game's very first turn skips the draw.
   if (s.firstTurnDrawSkip[who]) {
-    s.firstTurnDrawSkip[who] = false;
+    s.firstTurnDrawSkip = [false, false];
   } else {
     draw(s.players[who]!, 1);
   }
