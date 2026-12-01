@@ -61,6 +61,7 @@
 
     { "id": "mark-key", "family": "mark", "name": "Key", "look": "key on the class plate", "meaning": "Unique: only one in play. Per-deck count is separate.", "page": "p10", "src": "public/cards/KS-BS-23-Peanut-the-Runt.png", "box": [980, 365, 1070, 430] },
     { "id": "mark-badge", "family": "mark", "name": "Badge", "look": "+N in an orange ring with a stat icon", "meaning": "Repeats a stat effect already in the text. Not an extra bonus.", "page": "cards", "src": "public/cards/KS-BS-90-Dino-Blood.png", "box": [1170, 650, 1540, 935] },
+    {"id": "mark-edition", "family": "mark", "name": "Edition mark", "look": "small green K in the footer, between the set code and the card number", "meaning": "Printed on Kickstarter Base Set faces. Reading, not from the rulebook: the Kickstarter edition mark. No rules meaning.", "page": "", "src": "public/cards/KS-BS-90-Dino-Blood.png", "box": [1205, 2080, 1250, 2122]},
     { "id": "rarity-c", "family": "mark", "name": "Common (C)", "look": "white pearl", "meaning": "Rarity gem.", "page": "p20", "src": "artifacts/rulebook-pages/p20.png", "book": true, "box": [625, 335, 720, 430] },
     { "id": "rarity-u", "family": "mark", "name": "Uncommon (U)", "look": "green gem", "meaning": "Rarity gem.", "page": "p20", "src": "artifacts/rulebook-pages/p20.png", "book": true, "box": [915, 335, 1015, 430] },
     { "id": "rarity-r", "family": "mark", "name": "Rare (R)", "look": "blue gem", "meaning": "Rarity gem.", "page": "p20", "src": "artifacts/rulebook-pages/p20.png", "book": true, "box": [1210, 330, 1315, 435] },
