@@ -1,0 +1,43 @@
+{
+ "n": 109,
+ "file": "KS-BS-109-Cliffview-Labs.png",
+ "type": "sector",
+ "name": "Cliffview Labs",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Artifacts and Mods cost 1 less to Call into this Sector."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Mt. City’s premiere device research facility.  Researchers who are looking to apply will need a VERY thorough resumé!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- SR",
+  "number": "#109/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "region": "Mt. City",
+ "spaces": 2,
+ "pin": "yellow",
+ "unsure": [
+  "flavor: a wider gap (written as two spaces) is printed after \"facility.\"; the flavor runs over two lines, joined here with one space.",
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

@@ -729,7 +729,7 @@ Synergy: Water. Region: Sunken Harbor. Spaces: 3 per side. Rarity U.
 - Disable [Quick Reflex icon] and [Digger icon] while Local.
 
 ### 122 The Dockside Kraken
-Synergy: Water. Region: Sunken Harbor. Spaces: 2 per side. Rarity U.
+Synergy: Water. Region: Sunken Harbor. Spaces: 1 per side (owner ruling 2026-12-01; first read said 2). Rarity U.
 - [Water]: -2 move (minimum 1) to Non-Water Locals.
 - Local Foods will heal 2X hearts on their targets.
 

@@ -2661,7 +2661,7 @@ export const CARDS: CardDef[] = [
     art: "/cards/KS-BS-122-Dockside-Kraken.png",
     synergy: "Water",
     region: "Sunken Harbor",
-    spaces: 2,
+    spaces: 1,
     genetics: [],
     text: "[Water]: -2 move (minimum 1) to Non-Water Locals. Local Foods will heal 2X hearts on their targets.",
     ask: [],

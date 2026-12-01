@@ -1,0 +1,48 @@
+{
+ "n": 121,
+ "file": "KS-BS-121-Dark-and-Deep.png",
+ "type": "sector",
+ "name": "The Dark and Deep",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "water",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:water}:",
+   "kind": "synergy",
+   "text": "-2{move} (minimum 1) to Non-Water Locals."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable {gene:quick-reflexes} and {gene:digger} while Local."
+  }
+ ],
+ "badges": [],
+ "flavor": "“And then it had me; pulling me down into the dark.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#121/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Sunken Harbor",
+ "spaces": 3,
+ "pin": "blue",
+ "unsure": [
+  "text[1]: the two gene symbols were matched to the legend crops as Quick Reflex (crescent swoosh) and Digger (claw with pebbles); token for the first follows the icon file name gene-quick-reflexes.",
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

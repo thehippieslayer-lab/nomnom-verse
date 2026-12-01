@@ -1,0 +1,50 @@
+{
+ "n": 116,
+ "file": "KS-BS-116-Rain-Master_s-Canopy.png",
+ "type": "sector",
+ "name": "Rain Master’s Canopy",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power} ."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per game, Active Explorer may deal 3 Damage to up to 2 Locals."
+  }
+ ],
+ "badges": [],
+ "flavor": "“His banjo licks may lead you to safety or call the storms...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- SDR",
+  "number": "#116/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "region": "The Hunger",
+ "spaces": 3,
+ "pin": "green",
+ "unsure": [
+  "name: the apostrophe is in the pixel font (a slanted tick); written as ’.",
+  "text[0]: a clear gap is printed between the synergy symbol and its colon; label written without the gap.",
+  "text[0]: a space is printed between the power symbol and the full stop; kept.",
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

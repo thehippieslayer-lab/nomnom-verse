@@ -1,0 +1,37 @@
+{
+ "n": 106,
+ "file": "KS-BS-106-Cosmic-Banishment.png",
+ "type": "event",
+ "name": "Cosmic Banishment",
+ "perDeck": "2 per deck",
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Release an Ally you control to K.O. target Nomster with Calling Cost 3 or higher."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Luck is with us today, Hunters.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- R",
+  "number": "#106/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

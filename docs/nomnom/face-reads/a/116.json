@@ -1,0 +1,47 @@
+{
+ "n": 116,
+ "file": "KS-BS-116-Rain-Master_s-Canopy.png",
+ "type": "sector",
+ "name": "Rain Master’s Canopy",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power} ."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per game, Active Explorer may deal 3 Damage to up to 2 Locals."
+  }
+ ],
+ "badges": [],
+ "flavor": "“His banjo licks may lead you to safety or call the storms...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- SDR",
+  "number": "#116/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": [
+  "name: the apostrophe is in the pixel name font (a short slanted tick); written as ’ but it could equally be read as a straight '."
+ ],
+ "region": "The Hunger",
+ "spaces": 3,
+ "pin": "green"
+}

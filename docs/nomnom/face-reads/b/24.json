@@ -1,0 +1,55 @@
+{
+ "n": 24,
+ "file": "KS-BS-24-Sabregryph.png",
+ "type": "nomster",
+ "name": "Sabregryph",
+ "perDeck": "3 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "yellow"
+ },
+ "synergy": "tundra",
+ "genes": [
+  "flying"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card will not trigger Evasive Maneuvers or {gene:quick-reflexes} with Attacks."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "+2 Attack Power <vs> Jungle and Water Types."
+  }
+ ],
+ "badges": null,
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & T. Jones",
+  "set": "-BS 1E- C",
+  "number": "#24/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "text: the marks around \"vs\" are wider and more angular than the round brackets of the first line; written as <vs>, could be (vs).",
+  "type/utility: the type circle shows the egg (Nomster) icon, yet the third stat sits under a backpack (utility), not an XP plate; written as printed."
+ ]
+}

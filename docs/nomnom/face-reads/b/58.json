@@ -1,0 +1,43 @@
+{
+ "n": 58,
+ "file": "KS-BS-58-Canoppi.png",
+ "type": "nomster",
+ "name": "Canoppi",
+ "perDeck": "4 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "defense-mechanism"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "SLAYER:",
+   "kind": "trigger",
+   "text": "Draw 2."
+  }
+ ],
+ "badges": [],
+ "flavor": "“All I’m saying is, you don’t trust anything from the Hunger; no matter how cute it is...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- R",
+  "number": "#58/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

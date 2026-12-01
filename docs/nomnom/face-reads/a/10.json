@@ -1,0 +1,55 @@
+{
+ "n": 10,
+ "file": "KS-BS-10-Gordon-Bleu.png",
+ "type": "champion",
+ "name": "Gordon Bleu",
+ "perDeck": "2 per deck",
+ "class": "Fishdon Chef",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "water",
+ "genes": [
+  "hunter",
+  "tough-skin"
+ ],
+ "hearts": "12",
+ "ap": 2,
+ "move": "2",
+ "power": "3",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "ap": 1,
+   "name": "Chef’s Kiss",
+   "text": "Roll a d6 and heal a Local by the result."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Draw 1."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Gain +1{power}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“World famous owner of The Dockside Kraken.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & E. Nancy",
+  "set": "-BS 1E- SR",
+  "number": "#10/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

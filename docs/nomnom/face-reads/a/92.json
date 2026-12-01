@@ -1,0 +1,42 @@
+{
+ "n": 92,
+ "file": "KS-BS-92-Snake-Skin.png",
+ "type": "item",
+ "name": "Snake Skin",
+ "perDeck": "4 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain, “REST: Heal 2{hearts}”, while this card is equipped."
+  }
+ ],
+ "badges": [],
+ "flavor": "“*Note: Will not help you speak with serpents.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- R",
+  "number": "#92/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": [
+  "text: 'REST:' is printed inside the quotes in plain white text, not as a black trigger label, so the line is recorded as plain"
+ ]
+}

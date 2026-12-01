@@ -139,9 +139,8 @@ test("Golden Turtle — Enemies have -1 move (minimum 0) while Local or Adjacent
 test("Golden Boar and Dockside Kraken — Foods Heal 2X hearts; both together heal 4X (owner ruling 2026-12-01)", () => {
   const eat = (boar: boolean, sector?: string) => {
     const s0 = fight(
-      // Dockside Kraken has 2 spaces a side, so the Relic's Sector starts at space 14 there.
-      inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: sector ? 14 : 7, hearts: 30, damage: 25, ap: 3, attached: ["ks-bs-80"] }),
-      inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: sector ? 19 : 9, hearts: 4, ap: 0 }),
+      inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 7, hearts: 30, damage: 25, ap: 3, attached: ["ks-bs-80"] }),
+      inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
       sector,
     );
     if (boar) s0.inst.push(relic("r", "ks-bs-73", 0, 8));

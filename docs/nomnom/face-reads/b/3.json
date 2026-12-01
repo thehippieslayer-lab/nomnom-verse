@@ -1,0 +1,54 @@
+{
+ "n": 3,
+ "file": "KS-BS-3-Amos-Saurus.png",
+ "type": "champion",
+ "name": "Amos Saurus",
+ "perDeck": "3 per deck",
+ "class": "Kaiju Hunter",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "focus",
+  "hunter",
+  "reach"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "3",
+ "power": "3",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Draw 1"
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Gain +1AP"
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Trained to the Bone (+1{hearts}/+1{move}/+1{power} )"
+  }
+ ],
+ "badges": null,
+ "flavor": "“I’m a Saurus... Dino’s in my blood.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#03/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

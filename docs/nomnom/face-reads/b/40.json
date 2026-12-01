@@ -1,0 +1,50 @@
+{
+ "n": 40,
+ "file": "KS-BS-40-Bugadon.png",
+ "type": "nomster",
+ "name": "Bugadon",
+ "perDeck": "8 per deck",
+ "class": "Bug Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "digger"
+ ],
+ "hearts": "2",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "You may Search and Call a “Bugadon” from your deck"
+  },
+  {
+   "label": "KO'd:",
+   "kind": "trigger",
+   "text": "Deal 2 AOE Damage to all Locals"
+  }
+ ],
+ "badges": [],
+ "flavor": "“Take Cover, Rookie-- He’s gonna BLOW!!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#40/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "perDeck: the digit is a small pixel glyph that reads as 8 but is close in shape to an ampersand; read as \"8 per deck\".",
+  "text: neither ability ends with a full stop on the face. Rules text is in a pixel font: its double quotes are written as curly (“ ”) and its apostrophes as straight ('); the glyph shapes do not settle which."
+ ]
+}

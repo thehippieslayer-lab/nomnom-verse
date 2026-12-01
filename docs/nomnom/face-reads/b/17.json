@@ -1,0 +1,51 @@
+{
+ "n": 17,
+ "file": "KS-BS-17-Asterex-Boss.png",
+ "type": "boss",
+ "name": "Asterex",
+ "perDeck": "1 per deck",
+ "class": "Boss King Dino",
+ "key": false,
+ "classMark": "boss",
+ "cost": null,
+ "synergy": "mountain",
+ "genes": [
+  "imposing",
+  "reach",
+  "tough-skin"
+ ],
+ "hearts": "15",
+ "ap": 2,
+ "move": null,
+ "power": "6",
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to Regional Effects."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Other Dino Allies have +1{power}."
+  },
+  {
+   "label": "START:",
+   "kind": "trigger",
+   "text": "You may Warp 1 Adjacent Party Member into this Sector."
+  }
+ ],
+ "badges": null,
+ "flavor": "“The Undisputed Dino King of NomNom...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#17/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

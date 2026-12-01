@@ -1,0 +1,39 @@
+{
+ "n": 107,
+ "file": "KS-BS-107-Tag-Team.png",
+ "type": "event",
+ "name": "Tag Team",
+ "perDeck": "2 per deck",
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Return a Party Ally to your hand to Call a Champion or Pathfinder into the same location for free."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Nice work hunter, I’ll take it from here...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#107/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "text[0]: \"Pathfinder\" is printed with the f and i joined as one glyph (fi ligature); written as plain letters."
+ ]
+}

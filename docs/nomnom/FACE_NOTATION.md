@@ -35,6 +35,7 @@ A symbol that is not in the legend is added to the legend first, with its crop, 
 | `perDeck` | line under the name | as printed, e.g. `"3 per deck"`; `null` if none |
 | `class` | class plate | as printed, without the key |
 | `key` | key on the class plate | `true` / `false` |
+| `classMark` | type symbol printed after the class words (a Boss prints the Boss symbol there: owner ruling 2026-12-01) | `"boss"`; `null` if none |
 | `cost` | pills under the type circle | `{ "pills": 2, "colour": "green" }`; `null` if none |
 | `synergy` | circle under the cost; on a Sector, beside the name | synergy name; `null` if none |
 | `genes` | strip at top right, top to bottom, without the helix cap | list of gene names; `null` if the face has no strip |

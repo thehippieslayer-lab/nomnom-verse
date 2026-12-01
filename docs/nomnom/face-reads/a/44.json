@@ -1,0 +1,44 @@
+{
+ "n": 44,
+ "file": "KS-BS-44-Meowdew.png",
+ "type": "nomster",
+ "name": "Meowdew",
+ "perDeck": "4 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "focus"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Charge Up",
+   "text": "Gain 3{power} until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The most lovable bait-robber you’ll ever meet.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Kyle Culp",
+  "set": "-BS 1E- U",
+  "number": "#44/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

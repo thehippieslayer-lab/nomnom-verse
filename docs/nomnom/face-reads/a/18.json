@@ -1,0 +1,54 @@
+{
+ "n": 18,
+ "file": "KS-BS-18-Big-Daddy-Battleship-Boss.png",
+ "type": "boss",
+ "name": "Big Daddy Battleship",
+ "perDeck": null,
+ "class": "Boss Kaiju Hunter",
+ "key": false,
+ "classMark": "boss",
+ "cost": null,
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "reach"
+ ],
+ "hearts": "16",
+ "ap": 2,
+ "move": null,
+ "power": "5",
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to Regional Effects."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Inspiring Words",
+   "text": "+1{power}/+1{move} to Kaiju Hunter Allies until the end of the turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Demolishing Strike (+2 Attack Power to this card’s 1st Attack each turn)."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#18/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": [
+  "text[1]: the printed spacing around the symbols is loose (a gap after the power symbol before '/', and after the move symbol before 'to'); written without extra spaces."
+ ]
+}

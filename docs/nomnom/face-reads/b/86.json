@@ -1,0 +1,55 @@
+{
+ "n": 86,
+ "file": "KS-BS-86-Fried-Bubble-Crab.png",
+ "type": "item",
+ "name": "Fried Bubble Crab",
+ "perDeck": "3 per deck",
+ "class": "Food: Delicacy",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Full Heal; Gain +2{power} and +1{move} until the end of turn."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "move"
+  },
+  {
+   "value": "+2",
+   "symbol": "power"
+  },
+  {
+   "value": "+X",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“The dish that made Gordon Bleu famous...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SR",
+  "number": "#86/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "text: the mark after \"Heal\" reads as a semicolon; it could be a colon in the pixel font."
+ ]
+}

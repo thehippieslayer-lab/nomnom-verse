@@ -126,7 +126,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 119 | Grove of Silence | sector | Jungle, The Hunger, 3 sp |
 | 120 | Dock City Market | sector | Water, Sunken Harbor, 2 sp |
 | 121 | Dark and Deep | sector | Water, Sunken Harbor, 3 sp |
-| 122 | Dockside Kraken | sector | Water, Sunken Harbor, 2 sp |
+| 122 | Dockside Kraken | sector | Water, Sunken Harbor, 1 sp |
 | 123 | Slippery Caverns | sector | Tundra, Northern Frost, 3 sp |
 | 124 | Northstar Barrier | sector | Tundra, Northern Frost, 2 sp |
 | 125 | Rockslide Pass | sector | Mountain, The Spine, 3 sp |

@@ -10,7 +10,7 @@ const rows = readFileSync(join(ROOT, "docs/nomnom/faces.jsonl"), "utf8").split("
 
 const TYPES = ["champion", "nomster", "boss", "item", "event", "relic", "transformation", "sector"];
 const COMMON = ["n", "file", "type", "name", "text", "flavor", "footer", "rarity", "gem", "unsure"];
-const PORTRAIT = ["perDeck", "class", "key", "cost", "synergy", "genes", "hearts", "ap", "move", "power", "utility", "xp", "badges"];
+const PORTRAIT = ["perDeck", "class", "key", "classMark", "cost", "synergy", "genes", "hearts", "ap", "move", "power", "utility", "xp", "badges"];
 const SECTOR = ["synergy", "region", "spaces", "pin"];
 const KINDS = ["plain", "level", "trigger", "synergy"];
 const STAT = { hearts: "stat-hearts", move: "stat-move", power: "stat-power", utility: "stat-utility", xp: "stat-xp", ap: "ap-activate", key: "mark-key" };

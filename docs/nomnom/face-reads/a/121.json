@@ -1,0 +1,47 @@
+{
+ "n": 121,
+ "file": "KS-BS-121-Dark-and-Deep.png",
+ "type": "sector",
+ "name": "The Dark and Deep",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "water",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:water}:",
+   "kind": "synergy",
+   "text": "-2{move} (minimum 1) to Non-Water Locals."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable {gene:quick-reflex} and {gene:digger} while Local."
+  }
+ ],
+ "badges": [],
+ "flavor": "“And then it had me; pulling me down into the dark.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#121/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [
+  "text: the two small gene icons after \"Disable\" are read as Quick Reflex (crescent swoosh) and Digger (claw with debris); they are small, so the match to the legend is by shape."
+ ],
+ "region": "Sunken Harbor",
+ "spaces": 3,
+ "pin": "blue"
+}

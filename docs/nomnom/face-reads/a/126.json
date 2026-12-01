@@ -1,0 +1,45 @@
+{
+ "n": 126,
+ "file": "KS-BS-126-Lightning-Jaw-Chasm.png",
+ "type": "sector",
+ "name": "Lightning Jaw Chasm",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "mountain",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:mountain}:",
+   "kind": "synergy",
+   "text": "-1{power} to all Non-Mountain Locals."
+  },
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6... if 1, KO the Attacker; if 6, KO the Attack Target."
+  }
+ ],
+ "badges": [],
+ "flavor": "“If Luck could be saved, this would be the place to spend it.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#126/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [],
+ "region": "The Spine",
+ "spaces": 3,
+ "pin": "orange"
+}
