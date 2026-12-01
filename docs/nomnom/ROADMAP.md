@@ -27,7 +27,7 @@ Written 2026-11-25, last updated 2026-12-01. This is the plan for the whole proj
 ## What comes next, in order
 
 1. **Phase F: transcribe every card face again, symbols included.** Done on 2026-12-01.
-2. **K10: split `engine.ts`.** A short step with no behaviour change, done before the bulk of the encoding so new card work lands in small files.
+2. **K10: split `engine.ts`.** Done on 2026-12-01.
 3. **Phase 3: encode the cards** from the new sheet, starter decks first. Each wave brings in the kernel pieces its cards need.
 4. Phases 4–8 (AI, table, decks, play with others, ship) as before.
 
@@ -83,7 +83,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K9 | Events and Relics | The 4 Events and the 12 Relics. |
 | K10 | Split `engine.ts` | Files small enough to read in one go. |
 
-**Progress (2026-12-01):** K1–K9 are done and pushed, with 180 tests. K10 (splitting `engine.ts`) follows Phase F.
+**Progress (2026-12-01):** K1–K10 are done and pushed. Phase 2 is complete; Phase 3 (encoding the cards) is next.
 
 | Step | Status |
 |---|---|
@@ -97,7 +97,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | Audit | 2026-11-30: a full kernel audit and 337 random games found nine rules bugs, all fixed (Level-Up cap, Pathfinders at the Entrance, heart loss KO, Search and Call needing room, Peanut's face, unencoded Items and Events not offered, the mulligan choice, ATTACK triggers after a KO, exact class types). |
 | K8 | Done. An Attack's Response window runs Defender first and closes when both explorers pass in a row; a declared Move or Activate waits in a window when the other explorer can respond. Kaiju Cookies, Bubble Crab Chips and Howler Bar may be Released as a Response, and Smoke Shell cancels a Local Attack. Not built: Sword Head's Response Attack (it needs the ENTER trigger). |
 | Rulings | 2026-12-01: the six engine changes from the owner's rulings of that day (see Phase 1). |
-| K10 | Not started. Split `engine.ts` (about 2,100 lines) into the layout in ENGINE_BLUEPRINT §10, with no behaviour change: the same tests pass before and after, and a fuzz run gives the same games for the same seeds. |
+| K10 | Done 2026-12-01. `engine.ts` (2,048 lines) split into twelve modules of 90–330 lines (ENGINE_BLUEPRINT §10), every function moved unchanged. All tests pass, and 40 fixed-seed games (`scripts/kernel-golden.ts`, half starter decks, half random cards) gave byte-identical states before and after. |
 | K9 | Done. The four Events resolve when Called. Relics are Called in the Party phase under any of the ten Sectors, are Local to both Lanes there, can be Attacked by either side and take AOE (owner rulings 2026-11-30). Ten of the twelve Relics are encoded; Egg of Aeons and Last 3 Acorns wait for Heartlink and the loss hook, and two lines wait for Sector state (Golden Fish's ENTER) and the KO hook (Sword Head's Arena). |
 
 **Still missing in the kernel after K9** (from the 2026-11-30 audit; each is built in the Phase 3 wave that first needs it): the Digger, Genius and Imposing genes; the START, End of Turn, ENTER, MOVE, DIG, SLAYER and DEFENSE triggers, and Sector triggers; the before-KO, before-move and before-loss hooks, Heartlink and reflect; cost changes and Call restrictions; Sector rewrites; tokens; Nomster Transformations and the Utility drop on Transform; Raise Shields, once per turn or game, and Sector activates; a per-player `view()` and a structured log; the §11 invariants as a test, and speed (about 100 actions a second).

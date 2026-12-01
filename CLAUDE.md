@@ -18,7 +18,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 |---|---|
 | Project plan and progress | `docs/nomnom/ROADMAP.md` |
 | Kernel design | `docs/nomnom/ENGINE_BLUEPRINT.md` (its §2 and §13 are out of date; the road map's progress table is current) |
-| Rules engine | `src/engine/` (`engine.ts` is the big one; `stats.ts`, `board.ts`, `effects.ts`, `replace.ts`, `genes.ts`) |
+| Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts` |
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
 | Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
@@ -49,14 +49,15 @@ npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
+node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
 ```
 
 Kernel conventions: every decision a player makes is an action (`legal()` lists it, the kernel never picks); card behaviour comes from `abilities.ts`, never from a card name in the rules code; each test names the face line or ruling it proves.
 
 ## State on 2026-12-01
 
-- Kernel steps K1–K9 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
-- **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. **Next:** K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
+- Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
+- **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done. **Next:** Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 

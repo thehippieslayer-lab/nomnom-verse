@@ -1,0 +1,209 @@
+// Decisions put to a player (ENGINE_BLUEPRINT §6.2): "may", "choose", "target", and what each answer does.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import type { ChoiceOption, GameState, Pending } from "./types.ts";
+import { heal } from "./combat.ts";
+import { drain, emit, job } from "./events.ts";
+import { discardGear } from "./gear.ts";
+import { log, takeFromHand, unique } from "./query.ts";
+import { draw, spawn } from "./setup.ts";
+
+/**
+ * Put a decision to an explorer (ENGINE_BLUEPRINT §6.2). Play passes to them until it is answered.
+ * A decision with one option and no way to decline is not a decision: it resolves at once.
+ */
+export function ask(s: GameState, who: 0 | 1, prompt: string, options: ChoiceOption[], then: Pending["then"]): void {
+  if (!options.length) return;
+  if (options.length === 1 && options[0]!.value !== null) {
+    resolveChoice(s, then, options[0]!.value);
+    return;
+  }
+  // Remember whose turn it was only for the first decision: a decision that follows one is still theirs.
+  if (!s.queue.length && s.queueResume === null) s.queueResume = s.active;
+  s.queue.push({ who, prompt, options, then });
+  s.active = s.queue[0]!.who;
+}
+
+export function answer(s: GameState, index: number): void {
+  const front = s.queue.shift();
+  if (!front) return;
+  const picked = front.options[index];
+  if (!picked) return;
+  log(s, `${s.players[front.who]!.name}: ${picked.label}.`);
+  resolveChoice(s, front.then, picked.value);
+  drain(s);
+  if (s.queue.length) s.active = s.queue[0]!.who;
+  else if (s.queueResume !== null) {
+    s.active = s.queueResume;
+    s.queueResume = null;
+  }
+}
+
+/** What each kind of decision does with its answer. A null answer is "decline". */
+export function resolveChoice(s: GameState, then: Pending["then"], value: string | null): void {
+  const ctx = then.ctx;
+  switch (then.do) {
+    case "order": {
+      // The picked trigger goes first; the others of its batch wait their turn.
+      const ix = s.stack.findIndex((j) => j.id === value);
+      if (ix < 0) return;
+      const [j] = s.stack.splice(ix, 1);
+      j!.ordered = true;
+      s.stack.unshift(j!);
+      return;
+    }
+    case "may": {
+      // Yes: the trigger resolves. Decline: it is gone.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (!j) return;
+      if (value === null) s.stack = s.stack.filter((x) => x !== j);
+      else j.may = false;
+      return;
+    }
+    case "heal-ally": {
+      if (value === null) {
+        // "You may Heal … and gain 1 XP": declining the heal declines the whole line.
+        s.stack = s.stack.filter((x) => x.id !== ctx.job);
+        return;
+      }
+      // Picking an Ally is the "yes" to a may: the rest of the line resolves without asking again.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (j) j.may = false;
+      const t = s.inst.find((i) => i.id === value);
+      if (t) heal(s, t, Number(ctx.n));
+      return;
+    }
+    case "destroy-item": {
+      const t = s.inst.find((i) => i.id === ctx.targetId);
+      const g = t?.gear.find((x) => x.id === value);
+      if (!t || !g) return;
+      t.gear = t.gear.filter((x) => x !== g);
+      discardGear(s, [g]);
+      log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(g.cardId).name}.`);
+      return;
+    }
+    case "defense-first": {
+      const cbt = s.combat;
+      if (!cbt?.order || value === null) return;
+      cbt.order.push(value);
+      const left = String(ctx.all).split(",").filter((x) => !cbt.order!.includes(x));
+      if (left.length > 1) askDefenseOrder(s, Number(ctx.who) as 0 | 1, left, String(ctx.all));
+      else cbt.order.push(...left);
+      return;
+    }
+    case "recover": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const ix = value === null ? -1 : pl.discard.indexOf(value);
+      if (ix < 0) return;
+      pl.discard.splice(ix, 1);
+      pl.hand.push(value!);
+      log(s, `${pl.name} returns ${card(value!).name} to their hand.`);
+      return;
+    }
+    case "reveal-who": {
+      const pl = s.players[Number(value) as 0 | 1]!;
+      log(s, `${pl.name} reveals: ${pl.hand.map((id) => card(id).name).join(", ") || "an empty hand"}.`);
+      if (!pl.hand.length) return;
+      ask(
+        s,
+        pl.id,
+        "Discard which card?",
+        unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name}`, value: id })),
+        { do: "discard-one", ctx: { who: pl.id } },
+      );
+      return;
+    }
+    case "discard-one": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      if (value === null) return;
+      takeFromHand(pl, value);
+      pl.discard.push(value);
+      log(s, `${pl.name} discards ${card(value).name}.`);
+      return;
+    }
+    case "research": {
+      // Rampant Research: one more card Discarded, or stop and Draw X+1.
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const n = Number(ctx.n);
+      if (value === null) {
+        draw(pl, n + 1);
+        log(s, `${pl.name} discards ${n} and draws ${n + 1}.`);
+        return;
+      }
+      takeFromHand(pl, value);
+      pl.discard.push(value);
+      askResearch(s, pl.id, n + 1);
+      return;
+    }
+    case "tag-call": {
+      if (value === null) return;
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      takeFromHand(pl, value);
+      const c = card(value);
+      const body = spawn(s, value, pl.id, "party", Number(ctx.slot), { resting: false, ap: c.baseAP ?? 0, space: Number(ctx.space), level: 0 });
+      log(s, `${pl.name} calls ${c.name} for free.`);
+      emit(s, "CALL", body);
+      return;
+    }
+    case "bottom": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      if (value === null) return;
+      takeFromHand(pl, value);
+      pl.deck.push(value);
+      askBottom(s, pl.id, Number(ctx.left) - 1);
+      return;
+    }
+    case "pick": {
+      // "Target Local …": the rest of the line runs on the card picked.
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (j && value !== null) j.target = value;
+      return;
+    }
+    default:
+      throw new Error("no handler for decision " + then.do);
+  }
+}
+
+export function askResearch(s: GameState, who: 0 | 1, n: number): void {
+  const pl = s.players[who]!;
+  if (!pl.hand.length) {
+    draw(pl, n + 1);
+    log(s, `${pl.name} discards ${n} and draws ${n + 1}.`);
+    return;
+  }
+  ask(
+    s,
+    who,
+    `Discard another card? (${n} discarded so far)`,
+    [...unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name}`, value: id })), { label: `Stop and draw ${n + 1}`, value: null }],
+    { do: "research", ctx: { who, n } },
+  );
+}
+
+export function askBottom(s: GameState, who: 0 | 1, left: number): void {
+  const hand = s.players[who]!.hand;
+  if (left <= 0 || !hand.length) return;
+  ask(
+    s,
+    who,
+    `Mulligan: put which card on the bottom of your deck? (${left} to go)`,
+    unique(hand).map((id) => ({ label: `Bottom ${card(id).name}`, value: id })),
+    { do: "bottom", ctx: { who, left } },
+  );
+}
+
+export const DEFENSE_NAMES: Record<string, string> = {
+  evasive: "Evasive Maneuvers",
+  "defense-mechanism": "Defense Mechanism",
+  "quick-reflexes": "Quick Reflex",
+};
+
+export function askDefenseOrder(s: GameState, who: 0 | 1, left: string[], all = left.join(",")): void {
+  ask(
+    s,
+    who,
+    "Which DEFENSE trigger resolves first?",
+    left.map((x) => ({ label: DEFENSE_NAMES[x] ?? x, value: x })),
+    { do: "defense-first", ctx: { all, who } },
+  );
+}

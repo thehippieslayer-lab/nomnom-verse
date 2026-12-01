@@ -1,0 +1,143 @@
+// Triggers (ENGINE_BLUEPRINT §6.1-6.2): collecting them, ordering them, and resolving the stack.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import { local } from "./board.ts";
+import { gateOpen } from "./stats.ts";
+import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
+import { ask } from "./choices.ts";
+import { runEffect } from "./primitives.ts";
+import { ON_BOARD, clone, currentHearts, lines } from "./query.ts";
+
+export function noticeEnter(s: GameState, i: Inst) {
+  emit(s, "ENEMY_ENTERS", i);
+}
+
+export function job(s: GameState, owner: 0 | 1, cardId: string, event: Job["event"], self: Inst, effects: Effect[], target?: Inst): Job {
+  return {
+    id: `j${s.nextInst++}`,
+    owner,
+    cardId,
+    event,
+    self: self.id,
+    at: clone(self),
+    ...(target ? { target: target.id } : {}),
+    effects: clone(effects),
+    batch: 0,
+  };
+}
+
+/**
+ * Every trigger that `on` happening to `subject` sets off: the subject's own lines (and its Items'),
+ * and for ENEMY_ENTERS the lines of each Local Enemy of the card that entered.
+ */
+export function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): Job[] {
+  const out: Job[] = [];
+  const take = (holder: Inst, target?: Inst) => {
+    for (const x of lines(s, holder, "trigger")) {
+      if (x.a.on !== on) continue;
+      if (on === "LEVEL" && x.a.level != null && x.a.level !== holder.level) continue;
+      // A body arriving or leaving: the lines of what it carries speak only for their own arrival (collectGear).
+      if (x.attached && (on === "RELEASE" || on === "KO" || on === "CALL")) continue;
+      const owner = x.gear?.owner ?? holder.owner;
+      const j = job(s, owner, x.cardId, on, holder, x.a.do, target);
+      if (x.a.may) j.may = true;
+      if (x.a.prompt) j.prompt = x.a.prompt;
+      out.push(j);
+    }
+  };
+  if (on === "ENEMY_ENTERS") {
+    for (const l of s.inst) {
+      if (l.owner === subject.owner || !ON_BOARD.has(l.loc) || currentHearts(s, l) <= 0) continue;
+      if (local(s, l, subject)) take(l, subject);
+    }
+  } else take(subject, other);
+  return out;
+}
+
+/** The triggers of one attached card on its own CALL or RELEASE ("Food resolves on Release", p.11). */
+export function collectGear(s: GameState, on: TriggerOn, body: Inst, g: Gear): Job[] {
+  const out: Job[] = [];
+  for (const a of card(g.cardId).abilities ?? []) {
+    if (a.kind !== "trigger" || a.on !== on || !gateOpen(s, body, { a, attached: true })) continue;
+    const j = job(s, g.owner, g.cardId, on, body, a.do);
+    if (a.may) j.may = true;
+    if (a.prompt) j.prompt = a.prompt;
+    out.push(j);
+  }
+  return out;
+}
+
+/** Put triggers on the stack: the active explorer's first, then the other's (p.08, p.19). */
+export function pushJobs(s: GameState, jobs: Job[]): void {
+  if (!jobs.length) return;
+  const batch = s.nextInst++;
+  const mine = jobs.filter((j) => j.owner === s.active);
+  const theirs = jobs.filter((j) => j.owner !== s.active);
+  for (const j of [...mine, ...theirs]) {
+    j.batch = batch;
+    s.stack.push(j);
+  }
+  drain(s);
+}
+
+export function emit(s: GameState, on: TriggerOn, subject: Inst, other?: Inst): void {
+  pushJobs(s, collect(s, on, subject, other));
+}
+
+export let draining = false;
+
+/** Resolve the stack until it is empty, a decision waits, or the match is over. */
+export function drain(s: GameState): void {
+  if (draining) return;
+  draining = true;
+  try {
+    while (!s.queue.length && s.stack.length && s.winner === null) {
+      const j = s.stack[0]!;
+      if (!j.ordered) {
+        // One explorer with triggers from two different cards at once picks the order (p.19).
+        const mates = s.stack.filter((x) => x.batch === j.batch && x.owner === j.owner && !x.ordered);
+        if (new Set(mates.map((m) => m.cardId)).size > 1) {
+          ask(
+            s,
+            j.owner,
+            "Which trigger resolves first?",
+            mates.map((m) => ({ label: `${card(m.cardId).name} (${m.event})`, value: m.id })),
+            { do: "order", ctx: {} },
+          );
+          continue;
+        }
+        j.ordered = true;
+      }
+      if (j.may && !choiceFirst(j)) {
+        const t = j.target ? s.inst.find((x) => x.id === j.target) : undefined;
+        const label = describe(j, t);
+        ask(s, j.owner, `${card(j.cardId).name}: ${j.prompt ?? label}?`, [{ label, value: "yes" }, { label: "Decline", value: null }], {
+          do: "may",
+          ctx: { job: j.id },
+        });
+        continue;
+      }
+      const eff = j.effects.shift();
+      if (!eff) {
+        s.stack.shift();
+        continue;
+      }
+      runEffect(s, j, eff);
+    }
+  } finally {
+    draining = false;
+  }
+}
+
+/** A "may" whose first effect is itself a choice carries its Decline in that choice. */
+export function choiceFirst(j: Job): boolean {
+  const e = j.effects[0];
+  return e?.do === "heal" && e.who === "any-ally";
+}
+
+export function describe(j: Job, t: Inst | undefined): string {
+  const e = j.effects[0];
+  const name = card(j.cardId).name;
+  if (e?.do === "attach-self" && t) return `Attach ${name} to ${card(t.cardId).name}`;
+  return `Use ${name}`;
+}

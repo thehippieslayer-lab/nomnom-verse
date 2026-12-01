@@ -1,0 +1,140 @@
+// Combat (rulebook p.16-17; ENGINE_BLUEPRINT §6.4): the steps of an Attack, damage and healing.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
+import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
+import { hasKeyword } from "./stats.ts";
+import { MAX_XP, type GameState, type Inst } from "./types.ts";
+import { askDefenseOrder } from "./choices.ts";
+import { collect, emit, pushJobs } from "./events.ts";
+import { currentHearts, genesOf, log, powerOf, roll } from "./query.ts";
+import { reflexInRange } from "./reach.ts";
+import { ko } from "./turn.ts";
+
+export function heal(s: GameState, t: Inst, n: number): void {
+  const before = t.damage;
+  t.damage -= healTaken(s, t, n);
+  log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
+}
+
+export function applyDamage(
+  s: GameState,
+  t: Inst,
+  raw: number,
+  piercing: boolean,
+  source: Inst | null,
+  kind: DamageKind = "effect",
+): number {
+  const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
+  t.damage += n;
+  if (source && siphonHeal(genesOf(s, source), n) > 0) {
+    source.damage -= healTaken(s, source, 1);
+  }
+  log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
+  return n;
+}
+
+export function advanceCombat(s: GameState) {
+  const cbt = s.combat;
+  if (!cbt) return;
+  const atk = s.inst.find((x) => x.id === cbt.attackerId);
+  const def = s.inst.find((x) => x.id === cbt.targetId);
+  if (atk && !def && cbt.step === "resolve") {
+    // The hit KO'd the target. The Attack resolved, so its ATTACK triggers still happen;
+    // a line that needs the target finds none and does nothing.
+    cbt.step = "attack_trig";
+    log(s, "ATTACK trigger window.");
+    if (currentHearts(s, atk) > 0) pushJobs(s, collect(s, "ATTACK", atk));
+    return;
+  }
+  if (!atk || !def) {
+    s.combat = null;
+    return;
+  }
+  if (cbt.step === "response") {
+    const quiet = hasKeyword(s, atk, "quiet-attack");
+    if (!cbt.order) {
+      const trig = [
+        evasiveApplies(s, atk, def) ? "evasive" : null,
+        genesOf(s, def).includes("defense-mechanism") ? "defense-mechanism" : null,
+        !quiet && genesOf(s, def).includes("quick-reflexes") && reflexInRange(s, atk, def) ? "quick-reflexes" : null,
+      ].filter((x): x is string => x !== null);
+      // Owner ruling 2026-11-29: with more than one DEFENSE trigger, the defending explorer orders them.
+      if (trig.length > 1) {
+        cbt.order = [];
+        askDefenseOrder(s, def.owner, trig);
+        if (s.queue.length) return;
+      } else cbt.order = trig;
+    }
+    s.active = atk.owner;
+    cbt.step = "defense";
+    log(s, "Defense trigger window.");
+    for (const tr of cbt.order) {
+      if (currentHearts(s, atk) <= 0) break;
+      if (tr === "evasive") {
+        const r = roll(s);
+        log(s, `${card(def.cardId).name}: Evasive Maneuvers rolls ${r}.`);
+        if (r % 2 === 0) {
+          log(s, "The Attack is cancelled.");
+          s.combat = null;
+          return;
+        }
+      } else if (tr === "defense-mechanism") {
+        applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
+      } else if (tr === "quick-reflexes") {
+        const qr = roll(s);
+        const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
+        if (reflex) {
+          log(s, `Quick Reflex rolls ${qr}.`);
+          if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
+          else cbt.qrAfter = true;
+        }
+      }
+    }
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
+    return;
+  }
+  if (cbt.step === "defense") {
+    cbt.step = "resolve";
+    if (currentHearts(s, atk) <= 0) {
+      log(s, "Attacker is gone; resolve skipped.");
+      s.combat = null;
+      return;
+    }
+    const focusRoll = genesOf(s, atk).includes("focus") ? roll(s) : 0;
+    const pow = focusPower(powerOf(s, atk, def), genesOf(s, atk), focusRoll);
+    atk.attacksDeclared += 1;
+    if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
+    const piercing = hasKeyword(s, atk, "piercing");
+    applyDamage(s, def, pow, piercing, atk, "attack");
+    if (cbt.qrAfter && currentHearts(s, atk) > 0) {
+      applyDamage(s, atk, powerOf(s, def), false, def);
+    }
+    if (currentHearts(s, def) <= 0) {
+      const k = s.players[atk.owner]!;
+      // Hunter and Boost speak of KOing an Enemy; a Relic is not one.
+      const enemyKO = def.loc !== "relic";
+      const gained = enemyKO ? hunterXp(genesOf(s, atk)) : 0;
+      if (gained) {
+        k.xp = Math.min(MAX_XP, k.xp + gained);
+        log(s, "Hunter: +1 XP.");
+      }
+      if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
+      ko(s, def, atk.owner);
+    }
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
+    return;
+  }
+  if (cbt.step === "resolve") {
+    cbt.step = "attack_trig";
+    log(s, "ATTACK trigger window.");
+    if (currentHearts(s, atk) > 0) runAttackTrig(s, atk, def);
+    return;
+  }
+  s.combat = null;
+  log(s, "Combat ends.");
+}
+
+export function runAttackTrig(s: GameState, atk: Inst, def: Inst) {
+  emit(s, "ATTACK", atk, def);
+}

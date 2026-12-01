@@ -1,0 +1,275 @@
+// Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import { local } from "./board.ts";
+import { shuffle } from "./rng.ts";
+import { addEffect } from "./effects.ts";
+import { canBeStunned } from "./replace.ts";
+import { carried, hasKeyword, inReach, isType, printsKeyword } from "./stats.ts";
+import { MAX_XP, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
+import { ask, askResearch } from "./choices.ts";
+import { applyDamage, heal } from "./combat.ts";
+import { collectGear, job, pushJobs } from "./events.ts";
+import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip } from "./gear.ts";
+import { pickPool } from "./legal.ts";
+import { ON_BOARD, clone, currentHearts, defOf, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, unique } from "./query.ts";
+import { handTo } from "./respond.ts";
+import { draw } from "./setup.ts";
+import { ko, koMany } from "./turn.ts";
+
+/**
+ * "Foods will Heal 2X hearts": 2 for the Sector that says so, times 2 for each Relic within reach that does.
+ * Owner ruling 2026-12-01: the effects multiply (Golden Boar with Dockside Kraken heals 4X).
+ */
+export function foodMultiple(s: GameState, at: Inst): number {
+  const relics = s.inst.filter(
+    (o) =>
+      o.loc === "relic" &&
+      currentHearts(s, o) > 0 &&
+      carried(o).some((x) => x.a.kind === "keyword" && x.a.keyword === "foods-heal-double" && inReach(s, o, at, x.a.scope.where)),
+  ).length;
+  return 2 ** (relics + (hasKeyword(s, at, "foods-heal-double") ? 1 : 0));
+}
+
+export function searchCall(s: GameState, p: Player, bearer: Inst, named: string, from?: "deck"): void {
+  const zones: string[][] = from === "deck" ? [p.deck] : [p.deck, p.hand, p.discard];
+  for (const zone of zones) {
+    const ix = zone.findIndex((id) => card(id).name === named);
+    if (ix < 0) continue;
+    // Owner ruling 2026-11-30: with no free slot for it, the card is not Called.
+    const found = card(zone[ix]!);
+    const room = printsKeyword(found.id, "companion") ? roomForCompanion(s, bearer) : mayEquip(s, bearer, found);
+    if (!room) {
+      log(s, `${card(bearer.cardId).name} has no room for ${found.name}; it is not Called.`);
+      return;
+    }
+    const [cardId] = zone.splice(ix, 1);
+    // Rulebook p.viii: a deck that was searched is shuffled after.
+    if (zone === p.deck) p.deck = shuffle(p.deck, s.seed + 700 + s.dice);
+    const role: GearRole = printsKeyword(cardId!, "companion") ? "companion" : "equipped";
+    const g = addGear(s, bearer, cardId!, p.id, role);
+    log(s, `${card(bearer.cardId).name} searches ${card(cardId!).name}.`);
+    pushJobs(s, collectGear(s, "CALL", bearer, g));
+    return;
+  }
+}
+
+/** The effect primitives (ENGINE_BLUEPRINT §5.3): the only code that changes the game for a card. */
+export function runEffect(s: GameState, j: Job, e: Effect): void {
+  const self = s.inst.find((x) => x.id === j.self);
+  const target = j.target ? s.inst.find((x) => x.id === j.target) : undefined;
+  const name = card(j.cardId).name;
+  const pl = s.players[j.owner]!;
+  switch (e.do) {
+    case "heal": {
+      if (e.who !== "any-ally") {
+        const t = e.who === "self" ? self : target;
+        if (!t) return;
+        let n = 0;
+        if (e.amount === "roll") {
+          n = roll(s);
+          log(s, `${name} rolls ${n}.`);
+        } else n = e.amount === "full" ? t.damage : e.amount;
+        const times = j.event === "RELEASE" && isType(card(j.cardId), "food") ? foodMultiple(s, j.at) : 1;
+        if (times > 1) {
+          n *= times;
+          log(s, `${name} heals ${times}X here.`);
+        }
+        heal(s, t, n);
+        return;
+      }
+      // "Heal N hearts on any Ally": the controller picks one of their other cards in play.
+      const allies = s.inst.filter(
+        (i) => i.owner === j.owner && i.id !== j.self && currentHearts(s, i) > 0 && ON_BOARD.has(i.loc),
+      );
+      const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
+      if (!allies.length) {
+        if (j.may) s.stack = s.stack.filter((x) => x !== j);
+        return;
+      }
+      const options: ChoiceOption[] = allies.map((i) => ({ label: `Heal ${card(i.cardId).name} by ${n}`, value: i.id }));
+      if (j.may) options.push({ label: "Decline", value: null });
+      ask(s, j.owner, `${name}: heal any Ally by ${n}`, options, { do: "heal-ally", ctx: { n, job: j.id } });
+      return;
+    }
+    case "damage": {
+      if (e.who === "self") {
+        if (!self) return;
+        applyDamage(s, self, e.amount, false, null, e.aoe ? "aoe" : "effect");
+        if (currentHearts(s, self) <= 0) ko(s, self, j.owner);
+        return;
+      }
+      const hit = otherLocals(s, j.at, j.self);
+      for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
+      // Owner ruling 2026-11-27: nobody gains the XP Prize of a Nomster KO'd by Bugadon's explosion.
+      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), e.aoe ? null : j.owner);
+      return;
+    }
+    case "stun": {
+      if (!target) return;
+      if (canBeStunned(s, target)) {
+        target.stunned = true;
+        log(s, `${card(target.cardId).name} is stunned.`);
+      }
+      return;
+    }
+    case "destroy-item": {
+      const items = target ? target.gear.filter((g) => g.role === "equipped") : [];
+      if (!target || !items.length) return;
+      ask(
+        s,
+        j.owner,
+        `${name}: destroy which Item on ${card(target.cardId).name}?`,
+        items.map((g) => ({ label: `Destroy ${card(g.cardId).name}`, value: g.id })),
+        { do: "destroy-item", ctx: { targetId: target.id, by: j.cardId } },
+      );
+      return;
+    }
+    case "search-call": {
+      if (self) searchCall(s, pl, self, e.named, e.from);
+      return;
+    }
+    case "search": {
+      const ix = pl.deck.findIndex((id) => (e.named ? card(id).name === e.named : !!e.type && isType(card(id), e.type)));
+      if (ix < 0) {
+        log(s, `${name}: nothing found.`);
+        return;
+      }
+      const [found] = pl.deck.splice(ix, 1);
+      pl.hand.push(found!);
+      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      log(s, `${pl.name} searches ${card(found!).name} into their hand.`);
+      return;
+    }
+    case "draw": {
+      draw(pl, e.n);
+      log(s, `${pl.name} draws ${e.n}.`);
+      return;
+    }
+    case "boost": {
+      const t = e.who === "self" ? self : target;
+      if (!t) return;
+      addEffect(s, {
+        source: j.self,
+        target: t.id,
+        label: name,
+        ...(e.mod ? { mod: e.mod } : {}),
+        ...(e.synergy ? { synergy: e.synergy } : {}),
+        until: "end-of-turn",
+      });
+      const what = [
+        ...Object.entries(e.mod ?? {}).map(([k, v]) => `+${v} ${k}`),
+        ...(e.synergy ? [`${e.synergy} Synergy`] : []),
+      ].join(" and ");
+      log(s, `${card(t.cardId).name} gains ${what} until the end of turn.`);
+      return;
+    }
+    case "gain-ap": {
+      const t = e.who === "target" ? target : self;
+      if (t) t.ap += e.n;
+      return;
+    }
+    case "release-target": {
+      if (target && target.owner === j.owner && target.loc !== "boss") releaseBody(s, target);
+      return;
+    }
+    case "ko": {
+      if (target) ko(s, target, e.noPrize ? null : j.owner);
+      return;
+    }
+    case "recover": {
+      if (!pl.discard.length) return;
+      ask(
+        s,
+        j.owner,
+        `${name}: return which card from your Discard to your hand?`,
+        unique(pl.discard).map((id) => ({ label: `Return ${card(id).name}`, value: id })),
+        { do: "recover", ctx: { who: j.owner } },
+      );
+      return;
+    }
+    case "reveal-discard": {
+      ask(
+        s,
+        j.owner,
+        `${name}: which Explorer reveals their hand and Discards 1?`,
+        ([rival(j.owner), j.owner] as const).map((w) => ({ label: s.players[w]!.name, value: String(w) })),
+        { do: "reveal-who", ctx: {} },
+      );
+      return;
+    }
+    case "discard-draw": {
+      askResearch(s, j.owner, 0);
+      return;
+    }
+    case "tag-team": {
+      if (!target || target.owner !== j.owner || target.loc !== "party") return;
+      const was = card(target.cardId).name;
+      // Owner ruling 2026-12-01: the card Called is a different physical card; another copy of the same name will do.
+      const back = target.cardId;
+      const spare = pl.hand.includes(back);
+      const { slot, space } = returnToHand(s, target);
+      log(s, `${was} returns to ${pl.name}'s hand.`);
+      const options = unique(pl.hand)
+        .filter((id) => id !== back || spare)
+        .filter((id) => (card(id).type === "champion" || isPathfinder(card(id))) && hasBody(card(id)) && !keyTaken(s, j.owner, card(id)))
+        .map((id) => ({ label: `Call ${card(id).name}`, value: id }));
+      ask(s, j.owner, `${name}: Call which Champion or Pathfinder there?`, options, { do: "tag-call", ctx: { who: j.owner, slot, space } });
+      return;
+    }
+    case "pick": {
+      const pool = pickPool(s, j.owner, e, j.at);
+      if (!pool.length) return;
+      j.effects.unshift(...clone(e.then));
+      ask(
+        s,
+        j.owner,
+        `${name}: target which ${e.who === "local" ? "Local" : e.who === "nomster" ? "Nomster" : "Ally"}?`,
+        pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id })),
+        { do: "pick", ctx: { job: j.id } },
+      );
+      return;
+    }
+    case "release-gear": {
+      // "Release all Items and other attachments": what cannot be unattached stays (see ROADMAP open rulings).
+      if (!self) return;
+      for (const g of [...self.gear]) if (!printsKeyword(g.cardId, "cannot-unattach")) releaseGear(s, self, g);
+      return;
+    }
+    case "release-self": {
+      if (self) releaseBody(s, self);
+      return;
+    }
+    case "attach-self": {
+      if (!self || !target) return;
+      // Owner ruling 2026-11-29: a hex uses a Utility slot and cannot attach to a card with none free.
+      if (target.owner !== self.owner && !roomToEquip(s, target)) {
+        log(s, `${defOf(self).name} cannot attach: ${defOf(target).name} has no free Utility slot.`);
+        return;
+      }
+      releaseBody(s, self, target);
+      return;
+    }
+    case "gain-xp": {
+      pl.xp = Math.min(MAX_XP, pl.xp + e.n);
+      return;
+    }
+    case "cancel-attack": {
+      // Only the Attack whose Response window is open (p.17: later steps do not happen, the AP is not returned).
+      const cbt = s.combat;
+      if (!cbt || cbt.step !== "response") return;
+      const atk = s.inst.find((x) => x.id === cbt.attackerId);
+      s.combat = null;
+      log(s, `${name} cancels the Attack.`);
+      handTo(s, atk?.owner ?? rival(j.owner));
+      return;
+    }
+    case "roll": {
+      const r = roll(s);
+      log(s, `${name} ${e.label ?? "rolls"} ${r}.`);
+      const pass = (e.atLeast == null || r >= e.atLeast) && (e.parity == null || (r % 2 === 0) === (e.parity === "even"));
+      if (pass) j.effects.unshift(...clone(e.then));
+      return;
+    }
+  }
+}

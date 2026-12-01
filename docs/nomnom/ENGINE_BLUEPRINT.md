@@ -277,29 +277,35 @@ Genes and keywords use the same stack (gained, then disabled by stun, Drakkenspe
 
 ## 10. Module layout
 
+As built in K10 (2026-12-01). `engine.ts` was split with every function moved unchanged; 40 fixed-seed games (`scripts/kernel-golden.ts`) gave identical states before and after.
+
 ```
 src/engine/
-  kernel.ts           facade (unchanged surface)
-  types.ts            state, actions, events, Ability types
-  setup.ts            create, mulligan, starter, reveal
-  turn.ts             phases, Waking, End of Turn sweeps
-  legal.ts            builds the action list from rules + restrictions + queue
-  actions/            one file per action: call, attach, event, move, warp, attack, activate, rest, level, swap, release, respond, choose
-  combat.ts           the five steps
-  events.ts           emit, collect, order, the queue loop
-  replace.ts          replacement hooks
-  stats.ts            the layer stack, explain()
-  effects/            the primitives, one file per family
-  abilities.ts        reads Ability data, builds triggers, activates, restrictions
-  scripts/            the few named card scripts
-  board.ts            Lanes, Sectors, range, Local, Adjacent (as now)
-  genes.ts            genes as keyword abilities
-  rng.ts              shuffle, d6
-  view.ts             redaction, explain
-  ai/                 see the roadmap
+  kernel.ts       facade (unchanged surface: create, legal, apply)
+  engine.ts       re-exports the entry points (createGame, getLegalActions, applyAction, heartsLeft)
+  types.ts        state, actions, events, Ability types
+  query.ts        reading the state: card definitions, genes, stats, who is where, the log
+  setup.ts        a new match: decks, hands, Bosses, the opening
+  legal.ts        the list of legal actions
+  actions.ts      applyAction and one case per action type
+  respond.ts      Response windows
+  choices.ts      decisions put to a player and what each answer does
+  combat.ts       the steps of an Attack, damage and healing
+  events.ts       triggers: collect, order, the stack
+  primitives.ts   what each effect primitive does when it resolves
+  gear.ts         attached cards: equip, pack, Companions, Transformations, Release
+  reach.ts        movement and range: blocking, Passing, the Entrance, who can Attack whom
+  turn.ts         KOs, Waking, the phases, End of Turn, the win check
+  effects.ts      timed effects and counters        (K3)
+  replace.ts      replacement hooks                 (K5)
+  stats.ts        the layer stack                   (K1)
+  board.ts        Lanes, Sectors, Local, Adjacent
+  genes.ts        genes
+  rng.ts          shuffle, d6
+  debug.ts, ai.ts
 ```
 
-`src/data/cards.ts` keeps one record per card. Card abilities may move into `src/data/abilities/<number>.ts` once there are many, so each file is short and matches its face.
+Not yet built from the first plan: a separate `view.ts` (redaction) and `scripts/` for named card scripts (none needed so far). Card abilities may move into `src/data/abilities/<number>.ts` once there are many, so each file is short and matches its face.
 
 ## 11. Invariants the tests enforce
 

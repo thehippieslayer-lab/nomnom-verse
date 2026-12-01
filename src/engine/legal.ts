@@ -1,0 +1,285 @@
+// The list of legal actions (ENGINE_BLUEPRINT §10 legal.ts): every decision a player can make right now.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import { laneLength, laneOf, local } from "./board.ts";
+import { hasFlag } from "./effects.ts";
+import { printsKeyword } from "./stats.ts";
+import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
+import { mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
+import { ON_BOARD, canStart, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
+import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
+import { responses } from "./respond.ts";
+
+export function getLegalActions(s: GameState): GameAction[] {
+  if (s.winner !== null || s.phase === "game_over") return [];
+  if (s.queue.length) return s.queue[0]!.options.map((_, index) => ({ type: "choose" as const, index }));
+  if (s.window) return [{ type: "pass_response" }, ...responses(s, s.active)];
+  if (s.combat) {
+    const open = s.combat.step === "response" && !s.combat.closed;
+    return [{ type: "pass_combat" }, ...(open ? responses(s, s.active) : [])];
+  }
+  const p = s.players[s.active]!;
+  switch (s.phase) {
+    case "roll_order":
+      return [{ type: "roll_order" }];
+    case "choose_first":
+      return [
+        { type: "choose_first", player: 0 },
+        { type: "choose_first", player: 1 },
+      ];
+    case "mulligan": {
+      const acts: GameAction[] = [{ type: "mulligan" }];
+      if (p.hand.some((id) => canStart(card(id)))) acts.unshift({ type: "keep_hand" });
+      return acts;
+    }
+    case "starter": {
+      const opts = p.hand
+        .filter((id) => canStart(card(id)))
+        .filter((id, i, a) => a.indexOf(id) === i);
+      return opts.map((cardId) => ({ type: "choose_starter" as const, cardId }));
+    }
+    case "reveal":
+      return [{ type: "ack_reveal" }];
+    default:
+      return turnActions(s);
+  }
+}
+
+export function turnActions(s: GameState): GameAction[] {
+  const acts: GameAction[] = [];
+  if (!entranceStuck(s) && !mustRestLocked(s)) acts.push({ type: "pass_phase" });
+  const p = s.players[s.active]!;
+  const me = s.active;
+
+  if (s.phase === "start" || s.phase === "waking" || s.phase === "end") {
+    return acts;
+  }
+
+  if (s.phase === "last_call") {
+    for (const id of unique(p.hand)) {
+      const c = card(id);
+      if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
+        for (const t of partyOf(s, me)) {
+          if (!mayEquip(s, t, c)) continue;
+          acts.push({ type: "attach", cardId: id, targetId: t.id });
+        }
+      }
+      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
+        acts.push({ type: "call_event", cardId: id });
+      }
+    }
+    return acts;
+  }
+
+  const bosses = s.inst.filter((i) => i.owner === me && i.loc === "boss" && currentHearts(s, i) > 0);
+  const allies =
+    s.phase === "party"
+      ? [...partyOf(s, me), ...bosses]
+      : s.phase === "nomster"
+        ? [...nomsOf(s, me), ...bosses]
+        : [];
+
+  if (s.phase === "party" || s.phase === "nomster") {
+    for (const id of unique(p.hand)) {
+      const c = card(id);
+      if (s.phase === "party") {
+        if (
+          (c.type === "champion" || isPathfinder(c)) &&
+          hasBody(c) &&
+          c.callingCost != null &&
+          c.callingCost <= p.xp &&
+          !keyTaken(s, me, c)
+        ) {
+          for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+            const sitting = partyOf(s, me).find((i) => i.slot === slot);
+            if (!sitting) acts.push({ type: "call", cardId: id, dest: "party", slot });
+            if (sitting && printsKeyword(id, "call-return-ally")) {
+              acts.push({ type: "call", cardId: id, dest: "party", slot, returnAlly: sitting.id });
+            }
+          }
+        }
+        if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
+          for (const t of partyOf(s, me)) {
+            if (!mayEquip(s, t, c)) continue;
+            acts.push({ type: "attach", cardId: id, targetId: t.id });
+          }
+        }
+        // "You may Call this card into play Attached to a Party Ally."
+        if (printsKeyword(id, "companion") && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const t of partyOf(s, me)) {
+            if (roomForCompanion(s, t)) acts.push({ type: "attach", cardId: id, targetId: t.id });
+          }
+        }
+        // Rulebook p.11: a Relic slides under a Sector. Any of the ten, and any number per Sector (owner rulings 2026-11-30).
+        if (c.type === "relic" && encoded(c) && hasBody(c) && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const sectorOwner of [0, 1] as const) {
+            for (let index = 0; index < s.players[sectorOwner]!.sectors.length; index++) {
+              acts.push({ type: "call_relic", cardId: id, sectorOwner, index });
+            }
+          }
+        }
+        // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
+        if (c.type === "transformation" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
+        }
+      }
+      // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
+      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
+        acts.push({ type: "call_event", cardId: id });
+      }
+      if (s.phase === "nomster") {
+        if (
+          (c.type === "nomster" || isPathfinder(c)) &&
+          hasBody(c) &&
+          c.baseAP != null &&
+          (c.dp ?? c.callingCost) != null &&
+          (c.dp ?? c.callingCost ?? 99) <= p.dpFree &&
+          !s.nomsterCalled &&
+          !keyTaken(s, me, c)
+        ) {
+          let slot = -1;
+          for (let n = 0; n < NOMSTER_SLOTS && slot < 0; n++) {
+            if (!nomsOf(s, me).some((i) => i.slot === n)) slot = n;
+          }
+          if (slot >= 0) {
+            for (const space of freeNomsterSpaces(s, me)) {
+              acts.push({ type: "call", cardId: id, dest: "nomster", slot, space });
+            }
+          }
+        }
+      }
+    }
+  }
+
+  for (const a of allies) {
+    if (s.activeAlly && s.activeAlly !== a.id && !a.resting) continue;
+    if (a.resting) continue;
+    const cardActions = !a.stunned;
+    // Rulebook p.8: a Boss remains in its Final Sector.
+    if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss" && !hasFlag(s, a, "no-move")) {
+      const maxStep = moveOf(s, a);
+      const from = a.space < 0 ? -1 : a.space;
+      // Both walk the whole Lane: a Nomster may cross onto the enemy side to Attack their Party
+      // (owner ruling 2026-11-29). Nothing walks into the Entrance.
+      const lo = 0;
+      const hi = laneLength(s, laneOf(a)) - 1;
+      for (let step = 1; step <= maxStep; step++) {
+        const space = from + step;
+        if (space > hi) break;
+        if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
+        if (pathBlocked(s, a, space)) continue;
+        acts.push({ type: "move", instId: a.id, space });
+      }
+      // Rulebook p.10: a Move goes forward or backward. Nothing moves back to the Entrance.
+      for (let step = 1; step <= maxStep && from >= 0; step++) {
+        const space = from - step;
+        if (space < lo) break;
+        if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
+        if (pathBlocked(s, a, space)) continue;
+        acts.push({ type: "move", instId: a.id, space });
+      }
+    }
+    if (cardActions && a.ap > 0) {
+      if (!hasFlag(s, a, "no-attack")) {
+        for (const t of targets(s, a)) acts.push({ type: "attack", instId: a.id, targetId: t.id });
+      }
+      for (const space of warpSpaces(s, a)) {
+        acts.push({ type: "warp", instId: a.id, space });
+      }
+    }
+    if (cardActions && a.ap > 0 && a.loc === "party") {
+      const seenSwap = new Set<string>();
+      for (const g of a.gear) {
+        const to = g.role === "equipped" ? "packed" : g.role === "packed" ? "equipped" : null;
+        if (!to || seenSwap.has(g.cardId + to)) continue;
+        if (to === "packed" ? !roomToPack(a) : !roomToEquip(s, a)) continue;
+        seenSwap.add(g.cardId + to);
+        acts.push({ type: "swap", instId: a.id, cardId: g.cardId, to });
+      }
+    }
+    if (!(a.loc === "party" && a.space < 0)) {
+      acts.push({ type: "rest", instId: a.id });
+    }
+    const seen = new Set<string>();
+    // Stun turns off card actions, Activate included (rulebook p.vii; owner ruling 2026-11-29).
+    for (const { cardId, a: line } of cardActions ? lines(s, a, "activate") : []) {
+      if (a.ap < line.cost.ap || seen.has(cardId)) continue;
+      seen.add(cardId);
+      acts.push({ type: "activate", instId: a.id, cardId });
+    }
+    const c = defOf(a);
+    if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {
+      acts.push({ type: "level_up", instId: a.id });
+    }
+  }
+  if (s.phase === "party" || s.phase === "nomster") {
+    for (const body of s.inst) {
+      if (body.owner !== me) continue;
+      if (body.loc !== "party" && body.loc !== "nomster") continue;
+      const ownPhase = (s.phase === "party" && body.loc === "party") || (s.phase === "nomster" && body.loc === "nomster");
+      if (ownPhase) acts.push({ type: "release", instId: body.id });
+      const seenRel = new Set<string>();
+      for (const g of releasable(body, me)) {
+        if (seenRel.has(g.cardId)) continue;
+        seenRel.add(g.cardId);
+        acts.push({ type: "release", instId: body.id, cardId: g.cardId });
+      }
+    }
+  }
+  return acts;
+}
+
+export function mustRestLocked(s: GameState): boolean {
+  if (!s.activeAlly) return false;
+  const a = s.inst.find((i) => i.id === s.activeAlly);
+  if (!a || a.resting) return false;
+  if (a.loc === "boss") return true;
+  return a.ap <= 0;
+}
+
+/**
+ * An Item or Event whose printed text is not in the engine yet would be paid for and do nothing,
+ * so it is not offered until it is encoded (src/data/abilities.ts).
+ */
+export function encoded(c: CardDef): boolean {
+  return !c.text || (c.abilities ?? []).length > 0;
+}
+
+/** The cards a "Target …" line may pick, for the explorer `who`. `at` is where the card that asks stands. */
+export function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pick" }>, at?: Inst): Inst[] {
+  return s.inst.filter((i) => {
+    if (i.loc === "relic") return e.who === "local" && !!at && currentHearts(s, i) > 0 && local(s, i, at);
+    if (!ON_BOARD.has(i.loc) || currentHearts(s, i) <= 0) return false;
+    switch (e.who) {
+      case "local":
+        return !!at && local(s, i, at);
+      case "ally":
+        return i.owner === who;
+      case "own-body":
+        return i.owner === who && i.loc !== "boss";
+      case "party-ally":
+        return i.owner === who && i.loc === "party";
+      case "nomster":
+        return i.loc === "nomster" && (defOf(i).dp ?? defOf(i).callingCost ?? 0) >= (e.minCost ?? 0);
+    }
+  });
+}
+
+/** The Champions and Pathfinders in hand that Tag Team could Call once a Party Ally has gone back. */
+export function tagCalls(s: GameState, who: 0 | 1): string[] {
+  return unique(s.players[who]!.hand).filter((id) => {
+    const c = card(id);
+    if (!(c.type === "champion" || isPathfinder(c)) || !hasBody(c)) return false;
+    return !keyTaken(s, who, c) || partyOf(s, who).some((i) => i.cardId === id);
+  });
+}
+
+/** An Event may be Called when every card it must target is there to target. */
+export function eventReady(s: GameState, who: 0 | 1, c: CardDef): boolean {
+  const line = (c.abilities ?? []).find((a) => a.kind === "event");
+  if (!line || line.kind !== "event") return false;
+  if (!line.do.every((e) => e.do !== "pick" || pickPool(s, who, e).length > 0)) return false;
+  // Tag Team Calls a different card from the one it Returns, so one must be in hand.
+  const tag = line.do.some((e) => e.do === "pick" && e.then.some((t) => t.do === "tag-team"));
+  return !tag || tagCalls(s, who).length > 0;
+}

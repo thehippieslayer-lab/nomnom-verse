@@ -1,0 +1,327 @@
+// Applying an action: the entry point, and one case per action type.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { card } from "../data/cards.ts";
+import { describeSpace, laneOf } from "./board.ts";
+import { shuffle } from "./rng.ts";
+import { rested } from "./effects.ts";
+import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
+import { answer, askBottom } from "./choices.ts";
+import { advanceCombat } from "./combat.ts";
+import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { addGear, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
+import { getLegalActions } from "./legal.ts";
+import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
+import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
+import { draw, spawn } from "./setup.ts";
+import { advance, checkWin, ko, koMany } from "./turn.ts";
+
+export function applyAction(s: GameState, a: GameAction): GameState {
+  const legal = getLegalActions(s);
+  if (!legal.some((x) => sameAction(x, a))) return s;
+  const n = clone(s);
+  run(n, a);
+  shrinkKO(n);
+  checkWin(n);
+  return n;
+}
+
+/**
+ * A card whose hearts drop to the damage it has taken is KO'd at once: an "X" total shrinking (owner ruling
+ * 2026-11-29), or a heart bonus ending (leaving Dino Mart, an Item coming off). Nobody gains its XP Prize.
+ * A Boss at 0 hearts is the win check's.
+ */
+export function shrinkKO(s: GameState) {
+  const gone = s.inst.filter((i) => (i.loc === "party" || i.loc === "nomster") && currentHearts(s, i) <= 0);
+  if (gone.length) koMany(s, gone, null);
+}
+
+export function sameAction(a: GameAction, b: GameAction): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+export function run(s: GameState, a: GameAction) {
+  const p = s.players[s.active]!;
+  if (cancelledOnDeclare(s, a)) return;
+  switch (a.type) {
+    case "roll_order": {
+      // Rulebook p.06: roll; the higher roll chooses. A tie rolls again.
+      do s.rolls = [roll(s), roll(s)];
+      while (s.rolls[0] === s.rolls[1]);
+      s.phase = "choose_first";
+      const hi = s.rolls[0] > s.rolls[1] ? 0 : 1;
+      s.active = hi as 0 | 1;
+      log(s, `${s.players[0]!.name} rolled ${s.rolls[0]}, ${s.players[1]!.name} rolled ${s.rolls[1]}.`);
+      return;
+    }
+    case "choose_first": {
+      s.first = a.player;
+      s.active = a.player;
+      for (const pl of s.players) draw(pl, STARTING_HAND);
+      s.phase = "mulligan";
+      log(s, `${s.players[a.player]!.name} goes first. Draw ${STARTING_HAND}.`);
+      return;
+    }
+    case "mulligan": {
+      p.mulligans += 1;
+      p.deck.push(...p.hand);
+      p.hand = [];
+      p.deck = shuffle(p.deck, s.seed + 100 + p.id * 9 + p.mulligans);
+      draw(p, STARTING_HAND);
+      log(s, `${p.name} mulligans (${p.mulligans}).`);
+      // Rulebook p.06: bottom 1 card per mulligan this game. The explorer picks which.
+      askBottom(s, p.id, Math.min(p.mulligans, p.hand.length));
+      return;
+    }
+    case "keep_hand": {
+      p.kept = true;
+      s.phase = "starter";
+      log(s, `${p.name} keeps.`);
+      return;
+    }
+    case "choose_starter": {
+      takeFromHand(p, a.cardId);
+      // Owner rulings 2026-11-29: the starter does not enter play Resting, and stands at the Entrance.
+      const inst = spawn(s, a.cardId, p.id, "party", 0, {
+        resting: false,
+        ap: card(a.cardId).baseAP ?? 0,
+        space: -1,
+        enteredThisTurn: false,
+      });
+      p.starter = a.cardId;
+      log(s, `${p.name} starts ${card(a.cardId).name} at the Entrance in party 1.`);
+      const other = s.players[(p.id ^ 1) as 0 | 1]!;
+      if (!other.kept) {
+        s.active = other.id;
+        s.phase = "mulligan";
+      } else if (!other.starter) {
+        s.active = other.id;
+        s.phase = "starter";
+      } else {
+        s.phase = "reveal";
+        s.active = s.first ?? 0;
+      }
+      void inst;
+      return;
+    }
+    case "ack_reveal": {
+      s.revealed = true;
+      s.turn = 1;
+      s.active = s.first ?? 0;
+      s.phase = "start";
+      log(s, "Sectors and bosses revealed. START OF TURN.");
+      return;
+    }
+    case "pass_phase": {
+      advance(s);
+      return;
+    }
+    case "call": {
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      if (a.dest === "party") {
+        let space = -1;
+        let entered = true;
+        if (a.returnAlly) {
+          space = returnToHand(s, mustInst(s, a.returnAlly)).space;
+          entered = false;
+        }
+        p.xp -= c.callingCost ?? 0;
+        const body = spawn(s, a.cardId, p.id, "party", a.slot, {
+          resting: false,
+          ap: c.baseAP ?? 0,
+          space,
+          level: 0,
+          enteredThisTurn: entered,
+        });
+        log(s, `${p.name} calls ${c.name}.`);
+        emit(s, "CALL", body);
+        return;
+      } else {
+        const cost = c.dp ?? c.callingCost ?? 0;
+        p.dpFree -= cost;
+        const space = a.space ?? freeNomsterSpaces(s, p.id)[0];
+        if (space == null) return;
+        s.nomsterCalled = true;
+        const body = spawn(s, a.cardId, p.id, "nomster", a.slot, {
+          resting: false,
+          ap: c.baseAP!,
+          space,
+        });
+        log(s, `${p.name} calls ${c.name}.`);
+        emit(s, "CALL", body);
+      }
+      return;
+    }
+    case "call_relic": {
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      const body = spawn(s, a.cardId, p.id, "relic", a.index, { resting: false, sector: { owner: a.sectorOwner, index: a.index } });
+      log(s, `${p.name} calls ${c.name} under ${s.players[a.sectorOwner]!.name} S${a.index + 1}.`);
+      emit(s, "CALL", body);
+      return;
+    }
+    case "attach": {
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      const t = mustInst(s, a.targetId);
+      const g = addGear(s, t, a.cardId, p.id, c.type === "item" ? "equipped" : "companion");
+      log(s, `${c.name} attaches to ${card(t.cardId).name}${g.role === "companion" ? " as a Companion" : ""}.`);
+      pushJobs(s, collectGear(s, "CALL", t, g));
+      return;
+    }
+    case "transform": {
+      // Rulebook p.11: the form goes on top and replaces the card; damage and Rest stay.
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      const t = mustInst(s, a.targetId);
+      const was = card(t.cardId).name;
+      t.under = [...(t.under ?? []), t.cardId];
+      t.cardId = a.cardId;
+      t.hearts = c.hearts ?? t.hearts;
+      // Owner ruling 2026-11-29: AP resets to the form's printed AP, and the level is lost.
+      t.ap = c.baseAP ?? 0;
+      t.level = 0;
+      log(s, `${was} transforms into ${c.name}.`);
+      if (currentHearts(s, t) <= 0) {
+        ko(s, t, null);
+        return;
+      }
+      emit(s, "CALL", t);
+      return;
+    }
+    case "call_event": {
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      p.discard.push(a.cardId);
+      log(s, `${p.name} plays ${c.name}.`);
+      // The Event's text resolves now. It has no body, so its job speaks from a blank card.
+      const line = (c.abilities ?? []).find((x) => x.kind === "event");
+      if (line?.kind === "event") {
+        const nobody: Inst = {
+          id: "", cardId: a.cardId, owner: p.id, loc: "discard", slot: -1, space: -1, hearts: 0, damage: 0, ap: 0,
+          resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false,
+        };
+        pushJobs(s, [job(s, p.id, a.cardId, "EVENT", nobody, line.do)]);
+      }
+      return;
+    }
+    case "move": {
+      const i = mustInst(s, a.instId);
+      i.ap -= 1;
+      s.activeAlly = i.id;
+      declare(s, a, i.owner);
+      return;
+    }
+    case "warp": {
+      const i = mustInst(s, a.instId);
+      i.ap -= warpLine(s, i)?.cost.ap ?? 1;
+      i.space = a.space;
+      s.activeAlly = i.id;
+      log(s, `${card(i.cardId).name} warps to ${describeSpace(s, laneOf(i), a.space)}.`);
+      noticeEnter(s, i);
+      return;
+    }
+    case "attack": {
+      const i = mustInst(s, a.instId);
+      const t = mustInst(s, a.targetId);
+      i.ap -= 1;
+      s.activeAlly = i.id;
+      s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
+      t.attackedThisTurn = true;
+      // Rulebook p.13: the Response Window starts with the Defender.
+      s.active = t.owner;
+      log(s, `${card(i.cardId).name} declares Attack on ${card(t.cardId).name}.`);
+      return;
+    }
+    case "pass_combat": {
+      // Rulebook p.16: the window closes when both explorers pass in a row.
+      const cbt = s.combat;
+      if (cbt && cbt.step === "response" && !cbt.closed) {
+        const attacker = s.inst.find((x) => x.id === cbt.attackerId)?.owner ?? rival(cbt.priority ?? s.active);
+        if (!passWindow(s, cbt, attacker)) return;
+        cbt.closed = true;
+        resolveResponses(s, cbt);
+        // A Response may have cancelled the Attack, or left a decision to answer first.
+        if (!s.combat || s.queue.length) return;
+      }
+      advanceCombat(s);
+      return;
+    }
+    case "pass_response": {
+      const w = s.window;
+      if (!w || !passWindow(s, w, w.actor)) return;
+      s.window = null;
+      s.active = w.actor;
+      resolveResponses(s, w);
+      resolveDeclared(s, w.action);
+      return;
+    }
+    case "activate": {
+      const i = mustInst(s, a.instId);
+      const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
+      if (!line) return;
+      i.ap -= line.a.cost.ap;
+      s.activeAlly = i.id;
+      declare(s, a, i.owner);
+      return;
+    }
+    case "rest": {
+      const i = mustInst(s, a.instId);
+      i.resting = true;
+      i.ap = 0;
+      i.stunned = false;
+      rested(s, i.id);
+      s.activeAlly = null;
+      const c = defOf(i);
+      if (isChampion(c) || (isPathfinder(c) && i.loc === "party")) {
+        const gain = c.callingCost ?? 0;
+        p.xp = Math.min(MAX_XP, p.xp + gain);
+        log(s, `${c.name} rests. +${gain} XP (pool ${p.xp}).`);
+      } else {
+        log(s, `${c.name} rests.`);
+      }
+      emit(s, "REST", i);
+      return;
+    }
+    case "level_up": {
+      const i = mustInst(s, a.instId);
+      const c = defOf(i);
+      p.xp -= c.callingCost ?? 0;
+      i.level += 1;
+      log(s, `${c.name} levels to ${i.level}.`);
+      emit(s, "LEVEL", i);
+      return;
+    }
+    case "swap": {
+      const i = mustInst(s, a.instId);
+      i.ap -= 1;
+      s.activeAlly = i.id;
+      const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
+      if (g) g.role = a.to;
+      log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} to ${a.to}.`);
+      return;
+    }
+    case "release": {
+      const i = mustInst(s, a.instId);
+      if (a.cardId) {
+        const g = releasable(i, p.id).find((x) => x.cardId === a.cardId);
+        // Inside a Response window this Release is a Response: its effect waits for the window to close.
+        const w = openWindow(s);
+        if (g && w) (w.pending ??= []).push(releaseGear(s, i, g, true));
+        else if (g) releaseGear(s, i, g);
+        afterResponse(s, p.id);
+        return;
+      }
+      releaseBody(s, i);
+      return;
+    }
+    case "choose": {
+      answer(s, a.index);
+      return;
+    }
+  }
+}

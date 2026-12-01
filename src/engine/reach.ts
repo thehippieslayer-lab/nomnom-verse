@@ -1,0 +1,90 @@
+// Movement and range on the Dungeon Map: blocking Nomsters, Passing, the Entrance, and who can Attack whom.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { laneOf, local, sectorsApart } from "./board.ts";
+import { longRange, mayHitFlying } from "./genes.ts";
+import { hasKeyword } from "./stats.ts";
+import type { GameState, Inst } from "./types.ts";
+import { currentHearts, genesOf, partyOf } from "./query.ts";
+
+export function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: string): boolean {
+  return s.inst.some(
+    (i) =>
+      i.loc === "nomster" &&
+      i.owner === owner &&
+      i.space === space &&
+      i.id !== ignoreId &&
+      currentHearts(s, i) > 0,
+  );
+}
+
+export function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
+  if (hasKeyword(s, blocker, "cannot-be-passed")) return false;
+  if (blocker.attackedThisTurn) return true;
+  // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
+  return !canHit(s, mover, blocker);
+}
+
+export function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
+  const from = mover.space < 0 ? -1 : mover.space;
+  for (const b of s.inst) {
+    if (b.loc !== "nomster" || b.owner === mover.owner) continue;
+    if (laneOf(b) !== laneOf(mover)) continue;
+    if (currentHearts(s, b) <= 0) continue;
+    const inWay = dest > from ? from <= b.space && dest > b.space : b.space < from && b.space > dest;
+    if (!inWay) continue;
+    if (!mayPass(s, mover, b)) return true;
+  }
+  return false;
+}
+
+/** In the Party phase a Party member that can act must leave the Entrance before the phase ends (a Pathfinder Called as one too). */
+export function entranceStuck(s: GameState): boolean {
+  if (s.phase !== "party") return false;
+  return partyOf(s, s.active).some((i) => i.space < 0 && i.ap > 0 && !i.stunned && !i.resting);
+}
+
+/** Could `a` Attack `t` if it were in range? Flying needs Flying, Reach or Long Range. */
+export function canHit(s: GameState, a: Inst, t: Inst): boolean {
+  if (!genesOf(s, t).includes("flying")) return true;
+  return mayHitFlying(genesOf(s, a));
+}
+
+/**
+ * Range is the attacker's own Sector on its Lane (a Local, rulebook p.vi). Long Range adds the
+ * adjacent Sectors of that Lane (p.iv). Nothing reaches across to the other Lane.
+ */
+export function targets(s: GameState, a: Inst): Inst[] {
+  const enemy: 0 | 1 = a.owner === 0 ? 1 : 0;
+  const mine = genesOf(s, a);
+  const pool = s.inst.filter((t) => {
+    // A Relic is neither Ally nor Enemy: either side may Attack it (p.11).
+    if (t.loc === "relic") {
+      const apart = sectorsApart(s, a, t);
+      return currentHearts(s, t) > 0 && apart != null && (apart === 0 || longRange(mine, apart));
+    }
+    if (t.owner !== enemy) return false;
+    if (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss") return false;
+    // Owner ruling 2026-11-29: Nomsters cannot Attack the enemy Boss.
+    if (a.loc === "nomster" && t.loc === "boss") return false;
+    if (currentHearts(s, t) <= 0) return false;
+    const apart = sectorsApart(s, a, t);
+    if (apart == null) return false;
+    return apart === 0 || longRange(mine, apart);
+  }).filter((t) => canHit(s, a, t));
+  const taunt = pool.filter((t) => local(s, a, t) && hasKeyword(s, t, "must-be-targeted"));
+  return taunt.length ? taunt : pool;
+}
+
+
+/**
+ * Owner ruling 2026-11-30: Quick Reflex only triggers when the Attacker is within the defending card's
+ * range (its own Sector; the adjacent one too if it has Long Range), unless the card says otherwise.
+ * Owner ruling 2026-12-01: "within range" means the defending card could Attack the Attacker, so a
+ * Flying Attacker needs a defender with Flying, Reach or Long Range.
+ */
+export function reflexInRange(s: GameState, atk: Inst, def: Inst): boolean {
+  if (hasKeyword(s, def, "reflex-any-range")) return true;
+  if (!canHit(s, def, atk)) return false;
+  const apart = sectorsApart(s, def, atk);
+  return apart === 0 || (apart != null && longRange(genesOf(s, def), apart));
+}

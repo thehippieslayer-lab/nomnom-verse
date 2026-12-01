@@ -1,0 +1,109 @@
+// Turn flow (rulebook p.07-08): KOs, Waking, the phases, End of Turn, and the win check.
+// Split out of engine.ts in K10 with no change in behaviour.
+import { endOfTurn } from "./effects.ts";
+import { stat } from "./stats.ts";
+import { MAX_XP, type GameState, type Inst, type Job, type Phase } from "./types.ts";
+import { collect, pushJobs } from "./events.ts";
+import { leaveBoard } from "./gear.ts";
+import { bossOf, currentHearts, defOf, log, partyOf } from "./query.ts";
+import { draw } from "./setup.ts";
+
+/** `killer`: the explorer who gains the XP Prize, or null when nobody does. */
+export function ko(s: GameState, t: Inst, killer: 0 | 1 | null) {
+  koMany(s, [t], killer);
+}
+
+/** Cards KO'd at the same moment: their KO'd triggers go on the stack as one batch. */
+export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null) {
+  const jobs: Job[] = [];
+  for (const t of ts) {
+    if (!s.inst.includes(t)) continue;
+    const c = defOf(t);
+    log(s, `${c.name} is KO'd.`);
+    jobs.push(...collect(s, "KO", t));
+    if (t.loc === "boss") {
+      s.winner = (t.owner ^ 1) as 0 | 1;
+      s.phase = "game_over";
+      return;
+    }
+    // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
+    if (c.xpWhenKilled && t.loc === "nomster" && killer !== null) {
+      const k = s.players[killer]!;
+      k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
+    }
+    leaveBoard(s, t);
+  }
+  pushJobs(s, jobs);
+}
+
+export function wake(s: GameState, who: 0 | 1) {
+  for (const i of s.inst.filter((x) => x.owner === who && (x.loc === "party" || x.loc === "nomster" || x.loc === "boss"))) {
+    i.resting = false;
+    i.enteredThisTurn = false;
+    i.attackedThisTurn = false;
+    i.attacksDeclared = 0;
+    if (defOf(i).baseAP != null) i.ap = stat(s, i, "ap");
+  }
+  s.activeAlly = null;
+}
+
+export function beginWaking(s: GameState, who: 0 | 1) {
+  s.active = who;
+  s.phase = "waking";
+  wake(s, who);
+  // Owner ruling 2026-11-29: only the game's very first turn skips the draw.
+  if (s.firstTurnDrawSkip[who]) {
+    s.firstTurnDrawSkip = [false, false];
+  } else {
+    draw(s.players[who]!, 1);
+  }
+  log(s, `${s.players[who]!.name} — waking.`);
+}
+
+export function advance(s: GameState) {
+  const p = s.players[s.active]!;
+  if (s.phase === "start") {
+    beginWaking(s, s.active);
+    return;
+  }
+  if (s.phase === "waking") {
+    s.phase = "party";
+    return;
+  }
+  if (s.phase === "end") {
+    log(s, `${p.name} ends the turn.`);
+    endOfTurn(s);
+    const next = (s.active ^ 1) as 0 | 1;
+    s.turn += 1;
+    s.active = next;
+    s.nomsterCalled = false;
+    s.phase = "start";
+    log(s, `${s.players[next]!.name} — START OF TURN.`);
+    return;
+  }
+  const order: Phase[] = ["party", "nomster", "last_call", "end"];
+  const ix = order.indexOf(s.phase);
+  if (ix >= 0 && ix < order.length - 1) {
+    s.phase = order[ix + 1]!;
+  }
+}
+
+export function checkWin(s: GameState) {
+  if (s.winner !== null) return;
+  for (const who of [0, 1] as const) {
+    const b = bossOf(s, who);
+    if (b && currentHearts(s, b) <= 0) {
+      s.winner = (who ^ 1) as 0 | 1;
+      s.phase = "game_over";
+      log(s, `${s.players[s.winner]!.name} KOs the boss.`);
+    }
+    // Not while an effect is still resolving: Tag Team empties the Party for a moment before its Call.
+    const settled = !s.queue.length && !s.stack.length;
+    if (settled && s.revealed && partyOf(s, who).length === 0 && s.phase !== "starter" && s.phase !== "mulligan") {
+      const other = (who ^ 1) as 0 | 1;
+      s.winner = other;
+      s.phase = "game_over";
+      log(s, `${s.players[other]!.name} wipes the enemy party.`);
+    }
+  }
+}
