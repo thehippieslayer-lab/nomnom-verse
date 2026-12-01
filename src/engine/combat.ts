@@ -91,7 +91,7 @@ export function advanceCombat(s: GameState) {
         }
       }
     }
-    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner, def);
     return;
   }
   if (cbt.step === "defense") {
@@ -120,9 +120,9 @@ export function advanceCombat(s: GameState) {
         log(s, "Hunter: +1 XP.");
       }
       if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
-      ko(s, def, atk.owner);
+      ko(s, def, atk.owner, atk);
     }
-    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
+    if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner, def);
     return;
   }
   if (cbt.step === "resolve") {

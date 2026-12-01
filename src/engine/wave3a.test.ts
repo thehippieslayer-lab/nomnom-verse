@@ -141,3 +141,72 @@ test("Ziegler — Lvl.2: Gain +4 hearts · Lvl.3: Trained to the Bone (+1 heart 
   const a = by(s, "a")!;
   assert.deepEqual([stat(s, a, "hearts"), stat(s, a, "move"), stat(s, a, "power")], [base.hearts + 5, base.move + 1, base.power + 1]);
 });
+
+/** Let an Attack run to its end, nobody responding. */
+function settle(s: GameState): GameState {
+  while (s.combat && !s.queue.length) s = act(s, { type: "pass_combat" });
+  return s;
+}
+
+test("Voltaraptor — If this card Attacks the same target 2X on your turn, recover 1AP", () => {
+  const s0 = fight(
+    inst({ id: "v", cardId: "ks-bs-37", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 20 }),
+  );
+  s0.inst.push(inst({ id: "z", cardId: "ks-bs-14", owner: 1, slot: 1, space: 3, hearts: 20 }));
+  let s = settle(act(s0, { type: "attack", instId: "v", targetId: "r" }));
+  assert.equal(by(s, "v")!.ap, 1, "the first Attack costs its AP");
+  s = act(s, { type: "attack", instId: "v", targetId: "r" });
+  assert.equal(by(s, "v")!.ap, 1, "the second Attack on the same target recovers the AP it cost");
+  s = settle(s);
+  // A second Attack on a different target does not count.
+  const t = fight(
+    inst({ id: "v", cardId: "ks-bs-37", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 20 }),
+  );
+  t.inst.push(inst({ id: "z", cardId: "ks-bs-14", owner: 1, slot: 1, space: 3, hearts: 20 }));
+  let u = settle(act(t, { type: "attack", instId: "v", targetId: "r" }));
+  u = act(u, { type: "attack", instId: "v", targetId: "z" });
+  assert.equal(by(u, "v")!.ap, 0);
+});
+
+test("Traccoon — ENTER: Deal 1 AOE Damage to other Locals (when it Moves into a Sector)", () => {
+  const s0 = fight(
+    inst({ id: "t", cardId: "ks-bs-52", owner: 0, loc: "nomster", space: 2, hearts: 4, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 8 }),
+  );
+  const s = act(s0, { type: "move", instId: "t", space: 3 });
+  assert.equal(by(s, "t")!.space, 3);
+  assert.equal(by(s, "r")!.damage, 1, "the Enemy now Local takes 1");
+  assert.equal(by(s, "t")!.damage, 0, "not this card");
+});
+
+test("Canoppi — SLAYER: Draw 2", () => {
+  const s0 = fight(
+    inst({ id: "c", cardId: "ks-bs-58", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 8, damage: 7 }),
+  );
+  s0.inst.push(inst({ id: "z", cardId: "ks-bs-14", owner: 1, slot: 1, space: 9 }));
+  s0.players[0]!.hand = [];
+  s0.players[0]!.deck = ["ks-bs-80", "ks-bs-82", "ks-bs-90"];
+  const s = settle(act(s0, { type: "attack", instId: "c", targetId: "r" }));
+  assert.equal(by(s, "r"), undefined, "Ralph is K.O.'d");
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-80", "ks-bs-82"]);
+});
+
+test("Zoe Branch — Lvl.2: (1 AP) New Discovery: Reveal the top 3 cards, place up to 1 Item into your hand and the rest back in any order", () => {
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-6", owner: 0, hearts: 7, ap: 0 }), far());
+  s0.players[0]!.deck = [];
+  let s = levelTo(s0, "a", 2);
+  by(s, "a")!.ap = 3;
+  s.players[0]!.hand = [];
+  s.players[0]!.deck = ["ks-bs-80", "ks-bs-90", "ks-bs-3", "ks-bs-45"];
+  s = act(s, { type: "activate", instId: "a", cardId: "ks-bs-6" });
+  assert.deepEqual(labels(s), ["Take Kaiju Cookies", "Take Dino Blood", "Take none"], "the Items among the three, or none");
+  s = act(s, { type: "choose", index: 1 });
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-90"]);
+  assert.deepEqual(labels(s), ["Kaiju Cookies", "Amos Saurus"], "which of the rest goes on top");
+  s = act(s, { type: "choose", index: 1 });
+  assert.deepEqual(s.players[0]!.deck, ["ks-bs-3", "ks-bs-80", "ks-bs-45"], "Amos on top, then Kaiju Cookies, then the untouched card");
+  assert.equal(by(s, "a")!.ap, 2);
+});

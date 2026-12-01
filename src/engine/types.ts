@@ -91,7 +91,13 @@ export type TriggerOn =
   /** An Enemy enters this card's Sector; `target` is that Enemy. */
   | "ENEMY_ENTERS"
   /** This card is Called into play: as a card of its own, Attached (a Companion), or on top (a Transformation). */
-  | "CALL";
+  | "CALL"
+  /** "Whenever this card Enters a Sector" (p.19): it Moves or Warps into a different Sector. */
+  | "ENTER"
+  /** "Whenever this card K.O.'s another card" (p.19); `target` is the card K.O.'d. Once per card. */
+  | "SLAYER"
+  /** "If this card Attacks the same target 2X on your turn": it declares its second Attack on one target this turn. */
+  | "REPEAT_ATTACK";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -150,6 +156,11 @@ export type Effect =
   | { do: "gain-xp"; n: number }
   /** "Cancel that Attack": the Attack whose Response window is open. Does nothing at any other time. */
   | { do: "cancel-attack" }
+  /**
+   * "Reveal the top N cards of your deck, place up to 1 [card type] into your hand and the rest back in any order":
+   * the controller picks the card (or none), then the order the rest go back on top.
+   */
+  | { do: "reveal-take"; n: number; cardType: CardType }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | { do: "roll"; atLeast?: number; parity?: "even" | "odd"; then: Effect[]; label?: string };
 

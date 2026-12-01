@@ -54,8 +54,12 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Wave 3a: the starter decks (Phase 3), from docs/nomnom/faces.jsonl
   // Amos Saurus: Lvl.1 Draw 1. Lvl.2 Gain +1AP. Lvl.3 Trained to the Bone.
   3: [levelDraw(1, 1), { level: 2, kind: "static", scope: SELF, mod: { ap: 1 } }, trainedToTheBone],
-  // Zoe Branch: Lvl.1 Gain +1 power. (Lvl.2 New Discovery and Lvl.3 Volley from Above are encoded below or wait on a ruling.)
-  6: [{ level: 1, kind: "static", scope: SELF, mod: { power: 1 } }],
+  // Zoe Branch: Lvl.1 Gain +1 power. Lvl.2 (1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to
+  // 1 Item into your hand and the rest back in any order. (Lvl.3 Volley from Above waits on an owner ruling.)
+  6: [
+    { level: 1, kind: "static", scope: SELF, mod: { power: 1 } },
+    { level: 2, kind: "activate", cost: { ap: 1 }, name: "New Discovery", do: [{ do: "reveal-take", n: 3, cardType: "item" }] },
+  ],
   // Chikinhead: Lvl.1 Search your deck for a Food. Lvl.2 Chef's Kiss. Lvl.3 Heal your Party by 5 hearts.
   9: [
     { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "search", type: "food" }] },
@@ -64,6 +68,12 @@ export const ABILITIES: Record<number, Ability[]> = {
   ],
   // Gordon Bleu: Lvl.1 Chef's Kiss. Lvl.2 Draw 1. Lvl.3 Gain +1 power.
   10: [chefsKiss(1), levelDraw(2, 1), { level: 3, kind: "static", scope: SELF, mod: { power: 1 } }],
+  // Voltaraptor: If this card Attacks the same target 2X on your turn, recover 1AP.
+  37: [{ kind: "trigger", on: "REPEAT_ATTACK", do: [{ do: "gain-ap", n: 1 }] }],
+  // Traccoon: ENTER: Deal 1 AOE Damage to other Locals.
+  52: [{ kind: "trigger", on: "ENTER", do: [{ do: "damage", who: "other-locals", amount: 1, aoe: true }] }],
+  // Canoppi: SLAYER: Draw 2.
+  58: [{ kind: "trigger", on: "SLAYER", do: [{ do: "draw", n: 2 }] }],
   // Meowdew: (1 AP) Charge Up: Gain 3 power until the end of turn.
   44: [{ kind: "activate", cost: { ap: 1 }, name: "Charge Up", do: [{ do: "boost", who: "self", mod: { power: 3 } }] }],
   // Dino Blood: Gain +2 hearts / +2 move / +2 power while this card is equipped.

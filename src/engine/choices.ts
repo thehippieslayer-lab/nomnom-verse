@@ -92,6 +92,25 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       else cbt.order.push(...left);
       return;
     }
+    case "reveal-take": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const cards = String(ctx.cards).split(",");
+      if (value !== null && cards.includes(value)) {
+        cards.splice(cards.indexOf(value), 1);
+        pl.hand.push(value);
+        log(s, `${pl.name} places ${card(value).name} into their hand.`);
+      }
+      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), cards, []);
+      return;
+    }
+    case "reveal-order": {
+      const rest = String(ctx.rest).split(",");
+      const placed = ctx.placed ? String(ctx.placed).split(",") : [];
+      if (value === null || !rest.includes(value)) return;
+      rest.splice(rest.indexOf(value), 1);
+      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), rest, [...placed, value]);
+      return;
+    }
     case "search-take": {
       const pl = s.players[Number(ctx.who) as 0 | 1]!;
       const ix = value === null ? -1 : pl.deck.indexOf(value);
@@ -217,4 +236,21 @@ export function askDefenseOrder(s: GameState, who: 0 | 1, left: string[], all = 
     left.map((x) => ({ label: DEFENSE_NAMES[x] ?? x, value: x })),
     { do: "defense-first", ctx: { all, who } },
   );
+}
+
+/**
+ * "The rest back in any order": the explorer picks the card to go on top, then the next, and so on. `placed` are
+ * the cards already chosen, top first; the last one left goes under them, and all of it back on top of the deck.
+ */
+export function askReturnOrder(s: GameState, who: 0 | 1, name: string, rest: string[], placed: string[]): void {
+  const pl = s.players[who]!;
+  if (rest.length <= 1 || new Set(rest).size === 1) {
+    pl.deck.unshift(...placed, ...rest);
+    if (placed.length + rest.length) log(s, `${pl.name} puts ${placed.length + rest.length} card(s) back on top of their deck.`);
+    return;
+  }
+  ask(s, who, `${name}: which card goes ${placed.length ? "next" : "on top of your deck"}?`, unique(rest).map((id) => ({ label: card(id).name, value: id })), {
+    do: "reveal-order",
+    ctx: { who, name, rest: rest.join(","), placed: placed.join(",") },
+  });
 }

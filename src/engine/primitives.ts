@@ -7,7 +7,7 @@ import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
 import { carried, hasKeyword, inReach, isType, printsKeyword } from "./stats.ts";
 import { MAX_XP, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
-import { ask, askResearch } from "./choices.ts";
+import { ask, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
 import { collectGear, job, pushJobs } from "./events.ts";
 import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip } from "./gear.ts";
@@ -107,7 +107,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const hit = otherLocals(s, j.at, j.self);
       for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
       // Owner ruling 2026-11-27: nobody gains the XP Prize of a Nomster KO'd by Bugadon's explosion.
-      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), e.aoe ? null : j.owner);
+      koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), e.aoe ? null : j.owner, self);
       return;
     }
     case "stun": {
@@ -146,6 +146,23 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       ask(s, j.owner, `${name}: take which card from your deck?`, found.map((id) => ({ label: `Take ${card(id).name}`, value: id })), {
         do: "search-take",
         ctx: { who: j.owner },
+      });
+      return;
+    }
+    case "reveal-take": {
+      const top = pl.deck.splice(0, e.n);
+      if (!top.length) return;
+      log(s, `${pl.name} reveals ${top.map((id) => card(id).name).join(", ")}.`);
+      const takeable = unique(top.filter((id) => card(id).type === e.cardType));
+      if (!takeable.length) {
+        askReturnOrder(s, j.owner, name, top, []);
+        return;
+      }
+      const options: ChoiceOption[] = takeable.map((id) => ({ label: `Take ${card(id).name}`, value: id }));
+      options.push({ label: "Take none", value: null });
+      ask(s, j.owner, `${name}: place up to 1 ${e.cardType} into your hand?`, options, {
+        do: "reveal-take",
+        ctx: { who: j.owner, name, cards: top.join(",") },
       });
       return;
     }

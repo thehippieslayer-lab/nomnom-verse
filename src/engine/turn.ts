@@ -8,19 +8,23 @@ import { leaveBoard } from "./gear.ts";
 import { bossOf, currentHearts, defOf, log, partyOf } from "./query.ts";
 import { draw } from "./setup.ts";
 
-/** `killer`: the explorer who gains the XP Prize, or null when nobody does. */
-export function ko(s: GameState, t: Inst, killer: 0 | 1 | null) {
-  koMany(s, [t], killer);
+/**
+ * `killer`: the explorer who gains the XP Prize, or null when nobody does. `by`: the card that did the KO, whose
+ * SLAYER lines then trigger ("whenever this card K.O.'s another card", p.19); unset when no card did (an Event).
+ */
+export function ko(s: GameState, t: Inst, killer: 0 | 1 | null, by?: Inst) {
+  koMany(s, [t], killer, by);
 }
 
-/** Cards KO'd at the same moment: their KO'd triggers go on the stack as one batch. */
-export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null) {
+/** Cards KO'd at the same moment: their KO'd triggers, and the SLAYER triggers of the card that did it, as one batch. */
+export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst) {
   const jobs: Job[] = [];
   for (const t of ts) {
     if (!s.inst.includes(t)) continue;
     const c = defOf(t);
     log(s, `${c.name} is KO'd.`);
     jobs.push(...collect(s, "KO", t));
+    if (by && by !== t && s.inst.includes(by)) jobs.push(...collect(s, "SLAYER", by, t));
     if (t.loc === "boss") {
       s.winner = (t.owner ^ 1) as 0 | 1;
       s.phase = "game_over";

@@ -3,7 +3,7 @@
 import { card } from "../data/cards.ts";
 import { describeSpace, laneOf } from "./board.ts";
 import { shuffle } from "./rng.ts";
-import { rested } from "./effects.ts";
+import { bump, rested } from "./effects.ts";
 import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
@@ -232,6 +232,8 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       t.attackedThisTurn = true;
+      // "If this card Attacks the same target 2X on your turn": counted as each Attack is declared.
+      if (bump(s, `turn:attacks:${i.id}:${t.id}`) === 2) emit(s, "REPEAT_ATTACK", i, t);
       // Rulebook p.13: the Response Window starts with the Defender.
       s.active = t.owner;
       log(s, `${card(i.cardId).name} declares Attack on ${card(t.cardId).name}.`);

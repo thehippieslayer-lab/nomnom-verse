@@ -8,8 +8,9 @@ import { ask } from "./choices.ts";
 import { runEffect } from "./primitives.ts";
 import { ON_BOARD, clone, currentHearts, lines } from "./query.ts";
 
+/** A card arrived in a different Sector: its own ENTER lines, and the lines of Local Enemies that watch for it. */
 export function noticeEnter(s: GameState, i: Inst) {
-  emit(s, "ENEMY_ENTERS", i);
+  pushJobs(s, [...collect(s, "ENTER", i), ...collect(s, "ENEMY_ENTERS", i)]);
 }
 
 export function job(s: GameState, owner: 0 | 1, cardId: string, event: Job["event"], self: Inst, effects: Effect[], target?: Inst): Job {
