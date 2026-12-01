@@ -4,18 +4,18 @@ import { test } from "node:test";
 import { RALPH_BOSS, RALPH_DECK, RALPH_SECTORS, AMOS_DECK, AMOS_SECTORS, AMOS_BOSS } from "../data/decks.ts";
 import { Kernel } from "./kernel.ts";
 import { stat } from "./stats.ts";
-import { act, attack, by, fight, inst } from "./testkit.ts";
+import { act, attack, by, fight, inst, pinDice } from "./testkit.ts";
 import type { GameAction, GameState } from "./types.ts";
 
 test("a Companion uses one of the Ally's Utility slots", () => {
-  // Ralph has Utility 2: Medkit and Waggz fill it, so Dino Blood has no room.
+  // Ralph has Utility 2: Medkit and Waggz fill it, so Dragon Scale has no room.
   const s = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, hearts: 8, ap: 3, attached: ["ks-bs-88", "ks-bs-14"] }),
     inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
   );
   s.players[0]!.xp = 5;
-  s.players[0]!.hand = ["ks-bs-90"];
-  assert.equal(Kernel.legal(s).some((x) => x.type === "attach" && x.cardId === "ks-bs-90"), false);
+  s.players[0]!.hand = ["ks-bs-91"];
+  assert.equal(Kernel.legal(s).some((x) => x.type === "attach" && x.cardId === "ks-bs-91"), false);
 });
 
 test("Yokey uses a Utility slot and cannot attach to a card with none free", () => {
@@ -114,4 +114,117 @@ test("no draw only on the game's first turn: the second explorer draws on their 
     if (s.phase === "waking" && s.turn >= 1) handAtWaking.push(s.players[s.active]!.hand.length - before);
   }
   assert.deepEqual(handAtWaking, [0, 1]);
+});
+
+// ---- Kernel audit of 2026-11-30, and the owner rulings of that day.
+
+const far = () => inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 });
+
+test("a Champion cannot Level-Up past Lvl.3", () => {
+  const s = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3, level: 2 }), far());
+  s.players[0]!.xp = 5;
+  assert.ok(Kernel.legal(s).some((x) => x.type === "level_up"), "2 to 3 is offered");
+  by(s, "a")!.level = 3;
+  assert.equal(Kernel.legal(s).some((x) => x.type === "level_up"), false);
+});
+
+test("a Pathfinder Called to the Party must leave the Entrance and cannot Rest there", () => {
+  const s = fight(inst({ id: "a", cardId: "ks-bs-24", owner: 0, ap: 2, space: -1 }), far());
+  s.inst.push(inst({ id: "b", cardId: "ks-bs-1", owner: 0, slot: 1, space: 3, ap: 3 }));
+  const legal = Kernel.legal(s);
+  assert.equal(legal.some((x) => x.type === "pass_phase"), false);
+  assert.equal(legal.some((x) => x.type === "rest" && x.instId === "a"), false);
+  assert.ok(legal.some((x) => x.type === "move" && x.instId === "a"));
+});
+
+test("a card whose heart bonus ends at or under its damage is KO'd at once", () => {
+  // Ralph in this fixture has 6 hearts, +2 from Dragon Scale, and 6 damage.
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3, damage: 6, attached: ["ks-bs-91"] }), far());
+  s0.inst.push(inst({ id: "b", cardId: "ks-bs-3", owner: 0, slot: 1, space: 3, ap: 2 }));
+  const s = act(s0, { type: "release", instId: "a", cardId: "ks-bs-91" });
+  assert.equal(by(s, "a"), undefined);
+  assert.ok(s.players[0]!.discard.includes("ks-bs-1"));
+});
+
+test("Search and Call does nothing when the card has no free slot for it (Ralph's Arm at Lvl.1)", () => {
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3, attached: ["ks-bs-88", "ks-bs-91"] }), far());
+  s0.players[0]!.xp = 5;
+  s0.players[0]!.hand = [];
+  s0.players[0]!.deck = ["ks-bs-87", ...s0.players[0]!.deck.filter((c) => c !== "ks-bs-87")];
+  const s = act(s0, { type: "level_up", instId: "a" });
+  assert.equal(by(s, "a")!.level, 1);
+  assert.deepEqual(by(s, "a")!.gear.map((g) => g.cardId), ["ks-bs-88", "ks-bs-91"]);
+  assert.ok(s.players[0]!.deck.includes("ks-bs-87"), "the Arm stays where it was");
+});
+
+test("Peanut cannot equip Mutations, and its +1 Attack Power is against Kaiju, not Kaiju Hunters", () => {
+  const s = fight(inst({ id: "a", cardId: "ks-bs-23", owner: 0, ap: 1 }), inst({ id: "k", cardId: "ks-bs-31", owner: 1, loc: "nomster", hearts: 10, ap: 0 }));
+  s.inst.push(inst({ id: "h", cardId: "ks-bs-1", owner: 1, slot: 1, space: 7 }));
+  s.players[0]!.xp = 5;
+  s.players[0]!.hand = ["ks-bs-91", "ks-bs-88"];
+  const attach = Kernel.legal(s).filter((x) => x.type === "attach").map((x) => x.cardId);
+  assert.deepEqual(attach, ["ks-bs-88"], "Medkit yes, Dragon Scale (a Mutation) no");
+  assert.equal(stat(s, by(s, "a")!, "power", by(s, "k")!), 6, "Beta 3 is a Mecha Kaiju");
+  assert.equal(stat(s, by(s, "a")!, "power", by(s, "h")!), 5, "Ralph is a Kaiju Hunter, one type");
+});
+
+test("an Item or Event whose text is not in the engine yet is not offered", () => {
+  const s = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3 }), far());
+  s.players[0]!.xp = 5;
+  s.players[0]!.hand = ["ks-bs-104", "ks-bs-90", "ks-bs-88"];
+  const played = Kernel.legal(s).filter((x) => x.type === "attach" || x.type === "call_event").map((x) => x.cardId);
+  assert.deepEqual(played, ["ks-bs-88"]);
+});
+
+test("mulligan: the explorer picks the card that goes to the bottom", () => {
+  const g = {
+    seed: 5,
+    names: ["A", "B"] as [string, string],
+    decks: [RALPH_DECK.slice(), AMOS_DECK.slice()] as [string[], string[]],
+    sectors: [RALPH_SECTORS.slice(), AMOS_SECTORS.slice()] as [string[], string[]],
+    bosses: [RALPH_BOSS, AMOS_BOSS] as [string, string],
+  };
+  let s: GameState = act(Kernel.create(g), { type: "roll_order" });
+  s = act(s, { type: "choose_first", player: s.active });
+  const who = s.active;
+  s = act(s, { type: "mulligan" });
+  assert.equal(s.queue[0]?.who, who);
+  assert.equal(s.players[who]!.hand.length, 8);
+  const last = s.queue[0]!.options.length - 1;
+  const picked = s.queue[0]!.options[last]!.value!;
+  s = act(s, { type: "choose", index: last });
+  assert.equal(s.players[who]!.hand.length, 7);
+  assert.equal(s.players[who]!.deck.at(-1), picked);
+  assert.equal(s.queue.length, 0);
+  assert.equal(s.active, who);
+});
+
+test("ATTACK triggers still happen when the hit KO'd the target", () => {
+  const s0 = fight(
+    inst({ id: "a", cardId: "ks-bs-33", owner: 0, loc: "nomster", space: 3, ap: 2 }),
+    inst({ id: "e", cardId: "ks-bs-14", owner: 1, space: 3, hearts: 4, damage: 3 }),
+  );
+  s0.inst.push(inst({ id: "e2", cardId: "ks-bs-1", owner: 1, slot: 1, space: 0 }));
+  const d0 = s0.dice;
+  const s = attack(s0, "a", "e");
+  assert.equal(by(s, "e"), undefined);
+  assert.equal(s.dice - d0, 2, "Waggz's Quick Reflex, then Gamma Bat's stun roll");
+});
+
+test("Quick Reflex only triggers when the Attacker is within range; King Regulos is the exception", () => {
+  // Kaya has Long Range and stands one Sector away. Voltaraptor has Quick Reflex and no Long Range.
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-7", owner: 0, ap: 3, space: 4 }), inst({ id: "d", cardId: "ks-bs-37", owner: 1, loc: "nomster", space: 5, hearts: 6, ap: 0 }));
+  const d0 = s0.dice;
+  const s = attack(s0, "a", "d");
+  assert.equal(s.dice - d0, 0, "no Quick Reflex roll");
+  assert.equal(by(s, "a")!.damage, 0);
+
+  const local = fight(inst({ id: "a", cardId: "ks-bs-7", owner: 0, ap: 3, space: 5 }), inst({ id: "d", cardId: "ks-bs-37", owner: 1, loc: "nomster", space: 5, hearts: 6, ap: 0 }));
+  pinDice(local, 2);
+  assert.equal(by(attack(local, "a", "d"), "a")!.damage, 2, "a Local Attacker is in range");
+
+  const boss = fight(inst({ id: "a", cardId: "ks-bs-7", owner: 0, ap: 3, space: 8 }), inst({ id: "d", cardId: "ks-bs-19", owner: 1, loc: "boss", space: 9, hearts: 15, ap: 0 }));
+  boss.inst.push(inst({ id: "b", cardId: "ks-bs-3", owner: 0, slot: 1, space: 3 }));
+  pinDice(boss, 2);
+  assert.equal(by(attack(boss, "a", "d"), "a"), undefined, "Regulos' 7 power lands on Kaya from the next Sector");
 });

@@ -1,6 +1,8 @@
 /** Pathfinder is yellow pips + reminder. It is not a CardType. */
 
 export const MAX_XP = 5;
+/** Champions print level lines up to Lvl.3. */
+export const MAX_LEVEL = 3;
 export const MAX_DP_IN_PLAY = 5;
 export const PARTY_SLOTS = 3;
 export const NOMSTER_SLOTS = 6;
@@ -195,7 +197,11 @@ export type Keyword =
   /** "Companion: … (You may Call this card into play Attached to a Party Ally)." */
   | "companion"
   /** "Cards cannot be equipped or attached to this card." */
-  | "no-attachments";
+  | "no-attachments"
+  /** "Cannot equip Mutations." */
+  | "cannot-equip-mutations"
+  /** "[Quick Reflex] will trigger on Long Range Attacks targeting this card" (owner ruling 2026-11-30: otherwise only within range). */
+  | "reflex-any-range";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item

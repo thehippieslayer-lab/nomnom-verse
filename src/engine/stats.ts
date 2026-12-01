@@ -52,11 +52,12 @@ export function printsKeyword(cardId: string, k: Keyword): boolean {
   return (card(cardId).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === k);
 }
 
-/** Class-line type match. "kaiju" also matches a class line such as "Kaiju Hunter". */
+/**
+ * Class-line type match, on the card's types as the owner split them (Grok chat #367): "Kaiju Hunter",
+ * "Dino Tamer" and "Local Legend" are each one type, so a Kaiju Hunter is not a Kaiju.
+ */
 export function isType(c: CardDef, type: string): boolean {
-  const t = type.toLowerCase();
-  if (c.classTypes.some((x) => x === t || x.split(" ").includes(t))) return true;
-  return (c.classLine || "").toLowerCase().split(/[^a-z]+/).includes(t);
+  return c.classTypes.includes(type.toLowerCase());
 }
 
 export function fits(scope: Scope, i: Inst, s: GameState | null = null): boolean {

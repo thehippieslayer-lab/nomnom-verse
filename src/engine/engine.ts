@@ -27,6 +27,7 @@ import {
 } from "./stats.ts";
 import {
   MAX_DP_IN_PLAY,
+  MAX_LEVEL,
   MAX_XP,
   NOMSTER_SLOTS,
   PARTY_SLOTS,
@@ -221,10 +222,10 @@ function pathBlocked(s: GameState, mover: Inst, dest: number): boolean {
   return false;
 }
 
-/** In the Party phase a Champion that can act must leave the Entrance before the phase ends. */
+/** In the Party phase a Party member that can act must leave the Entrance before the phase ends (a Pathfinder Called as one too). */
 function entranceStuck(s: GameState): boolean {
   if (s.phase !== "party") return false;
-  return partyOf(s, s.active).some((i) => i.space < 0 && isChampion(defOf(i)) && i.ap > 0 && !i.stunned && !i.resting);
+  return partyOf(s, s.active).some((i) => i.space < 0 && i.ap > 0 && !i.stunned && !i.resting);
 }
 
 function currentHearts(s: GameState, i: Inst): number {
@@ -389,13 +390,13 @@ function turnActions(s: GameState): GameAction[] {
   if (s.phase === "last_call") {
     for (const id of unique(p.hand)) {
       const c = card(id);
-      if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
+      if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
         for (const t of partyOf(s, me)) {
-          if (!roomToEquip(s, t)) continue;
+          if (!mayEquip(s, t, c)) continue;
           acts.push({ type: "attach", cardId: id, targetId: t.id });
         }
       }
-      if (c.type === "event" && (c.callingCost ?? 99) <= p.xp) {
+      if (c.type === "event" && encoded(c) && (c.callingCost ?? 99) <= p.xp) {
         acts.push({ type: "call_event", cardId: id });
       }
     }
@@ -429,9 +430,9 @@ function turnActions(s: GameState): GameAction[] {
             }
           }
         }
-        if (c.type === "item" && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
+        if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
           for (const t of partyOf(s, me)) {
-            if (!roomToEquip(s, t)) continue;
+            if (!mayEquip(s, t, c)) continue;
             acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
         }
@@ -447,7 +448,7 @@ function turnActions(s: GameState): GameAction[] {
         }
       }
       // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
-      if (c.type === "event" && (c.callingCost ?? 99) <= p.xp) {
+      if (c.type === "event" && encoded(c) && (c.callingCost ?? 99) <= p.xp) {
         acts.push({ type: "call_event", cardId: id });
       }
       if (s.phase === "nomster") {
@@ -520,7 +521,7 @@ function turnActions(s: GameState): GameAction[] {
         acts.push({ type: "swap", instId: a.id, cardId: g.cardId, to });
       }
     }
-    if (!(isChampion(defOf(a)) && a.space < 0)) {
+    if (!(a.loc === "party" && a.space < 0)) {
       acts.push({ type: "rest", instId: a.id });
     }
     const seen = new Set<string>();
@@ -531,7 +532,7 @@ function turnActions(s: GameState): GameAction[] {
       acts.push({ type: "activate", instId: a.id, cardId });
     }
     const c = defOf(a);
-    if (c.type === "champion" && (c.callingCost ?? 99) <= p.xp) {
+    if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {
       acts.push({ type: "level_up", instId: a.id });
     }
   }
@@ -576,6 +577,20 @@ function roomToEquip(s: GameState, inst: Inst): boolean {
 function roomToPack(inst: Inst): boolean {
   const u = utilityOf(inst);
   return u != null && inst.gear.filter((g) => g.role === "packed").length < u;
+}
+
+/** Room for this Item on this card, and nothing on the card forbids it ("Cannot equip Mutations"). */
+function mayEquip(s: GameState, t: Inst, c: CardDef): boolean {
+  if (!roomToEquip(s, t)) return false;
+  return !(isType(c, "mutation") && hasKeyword(s, t, "cannot-equip-mutations"));
+}
+
+/**
+ * An Item or Event whose printed text is not in the engine yet would be paid for and do nothing,
+ * so it is not offered until it is encoded (src/data/abilities.ts).
+ */
+function encoded(c: CardDef): boolean {
+  return !c.text || (c.abilities ?? []).length > 0;
 }
 
 /** Attached cards an explorer may Release: their own, in use, and not "cannot be unattached". */
@@ -624,9 +639,13 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   return n;
 }
 
-/** Owner ruling 2026-11-29: when an "X" heart total shrinks to the damage taken, that card is KO'd at once. */
+/**
+ * A card whose hearts drop to the damage it has taken is KO'd at once: an "X" total shrinking (owner ruling
+ * 2026-11-29), or a heart bonus ending (leaving Dino Mart, an Item coming off). Nobody gains its XP Prize.
+ * A Boss at 0 hearts is the win check's.
+ */
 function shrinkKO(s: GameState) {
-  const gone = s.inst.filter((i) => defOf(i).xStats?.includes("hearts") && currentHearts(s, i) <= 0);
+  const gone = s.inst.filter((i) => (i.loc === "party" || i.loc === "nomster") && currentHearts(s, i) <= 0);
   if (gone.length) koMany(s, gone, null);
 }
 
@@ -662,12 +681,9 @@ function run(s: GameState, a: GameAction) {
       p.hand = [];
       p.deck = shuffle(p.deck, s.seed + 100 + p.id * 9 + p.mulligans);
       draw(p, STARTING_HAND);
-      const bottom = Math.min(p.mulligans, p.hand.length);
-      for (let i = 0; i < bottom; i++) {
-        const c = p.hand.pop();
-        if (c) p.deck.push(c);
-      }
       log(s, `${p.name} mulligans (${p.mulligans}).`);
+      // Rulebook p.06: bottom 1 card per mulligan this game. The explorer picks which.
+      askBottom(s, p.id, Math.min(p.mulligans, p.hand.length));
       return;
     }
     case "keep_hand": {
@@ -976,6 +992,14 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
       else cbt.order.push(...left);
       return;
     }
+    case "bottom": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      if (value === null) return;
+      takeFromHand(pl, value);
+      pl.deck.push(value);
+      askBottom(s, pl.id, Number(ctx.left) - 1);
+      return;
+    }
     case "pick": {
       // "Target Local …": the rest of the line runs on the card picked.
       const j = s.stack.find((x) => x.id === ctx.job);
@@ -985,6 +1009,18 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
     default:
       throw new Error("no handler for decision " + then.do);
   }
+}
+
+function askBottom(s: GameState, who: 0 | 1, left: number): void {
+  const hand = s.players[who]!.hand;
+  if (left <= 0 || !hand.length) return;
+  ask(
+    s,
+    who,
+    `Mulligan: put which card on the bottom of your deck? (${left} to go)`,
+    unique(hand).map((id) => ({ label: `Bottom ${card(id).name}`, value: id })),
+    { do: "bottom", ctx: { who, left } },
+  );
 }
 
 const DEFENSE_NAMES: Record<string, string> = {
@@ -1056,11 +1092,29 @@ function applyDamage(
   return n;
 }
 
+/**
+ * Owner ruling 2026-11-30: Quick Reflex only triggers when the Attacker is within the defending card's
+ * range (its own Sector; the adjacent one too if it has Long Range), unless the card says otherwise.
+ */
+function reflexInRange(s: GameState, atk: Inst, def: Inst): boolean {
+  if (hasKeyword(s, def, "reflex-any-range")) return true;
+  const apart = sectorsApart(s, def, atk);
+  return apart === 0 || (apart != null && longRange(genesOf(s, def), apart));
+}
+
 function advanceCombat(s: GameState) {
   const cbt = s.combat;
   if (!cbt) return;
   const atk = s.inst.find((x) => x.id === cbt.attackerId);
   const def = s.inst.find((x) => x.id === cbt.targetId);
+  if (atk && !def && cbt.step === "resolve") {
+    // The hit KO'd the target. The Attack resolved, so its ATTACK triggers still happen;
+    // a line that needs the target finds none and does nothing.
+    cbt.step = "attack_trig";
+    log(s, "ATTACK trigger window.");
+    if (currentHearts(s, atk) > 0) pushJobs(s, collect(s, "ATTACK", atk));
+    return;
+  }
   if (!atk || !def) {
     s.combat = null;
     return;
@@ -1071,7 +1125,7 @@ function advanceCombat(s: GameState) {
       const trig = [
         evasiveApplies(s, atk, def) ? "evasive" : null,
         genesOf(s, def).includes("defense-mechanism") ? "defense-mechanism" : null,
-        !quiet && genesOf(s, def).includes("quick-reflexes") ? "quick-reflexes" : null,
+        !quiet && genesOf(s, def).includes("quick-reflexes") && reflexInRange(s, atk, def) ? "quick-reflexes" : null,
       ].filter((x): x is string => x !== null);
       // Owner ruling 2026-11-29: with more than one DEFENSE trigger, the defending explorer orders them.
       if (trig.length > 1) {
@@ -1140,9 +1194,7 @@ function advanceCombat(s: GameState) {
   if (cbt.step === "resolve") {
     cbt.step = "attack_trig";
     log(s, "ATTACK trigger window.");
-    if (currentHearts(s, atk) > 0 && s.inst.some((x) => x.id === def.id)) {
-      runAttackTrig(s, atk, def);
-    }
+    if (currentHearts(s, atk) > 0) runAttackTrig(s, atk, def);
     return;
   }
   s.combat = null;
@@ -1158,6 +1210,13 @@ function searchCall(s: GameState, p: Player, bearer: Inst, named: string, from?:
   for (const zone of zones) {
     const ix = zone.findIndex((id) => card(id).name === named);
     if (ix < 0) continue;
+    // Owner ruling 2026-11-30: with no free slot for it, the card is not Called.
+    const found = card(zone[ix]!);
+    const room = printsKeyword(found.id, "companion") ? roomForCompanion(s, bearer) : mayEquip(s, bearer, found);
+    if (!room) {
+      log(s, `${card(bearer.cardId).name} has no room for ${found.name}; it is not Called.`);
+      return;
+    }
     const [cardId] = zone.splice(ix, 1);
     // Rulebook p.viii: a deck that was searched is shuffled after.
     if (zone === p.deck) p.deck = shuffle(p.deck, s.seed + 700 + s.dice);

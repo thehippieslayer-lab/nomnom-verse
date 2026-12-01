@@ -53,8 +53,13 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "static", scope: { who: "allies", where: "anywhere", named: "Horned Fly" }, mod: { power: 1 } },
     { kind: "warp", to: { who: "allies", where: "adjacent", named: "Horned Fly" }, cost: { ap: 1 } },
   ],
-  // Peanut the Runt, ATTACK: destroy an Item on the target (its d6 evens roll waits for Phase 3a).
-  23: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target" }] }],
+  // Peanut the Runt: Cannot equip Mutations. +1 Attack Power (vs) Kaiju.
+  // ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target.
+  23: [
+    key("cannot-equip-mutations"),
+    { kind: "static", scope: SELF, mod: { power: 1 }, attack: { vsType: "kaiju" }, label: "Peanut (vs Kaiju)" },
+    { kind: "trigger", on: "ATTACK", do: [{ do: "roll", parity: "even", then: [{ do: "destroy-item", who: "target" }] }] },
+  ],
   24: [key("quiet-attack")], // Sabregryph
   // Gamma Bat, ATTACK: Roll a d6; on 5-6 the target is Stunned.
   33: [{ kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] }],
@@ -177,7 +182,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Bosses: "Immune to Regional Effects."
   16: [immune],
   17: [immune],
-  19: [immune],
+  // King Regulos: "[Quick Reflex] will trigger on Long Range Attacks targeting this card."
+  19: [immune, key("reflex-any-range")],
   20: [immune],
   // Mako: "Immune to Regional Effects." Lvl.2: Evasive Maneuvers.
   137: [immune, evasive(2)],

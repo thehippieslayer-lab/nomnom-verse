@@ -367,15 +367,21 @@ test("cards whose text is not written yet carry no abilities", () => {
   assert.deepEqual(CARD_BY_ID["ks-bs-43"]?.abilities, []);
 });
 
-test("Peanut ATTACK destroys an attached item", () => {
-  const s0 = fight(
-    inst({ id: "a", cardId: "ks-bs-23", owner: 0, loc: "nomster", space: 7, hearts: 4, ap: 1 }),
-    inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 7, hearts: 6, ap: 0, attached: ["ks-bs-88"] }),
-  );
-  s0.phase = "nomster";
-  let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
-  while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
-  assert.deepEqual(equipped(s.inst.find((i) => i.id === "d")!), []);
+test("Peanut ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target", () => {
+  const go = (face: number) => {
+    const s0 = fight(
+      inst({ id: "a", cardId: "ks-bs-23", owner: 0, loc: "nomster", space: 7, hearts: 13, ap: 1 }),
+      inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 7, hearts: 8, ap: 0, attached: ["ks-bs-88"] }),
+    );
+    s0.phase = "nomster";
+    // Ralph's Quick Reflex rolls first, then Peanut's ATTACK roll.
+    pinDice(s0, 1, face);
+    let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
+    while (s.combat && !s.queue.length) s = Kernel.apply(s, { type: "pass_combat" });
+    return equipped(s.inst.find((i) => i.id === "d")!);
+  };
+  assert.deepEqual(go(2), [], "evens: Medkit is destroyed");
+  assert.deepEqual(go(3), ["ks-bs-88"], "odds: nothing happens");
 });
 
 test("Medkit activate heals the bearer for d6, costs 1 AP", () => {
@@ -1074,12 +1080,13 @@ test("a KO sends Equipped and Packed Items to discard", () => {
 
 test("an item Peanut destroys goes to its owner's discard", () => {
   const s0 = fight(
-    inst({ id: "a", cardId: "ks-bs-23", owner: 0, loc: "nomster", space: 7, hearts: 4, ap: 1 }),
-    inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 7, hearts: 6, ap: 0, attached: ["ks-bs-88"] }),
+    inst({ id: "a", cardId: "ks-bs-23", owner: 0, loc: "nomster", space: 7, hearts: 13, ap: 1 }),
+    inst({ id: "d", cardId: "ks-bs-1", owner: 1, space: 7, hearts: 8, ap: 0, attached: ["ks-bs-88"] }),
   );
   s0.phase = "nomster";
+  pinDice(s0, 1, 2);
   let s = Kernel.apply(s0, { type: "attack", instId: "a", targetId: "d" });
-  while (s.combat) s = Kernel.apply(s, { type: "pass_combat" });
+  while (s.combat && !s.queue.length) s = Kernel.apply(s, { type: "pass_combat" });
   assert.ok(s.players[1]!.discard.includes("ks-bs-88"));
 });
 
