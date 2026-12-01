@@ -26,7 +26,7 @@ Written 2026-11-25, last updated 2026-12-01. This is the plan for the whole proj
 
 ## What comes next, in order
 
-1. **Phase F: transcribe every card face again, symbols included.** F1–F5 done on 2026-12-01; F6 remains.
+1. **Phase F: transcribe every card face again, symbols included.** Done on 2026-12-01.
 2. **K10: split `engine.ts`.** A short step with no behaviour change, done before the bulk of the encoding so new card work lands in small files.
 3. **Phase 3: encode the cards** from the new sheet, starter decks first. Each wave brings in the kernel pieces its cards need.
 4. Phases 4–8 (AI, table, decks, play with others, ship) as before.
@@ -106,7 +106,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 
 ## Phase F: Face transcription, with symbols
 
-**Progress (2026-12-01): F1–F5 done.** All 167 faces are in `docs/nomnom/faces.jsonl`, each read twice by independent readers. The two reads agreed on every printed value; their doubts became conventions in `FACE_NOTATION.md` or notes in `face-reads/settled.json`. The owner approved the notation and ruled on Dockside Kraken's spaces, the Boss symbol on the class plate, Sabregryph, and the record changes. `cards.ts` now matches the sheet (`node --experimental-strip-types scripts/faces-records.ts` lists 0 differences): Elecko 2 AP, Hush Street Alley 2 spaces a side, Dockside Kraken 1, names exactly as printed (with a display `label` for alt arts and the Game Ghosts), and Bosses and Lenny typed from their full class lines. F6 (wiring the sheet into the knowledge web and the table) is next.
+**Progress (2026-12-01): Phase F done (F1–F6).** All 167 faces are in `docs/nomnom/faces.jsonl`, each read twice by independent readers. The two reads agreed on every printed value; their doubts became conventions in `FACE_NOTATION.md` or notes in `face-reads/settled.json`. The owner approved the notation and ruled on Dockside Kraken's spaces, the Boss symbol on the class plate, Sabregryph, and the record changes. `cards.ts` now matches the sheet (`node --experimental-strip-types scripts/faces-records.ts` lists 0 differences): Elecko 2 AP, Hush Street Alley 2 spaces a side, Dockside Kraken 1, names exactly as printed (with a display `label` for alt arts and the Game Ghosts), and Bosses and Lenny typed from their full class lines. F6: the knowledge web builds each card's face from the sheet (`kg.mjs 3` shows the printed lines with their symbols marked, and `kg.mjs open differ` compares the records with the sheet); `npm run faces` (part of `npm run check`) fails when a record no longer matches its face; and the table's card inspector draws the printed text with the symbol images (`src/components/game/FaceText.tsx`; text-sized heart, move and power symbols cut by `scripts/kg-text-icons.mjs`).
 
 
 The first read (2026-11-20) wrote the symbols inside rules text as words and skipped some of what the face prints. This phase reads all 167 faces again into one complete, checkable sheet. Nothing is carried over on trust: every value comes from the image.

@@ -28,7 +28,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 21 | Alpha Horned Fly | boss | – | H10 AP2 M– P5 U– | Jungle | reach, siphon, defense-mechanism |
 | 22 | Dawntree Guardian | champion | 2 yellow | H8 AP3 M2 P2 U1 | Jungle | boost, quick-reflexes, reach |
 | 23 | Peanut the Runt | champion | 3 yellow | H13 AP1 M4 P5 U1 | Mountain | boost, reach |
-| 24 | Sabregryph | champion | 2 yellow | H8 AP2 M3 P2 U1 | Tundra | flying |
+| 24 | Sabregryph | nomster | 2 yellow | H8 AP2 M3 P2 U1 | Tundra | flying |
 | 25 | Bell Dragon | nomster | 3 yellow | H6 AP3 M3 P0 U– | City | flying |
 | 26 | Truth Seeker | nomster | 3 red | H12 AP1 M3 P5 U– | Jungle | focus, quick-reflexes, reach |
 | 27 | Dragon of Aeons | nomster | 3 red | H12 AP3 M3 P4 U– | Mountain | flying, siphon |
@@ -72,7 +72,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 65 | Blitzen | nomster | 1 red | H5 AP2 M2 P2 U– | Tundra | reach |
 | 66 | Catana | nomster | 2 red | H4 AP3 M2 P1 U– | City | focus, quick-reflexes |
 | 67 | Kittersnat | nomster | 2 red | H4 AP3 M3 P1 U– | City | quick-reflexes |
-| 68 | Elecko ⚠ | nomster | 1 red | H4 AP3 M2 P1 U– | Jungle | nimble, defense-mechanism |
+| 68 | Elecko | nomster | 1 red | H4 AP2 M2 P1 U– | Jungle | nimble, defense-mechanism |
 | 69 | Purreocelium | nomster | 2 red | H7 AP2 M1 P2 U– | Jungle | focus, defense-mechanism, quick-reflexes |
 | 70 | Yokey | nomster | 1 red | H2 AP1 M0 P1 U– | City | – |
 | 71 | The Golden Fish | relic | 4 green | H4 AP– M– P– U– | – | – |
@@ -116,7 +116,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 109 | Cliffview Labs | sector | City, Mt. City, 2 sp |
 | 110 | Dino Mart | sector | City, Mt. City, 3 sp |
 | 111 | Zoe's Garage | sector | City, Mt. City, 3 sp |
-| 112 | Hush Street Alley ⚠ | sector | City, Mt. City, 3 sp |
+| 112 | Hush Street Alley | sector | City, Mt. City, 2 sp |
 | 113 | Street Top Marketplace | sector | City, Mt. City, 2 sp |
 | 114 | Restful Bonfire | sector | City, Mt. City, 1 sp |
 | 115 | Hunger's Edge Lumber Co. | sector | Jungle, The Hunger, 2 sp |

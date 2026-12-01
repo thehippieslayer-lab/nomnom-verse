@@ -1,5 +1,6 @@
 // Phase F5: list every place the face sheet (docs/nomnom/faces.jsonl) differs from the card records
-// (src/data/cards.ts). Nothing is written. Run: node --experimental-strip-types scripts/faces-records.ts [--md out.md]
+// (src/data/cards.ts). Nothing is written. Exits 1 when any difference is found, so `npm run check` fails on
+// a record that no longer matches its face. Run: node --experimental-strip-types scripts/faces-records.ts [--md out.md]
 import { readFileSync, writeFileSync } from "node:fs";
 import { CARDS } from "../src/data/cards.ts";
 
@@ -61,3 +62,4 @@ if (md > 0) {
   const out = ["| Card | Field | Record | Face |", "|---|---|---|---|", ...rows.map((r) => `| ${r.n} ${r.name} | ${r.field} | ${show(r.record).replace(/\|/g, "\\|")} | ${show(r.face).replace(/\|/g, "\\|")} |`)];
   writeFileSync(process.argv[md + 1], out.join("\n") + "\n");
 }
+if (rows.length) process.exitCode = 1;

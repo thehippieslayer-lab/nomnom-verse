@@ -1,5 +1,5 @@
 // Build the DERIVED half of the NomNom knowledge web: docs/nomnom/graph/graph.json (a cache) and INDEX.md.
-// Sources: src/data/cards.ts (what the engine plays), docs/nomnom/FACE_READS.md (what the faces print),
+// Sources: src/data/cards.ts (what the engine plays), docs/nomnom/faces.jsonl (what the faces print, Phase F),
 // docs/nomnom/RULEBOOK_SEEN.md (one line per rulebook page), src/data/decks.ts (the game decks).
 // Hand knowledge (genes, terms, rulings, readings, questions, notes, official decks) is NOT built: it lives in
 // docs/nomnom/graph/web.jsonl and scripts/kg-web.mjs lays it over this cache on every query.
@@ -7,13 +7,15 @@
 import { readFileSync, writeFileSync, statSync, mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
-import { faceStats, recordStats, statDiffs } from "./face-stats.mjs";
+import { recordStats, statDiffs } from "./face-stats.mjs";
+import { loadSheet, sheetStats, lineText } from "./face-sheet.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const p = (f) => join(ROOT, f);
 export const SOURCES = [
   "src/data/cards.ts",
-  "docs/nomnom/FACE_READS.md",
+  "docs/nomnom/faces.jsonl",
+  "scripts/face-sheet.mjs",
   "docs/nomnom/RULEBOOK_SEEN.md",
   "src/data/decks.ts",
   "scripts/kg-build.mjs",
@@ -26,6 +28,8 @@ const numOf = (id) => +id.split("-")[2];
 const read = (f) => readFileSync(p(f), "utf8").replace(/\r\n/g, "\n");
 // Owner rule (Grok chat #367-#371): these two-word class names are one type each.
 const SINGLE_TYPES = ["Kaiju Hunter", "Dino Tamer", "Local Legend"];
+// Text compared loosely: quote style, punctuation, "heart"/"hearts" and the AP pill's brackets do not count.
+const loose = (s) => norm(String(s).replace(/\(?1 AP\)?/g, " AP").replace(/\bhearts\b/gi, "heart"));
 const norm = (s) => s.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 
 export async function build() {
@@ -57,20 +61,7 @@ export async function build() {
 
   // ---- face reads
   const faces = {};
-  let cur = null;
-  for (const line of read("docs/nomnom/FACE_READS.md").split("\n")) {
-    if (line.startsWith("## ")) {
-      cur = null;
-      continue;
-    }
-    const h = line.match(/^### (\d+) (.+?)(?: — (\d+) per deck)?(?: \(([A-Z]+)\))?$/);
-    if (h) {
-      cur = faces[h[1]] ??= { title: h[2], perDeck: h[3] ? +h[3] : undefined, label: h[4], lines: [] };
-      continue;
-    }
-    if (line.startsWith("#")) cur = null;
-    if (cur && line.trim() && !line.startsWith(">")) cur.lines.push(line.trim());
-  }
+  const sheet = loadSheet();
 
   // ---- decks
   // The decks the game plays (src/data/decks.ts). Checked against the official lists (web.jsonl) in kg-web.mjs.
@@ -85,14 +76,9 @@ export async function build() {
   const byName = new Map();
   for (const c of data.CARDS) {
     const num = numOf(c.id);
-    const face = faces[num];
-    // Rules lines only: drop my own notes, and follow "Same text as N" on alt-art cards.
-    const rulesOf = (f) => (f ? f.lines.filter((l) => l.startsWith("- ")).map((l) => l.slice(2)) : []);
-    let faceRules = rulesOf(face).filter((l) => !/^(Owner confirmed|Note:)/.test(l));
-    const same = faceRules.length === 1 && faceRules[0].match(/^Same text as (\d+)/);
-    if (same) faceRules = rulesOf(faces[same[1]]).filter((l) => !/^(Owner confirmed|Note:)/.test(l));
-    const head = face ? face.lines.filter((l) => !l.startsWith("- ")) : [];
-    const badge = head.join(" ").match(/Badge: ([^.]*(?:\.[^ ][^.]*)*)\./)?.[1];
+    const f = sheet[num];
+    // The face as the sheet records it: its class line, and each printed line with its symbols marked.
+    const face = f ? { title: f.name, classLine: f.class ?? "", rules: (f.text ?? []).map((l) => lineText(l)), words: (f.text ?? []).map((l) => lineText(l, "words")), badges: f.badges ?? [], flavor: f.flavor, unsure: f.unsure ?? [] } : undefined;
     const n = add("card:" + num, {
       kind: "card",
       num,
@@ -118,7 +104,7 @@ export async function build() {
       source: c.source,
       ask: c.ask,
       art: c.art,
-      face: face ? { head, rules: faceRules, badge, stats: faceStats(head) } : undefined,
+      face: face ? { ...face, stats: sheetStats(f) } : undefined,
       open: [],
     });
     // Face first: the record is shown only where it disagrees with the face.
@@ -141,7 +127,7 @@ export async function build() {
     edge(id, "type", ensure("type:" + c.type, { kind: "type", name: c.type }));
     // Types from the face's class line (owner rule, chat #367-#371): split into words, except the
     // two-word names that are one type. "Food: Sweet" is Food + Sweet. Sectors have no class line.
-    n.types = classTypes(n.face?.head?.[0] ?? "", SINGLE_TYPES);
+    n.types = classTypes(n.face?.classLine ?? "", SINGLE_TYPES);
     for (const t of n.types) edge(id, "class", ensure("class:" + norm(t), { kind: "class", name: t }));
     if (c.synergy) edge(id, "synergy", "synergy:" + c.synergy.toLowerCase());
     const body = [c.text, ...(n.face?.rules ?? [])].join("\n");
@@ -152,12 +138,12 @@ export async function build() {
 
     // open questions
     for (const a of c.ask) n.open.push(`record field "${a}" is unset`);
-    const headTxt = (n.face?.head ?? []).join(" ");
-    const xs = [...headTxt.matchAll(/\b(Hearts|Move|Power) X\b|\/ (Power|Move) X\b/g)].map((m) => m[1] ?? m[2]);
+    const xs = ["hearts", "move", "power"].filter((k) => n.face?.stats[k] === "X");
     if (xs.length && !c.xStats) n.open.push(`printed "X" for ${[...new Set(xs)].join(", ").toLowerCase()}; needs a rule to compute`);
     // Badges (the "+N" icons beside the art) repeat the stat effects in the text; the text is what counts.
-    if (n.face && /\?/.test([...n.face.head, ...n.face.rules].join(" ")))n.open.push("face read has a '?' (unsure)");
-    if (n.face && n.face.rules.length && c.text && norm(c.text) !== norm(n.face.rules.join(" "))) {
+    if (n.face?.unsure.length) n.open.push("face read has a doubt (unsure)");
+    // Alt arts are functionally their original (owner ruling 2026-12-01): only the original's wording is compared.
+    if (n.face && n.face.words.length && c.text && !c.id.endsWith("-alt") && loose(c.text) !== loose(n.face.words.join(" "))) {
       n.open.push("record text differs from the face read");
       n.textDiffers = true;
     }

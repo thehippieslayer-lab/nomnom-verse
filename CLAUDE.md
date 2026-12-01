@@ -47,8 +47,7 @@ Record every owner ruling with `settle` or `add ruling` the moment it is given, 
 npm run kernel       # engine tests (about 180, a few seconds)
 npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
-node scripts/faces-check.mjs                                 # the face sheet: every field and symbol token
-node --experimental-strip-types scripts/faces-records.ts     # face sheet vs cards.ts; should list 0 differences
+npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 ```
 
@@ -57,7 +56,7 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 ## State on 2026-12-01
 
 - Kernel steps K1–K9 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
-- **Phase F** (face transcription) is done through F5: all 167 faces read twice into `faces.jsonl`, and `cards.ts` matches it. **Next:** F6 (the sheet in the knowledge web and on the table), then K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
+- **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. **Next:** K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 

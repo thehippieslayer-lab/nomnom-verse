@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { Playmat } from "@/components/game/Playmat";
+import { FaceText } from "@/components/game/FaceText";
 import { describeAction } from "@/engine/debug";
 import { pickAi } from "@/engine/ai";
 import { Kernel } from "@/engine/kernel";
@@ -128,7 +129,7 @@ export function GameTable({ initial }: { initial: GameState }) {
               {card(inspect).pathfinder ? " · Pathfinder" : ""}
               {card(inspect).baseAP != null ? ` · AP ${card(inspect).baseAP}` : " · AP unset"}
             </p>
-            {card(inspect).text && <p className="mt-2 text-sm">{card(inspect).text}</p>}
+            <FaceText cardId={inspect} fallback={card(inspect).text} />
             {card(inspect).ask.length > 0 && (
               <p className="mt-2 text-sm text-danger">ASK {card(inspect).ask.join(", ")}</p>
             )}
