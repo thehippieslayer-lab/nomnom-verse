@@ -1,0 +1,46 @@
+{
+ "n": 46,
+ "file": "KS-BS-46-Televine.png",
+ "type": "nomster",
+ "name": "Televine",
+ "perDeck": "4 per deck",
+ "class": "Plant Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "siphon",
+  "defense-mechanism"
+ ],
+ "hearts": "7",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Channel Surf",
+   "text": "Reveal the top 5 cards of your deck, place 1 into your hand and the rest on the bottom of your deck in any order."
+  }
+ ],
+ "badges": [],
+ "flavor": "“None can resist their carefully curated selection of obscure indie cinema...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Kyle Culp",
+  "set": "-BS 1E- C",
+  "number": "#46/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

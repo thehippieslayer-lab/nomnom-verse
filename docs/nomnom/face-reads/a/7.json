@@ -1,0 +1,55 @@
+{
+ "n": 7,
+ "file": "KS-BS-7-Kaya.png",
+ "type": "champion",
+ "name": "Kaya",
+ "perDeck": "3 per deck",
+ "class": "Artificer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "long-range"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "ap": 1,
+   "name": "Raise Shields",
+   "text": "Nullify the next Damage dealt to this card."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack)."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Target Explorer Discards 2."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Hey big guy-- CATCH!!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#07/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

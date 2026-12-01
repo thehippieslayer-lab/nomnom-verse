@@ -1,0 +1,48 @@
+{
+ "n": 148,
+ "file": "KS-BS-148-Game-Ghost-BDB.png",
+ "type": "champion",
+ "name": "Game Ghost",
+ "perDeck": "1 per deck",
+ "class": "Kaiju Hunter",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "reach"
+ ],
+ "hearts": "7",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "You may only have 1 card named “Game Ghost” under your control."
+  },
+  {
+   "label": "SLAYER:",
+   "kind": "trigger",
+   "text": "Gain +1{move}/+1{power}/+1{hearts}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“I’m here to kick nomsters and chew bubblegum...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#148/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

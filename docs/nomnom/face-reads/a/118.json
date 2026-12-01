@@ -1,0 +1,45 @@
+{
+ "n": 118,
+ "file": "KS-BS-118-Tangleroot-Ravine.png",
+ "type": "sector",
+ "name": "Tangleroot Ravine",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power}."
+  },
+  {
+   "label": "MOVE:",
+   "kind": "trigger",
+   "text": "Roll a d6, if odds; Cancel that Move."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Hey boss, I uh, -I think we may have lost the trail...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#118/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [],
+ "region": "The Hunger",
+ "spaces": 3,
+ "pin": "green"
+}

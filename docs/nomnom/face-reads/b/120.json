@@ -1,0 +1,45 @@
+{
+ "n": 120,
+ "file": "KS-BS-120-Dock-City-Market.png",
+ "type": "sector",
+ "name": "Dock City Market",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "water",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:water}:",
+   "kind": "synergy",
+   "text": "-2{move} (minimum 1) to Non-Water Locals."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Active Explorer may pay 2XP to Search a Food or Artifact from their Deck."
+  }
+ ],
+ "badges": null,
+ "flavor": "“A bustling market where the city meets the sea...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#120/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "region": "Sunken Harbor",
+ "spaces": 2,
+ "pin": "blue",
+ "unsure": []
+}

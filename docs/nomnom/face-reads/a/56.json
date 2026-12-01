@@ -1,0 +1,43 @@
+{
+ "n": 56,
+ "file": "KS-BS-56-Acorn-Hydra.png",
+ "type": "nomster",
+ "name": "Acorn Hydra",
+ "perDeck": "8 per deck",
+ "class": "Hydra Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "siphon",
+  "tough-skin"
+ ],
+ "hearts": "3",
+ "ap": 1,
+ "move": "2",
+ "power": "X",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card’s {power} is equal to the number of cards named “Acorn Hydra” under your control."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Nasty little things. In a week, you’ve lost a tree; a year, and you’ve lost the whole forest.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- SR",
+  "number": "#56/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

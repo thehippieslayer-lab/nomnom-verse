@@ -1,0 +1,49 @@
+{
+ "n": 55,
+ "file": "KS-BS-55-Prowlumbra.png",
+ "type": "nomster",
+ "name": "Prowlumbra",
+ "perDeck": "4 per deck",
+ "class": "Predator Beast",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "boost",
+  "focus",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Piercing (Damage dealt by this card ignores {gene:tough-skin})."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "While in City Sectors, this card has Evasive Maneuvers (DEFENSE: Roll a d6; if evens, Cancel the Attack)."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- U",
+  "number": "#55/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

@@ -1,0 +1,56 @@
+{
+ "n": 161,
+ "file": "KS-BS-161-Rain-Master-ALT.png",
+ "type": "nomster",
+ "name": "Rain Master",
+ "perDeck": "2 per deck",
+ "class": "Water God",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "boost",
+  "flying",
+  "long-range"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "3",
+ "power": "3",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Evasive Maneuvers (DEFENSE: Roll a d6; if evens, Cancel the Attack)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Rainsong",
+   "text": "Roll a d6... If 1-5: Deal 3 Damage to any Enemy in this Sector. If 6: Deal 7 Piercing Damage to any Enemy in this Sector."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Levitzo",
+  "set": "-BS 1E- AR",
+  "number": "#161/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "region": null,
+ "spaces": null,
+ "pin": null,
+ "unsure": [
+  "text: the \"If 1-5:\" and \"If 6:\" sentences each start on a new line under \"Rainsong: Roll a d6...\"; I kept all three as one Rainsong entry rather than three entries."
+ ]
+}

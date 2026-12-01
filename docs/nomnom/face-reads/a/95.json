@@ -1,0 +1,53 @@
+{
+ "n": 95,
+ "file": "KS-BS-95-Grandpa-Acorn.png",
+ "type": "item",
+ "name": "Grandpa Acorn",
+ "perDeck": "1 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain {gene:focus}/+2{hearts}/+1AP and generate +1XP at each Rest, while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "ap"
+  },
+  {
+   "value": "+2",
+   "symbol": "hearts"
+  },
+  {
+   "value": "+",
+   "symbol": "gene:focus"
+  }
+ ],
+ "flavor": "“It was then that I sensed your presence, and I knew that you had the strength to change the world.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & E. Nancy",
+  "set": "-BS 1E- SDR",
+  "number": "#95/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

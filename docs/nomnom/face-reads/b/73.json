@@ -1,0 +1,42 @@
+{
+ "n": 73,
+ "file": "KS-BS-73-Golden-Boar.png",
+ "type": "relic",
+ "name": "The Golden Boar",
+ "perDeck": "1 per deck",
+ "class": "Golden Idol",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "8",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Local and Adjacent Foods will Heal 2X {hearts}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Each bite, even tastier than the last... ”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SDR",
+  "number": "#73/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": [
+  "flavor: a space is printed between the last dot and the closing quote mark."
+ ]
+}

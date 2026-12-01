@@ -1,0 +1,49 @@
+{
+ "n": 139,
+ "file": "KS-BS-139-Shrompy.png",
+ "type": "champion",
+ "name": "Shrompy",
+ "perDeck": "3 per deck",
+ "class": "Fungus Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "yellow"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "defense-mechanism"
+ ],
+ "hearts": "5",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "When this card leaves Play, you may Generate 1XP and Heal any Ally by 3{hearts}."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & P. Walker",
+  "set": "-BS 1E- SR",
+  "number": "#139/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "text[1]: 'XP' in '1XP' is printed as letters in the text font, not as the XP plate symbol; written as the word."
+ ]
+}

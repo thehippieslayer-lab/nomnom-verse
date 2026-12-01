@@ -1,0 +1,55 @@
+{
+ "n": 140,
+ "file": "KS-BS-140-Alpha-Bugadon.png",
+ "type": "transformation",
+ "name": "Alpha Bugadon",
+ "perDeck": "1 per deck",
+ "class": "Transform: Dino",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "digger",
+  "long-range"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Only for cards named “Bugadon”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Volley From Above (Attack Damage is now AOE Damage to other Locals)."
+  },
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Deal 4 AOE Damage to All Local and Adjacent cards."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The blast is known to turn nearby stones to glass.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#140/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": [
+  "xp/utility: the third stat sits under an XP plate (not a backpack) on this Transformation, so it is written as xp and utility is null."
+ ]
+}

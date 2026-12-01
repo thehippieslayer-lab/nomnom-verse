@@ -1,0 +1,40 @@
+{
+ "n": 112,
+ "file": "KS-BS-112-Hush-Street-Alley.png",
+ "type": "sector",
+ "name": "Hush Street Alley",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per turn, Active Explorer may Discard 1 to deal X Damage to any Local, where X is the Calling Cost of the discard."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Watch yourself, the shadows bite back that way.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#112/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Mt. City",
+ "spaces": 2,
+ "pin": "yellow",
+ "unsure": []
+}

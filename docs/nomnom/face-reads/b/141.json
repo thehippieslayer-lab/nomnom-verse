@@ -1,0 +1,53 @@
+{
+ "n": 141,
+ "file": "KS-BS-141-Nomkey-Lord.png",
+ "type": "transformation",
+ "name": "Nomkey Lord",
+ "perDeck": "2 per deck",
+ "class": "Transform: Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "tough-skin"
+ ],
+ "hearts": "9",
+ "ap": 1,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Only for cards named “Nomkey”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6, Cancel that Move."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be Passed."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Whoa, that is one big nomkey.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#141/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

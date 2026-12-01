@@ -1,0 +1,45 @@
+{
+ "n": 108,
+ "file": "KS-BS-108-Belmonti_s-Arcanum.png",
+ "type": "sector",
+ "name": "Belmonti’s Arcanum",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Discard 1 at the end of your turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Whenever you Discard an Artifact, Mod or Relic, Draw 1."
+  }
+ ],
+ "badges": [],
+ "flavor": "“A hidden location containing secrets of the deep past...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#108/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Mt. City",
+ "spaces": 1,
+ "pin": "yellow",
+ "unsure": []
+}

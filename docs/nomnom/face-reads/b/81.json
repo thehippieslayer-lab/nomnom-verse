@@ -1,0 +1,54 @@
+{
+ "n": 81,
+ "file": "KS-BS-81-Bubble-Crab-Chips.png",
+ "type": "item",
+ "name": "Bubble Crab Chips",
+ "perDeck": "5 per deck",
+ "class": "Food: Salty",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 2{hearts} and gain Water Synergy until the end of turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May be Released as a Response."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+",
+   "symbol": "syn:water"
+  },
+  {
+   "value": "+2",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“The original Crab Chip; made with real salt water!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#81/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

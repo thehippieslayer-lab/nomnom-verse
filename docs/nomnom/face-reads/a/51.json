@@ -1,0 +1,42 @@
+{
+ "n": 51,
+ "file": "KS-BS-51-Agobo.png",
+ "type": "nomster",
+ "name": "Agobo",
+ "perDeck": "8 per deck",
+ "class": "Sprite Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "tough-skin"
+ ],
+ "hearts": "4",
+ "ap": 2,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Reveal the top card of your deck, if an “Agobo” is revealed, you may Call it into Play."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Agobos seem to be just on the brink of developing a complex social structure... but not quite yet.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- U",
+  "number": "#51/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

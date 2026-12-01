@@ -1,0 +1,44 @@
+{
+ "n": 32,
+ "file": "KS-BS-32-Molediga.png",
+ "type": "nomster",
+ "name": "Molediga",
+ "perDeck": "4 per deck",
+ "class": "Beast Kaiju",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "digger"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Search your Deck for a “Molediga”."
+  }
+ ],
+ "badges": [],
+ "flavor": "“If you think they’re gone, more are coming. ”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#32/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "flavor: a space is printed between the full stop and the closing quote mark; written as printed."
+ ]
+}

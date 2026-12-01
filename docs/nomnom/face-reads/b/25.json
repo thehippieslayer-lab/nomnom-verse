@@ -1,0 +1,52 @@
+{
+ "n": 25,
+ "file": "KS-BS-25-Bell-Dragon.png",
+ "type": "nomster",
+ "name": "Bell Dragon",
+ "perDeck": "2 per deck",
+ "class": "God Sprite",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "yellow"
+ },
+ "synergy": "city",
+ "genes": [
+  "flying"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "3",
+ "power": "0",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Evasive Maneuvers (DEFENSE:roll a d6, if evens, Cancel the Attack)"
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "+1{hearts}/+1{power}/+1{move} to Local and Adjacent Allies."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#25/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

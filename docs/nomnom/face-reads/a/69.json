@@ -1,0 +1,44 @@
+{
+ "n": 69,
+ "file": "KS-BS-69-Purreocelium.png",
+ "type": "nomster",
+ "name": "Purreocelium",
+ "perDeck": "2 per deck",
+ "class": "Fungus Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "focus",
+  "defense-mechanism",
+  "quick-reflexes"
+ ],
+ "hearts": "7",
+ "ap": 2,
+ "move": "1",
+ "power": "2",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If an Enemy Enters this Sector, reduce their {move} to 0 until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Don’t breathe! Those spores bring vivid dreams...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & C. Rentko",
+  "set": "-BS 1E- R",
+  "number": "#69/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

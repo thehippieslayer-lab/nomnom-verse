@@ -1,0 +1,50 @@
+{
+ "n": 117,
+ "file": "KS-BS-117-Whispering-Swamplands.png",
+ "type": "sector",
+ "name": "Whispering Swamplands",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power}."
+  },
+  {
+   "label": "ENTER:",
+   "kind": "trigger",
+   "text": "Roll a d6; if odds, that Local cannot Move further this turn."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Take 1 Damage."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#117/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [],
+ "region": "The Hunger",
+ "spaces": 3,
+ "pin": "green"
+}

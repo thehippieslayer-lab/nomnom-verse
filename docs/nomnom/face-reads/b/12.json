@@ -1,0 +1,53 @@
+{
+ "n": 12,
+ "file": "KS-BS-12-Ziegler.png",
+ "type": "champion",
+ "name": "Ziegler",
+ "perDeck": "2 per deck",
+ "class": "Adventurer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "focus",
+  "genius"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "3",
+ "power": "2",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Evasive Maneuvers (“DEFENSE: roll d6; if evens, cancel the Attack)."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Gain +4{hearts}."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Trained to the Bone (+1{hearts}/+1{move}/+1{power})."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Hmm... curious; very curious indeed!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#12/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

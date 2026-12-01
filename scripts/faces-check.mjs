@@ -34,9 +34,10 @@ rows.forEach((line, k) => {
   if (r.file && !existsSync(join(ROOT, "public/cards", r.file))) bad(`no image ${r.file}`);
   for (const f of ["credit", "set", "number", "edition"]) if (!(f in (r.footer ?? {}))) bad(`footer missing ${f}`);
   if (r.footer?.set && r.rarity && !r.footer.set.endsWith(r.rarity)) bad("rarity does not match the footer's set code");
+  if (r.type !== "sector" && !Array.isArray(r.badges)) bad("badges must be a list");
   for (const g of r.genes ?? []) if (!icons.has("gene-" + g)) bad(`gene ${g} is not in the legend`);
   if (r.synergy && !icons.has("syn-" + r.synergy)) bad(`synergy ${r.synergy} is not in the legend`);
-  for (const b of r.badges ?? []) if (!icons.has(STAT[b.symbol] ?? "")) bad(`badge symbol ${b.symbol} is not in the legend`);
+  for (const b of r.badges ?? []) if (!icons.has(legendId(b.symbol ?? "") ?? "")) bad(`badge symbol ${b.symbol} is not in the legend`);
   for (const t of r.text ?? []) {
     if (!KINDS.includes(t.kind)) bad(`text kind ${t.kind}`);
     if ((t.kind === "plain") !== (t.label == null)) bad(`label and kind disagree in "${t.text}"`);

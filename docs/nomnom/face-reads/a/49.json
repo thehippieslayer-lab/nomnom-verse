@@ -1,0 +1,43 @@
+{
+ "n": 49,
+ "file": "KS-BS-49-Scorpion-Cactus.png",
+ "type": "nomster",
+ "name": "Scorpion Cactus",
+ "perDeck": "6 per deck",
+ "class": "Plant Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "desert",
+ "genes": [
+  "defense-mechanism",
+  "quick-reflexes"
+ ],
+ "hearts": "2",
+ "ap": 3,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Attach this card to a Local Enemy and deal 1 Damage each time they Rest. Once Attached, this card cannot be Released; if that Enemy Heals, send this card to Discard."
+  }
+ ],
+ "badges": [],
+ "flavor": "“AGHH!! GET IT OFF OF ME!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- C",
+  "number": "#49/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

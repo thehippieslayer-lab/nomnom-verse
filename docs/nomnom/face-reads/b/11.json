@@ -1,0 +1,56 @@
+{
+ "n": 11,
+ "file": "KS-BS-11-Udoni.png",
+ "type": "champion",
+ "name": "Udoni",
+ "perDeck": "2 per deck",
+ "class": "Chef",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "genius",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "ap": 1,
+   "name": "Chef’s Kiss",
+   "text": "Roll a d6 and heal a Local by the result."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "name": "I Need Backup",
+   "text": "Search your deck for a Champion."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack)."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#11/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

@@ -1,0 +1,53 @@
+{
+ "n": 133,
+ "file": "KS-BS-133-Cathulhu.png",
+ "type": "nomster",
+ "name": "Cathulhu",
+ "perDeck": "2 per deck",
+ "class": "Critter God",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "nimble",
+  "flying",
+  "defense-mechanism"
+ ],
+ "hearts": "5",
+ "ap": 3,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Mastermind",
+   "text": "Warp 1 Nomster Ally to the same Sector as another Nomster Ally."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Null Field",
+   "text": "Disable Local Mutations until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Likes: pets and occasionally manipulating the ethereal fabric of space and time...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & M. Venus",
+  "set": "-BS 1E- SR",
+  "number": "#133/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

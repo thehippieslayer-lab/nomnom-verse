@@ -1,0 +1,42 @@
+{
+ "n": 67,
+ "file": "KS-BS-67-Kittersnat.png",
+ "type": "nomster",
+ "name": "Kittersnat",
+ "perDeck": "5 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "quick-reflexes"
+ ],
+ "hearts": "4",
+ "ap": 3,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Destroy a Food equipped to the target and resolve it’s RELEASE effects on this card."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Don’t be frightened by their appearance, Kittersnat are loyal companions and excellent scavengers.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & E. Nancy",
+  "set": "-BS 1E- U",
+  "number": "#67/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

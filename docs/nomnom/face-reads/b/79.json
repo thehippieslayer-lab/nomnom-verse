@@ -1,0 +1,54 @@
+{
+ "n": 79,
+ "file": "KS-BS-79-Big-Red.png",
+ "type": "transformation",
+ "name": "Big Red",
+ "perDeck": "1 per deck",
+ "class": "Transform: Champion",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "14",
+ "ap": 3,
+ "move": "4",
+ "power": "5",
+ "utility": "0",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Only for cards named “Mugi”."
+  },
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Release all Items and other attachments from the target. Cards cannot be equipped or attached to this card."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be Stunned."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#79/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

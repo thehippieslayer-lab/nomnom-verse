@@ -1,0 +1,54 @@
+{
+ "n": 82,
+ "file": "KS-BS-82-Howler-Bar.png",
+ "type": "item",
+ "name": "Howler Bar",
+ "perDeck": "4 per deck",
+ "class": "Food: Sweet",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 2{hearts} and Gain +2{move} until the end of turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May be Released as a Response."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "move"
+  },
+  {
+   "value": "+2",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“One bite and you’ll be howlin’ for more!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#82/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

@@ -1,0 +1,49 @@
+{
+ "n": 60,
+ "file": "KS-BS-60-Misthowler.png",
+ "type": "nomster",
+ "name": "Misthowler",
+ "perDeck": "6 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "tundra",
+ "genes": [
+  "flying"
+ ],
+ "hearts": "3",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Evasive Maneuvers (DEFENSE:roll a d6: if evens, Cancel the Attack)"
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If you Rest 3 or more “Misthowler” in the same turn, you may Search and Call “Misthowler Pack” from your deck."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The glassy howls are haunting on a cold night.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- C",
+  "number": "#60/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "text[0]: the mark after \"d6\" is printed as a colon (two square dots, checked enlarged), not a semicolon; \"roll\" is lower case, no space is printed after \"DEFENSE:\", and no full stop follows the closing bracket. \"DEFENSE:\" is plain text inside brackets, not a black trigger label."
+ ]
+}

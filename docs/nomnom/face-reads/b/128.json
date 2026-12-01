@@ -1,0 +1,45 @@
+{
+ "n": 128,
+ "file": "KS-BS-128-Gemstone-Oasis.png",
+ "type": "sector",
+ "name": "Gemstone Oasis",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "desert",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:desert}:",
+   "kind": "synergy",
+   "text": "Desert Locals have Piercing (Piercing Damage ignores {gene:tough-skin})."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Whenever you Level-Up a Local Ally, Draw 1."
+  }
+ ],
+ "badges": null,
+ "flavor": "“A myth among the traveling caravans of the sands...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- R",
+  "number": "#128/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "region": "Lost Sands",
+ "spaces": 2,
+ "pin": "red",
+ "unsure": []
+}

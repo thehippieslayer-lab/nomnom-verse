@@ -1,0 +1,49 @@
+{
+ "n": 29,
+ "file": "KS-BS-29-Grand-Azura.png",
+ "type": "nomster",
+ "name": "Grand Azura",
+ "perDeck": "1 per deck",
+ "class": "Tundra God",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "tundra",
+ "genes": [
+  "focus",
+  "hunter",
+  "reach"
+ ],
+ "hearts": "12",
+ "ap": 3,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "If located in a Non-Tundra Sector, Warp this card to the nearest Tundra Sector."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Local Enemies have -1AP (minimum 1)"
+  }
+ ],
+ "badges": [],
+ "flavor": "“Legends say he guards an ancient secret, buried deep in the endless snow of the Northern Frost...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SDR",
+  "number": "#29/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

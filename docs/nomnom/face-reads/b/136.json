@@ -1,0 +1,54 @@
+{
+ "n": 136,
+ "file": "KS-BS-136-Roland-1.png",
+ "type": "champion",
+ "name": "Roland-1",
+ "perDeck": "2 per deck",
+ "class": "Mecha Adventurer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "focus",
+  "genius"
+ ],
+ "hearts": "7",
+ "ap": 3,
+ "move": "3",
+ "power": "1",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Cannot be Stunned."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "text": "Raise Shields (the next damage dealt to this card is reduced to 0)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +1{hearts} for each Item equipped to this card."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Greetings, please move aside...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & A. Colby",
+  "set": "-BS 1E- SDR",
+  "number": "#136/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

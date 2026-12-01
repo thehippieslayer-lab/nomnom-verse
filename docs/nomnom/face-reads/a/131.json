@@ -1,0 +1,43 @@
+{
+ "n": 131,
+ "file": "KS-BS-131-Light-Marin.png",
+ "type": "nomster",
+ "name": "Light Marin",
+ "perDeck": "4 per deck",
+ "class": "Ape Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "defense-mechanism"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6; if evens, Disable Artifacts and Mods on the target until their next Rest; if the result is a 6, you may additionally Destroy 1 Item on the target."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Taking measurements is impossible. That little guy shorted every device I brought with me!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- SDR",
+  "number": "#131/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

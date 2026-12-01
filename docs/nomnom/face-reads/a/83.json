@@ -1,0 +1,49 @@
+{
+ "n": 83,
+ "file": "KS-BS-83-Spicy-Swoodlez.png",
+ "type": "item",
+ "name": "Spicy Swoodlez",
+ "perDeck": "4 per deck",
+ "class": "Food: Spicy",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Target Local Heals 3{hearts} and gains +1{power} until the end of turn."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  },
+  {
+   "value": "+3",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“The real hero in any Hunter House Kitchen!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- U",
+  "number": "#83/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

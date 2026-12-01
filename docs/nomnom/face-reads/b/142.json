@@ -1,0 +1,59 @@
+{
+ "n": 142,
+ "file": "KS-BS-142-Voltaraptor-Amos.png",
+ "type": "transformation",
+ "name": "Voltaraptor Amos",
+ "perDeck": "2 per deck",
+ "class": "Transform: Champion",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "4",
+ "power": "4",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Only for cards named “Amos”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If this card would roll for {gene:quick-reflexes}, the roll is automatically evens."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card will not trigger Evasive Maneuvers with Attacks."
+  },
+  {
+   "label": "SLAYER:",
+   "kind": "trigger",
+   "text": "Draw 1."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#142/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

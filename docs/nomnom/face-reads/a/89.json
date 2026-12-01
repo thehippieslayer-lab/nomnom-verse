@@ -1,0 +1,40 @@
+{
+ "n": 89,
+ "file": "KS-BS-89-Megaphone.png",
+ "type": "item",
+ "name": "Megaphone",
+ "perDeck": "2 per deck",
+ "class": "Combat Mod",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain, “Cannot be Passed and must be the target of Local Enemy Attacks”, while this card is Equipped."
+  }
+ ],
+ "badges": [],
+ "flavor": "“HEY GAMMA BRAT! COME GET SOME!!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SR",
+  "number": "#89/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

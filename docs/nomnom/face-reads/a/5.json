@@ -1,0 +1,53 @@
+{
+ "n": 5,
+ "file": "KS-BS-5-Leroy.png",
+ "type": "champion",
+ "name": "Leroy",
+ "perDeck": "2 per deck",
+ "class": "Justicar",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "reach"
+ ],
+ "hearts": "12",
+ "ap": 2,
+ "move": "2",
+ "power": "4",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Fire with Fire (+X Attack Power this turn, where X is the amount of Damage on this card)."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Gain +1{move}."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Search and Call “Lenny” from your deck and Attach."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#05/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

@@ -1,0 +1,49 @@
+{
+ "n": 85,
+ "file": "KS-BS-85-Clown-Shark-Taiyaki.png",
+ "type": "item",
+ "name": "Clown Shark Taiyaki",
+ "perDeck": "3 per deck",
+ "class": "Food: Sweet",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 3{hearts} and gain +1AP until the end of turn."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "ap"
+  },
+  {
+   "value": "+3",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“Never underestimate the power of fresh Taiyaki!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- U",
+  "number": "#85/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

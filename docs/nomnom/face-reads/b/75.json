@@ -1,0 +1,40 @@
+{
+ "n": 75,
+ "file": "KS-BS-75-Golden-Turtle.png",
+ "type": "relic",
+ "name": "The Golden Turtle",
+ "perDeck": "1 per deck",
+ "class": "Golden Idol",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "5",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Enemies have -1{move} (minimum 0) while Local or Adjacent."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Does anyone else feel like they’ve got LEAD FEET?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#75/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

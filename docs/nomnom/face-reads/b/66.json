@@ -1,0 +1,43 @@
+{
+ "n": 66,
+ "file": "KS-BS-66-Catana.png",
+ "type": "nomster",
+ "name": "Catana",
+ "perDeck": "4 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "focus",
+  "quick-reflexes"
+ ],
+ "hearts": "4",
+ "ap": 3,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Destroy a Food equipped to the target to gain +1{power} until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Be warned, she will slice any food in sight... hunger has very little to do with it.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & K. Campos",
+  "set": "-BS 1E- R",
+  "number": "#66/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

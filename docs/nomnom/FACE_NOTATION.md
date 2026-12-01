@@ -20,7 +20,7 @@ Rules for a read:
 | `{xp}` | XP plate | `stat-xp` |
 | `{ap}` | small blue pill | `ap-activate` |
 | `{syn:tundra}` `{syn:water}` `{syn:desert}` `{syn:city}` `{syn:jungle}` `{syn:mountain}` | synergy icon | `syn-…` |
-| `{gene:boost}` … `{gene:tough-skin}` | gene icon (the 14 genes) | `gene-…` |
+| `{gene:boost}` `{gene:defense-mechanism}` `{gene:digger}` `{gene:focus}` `{gene:flying}` `{gene:genius}` `{gene:hunter}` `{gene:imposing}` `{gene:long-range}` `{gene:nimble}` `{gene:quick-reflexes}` `{gene:reach}` `{gene:siphon}` `{gene:tough-skin}` | gene icon | `gene-…` |
 | `{key}` | key | `mark-key` |
 
 A symbol that is not in the legend is added to the legend first, with its crop, and then gets a token.
@@ -43,7 +43,7 @@ A symbol that is not in the legend is added to the legend first, with its crop, 
 | `ap` | large blue pills on the text-box frame | count; `null` if none |
 | `move`, `power`, `utility`, `xp` | stacked numbers at the right of the text box | strings; `null` if not printed |
 | `text` | rules text, one entry per printed ability | see below |
-| `badges` | round "+N" badges beside the art, top to bottom | `[{ "value": "+2", "symbol": "power" }]` |
+| `badges` | round badges beside the art, top to bottom | `[{ "value": "+2", "symbol": "power" }]`; a badge that prints a bare "+" beside a gene icon is `{ "value": "+", "symbol": "gene:flying" }`; `[]` when the face has none |
 | `flavor` | italic line | as printed, with its quote marks; `null` if none |
 | `footer` | bottom strip | `{ "credit", "set", "number", "edition" }`; `edition` is `true` when the green K is printed |
 | `rarity`, `gem` | rarity code in the footer; gem colour at bottom right | e.g. `"SDR"`, `"orange"` |
@@ -64,3 +64,20 @@ A symbol that is not in the legend is added to the legend first, with its crop, 
 ## Where each region sits
 
 `docs/nomnom/face-map.json` holds, for each of the eight card types, the regions read on a face in reading order: a box for each (`x`, `y`, `w`, `h` as fractions of the image; a Sector is measured with the card turned upright), what is read there, how it is written, and any note from the owner. The owner edits it in the Card Reading Map artifact; the copy here is the map as read back on the date of its last commit. The owner's boxes and notes outrank the first draft.
+
+## Conventions settled by the first double read (2026-12-01)
+
+- **Print style decides the kind of a line.** A trigger word printed as plain text inside quotes or brackets ("REST:" on Snake Skin, "DEFENSE:" on Vox) is plain text, not a trigger label.
+- **An ability quoted inside a sentence stays inside it**, with its blue pill as `{ap}` (Med-kit).
+- **One ability printed over several lines is one entry**, its lines joined with single spaces.
+- **Spacing:** runs of spaces are one space; no space is written between a number and its symbol, around the "/" in a run of stats, or between a symbol and the punctuation after it. The comparison ignores these.
+- **Quote marks and apostrophes** are written curly; the comparison ignores the style.
+- **Brackets as printed:** `<vs>` in pointed brackets where the face prints them.
+- **A Sector's credit** joins the copyright line and the artist name with one space.
+- **Missing marks stay missing:** a flavor line with no closing quote, or an ability with no full stop, is written that way.
+- **Letters stay letters:** "AP" or "XP" printed in the text font (as in "+1AP", "1XP", "0AP") is written as letters; only the blue pill or the XP plate is a token.
+- **A bare "+" badge** beside a synergy icon is written like the gene badge: `{ "value": "+", "symbol": "syn:water" }`.
+- **A Transformation of a Nomster** prints an XP plate as its third stat (Alpha Bugadon, Nomkey Lord): it is `xp`, and `utility` is `null`.
+- **A word on a faint label patch** with no colon (Glaring Obelisk's "Disable") is plain text.
+- **A hyphen ending a printed line** is kept, and the line break becomes one space ("card- Search").
+- **A synergy label followed by a trigger label** (a Sector's `{syn:tundra}:` then a black `ENTER:`) is one entry of kind `"synergy"`, with the trigger label kept in the field `trigger` (`"ENTER:"`) and left out of `text`.

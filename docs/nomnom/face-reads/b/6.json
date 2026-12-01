@@ -1,0 +1,55 @@
+{
+ "n": 6,
+ "file": "KS-BS-6-Zoe-Branch.png",
+ "type": "champion",
+ "name": "Zoe Branch",
+ "perDeck": "2 per deck",
+ "class": "Artificer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "genius",
+  "long-range"
+ ],
+ "hearts": "7",
+ "ap": 3,
+ "move": "2",
+ "power": "1",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Gain +1{power} ."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "ap": 1,
+   "name": "New Discovery",
+   "text": "Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Volley from Above (Attack Damage is now AOE Damage to other Locals)."
+  }
+ ],
+ "badges": null,
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & E. Nancy",
+  "set": "-BS 1E- SDR",
+  "number": "#06/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

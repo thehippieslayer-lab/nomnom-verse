@@ -1,0 +1,44 @@
+{
+ "n": 38,
+ "file": "KS-BS-38-Tankylosaurus.png",
+ "type": "nomster",
+ "name": "Tankylosaurus",
+ "perDeck": "2 per deck",
+ "class": "Plated Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "boost",
+  "long-range",
+  "tough-skin"
+ ],
+ "hearts": "8",
+ "ap": 1,
+ "move": "1",
+ "power": "2",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Volley from Above (Attack Damage is now AOE Damage to other Locals)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Frequently the subject of Armorer studies.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & N. Gamsby",
+  "set": "-BS 1E- U",
+  "number": "#38/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

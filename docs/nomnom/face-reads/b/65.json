@@ -1,0 +1,44 @@
+{
+ "n": 65,
+ "file": "KS-BS-65-Blitzen.png",
+ "type": "nomster",
+ "name": "Blitzen",
+ "perDeck": "6 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "tundra",
+ "genes": [
+  "reach"
+ ],
+ "hearts": "5",
+ "ap": 2,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Evasive Maneuvers (DEFENSE: Roll a d6; if evens, Cancel the Attack)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Don’t breathe! Those spores bring vivid dreams...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & E. Nancy",
+  "set": "-BS 1E- U",
+  "number": "#65/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [
+  "flavor: read as printed; it is word for word the same line as on card 69 (Purreocelium)."
+ ]
+}

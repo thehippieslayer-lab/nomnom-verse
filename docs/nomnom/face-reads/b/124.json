@@ -1,0 +1,52 @@
+{
+ "n": 124,
+ "file": "KS-BS-124-Northstar-Barrier.png",
+ "type": "sector",
+ "name": "Northstar Barrier",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "tundra",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:tundra}:",
+   "kind": "synergy",
+   "text": "ENTER: Take 1 Damage if Non-Tundra Local."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Locals cannot be targeted by {gene:long-range} Attacks."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable {gene:digger} while Local."
+  }
+ ],
+ "badges": null,
+ "flavor": "“The great wall separating the city and the Tundra...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#124/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Northern Frost",
+ "spaces": 2,
+ "pin": "light blue",
+ "unsure": [
+  "text[0]: the line starts with the tundra synergy symbol and a colon, then a black trigger label \"ENTER:\", then the sentence. Written as one synergy entry with \"ENTER:\" kept at the start of its text; the black label is printed, not plain text."
+ ]
+}

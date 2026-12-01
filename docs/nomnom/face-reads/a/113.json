@@ -1,0 +1,40 @@
+{
+ "n": 113,
+ "file": "KS-BS-113-Street-Top-Marketplace.png",
+ "type": "sector",
+ "name": "Street Top Marketplace",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per turn, Active Explorer may pay 5XP to Search their Deck for any Item or Relic."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Mutations? Of course my friend-- this way please...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#113/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [],
+ "region": "Mt. City",
+ "spaces": 2,
+ "pin": "yellow"
+}

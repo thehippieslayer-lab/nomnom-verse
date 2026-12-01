@@ -1,0 +1,47 @@
+{
+ "n": 132,
+ "file": "KS-BS-132-Leo-Draxis.png",
+ "type": "champion",
+ "name": "Leo Draxis",
+ "perDeck": "2 per deck",
+ "class": "Adventurer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "tough-skin"
+ ],
+ "hearts": "12",
+ "ap": 2,
+ "move": "3",
+ "power": "3",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": "SLAYER:",
+   "kind": "trigger",
+   "text": "Local Allies gain +3{power} until the end of turn."
+  },
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Local Allies Heal 3{hearts}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“You have no idea what sort of treasures lay hidden, waiting beneath the streets of Mt. City”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & J. Abel",
+  "set": "-BS 1E- SR",
+  "number": "#132/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

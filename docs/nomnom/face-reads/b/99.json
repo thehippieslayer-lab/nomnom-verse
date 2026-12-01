@@ -1,0 +1,50 @@
+{
+ "n": 99,
+ "file": "KS-BS-99-Chef_s-Knife.png",
+ "type": "item",
+ "name": "Chef’s Knife",
+ "perDeck": "3 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +1{power} while this card is Equipped. Gain an additional +1{power} while Equipped to a Chef."
+  },
+  {
+   "label": "SLAYER:",
+   "kind": "trigger",
+   "text": "Search your deck for a Food."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“Udoni’s all-purpose slice-n-dicer!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#99/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}
