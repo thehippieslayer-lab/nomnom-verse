@@ -208,7 +208,8 @@ test("ATTACK triggers still happen when the hit KO'd the target", () => {
   const d0 = s0.dice;
   const s = attack(s0, "a", "e");
   assert.equal(by(s, "e"), undefined);
-  assert.equal(s.dice - d0, 2, "Waggz's Quick Reflex, then Gamma Bat's stun roll");
+  // Owner ruling 2026-12-01: Waggz cannot Attack a Flying card, so his Quick Reflex does not trigger.
+  assert.equal(s.dice - d0, 1, "Gamma Bat's stun roll");
 });
 
 test("Quick Reflex only triggers when the Attacker is within range; King Regulos is the exception", () => {

@@ -61,11 +61,6 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 ## Waiting on the owner
 
-The owner is going through the unruled readings (`node scripts/kg.mjs readings`). Ruled so far: Responses resolve first in, last out. Still worth asking about, with what the engine does today:
+The owner ruled on every open reading on 2026-12-01 (`node scripts/kg.mjs rulings`), and the engine follows them. One reading has been added since and is not ruled:
 
-- A Response window on a Move or Activate opens only when the other explorer can respond.
-- KOing a Relic gives no XP and does not trigger Hunter or Boost.
-- A card that "must be the target of Local Enemy Attacks" also stops Local Enemies Attacking a Relic there.
-- A card whose heart bonus ends at or under its damage is KO'd at once (leaving Dino Mart, an Item coming off), with no XP Prize.
-- Quick Reflex "within range" is Sector distance only; Flying is not considered.
-- After a Response window closes, the whole stack resolves in one go; priority does not pass again between Responses.
+- When the Response window opens again between two Responses, priority goes first to the explorer who did not make the Response that just resolved; if neither can respond, the next one resolves at once.

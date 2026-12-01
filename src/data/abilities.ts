@@ -172,12 +172,13 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Rampant Research: You may Discard X to Draw X+1.
   105: [{ kind: "event", do: [{ do: "discard-draw" }] }],
   // Cosmic Banishment: Release an Ally you control to K.O. target Nomster with Calling Cost 3 or higher.
+  // Owner ruling 2026-12-01: a Nomster KO'd this way gives no XP Prize.
   106: [
     {
       kind: "event",
       do: [
         { do: "pick", who: "own-body", then: [{ do: "release-target" }] },
-        { do: "pick", who: "nomster", minCost: 3, then: [{ do: "ko", who: "target" }] },
+        { do: "pick", who: "nomster", minCost: 3, then: [{ do: "ko", who: "target", noPrize: true }] },
       ],
     },
   ],

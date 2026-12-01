@@ -77,7 +77,7 @@ test("Cosmic Banishment — Release an Ally you control to K.O. target Nomster w
   assert.equal(by(s, "b"), undefined);
   assert.ok(s.players[0]!.discard.includes("ks-bs-14"));
   assert.equal(by(s, "d"), undefined, "the only Nomster that qualifies is K.O.'d");
-  assert.equal(s.players[0]!.xp, 4, "the explorer who played it gains the XP Prize");
+  assert.equal(s.players[0]!.xp, 0, "no XP Prize for a Nomster K.O.'d this way (owner ruling 2026-12-01)");
 });
 
 test("Cosmic Banishment is not offered without a Nomster of Calling Cost 3 or higher", () => {
@@ -90,9 +90,9 @@ test("Tag Team — Return a Party Ally to your hand to Call a Champion or Pathfi
   by(s0, "a")!.gear.push({ id: "g-m", cardId: "ks-bs-88", owner: 0, role: "equipped" });
   by(s0, "a")!.damage = 5;
   s0.players[0]!.xp = 1;
-  let s = act(s0, { type: "call_event", cardId: TAG });
-  assert.deepEqual(labels(s), ["Call Amos Saurus", "Call Ralph Branch"]);
-  s = act(s, { type: "choose", index: 0 });
+  // Owner ruling 2026-12-01: the card Called is a different card, so Ralph himself is not offered.
+  const s = act(s0, { type: "call_event", cardId: TAG });
+  assert.deepEqual(labels(s), [], "Amos is the only card to Call");
   const amos = s.inst.find((i) => i.cardId === "ks-bs-3")!;
   assert.equal(amos.space, 4, "the same location");
   assert.equal(amos.slot, 0);
@@ -101,4 +101,10 @@ test("Tag Team — Return a Party Ally to your hand to Call a Champion or Pathfi
   assert.equal(s.players[0]!.xp, 1, "for free");
   assert.deepEqual(s.players[0]!.hand, ["ks-bs-1"]);
   assert.ok(s.players[0]!.discard.includes("ks-bs-88"), "what Ralph carried is Discarded");
+});
+
+test("Tag Team must Call a different card from the one it Returns (owner ruling 2026-12-01)", () => {
+  const call = (s: GameState) => Kernel.legal(s).some((a) => a.type === "call_event" && a.cardId === TAG);
+  assert.equal(call(table([TAG])), false, "with no other Champion or Pathfinder in hand it is not offered");
+  assert.equal(call(table([TAG, "ks-bs-3"])), true);
 });

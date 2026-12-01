@@ -136,20 +136,21 @@ test("Golden Turtle — Enemies have -1 move (minimum 0) while Local or Adjacent
   assert.equal(stat(s, by(s, "a")!, "move"), before - 1);
 });
 
-test("Golden Boar and Dockside Kraken — Foods Heal 2X hearts; the two do not stack", () => {
+test("Golden Boar and Dockside Kraken — Foods Heal 2X hearts; both together heal 4X (owner ruling 2026-12-01)", () => {
   const eat = (boar: boolean, sector?: string) => {
     const s0 = fight(
-      inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 7, hearts: 12, damage: 11, ap: 3, attached: ["ks-bs-80"] }),
-      inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
+      // Dockside Kraken has 2 spaces a side, so the Relic's Sector starts at space 14 there.
+      inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: sector ? 14 : 7, hearts: 30, damage: 25, ap: 3, attached: ["ks-bs-80"] }),
+      inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: sector ? 19 : 9, hearts: 4, ap: 0 }),
       sector,
     );
     if (boar) s0.inst.push(relic("r", "ks-bs-73", 0, 8));
     return by(act(s0, { type: "release", instId: "a", cardId: "ks-bs-80" }), "a")!.damage;
   };
-  assert.equal(eat(false), 6, "Kaiju Cookies alone heal 5");
-  assert.equal(eat(true), 1, "10 beside Golden Boar");
-  assert.equal(eat(false, "ks-bs-122"), 1, "10 in Dockside Kraken");
-  assert.equal(eat(true, "ks-bs-122"), 1, "still 10 with both");
+  assert.equal(eat(false), 20, "Kaiju Cookies alone heal 5");
+  assert.equal(eat(true), 15, "10 beside Golden Boar");
+  assert.equal(eat(false, "ks-bs-122"), 15, "10 in Dockside Kraken");
+  assert.equal(eat(true, "ks-bs-122"), 5, "20 with both: the two multiply");
 });
 
 test("Game Ghost Blue — CALL: Draw 2; Champion Allies gain +1 move; only 1 Game Ghost under your control", () => {

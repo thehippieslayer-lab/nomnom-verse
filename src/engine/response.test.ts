@@ -158,3 +158,31 @@ test("no Response window opens when the other explorer has nothing to respond wi
   assert.equal(s.window, null);
   assert.equal(by(s, "a")!.space, 3);
 });
+
+test("Smoke Shell — a Local Attack is one whose Attacker is in the bearer's Sector (owner ruling 2026-12-01)", () => {
+  // Kaya has Long Range and Attacks from the next Sector: the target carries Smoke Shell but the Attacker is not Local to it.
+  const far = fight(
+    inst({ id: "a", cardId: "ks-bs-7", owner: 0, ap: 3, space: 4 }),
+    inst({ id: "d", cardId: "ks-bs-37", owner: 1, loc: "nomster", space: 5, hearts: 6, ap: 0, attached: [SMOKE] }),
+  );
+  assert.deepEqual(releases(act(far, { type: "attack", instId: "a", targetId: "d" })), []);
+  const near = fight(
+    inst({ id: "a", cardId: "ks-bs-7", owner: 0, ap: 3, space: 5 }),
+    inst({ id: "d", cardId: "ks-bs-37", owner: 1, loc: "nomster", space: 5, hearts: 6, ap: 0, attached: [SMOKE] }),
+  );
+  assert.deepEqual(releases(act(near, { type: "attack", instId: "a", targetId: "d" })), [{ type: "release", instId: "d", cardId: SMOKE }]);
+});
+
+test("after a Response resolves, the window opens again before the next one resolves (owner ruling 2026-12-01)", () => {
+  let s = act(ambush([COOKIES, HOWLER, SMOKE]), { type: "attack", instId: "n", targetId: "r" });
+  s = act(s, { type: "release", instId: "r", cardId: COOKIES });
+  s = act(s, { type: "release", instId: "r", cardId: HOWLER });
+  s = act(s, { type: "pass_combat" });
+  assert.equal(by(s, "r")!.damage, 3, "Howler Bar (last in) resolved; Kaiju Cookies still waits");
+  assert.equal(s.combat?.step, "response", "the window is open again");
+  assert.deepEqual(releases(s), [{ type: "release", instId: "r", cardId: SMOKE }]);
+  s = act(s, releases(s)[0]!);
+  s = act(s, { type: "pass_combat" });
+  assert.equal(s.combat, null, "Smoke Shell resolved next and cancelled the Attack");
+  assert.equal(by(s, "r")!.damage, 0, "then Kaiju Cookies");
+});

@@ -630,22 +630,37 @@ function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pick" }>, 
   });
 }
 
-/** "Foods will Heal 2X hearts": is the Food's bearer within reach of a Relic that says so, or in a Sector that does? */
-function foodDoubled(s: GameState, at: Inst): boolean {
-  if (hasKeyword(s, at, "foods-heal-double")) return true;
-  return s.inst.some(
+/**
+ * "Foods will Heal 2X hearts": 2 for the Sector that says so, times 2 for each Relic within reach that does.
+ * Owner ruling 2026-12-01: the effects multiply (Golden Boar with Dockside Kraken heals 4X).
+ */
+function foodMultiple(s: GameState, at: Inst): number {
+  const relics = s.inst.filter(
     (o) =>
       o.loc === "relic" &&
       currentHearts(s, o) > 0 &&
       carried(o).some((x) => x.a.kind === "keyword" && x.a.keyword === "foods-heal-double" && inReach(s, o, at, x.a.scope.where)),
-  );
+  ).length;
+  return 2 ** (relics + (hasKeyword(s, at, "foods-heal-double") ? 1 : 0));
+}
+
+/** The Champions and Pathfinders in hand that Tag Team could Call once a Party Ally has gone back. */
+function tagCalls(s: GameState, who: 0 | 1): string[] {
+  return unique(s.players[who]!.hand).filter((id) => {
+    const c = card(id);
+    if (!(c.type === "champion" || isPathfinder(c)) || !hasBody(c)) return false;
+    return !keyTaken(s, who, c) || partyOf(s, who).some((i) => i.cardId === id);
+  });
 }
 
 /** An Event may be Called when every card it must target is there to target. */
 function eventReady(s: GameState, who: 0 | 1, c: CardDef): boolean {
   const line = (c.abilities ?? []).find((a) => a.kind === "event");
   if (!line || line.kind !== "event") return false;
-  return line.do.every((e) => e.do !== "pick" || pickPool(s, who, e).length > 0);
+  if (!line.do.every((e) => e.do !== "pick" || pickPool(s, who, e).length > 0)) return false;
+  // Tag Team Calls a different card from the one it Returns, so one must be in hand.
+  const tag = line.do.some((e) => e.do === "pick" && e.then.some((t) => t.do === "tag-team"));
+  return !tag || tagCalls(s, who).length > 0;
 }
 
 /** A Party member goes back to its owner's hand; what it carried is Discarded. Returns where it stood. */
@@ -715,13 +730,12 @@ function handTo(s: GameState, who: 0 | 1): void {
 
 /**
  * What `who` may do as a Response right now: Release an attached card that prints "as a Response".
- * A card that answers a Local Attack needs its bearer in the Sector of the Attacker or of the target.
+ * A card that answers a Local Attack needs the Attacker in its bearer's Sector (owner ruling 2026-12-01).
  * The card leaves its bearer when the Response is made; what it does waits on the window's stack.
  */
 function responses(s: GameState, who: 0 | 1): GameAction[] {
   const cbt = s.combat;
   const atk = cbt ? s.inst.find((x) => x.id === cbt.attackerId) : undefined;
-  const def = cbt ? s.inst.find((x) => x.id === cbt.targetId) : undefined;
   const out: GameAction[] = [];
   for (const body of s.inst) {
     if (!ON_BOARD.has(body.loc)) continue;
@@ -730,7 +744,7 @@ function responses(s: GameState, who: 0 | 1): GameAction[] {
       if (seen.has(g.cardId)) continue;
       const near = (x: Inst | undefined) => !!x && (x.id === body.id || local(s, body, x));
       const fits =
-        printsKeyword(g.cardId, "response") || (printsKeyword(g.cardId, "response-local-attack") && (near(atk) || near(def)));
+        printsKeyword(g.cardId, "response") || (printsKeyword(g.cardId, "response-local-attack") && near(atk));
       if (!fits) continue;
       seen.add(g.cardId);
       out.push({ type: "release", instId: body.id, cardId: g.cardId });
@@ -755,11 +769,28 @@ function afterResponse(s: GameState, by: 0 | 1): void {
   handTo(s, next);
 }
 
-/** The window has closed: its Responses resolve first in, last out (p.16; owner ruling 2026-12-01). */
-function resolveResponses(s: GameState, w: { pending?: Job[][] }): void {
-  const waiting = (w.pending ?? []).reverse();
-  w.pending = [];
-  for (const jobs of waiting) pushJobs(s, jobs);
+/**
+ * Both explorers passed: the newest Response resolves (first in, last out: p.16; owner ruling 2026-12-01).
+ * If older Responses still wait, the window opens again before the next one resolves (owner ruling
+ * 2026-12-01), first for the explorer who did not make the Response that just resolved. With nobody
+ * able to respond, the next one resolves at once. True when every Response has resolved.
+ */
+function resolveResponses(s: GameState, w: { priority?: 0 | 1; passes?: number; pending?: Job[][] }): boolean {
+  for (;;) {
+    const jobs = w.pending?.pop();
+    if (!jobs) return true;
+    const by = jobs[0]?.owner ?? s.active;
+    pushJobs(s, jobs);
+    if (!w.pending?.length) return true;
+    // A cancelled Attack has no window left to reopen; what was already made still resolves.
+    if (s.window !== w && s.combat !== w) continue;
+    const next = responses(s, rival(by)).length ? rival(by) : responses(s, by).length ? by : null;
+    if (next === null && !s.queue.length) continue;
+    w.passes = 0;
+    w.priority = next ?? by;
+    handTo(s, w.priority);
+    return false;
+  }
 }
 
 /**
@@ -1035,8 +1066,8 @@ function run(s: GameState, a: GameAction) {
       const cbt = s.combat;
       if (cbt && cbt.step === "response" && !cbt.closed) {
         if (!passWindow(s, cbt)) return;
+        if (!resolveResponses(s, cbt)) return;
         cbt.closed = true;
-        resolveResponses(s, cbt);
         // A Response may have cancelled the Attack, or left a decision to answer first.
         if (!s.combat || s.queue.length) return;
       }
@@ -1046,9 +1077,9 @@ function run(s: GameState, a: GameAction) {
     case "pass_response": {
       const w = s.window;
       if (!w || !passWindow(s, w)) return;
+      if (!resolveResponses(s, w)) return;
       s.window = null;
       s.active = w.actor;
-      resolveResponses(s, w);
       resolveDeclared(s, w.action);
       return;
     }
@@ -1374,9 +1405,12 @@ function applyDamage(
 /**
  * Owner ruling 2026-11-30: Quick Reflex only triggers when the Attacker is within the defending card's
  * range (its own Sector; the adjacent one too if it has Long Range), unless the card says otherwise.
+ * Owner ruling 2026-12-01: "within range" means the defending card could Attack the Attacker, so a
+ * Flying Attacker needs a defender with Flying, Reach or Long Range.
  */
 function reflexInRange(s: GameState, atk: Inst, def: Inst): boolean {
   if (hasKeyword(s, def, "reflex-any-range")) return true;
+  if (!canHit(s, def, atk)) return false;
   const apart = sectorsApart(s, def, atk);
   return apart === 0 || (apart != null && longRange(genesOf(s, def), apart));
 }
@@ -1674,9 +1708,10 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
           n = roll(s);
           log(s, `${name} rolls ${n}.`);
         } else n = e.amount === "full" ? t.damage : e.amount;
-        if (j.event === "RELEASE" && isType(card(j.cardId), "food") && foodDoubled(s, j.at)) {
-          n *= 2;
-          log(s, `${name} heals 2X here.`);
+        const times = j.event === "RELEASE" && isType(card(j.cardId), "food") ? foodMultiple(s, j.at) : 1;
+        if (times > 1) {
+          n *= times;
+          log(s, `${name} heals ${times}X here.`);
         }
         heal(s, t, n);
         return;
@@ -1777,7 +1812,7 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "ko": {
-      if (target) ko(s, target, j.owner);
+      if (target) ko(s, target, e.noPrize ? null : j.owner);
       return;
     }
     case "recover": {
@@ -1808,9 +1843,13 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
     case "tag-team": {
       if (!target || target.owner !== j.owner || target.loc !== "party") return;
       const was = card(target.cardId).name;
+      // Owner ruling 2026-12-01: the card Called is a different physical card; another copy of the same name will do.
+      const back = target.cardId;
+      const spare = pl.hand.includes(back);
       const { slot, space } = returnToHand(s, target);
       log(s, `${was} returns to ${pl.name}'s hand.`);
       const options = unique(pl.hand)
+        .filter((id) => id !== back || spare)
         .filter((id) => (card(id).type === "champion" || isPathfinder(card(id))) && hasBody(card(id)) && !keyTaken(s, j.owner, card(id)))
         .map((id) => ({ label: `Call ${card(id).name}`, value: id }));
       ask(s, j.owner, `${name}: Call which Champion or Pathfinder there?`, options, { do: "tag-call", ctx: { who: j.owner, slot, space } });

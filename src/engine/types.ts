@@ -120,7 +120,7 @@ export type Effect =
   /** Release the target (a card the controller controls). */
   | { do: "release-target" }
   /** K.O. the target. The explorer whose effect it is counts as the killer. */
-  | { do: "ko"; who: "target" }
+  | { do: "ko"; who: "target"; /** Nobody gains the XP Prize. */ noPrize?: true }
   /** "Return 1 card from Discard to your Hand": the controller picks it. */
   | { do: "recover" }
   /** "Reveal target Explorer's hand, that Explorer must Discard 1": the controller picks the explorer, who picks the card. */
@@ -422,7 +422,7 @@ export type Combat = {
   priority?: 0 | 1;
   passes?: number;
   closed?: boolean;
-  /** Responses made in this window, oldest first. They resolve last in, first out when it closes (owner ruling 2026-12-01). */
+  /** Responses made in this window, oldest first. They resolve last in, first out, with a new window between each (owner rulings 2026-12-01). */
   pending?: Job[][];
 };
 
@@ -436,7 +436,7 @@ export type Respond = {
   actor: 0 | 1;
   priority: 0 | 1;
   passes: number;
-  /** Responses made in this window, oldest first. They resolve last in, first out when it closes. */
+  /** Responses made in this window, oldest first. They resolve last in, first out, with a new window between each. */
   pending?: Job[][];
 };
 
