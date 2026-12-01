@@ -55,7 +55,7 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 ## State on 2026-12-01
 
 - Kernel steps K1–K9 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
-- **Next: K10**, splitting `engine.ts` (about 2,000 lines) into the layout in ENGINE_BLUEPRINT §10 with no behaviour change. Then Phase 3, encoding the remaining cards, starting with the two starter decks (wave 3a).
+- **Next: Phase F** in `ROADMAP.md`: transcribe all 167 faces again with every symbol, each face read twice. Then K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the new sheet, starter decks first (wave 3a).
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 
