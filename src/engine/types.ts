@@ -101,15 +101,18 @@ export type EffectWho = "self" | "target";
  * `target` is the other card of the event: the defender, the Enemy that entered.
  */
 export type Effect =
-  /** `full`: "Full Heal", all damage. */
-  | { do: "heal"; who: EffectWho | "any-ally"; amount: number | "roll" | "full" }
+  /** `full`: "Full Heal", all damage. `party`: every card in the controller's Party ("Heal your Party by 5"). */
+  | { do: "heal"; who: EffectWho | "any-ally" | "party"; amount: number | "roll" | "full" }
   /** "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn". */
   | { do: "boost"; who: EffectWho; mod?: Partial<Record<StatKey, number>>; synergy?: string }
   /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
   | { do: "gain-ap"; n: number; who?: EffectWho }
   | { do: "draw"; n: number }
-  /** "Search your deck for …": a card by name, or of a class type, into the hand. */
-  | { do: "search"; named?: string; type?: string }
+  /**
+   * "Search your deck for …": a card by name, of a class type ("a Food"), or of a card type ("a Champion"),
+   * into the hand. When more than one different card fits, the controller picks.
+   */
+  | { do: "search"; named?: string; type?: string; cardType?: CardType }
   /**
    * "Target …": the controller picks a card, then `then` runs on it as `target`.
    * `local`: any card in this card's Sector. `ally`: any card they control in play. `own-body`: one of their
@@ -430,7 +433,7 @@ export type Combat = {
 
 /**
  * A Response window on a declared Move or Activate (rulebook p.16). The action has been paid for and
- * waits here; it resolves when both explorers pass in a row.
+ * waits here; it resolves once each explorer has had their one chance (owner ruling 2026-12-01).
  */
 export type Respond = {
   action: Extract<GameAction, { type: "move" | "activate" }>;

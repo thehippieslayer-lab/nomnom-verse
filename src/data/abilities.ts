@@ -36,9 +36,45 @@ const ifTheresAWill = (level?: number): Ability => ({
 /** "Demolishing Strike": +2 Attack Power on the first Attack each turn. */
 const demolishing: Ability = { kind: "static", scope: SELF, mod: { power: 2 }, attack: { first: true }, label: "Demolishing Strike" };
 const wall: Ability[] = [key("cannot-be-passed"), key("must-be-targeted")];
+/** "Lvl.3: Trained to the Bone (+1 heart / +1 move / +1 power)." Amos Saurus, Ziegler. */
+const trainedToTheBone: Ability = { level: 3, kind: "static", scope: SELF, mod: { hearts: 1, move: 1, power: 1 }, label: "Trained to the Bone" };
+/** "(1 AP) Chef's Kiss: Roll a d6 and heal a Local by the result." Chikinhead Lvl.2, Gordon Bleu Lvl.1. */
+const chefsKiss = (level: number): Ability => ({
+  level,
+  kind: "activate",
+  cost: { ap: 1 },
+  name: "Chef's Kiss",
+  do: [{ do: "pick", who: "local", then: [{ do: "heal", who: "target", amount: "roll" }] }],
+});
+/** "Lvl.N: Draw 1": once, on reaching the level. */
+const levelDraw = (level: number, n: number): Ability => ({ level, kind: "trigger", on: "LEVEL", do: [{ do: "draw", n }] });
 const ghost: Ability = { kind: "limit", named: "Game Ghost" };
 
 export const ABILITIES: Record<number, Ability[]> = {
+  // ---- Wave 3a: the starter decks (Phase 3), from docs/nomnom/faces.jsonl
+  // Amos Saurus: Lvl.1 Draw 1. Lvl.2 Gain +1AP. Lvl.3 Trained to the Bone.
+  3: [levelDraw(1, 1), { level: 2, kind: "static", scope: SELF, mod: { ap: 1 } }, trainedToTheBone],
+  // Zoe Branch: Lvl.1 Gain +1 power. (Lvl.2 New Discovery and Lvl.3 Volley from Above are encoded below or wait on a ruling.)
+  6: [{ level: 1, kind: "static", scope: SELF, mod: { power: 1 } }],
+  // Chikinhead: Lvl.1 Search your deck for a Food. Lvl.2 Chef's Kiss. Lvl.3 Heal your Party by 5 hearts.
+  9: [
+    { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "search", type: "food" }] },
+    chefsKiss(2),
+    { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "heal", who: "party", amount: 5 }] },
+  ],
+  // Gordon Bleu: Lvl.1 Chef's Kiss. Lvl.2 Draw 1. Lvl.3 Gain +1 power.
+  10: [chefsKiss(1), levelDraw(2, 1), { level: 3, kind: "static", scope: SELF, mod: { power: 1 } }],
+  // Meowdew: (1 AP) Charge Up: Gain 3 power until the end of turn.
+  44: [{ kind: "activate", cost: { ap: 1 }, name: "Charge Up", do: [{ do: "boost", who: "self", mod: { power: 3 } }] }],
+  // Dino Blood: Gain +2 hearts / +2 move / +2 power while this card is equipped.
+  90: [{ kind: "static", scope: SELF, mod: { hearts: 2, move: 2, power: 2 } }],
+  // Snake Skin: Gain, "REST: Heal 2 hearts", while this card is equipped.
+  92: [{ kind: "trigger", on: "REST", do: [{ do: "heal", who: "self", amount: 2 }] }],
+  // Rocket Pack: Gain +1 move and Flying while this Item is equipped.
+  96: [{ kind: "static", scope: SELF, mod: { move: 1 } }, { kind: "genes", scope: SELF, grant: ["flying"] }],
+  // Chatterbox: RELEASE: Search your deck for a Champion.
+  102: [{ kind: "trigger", on: "RELEASE", do: [{ do: "search", cardType: "champion" }] }],
+
   // ---- Triggers, activates and the rest of the printed text the engine ran by hand before K6
   1: [
     // Ralph Branch
@@ -216,7 +252,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   4: [evasive(3)], // Vincen Lvl.3
   7: [evasive(2)], // Kaya Lvl.2
   11: [evasive(3)], // Udoni Lvl.3
-  12: [evasive(1)], // Ziegler Lvl.1
+  // Ziegler: Lvl.1 Evasive Maneuvers. Lvl.2 Gain +4 hearts. Lvl.3 Trained to the Bone.
+  12: [evasive(1), { level: 2, kind: "static", scope: SELF, mod: { hearts: 4 } }, trainedToTheBone],
   25: [evasive()], // Bell Dragon
   26: [key("truth-seeker")], // Truth Seeker
   28: [evasive()], // Rain Master

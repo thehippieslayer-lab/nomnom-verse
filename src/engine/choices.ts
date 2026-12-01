@@ -6,6 +6,7 @@ import { heal } from "./combat.ts";
 import { drain, emit, job } from "./events.ts";
 import { discardGear } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
+import { shuffle } from "./rng.ts";
 import { draw, spawn } from "./setup.ts";
 
 /**
@@ -89,6 +90,16 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const left = String(ctx.all).split(",").filter((x) => !cbt.order!.includes(x));
       if (left.length > 1) askDefenseOrder(s, Number(ctx.who) as 0 | 1, left, String(ctx.all));
       else cbt.order.push(...left);
+      return;
+    }
+    case "search-take": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const ix = value === null ? -1 : pl.deck.indexOf(value);
+      if (ix < 0) return;
+      pl.deck.splice(ix, 1);
+      pl.hand.push(value!);
+      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      log(s, `${pl.name} searches ${card(value!).name} into their hand.`);
       return;
     }
     case "recover": {

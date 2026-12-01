@@ -171,7 +171,7 @@ test("Peanut cannot equip Mutations, and its +1 Attack Power is against Kaiju, n
 test("an Item whose text is not in the engine yet is not offered", () => {
   const s = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3 }), far());
   s.players[0]!.xp = 5;
-  s.players[0]!.hand = ["ks-bs-90", "ks-bs-88"];
+  s.players[0]!.hand = ["ks-bs-95", "ks-bs-88"];
   const played = Kernel.legal(s).filter((x) => x.type === "attach" || x.type === "call_event").map((x) => x.cardId);
   assert.deepEqual(played, ["ks-bs-88"]);
 });

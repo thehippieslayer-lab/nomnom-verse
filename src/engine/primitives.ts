@@ -62,6 +62,11 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
   const pl = s.players[j.owner]!;
   switch (e.do) {
     case "heal": {
+      if (e.who === "party") {
+        const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
+        for (const i of s.inst.filter((x) => x.owner === j.owner && x.loc === "party" && currentHearts(s, x) > 0)) heal(s, i, n);
+        return;
+      }
       if (e.who !== "any-ally") {
         const t = e.who === "self" ? self : target;
         if (!t) return;
@@ -130,15 +135,18 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "search": {
-      const ix = pl.deck.findIndex((id) => (e.named ? card(id).name === e.named : !!e.type && isType(card(id), e.type)));
-      if (ix < 0) {
+      const fitsSearch = (id: string) =>
+        e.named ? card(id).name === e.named : e.cardType ? card(id).type === e.cardType : !!e.type && isType(card(id), e.type);
+      const found = unique(pl.deck.filter(fitsSearch));
+      if (!found.length) {
         log(s, `${name}: nothing found.`);
         return;
       }
-      const [found] = pl.deck.splice(ix, 1);
-      pl.hand.push(found!);
-      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
-      log(s, `${pl.name} searches ${card(found!).name} into their hand.`);
+      // Every decision goes to the player: with more than one different card to take, they pick.
+      ask(s, j.owner, `${name}: take which card from your deck?`, found.map((id) => ({ label: `Take ${card(id).name}`, value: id })), {
+        do: "search-take",
+        ctx: { who: j.owner },
+      });
       return;
     }
     case "draw": {
