@@ -54,10 +54,10 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 47 | Bubble Crab | nomster | 1 red | H3 AP2 M1 P1 U– | Water | focus |
 | 48 | Sand Turtle | nomster | 2 red | H10 AP1 M2 P3 U– | Desert | digger, tough-skin |
 | 49 | Scorpion Cactus | nomster | 1 red | H2 AP3 M2 P1 U– | Desert | defense-mechanism, quick-reflexes |
-| 50 | Kuku Goblin | nomster | 1 red | H5 AP2 M3 P1 U– | Mountain | digger |
+| 50 | KuKu Goblin | nomster | 1 red | H5 AP2 M3 P1 U– | Mountain | digger |
 | 51 | Agobo | nomster | 1 red | H4 AP2 M2 P2 U– | Mountain | tough-skin |
 | 52 | Traccoon | nomster | 1 red | H4 AP2 M2 P1 U– | City | nimble, tough-skin |
-| 53 | Pohm | nomster | 2 red | H1 AP2 M2 P1 U– | City | – |
+| 53 | Pöhm | nomster | 2 red | H1 AP2 M2 P1 U– | City | – |
 | 54 | Pitterpat | nomster | 1 red | HX AP2 MX PX U– | Jungle | nimble |
 | 55 | Prowlumbra | nomster | 2 red | H6 AP2 M2 P3 U– | Jungle | boost, focus, quick-reflexes |
 | 56 | Acorn Hydra | nomster | 1 red | H3 AP1 M2 PX U– | Mountain | siphon, tough-skin |
@@ -72,15 +72,15 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 65 | Blitzen | nomster | 1 red | H5 AP2 M2 P2 U– | Tundra | reach |
 | 66 | Catana | nomster | 2 red | H4 AP3 M2 P1 U– | City | focus, quick-reflexes |
 | 67 | Kittersnat | nomster | 2 red | H4 AP3 M3 P1 U– | City | quick-reflexes |
-| 68 | Elecko | nomster | 1 red | H4 AP3 M2 P1 U– | Jungle | nimble, defense-mechanism |
+| 68 | Elecko ⚠ | nomster | 1 red | H4 AP3 M2 P1 U– | Jungle | nimble, defense-mechanism |
 | 69 | Purreocelium | nomster | 2 red | H7 AP2 M1 P2 U– | Jungle | focus, defense-mechanism, quick-reflexes |
 | 70 | Yokey | nomster | 1 red | H2 AP1 M0 P1 U– | City | – |
-| 71 | Golden Fish | relic | 4 green | H4 AP– M– P– U– | – | – |
-| 72 | Golden Eagle | relic | 5 green | H4 AP– M– P– U– | – | flying |
-| 73 | Golden Boar | relic | 3 green | H8 AP– M– P– U– | – | – |
-| 74 | Golden Wolf | relic | 5 green | H3 AP– M– P– U– | – | – |
-| 75 | Golden Turtle | relic | 3 green | H5 AP– M– P– U– | – | – |
-| 76 | Sword Head's Arena | relic | 3 green | H15 AP– M– P– U– | – | – |
+| 71 | The Golden Fish | relic | 4 green | H4 AP– M– P– U– | – | – |
+| 72 | The Golden Eagle | relic | 5 green | H4 AP– M– P– U– | – | flying |
+| 73 | The Golden Boar | relic | 3 green | H8 AP– M– P– U– | – | – |
+| 74 | The Golden Wolf | relic | 5 green | H3 AP– M– P– U– | – | – |
+| 75 | The Golden Turtle | relic | 3 green | H5 AP– M– P– U– | – | – |
+| 76 | Swordhead's Arena | relic | 3 green | H15 AP– M– P– U– | – | – |
 | 77 | Egg of Aeons | relic | 4 green | H12 AP– M– P– U– | – | – |
 | 78 | Glaring Obelisk | relic | 3 green | H6 AP– M– P– U– | – | – |
 | 79 | Big Red | transformation | 5 green | H14 AP3 M4 P5 U0 | City | boost, quick-reflexes, reach |
@@ -92,7 +92,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 85 | Clown Shark Taiyaki | item | 3 green | H– AP– M– P– U– | – | – |
 | 86 | Fried Bubble Crab | item | 4 green | H– AP– M– P– U– | – | – |
 | 87 | Ralph's Arm | item | 3 green | H– AP– M– P– U– | – | – |
-| 88 | Medkit | item | 2 green | H– AP– M– P– U– | – | – |
+| 88 | Med-kit | item | 2 green | H– AP– M– P– U– | – | – |
 | 89 | Megaphone | item | 3 green | H– AP– M– P– U– | – | – |
 | 90 | Dino Blood | item | 4 green | H– AP– M– P– U– | – | – |
 | 91 | Dragon Scale | item | 4 green | H– AP– M– P– U– | – | – |
@@ -101,7 +101,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 94 | Feather Wings | item | 4 green | H– AP– M– P– U– | – | – |
 | 95 | Grandpa Acorn | item | 5 green | H– AP– M– P– U– | – | – |
 | 96 | Rocket Pack | item | 2 green | H– AP– M– P– U– | – | – |
-| 97 | Zoe's Holo-Ring | item | 3 green | H– AP– M– P– U– | – | – |
+| 97 | Zoe's Holo Ring | item | 3 green | H– AP– M– P– U– | – | – |
 | 98 | Dino Gauntlets | item | 5 green | H– AP– M– P– U– | – | – |
 | 99 | Chef's Knife | item | 3 green | H– AP– M– P– U– | – | – |
 | 100 | Saw Blade | item | 3 green | H– AP– M– P– U– | – | – |
@@ -116,17 +116,17 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 109 | Cliffview Labs | sector | City, Mt. City, 2 sp |
 | 110 | Dino Mart | sector | City, Mt. City, 3 sp |
 | 111 | Zoe's Garage | sector | City, Mt. City, 3 sp |
-| 112 | Hush Street Alley | sector | City, Mt. City, 3 sp |
+| 112 | Hush Street Alley ⚠ | sector | City, Mt. City, 3 sp |
 | 113 | Street Top Marketplace | sector | City, Mt. City, 2 sp |
 | 114 | Restful Bonfire | sector | City, Mt. City, 1 sp |
-| 115 | Hunger's Edge Lumber Co | sector | Jungle, The Hunger, 2 sp |
+| 115 | Hunger's Edge Lumber Co. | sector | Jungle, The Hunger, 2 sp |
 | 116 | Rain Master's Canopy | sector | Jungle, The Hunger, 3 sp |
 | 117 | Whispering Swamplands | sector | Jungle, The Hunger, 3 sp |
 | 118 | Tangleroot Ravine | sector | Jungle, The Hunger, 3 sp |
 | 119 | Grove of Silence | sector | Jungle, The Hunger, 3 sp |
 | 120 | Dock City Market | sector | Water, Sunken Harbor, 2 sp |
-| 121 | Dark and Deep | sector | Water, Sunken Harbor, 3 sp |
-| 122 | Dockside Kraken | sector | Water, Sunken Harbor, 1 sp |
+| 121 | The Dark and Deep | sector | Water, Sunken Harbor, 3 sp |
+| 122 | The Dockside Kraken | sector | Water, Sunken Harbor, 1 sp |
 | 123 | Slippery Caverns | sector | Tundra, Northern Frost, 3 sp |
 | 124 | Northstar Barrier | sector | Tundra, Northern Frost, 2 sp |
 | 125 | Rockslide Pass | sector | Mountain, The Spine, 3 sp |
@@ -140,7 +140,7 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 133 | Cathulhu | nomster | 2 red | H5 AP3 M2 P1 U– | Water | nimble, flying, defense-mechanism |
 | 134 | Amplicat | nomster | 3 red | H7 AP2 M3 P3 U– | City | flying, quick-reflexes |
 | 135 | Rio | nomster | 2 yellow | H6 AP2 M3 P2 U– | City | hunter, quick-reflexes |
-| 136 | Roland 1 | champion | 3 green | H7 AP3 M3 P1 U3 | City | focus, genius |
+| 136 | Roland-1 | champion | 3 green | H7 AP3 M3 P1 U3 | City | focus, genius |
 | 137 | Mako | champion | 2 green | H8 AP3 M2 P1 U3 | Water | siphon, tough-skin |
 | 138 | Rocksnout | nomster | 2 red | H8 AP2 M2 P2 U– | Mountain | digger, tough-skin |
 | 139 | Shrompy | champion | 1 yellow | H5 AP2 M2 P1 U1 | Jungle | defense-mechanism |
@@ -148,27 +148,27 @@ see `node scripts/kg.mjs open`. Columns: cost | hearts AP move power utility | s
 | 141 | Nomkey Lord | transformation | 3 red | H9 AP1 M2 P3 U– | Jungle | nimble, tough-skin |
 | 142 | Voltaraptor Amos | transformation | 3 green | H8 AP2 M4 P4 U1 | City | boost, quick-reflexes, reach |
 | 143 | Molediga Ralph | transformation | 3 green | H9 AP3 M2 P2 U2 | Mountain | digger, tough-skin |
-| 144 | Game Ghost Blue | relic | 3 green | H2 AP– M– P– U– | – | – |
-| 145 | Game Ghost Yellow | relic | 3 green | H2 AP– M– P– U– | – | – |
-| 146 | Game Ghost Red | relic | 3 green | H2 AP– M– P– U– | – | – |
-| 147 | Game Ghost Volta | nomster | 3 red | H5 AP2 M2 P2 U– | Jungle | quick-reflexes, siphon |
-| 148 | Game Ghost BDB | champion | 5 green | H7 AP2 M2 P1 U1 | City | boost, reach |
-| 149 | Doka the Wild | champion | 3 green | H5 AP3 M3 P1 U0 | Jungle | focus, hunter, quick-reflexes |
-| 150 | Bugadon ALT | nomster | 1 red | H2 AP2 M2 P1 U– | Jungle | digger |
-| 151 | Beta 3 ALT | nomster | 3 red | H10 AP2 M2 P3 U– | City | boost, long-range |
-| 152 | Gamma Bat ALT | nomster | 2 red | H6 AP2 M3 P1 U– | Mountain | flying, siphon |
-| 153 | Amos Saurus ALT | champion | 2 green | H8 AP2 M3 P3 U2 | City | focus, hunter, reach |
-| 154 | Kangoroh ALT | nomster | 3 red | H11 AP2 M3 P4 U– | Desert | focus, quick-reflexes, reach |
-| 155 | Peanut the Runt ALT | champion | 3 yellow | H13 AP1 M4 P5 U1 | Mountain | boost, reach |
-| 156 | Voltaraptor ALT | nomster | 2 red | H6 AP2 M3 P2 U– | Jungle | hunter, quick-reflexes |
-| 157 | Big Daddy Battleship  ALT | boss | – | H16 AP2 M– P5 U– | City | boost, reach |
-| 158 | Truth Seeker ALT | nomster | 3 red | H12 AP1 M3 P5 U– | Jungle | focus, quick-reflexes, reach |
-| 159 | Nomkey ALT | nomster | 1 red | H4 AP3 M4 P1 U– | Jungle | nimble, reach |
-| 160 | Last 3 Acorns | relic | 4 green | H9 AP– M– P– U– | – | – |
-| 161 | Rain Master ALT | nomster | 3 red | H8 AP2 M3 P3 U– | Water | boost, flying, long-range |
-| 162 | Ralph Branch ALT | champion | 2 green | H8 AP3 M3 P2 U2 | City | hunter, quick-reflexes, reach |
-| 163 | Smandergeist ALT | nomster | 3 red | H8 AP2 M1 P1 U– | Tundra | siphon |
-| 164 | Cactuarnasaur ALT | nomster | 3 red | H10 AP2 M2 P5 U– | Desert | defense-mechanism, tough-skin |
+| 144 | Game Ghost | relic | 3 green | H2 AP– M– P– U– | – | – |
+| 145 | Game Ghost | relic | 3 green | H2 AP– M– P– U– | – | – |
+| 146 | Game Ghost | relic | 3 green | H2 AP– M– P– U– | – | – |
+| 147 | Game Ghost | nomster | 3 red | H5 AP2 M2 P2 U– | Jungle | quick-reflexes, siphon |
+| 148 | Game Ghost | champion | 5 green | H7 AP2 M2 P1 U1 | City | boost, reach |
+| 149 | Döka the Wild | champion | 3 green | H5 AP3 M3 P1 U0 | Jungle | focus, hunter, quick-reflexes |
+| 150 | Bugadon | nomster | 1 red | H2 AP2 M2 P1 U– | Jungle | digger |
+| 151 | Beta 3 | nomster | 3 red | H10 AP2 M2 P3 U– | City | boost, long-range |
+| 152 | Gamma Bat | nomster | 2 red | H6 AP2 M3 P1 U– | Mountain | flying, siphon |
+| 153 | Amos Saurus | champion | 2 green | H8 AP2 M3 P3 U2 | City | focus, hunter, reach |
+| 154 | Kangoroh | nomster | 3 red | H11 AP2 M3 P4 U– | Desert | focus, quick-reflexes, reach |
+| 155 | Peanut the Runt | champion | 3 yellow | H13 AP1 M4 P5 U1 | Mountain | boost, reach |
+| 156 | Voltaraptor | nomster | 2 red | H6 AP2 M3 P2 U– | Jungle | hunter, quick-reflexes |
+| 157 | Big Daddy Battleship | boss | – | H16 AP2 M– P5 U– | City | boost, reach |
+| 158 | Truth Seeker | nomster | 3 red | H12 AP1 M3 P5 U– | Jungle | focus, quick-reflexes, reach |
+| 159 | Nomkey | nomster | 1 red | H4 AP3 M4 P1 U– | Jungle | nimble, reach |
+| 160 | The Last 3 Acorns | relic | 4 green | H9 AP– M– P– U– | – | – |
+| 161 | Rain Master | nomster | 3 red | H8 AP2 M3 P3 U– | Water | boost, flying, long-range |
+| 162 | Ralph Branch | champion | 2 green | H8 AP3 M3 P2 U2 | City | hunter, quick-reflexes, reach |
+| 163 | Smandergeist | nomster | 3 red | H8 AP2 M1 P1 U– | Tundra | siphon |
+| 164 | Cactuarnasaur | nomster | 3 red | H10 AP2 M2 P5 U– | Desert | defense-mechanism, tough-skin |
 | 165 | Sir Nameless | champion | 5 green | H10 AP2 M5 P5 U0 | City | boost, flying, focus |
-| 166 | Poji King | champion | 3 green | H11 AP2 M3 P1 U3 | Jungle | nimble, defense-mechanism |
+| 166 | The Poji King | champion | 3 green | H11 AP2 M3 P1 U3 | Jungle | nimble, defense-mechanism |
 | 167 | Tamer T | champion | 2 green | H7 AP2 M3 P2 U1 | Mountain | quick-reflexes |

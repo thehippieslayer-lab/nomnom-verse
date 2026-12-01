@@ -421,11 +421,10 @@ export type Combat = {
   qrAfter: boolean;
   /** DEFENSE triggers in the order the defending explorer chose (owner ruling 2026-11-29). */
   order?: string[];
-  /** Response window (p.16): who may respond now, passes in a row, and whether it has closed. */
+  /** Response window (p.16): who has the chance to respond now, and whether it has closed. */
   priority?: 0 | 1;
-  passes?: number;
   closed?: boolean;
-  /** Responses made in this window, oldest first. They resolve last in, first out, with a new window between each (owner rulings 2026-12-01). */
+  /** Responses made in this window, oldest first. They resolve last in, first out, all in one go (owner rulings 2026-12-01). */
   pending?: Job[][];
 };
 
@@ -438,8 +437,7 @@ export type Respond = {
   /** Whose action it is; play returns to them. */
   actor: 0 | 1;
   priority: 0 | 1;
-  passes: number;
-  /** Responses made in this window, oldest first. They resolve last in, first out, with a new window between each. */
+  /** Responses made in this window, oldest first. They resolve last in, first out, all in one go. */
   pending?: Job[][];
 };
 

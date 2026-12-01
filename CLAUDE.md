@@ -9,7 +9,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 - **Order of truth:** the owner's word, then the rulebook, then the card face, then a reading. Never invent a stat or a rule. When unsure, ask.
 - **Card faces are the truth.** The Grok-era records and docs are not trusted. Faces: `public/cards/`, transcribed into `docs/nomnom/faces.jsonl` (notation in `FACE_NOTATION.md`, region map in `face-map.json`). `FACE_READS.md` is the older first read.
 - **Show the card face** (the image) whenever a card raises a question.
-- **Commit or push only when the owner asks.** Work on `fix/engine-rulebook-alignment`; `main` is the PR target.
+- **Commit and push finished work without asking** (owner, 2026-12-01: asking slows the work down). Commit when a piece of work is done and its checks pass, not mid-way. Work on `fix/engine-rulebook-alignment`; `main` is the PR target.
 - The owner's email and project details are private: never send them to an outside service.
 
 ## Where things are
@@ -63,6 +63,6 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 ## Waiting on the owner
 
-The owner ruled on every open reading on 2026-12-01 (`node scripts/kg.mjs rulings`), and the engine follows them. One reading has been added since and is not ruled:
+The owner has ruled on every reading so far (`node scripts/kg.mjs rulings`), and the engine follows them. None is open.
 
-- When the Response window opens again between two Responses, priority goes first to the explorer who did not make the Response that just resolved; if neither can respond, the next one resolves at once.
+Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.

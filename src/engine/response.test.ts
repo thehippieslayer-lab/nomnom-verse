@@ -66,28 +66,30 @@ test("outside a Response window, Releasing Smoke Shell cancels nothing", () => {
   assert.equal(s.active, 0);
 });
 
-test("the window closes when both explorers pass in a row: Defender first, then the Attacker", () => {
+test("the Defender's chance comes first, then the Attacker's; the window closes when both have passed", () => {
   const s0 = ambush([COOKIES]);
   by(s0, "p0")!.gear.push({ id: "g-x", cardId: HOWLER, owner: 0, role: "equipped" });
   let s = act(s0, { type: "attack", instId: "n", targetId: "r" });
   s = act(s, { type: "pass_combat" });
-  assert.equal(s.combat?.step, "response", "one pass does not close it");
+  assert.equal(s.combat?.step, "response", "the Defender's pass does not close it");
   assert.equal(s.active, 0, "the Attacker may respond now");
   assert.deepEqual(releases(s), [{ type: "release", instId: "p0", cardId: HOWLER }]);
   s = act(s, { type: "pass_combat" });
   assert.equal(s.combat?.step, "defense");
 });
 
-test("a Response gives the other explorer a new chance to respond", () => {
+test("each explorer gets one chance: the Defender's Responses keep the chance, then the Attacker has theirs (owner ruling 2026-12-01)", () => {
   const s0 = ambush([COOKIES]);
   by(s0, "p0")!.gear.push({ id: "g-x", cardId: HOWLER, owner: 0, role: "equipped" });
   let s = act(s0, { type: "attack", instId: "n", targetId: "r" });
   s = act(s, { type: "release", instId: "r", cardId: COOKIES });
-  assert.equal(s.active, 0);
-  s = act(s, { type: "release", instId: "p0", cardId: HOWLER });
-  assert.equal(s.active, 0, "explorer 1 has nothing left, so explorer 0 keeps the window");
+  assert.equal(s.active, 1, "a Response opens no window of its own: the Defender keeps the chance");
   s = act(s, { type: "pass_combat" });
-  assert.equal(s.combat?.step, "defense");
+  assert.equal(s.active, 0, "then the Attacker's one chance");
+  s = act(s, { type: "release", instId: "p0", cardId: HOWLER });
+  assert.equal(s.active, 0, "the Attacker keeps the chance after a Response too");
+  s = act(s, { type: "pass_combat" });
+  assert.equal(s.combat?.step, "defense", "both have passed: no second chance for the Defender");
 });
 
 test("Responses resolve first in, last out when the window closes", () => {
@@ -96,6 +98,7 @@ test("Responses resolve first in, last out when the window closes", () => {
   by(s0, "p0")!.gear.push({ id: "g-x", cardId: HOWLER, owner: 0, role: "equipped" });
   let s = act(s0, { type: "attack", instId: "n", targetId: "r" });
   s = act(s, { type: "release", instId: "r", cardId: COOKIES }); // first in
+  s = act(s, { type: "pass_combat" });
   s = act(s, { type: "release", instId: "p0", cardId: HOWLER }); // last in
   assert.equal(by(s, "r")!.damage, 5);
   assert.equal(by(s, "p0")!.damage, 3);
@@ -149,11 +152,22 @@ test("a declared Activate waits for a Response too", () => {
   assert.equal(s.active, 0);
 });
 
-test("no Response window opens when the other explorer has nothing to respond with", () => {
+test("a Move opens the window for its own explorer when only they can respond (owner ruling 2026-12-01)", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3, attached: [COOKIES] }),
     inst({ id: "e", cardId: "ks-bs-3", owner: 1, space: 2 }),
   );
+  let s = act(s0, { type: "move", instId: "a", space: 3 });
+  assert.ok(s.window, "the acting explorer may respond to their own action");
+  assert.equal(s.active, 0);
+  assert.equal(by(s, "a")!.space, 2, "the Move waits");
+  s = act(s, { type: "pass_response" });
+  assert.equal(s.window, null);
+  assert.equal(by(s, "a")!.space, 3);
+});
+
+test("no Response window opens when neither explorer can respond", () => {
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3 }), inst({ id: "e", cardId: "ks-bs-3", owner: 1, space: 2 }));
   const s = act(s0, { type: "move", instId: "a", space: 3 });
   assert.equal(s.window, null);
   assert.equal(by(s, "a")!.space, 3);
@@ -173,16 +187,13 @@ test("Smoke Shell — a Local Attack is one whose Attacker is in the bearer's Se
   assert.deepEqual(releases(act(near, { type: "attack", instId: "a", targetId: "d" })), [{ type: "release", instId: "d", cardId: SMOKE }]);
 });
 
-test("after a Response resolves, the window opens again before the next one resolves (owner ruling 2026-12-01)", () => {
+test("once both have passed the whole stack resolves in one go, with no window between Responses (owner ruling 2026-12-01)", () => {
   let s = act(ambush([COOKIES, HOWLER, SMOKE]), { type: "attack", instId: "n", targetId: "r" });
   s = act(s, { type: "release", instId: "r", cardId: COOKIES });
   s = act(s, { type: "release", instId: "r", cardId: HOWLER });
+  assert.equal(s.active, 1, "any number of Responses in one chance");
   s = act(s, { type: "pass_combat" });
-  assert.equal(by(s, "r")!.damage, 3, "Howler Bar (last in) resolved; Kaiju Cookies still waits");
-  assert.equal(s.combat?.step, "response", "the window is open again");
-  assert.deepEqual(releases(s), [{ type: "release", instId: "r", cardId: SMOKE }]);
-  s = act(s, releases(s)[0]!);
-  s = act(s, { type: "pass_combat" });
-  assert.equal(s.combat, null, "Smoke Shell resolved next and cancelled the Attack");
-  assert.equal(by(s, "r")!.damage, 0, "then Kaiju Cookies");
+  assert.equal(by(s, "r")!.damage, 0, "Howler Bar then Kaiju Cookies resolved together: 5 - 2 - 5");
+  assert.equal(s.combat?.step, "defense", "the Attacker had nothing, so the window closed");
+  assert.deepEqual(releases(s), [], "Smoke Shell can no longer answer this Attack");
 });

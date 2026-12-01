@@ -754,72 +754,56 @@ function responses(s: GameState, who: 0 | 1): GameAction[] {
 }
 
 /** The open Response window, whichever kind it is. */
-function openWindow(s: GameState): { priority?: 0 | 1; passes?: number; pending?: Job[][] } | null {
+function openWindow(s: GameState): { priority?: 0 | 1; pending?: Job[][] } | null {
   if (s.window) return s.window;
   return s.combat && s.combat.step === "response" && !s.combat.closed ? s.combat : null;
 }
 
-/** A Response was made: the passes start over and the other explorer may answer it, if they can. */
+/**
+ * A Response was made. The explorer who made it keeps their chance: they may make more Responses, then pass
+ * (owner ruling 2026-12-01: any number in one chance; a Response opens no window of its own).
+ */
 function afterResponse(s: GameState, by: 0 | 1): void {
   const w = openWindow(s);
   if (!w) return;
-  w.passes = 0;
-  const next = responses(s, rival(by)).length ? rival(by) : by;
-  w.priority = next;
-  handTo(s, next);
+  w.priority = by;
+  handTo(s, by);
+}
+
+/** The window has closed: its Responses resolve first in, last out, all in one go (p.16; owner rulings 2026-12-01). */
+function resolveResponses(s: GameState, w: { pending?: Job[][] }): void {
+  const waiting = (w.pending ?? []).reverse();
+  w.pending = [];
+  for (const jobs of waiting) pushJobs(s, jobs);
 }
 
 /**
- * Both explorers passed: the newest Response resolves (first in, last out: p.16; owner ruling 2026-12-01).
- * If older Responses still wait, the window opens again before the next one resolves (owner ruling
- * 2026-12-01), first for the explorer who did not make the Response that just resolved. With nobody
- * able to respond, the next one resolves at once. True when every Response has resolved.
+ * The explorer with the chance passes (owner ruling 2026-12-01). Each explorer gets one chance per action:
+ * the opposing explorer first, then the acting explorer, who may respond to their own action. A chance
+ * is skipped when that explorer has nothing to respond with. True when the window closes.
  */
-function resolveResponses(s: GameState, w: { priority?: 0 | 1; passes?: number; pending?: Job[][] }): boolean {
-  for (;;) {
-    const jobs = w.pending?.pop();
-    if (!jobs) return true;
-    const by = jobs[0]?.owner ?? s.active;
-    pushJobs(s, jobs);
-    if (!w.pending?.length) return true;
-    // A cancelled Attack has no window left to reopen; what was already made still resolves.
-    if (s.window !== w && s.combat !== w) continue;
-    const next = responses(s, rival(by)).length ? rival(by) : responses(s, by).length ? by : null;
-    if (next === null && !s.queue.length) continue;
-    w.passes = 0;
-    w.priority = next ?? by;
-    handTo(s, w.priority);
-    return false;
-  }
-}
-
-/**
- * A pass in a Response window. True when the window closes: both passed in a row, or the other
- * explorer has nothing to respond with.
- */
-function passWindow(s: GameState, w: { priority?: 0 | 1; passes?: number }): boolean {
-  w.passes = (w.passes ?? 0) + 1;
-  const other = rival(w.priority ?? s.active);
-  if (w.passes < 2 && responses(s, other).length) {
-    w.priority = other;
-    s.active = other;
+function passWindow(s: GameState, w: { priority?: 0 | 1 }, actor: 0 | 1): boolean {
+  if (w.priority !== actor && responses(s, actor).length) {
+    w.priority = actor;
+    s.active = actor;
     return false;
   }
   return true;
 }
 
 /**
- * A Move or Activate was declared and paid for. If the other explorer can respond, it waits in a
- * window; otherwise it resolves now. (The acting explorer needs no window of their own: they may
- * Release a card before or after the action anyway.)
+ * A Move or Activate was declared and paid for. It waits in a Response window when either explorer can
+ * respond: the other explorer's chance first, then the actor's own (owner ruling 2026-12-01); otherwise
+ * it resolves now.
  */
 function declare(s: GameState, a: Respond["action"], actor: 0 | 1): void {
-  if (!responses(s, rival(actor)).length) {
+  const first = responses(s, rival(actor)).length ? rival(actor) : responses(s, actor).length ? actor : null;
+  if (first === null) {
     resolveDeclared(s, a);
     return;
   }
-  s.window = { action: a, actor, priority: rival(actor), passes: 0 };
-  s.active = rival(actor);
+  s.window = { action: a, actor, priority: first };
+  s.active = first;
   log(s, "Response window.");
 }
 
@@ -1054,7 +1038,7 @@ function run(s: GameState, a: GameAction) {
       const t = mustInst(s, a.targetId);
       i.ap -= 1;
       s.activeAlly = i.id;
-      s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner, passes: 0 };
+      s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       t.attackedThisTurn = true;
       // Rulebook p.13: the Response Window starts with the Defender.
       s.active = t.owner;
@@ -1065,9 +1049,10 @@ function run(s: GameState, a: GameAction) {
       // Rulebook p.16: the window closes when both explorers pass in a row.
       const cbt = s.combat;
       if (cbt && cbt.step === "response" && !cbt.closed) {
-        if (!passWindow(s, cbt)) return;
-        if (!resolveResponses(s, cbt)) return;
+        const attacker = s.inst.find((x) => x.id === cbt.attackerId)?.owner ?? rival(cbt.priority ?? s.active);
+        if (!passWindow(s, cbt, attacker)) return;
         cbt.closed = true;
+        resolveResponses(s, cbt);
         // A Response may have cancelled the Attack, or left a decision to answer first.
         if (!s.combat || s.queue.length) return;
       }
@@ -1076,10 +1061,10 @@ function run(s: GameState, a: GameAction) {
     }
     case "pass_response": {
       const w = s.window;
-      if (!w || !passWindow(s, w)) return;
-      if (!resolveResponses(s, w)) return;
+      if (!w || !passWindow(s, w, w.actor)) return;
       s.window = null;
       s.active = w.actor;
+      resolveResponses(s, w);
       resolveDeclared(s, w.action);
       return;
     }
