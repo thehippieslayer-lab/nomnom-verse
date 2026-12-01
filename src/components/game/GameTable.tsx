@@ -14,7 +14,7 @@ function Face({ id, className }: { id: string; className?: string }) {
   return (
     <img
       src={c.art}
-      alt={c.name}
+      alt={c.label ?? c.name}
       className={className}
       draggable={false}
       crossOrigin="anonymous"
@@ -122,7 +122,7 @@ export function GameTable({ initial }: { initial: GameState }) {
         >
           <div className="max-h-[90dvh] max-w-md overflow-auto rounded-[20px] border border-line bg-surface p-4" onClick={(e) => e.stopPropagation()}>
             <Face id={inspect} className="w-full rounded-[12px]" />
-            <p className="mt-3 font-medium">{card(inspect).name}</p>
+            <p className="mt-3 font-medium">{card(inspect).label ?? card(inspect).name}</p>
             <p className="text-sm text-muted">
               {card(inspect).type}
               {card(inspect).pathfinder ? " · Pathfinder" : ""}

@@ -1,0 +1,58 @@
+{
+ "n": 155,
+ "file": "KS-BS-155-Peanut-the-Runt-ALT.png",
+ "type": "champion",
+ "name": "Peanut the Runt",
+ "perDeck": "2 per deck",
+ "class": "Kaiju Hunter",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "yellow"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "boost",
+  "reach"
+ ],
+ "hearts": "13",
+ "ap": 1,
+ "move": "4",
+ "power": "5",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Cannot equip Mutations."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "+1 Attack Power <vs> Kaiju."
+  },
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6; if evens, Destroy an Item equipped to the target."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Isaac Sky Lee",
+  "set": "-BS 1E- AR",
+  "number": "#155/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "unsure": []
+}

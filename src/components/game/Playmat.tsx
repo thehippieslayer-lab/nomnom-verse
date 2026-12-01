@@ -43,10 +43,10 @@ function SlotCard({ inst, state, upright, onInspect }: { inst: Inst; state: Game
     <button
       type="button"
       onClick={() => onInspect(inst.cardId)}
-      title={c.name}
+      title={c.label ?? c.name}
       className={`relative h-full w-full overflow-hidden rounded-[6px] border-2 ${inst.owner === 0 ? "border-accent" : "border-danger"} ${upright ? "rotate-180" : ""} ${inst.resting ? "opacity-70" : ""}`}
     >
-      <img src={c.art} alt={c.name} draggable={false} className="h-full w-full object-cover" />
+      <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />
       <span className="absolute inset-x-0 bottom-0 bg-bg/85 px-0.5 text-[clamp(7px,1.1vw,11px)] leading-tight tabular-nums">
         {heartsLeft(state, inst)}♥ {inst.ap}AP{inst.resting ? " rest" : ""}
         {inst.stunned ? " stun" : ""}
@@ -59,7 +59,7 @@ function SlotCard({ inst, state, upright, onInspect }: { inst: Inst; state: Game
 function Marker({ inst, upright }: { inst: Inst; upright: boolean }) {
   return (
     <span
-      title={card(inst.cardId).name}
+      title={card(inst.cardId).label ?? card(inst.cardId).name}
       className={`flex aspect-square h-full max-h-[22px] min-h-[12px] items-center justify-center rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""}`}
@@ -120,10 +120,10 @@ export function Playmat({
                     key={g.id}
                     type="button"
                     onClick={() => onInspect(g.cardId)}
-                    title={`${c.name} (${g.role})`}
+                    title={`${c.label ?? c.name} (${g.role})`}
                     className={`relative h-full overflow-hidden rounded-[4px] border ${g.role === "packed" ? "border-dashed border-muted opacity-60" : g.role === "hex" ? "border-danger" : "border-line"} ${up ? "rotate-180" : ""}`}
                   >
-                    <img src={c.art} alt={c.name} draggable={false} className="h-full w-auto object-cover" />
+                    <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-auto object-cover" />
                   </button>
                 );
               })}
@@ -144,11 +144,11 @@ export function Playmat({
         const c = CARD_BY_ID[sid];
         return (
           <div key={`s${index}`} className="absolute" style={at(box)}>
-            <button type="button" onClick={() => onInspect(sid)} title={c?.name} className="absolute inset-0 overflow-hidden rounded-[4px]">
+            <button type="button" onClick={() => onInspect(sid)} title={c?.label ?? c?.name} className="absolute inset-0 overflow-hidden rounded-[4px]">
               {c && (
                 <img
                   src={c.art}
-                  alt={c.name}
+                  alt={c.label ?? c.name}
                   draggable={false}
                   className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-80 ${up ? "rotate-90" : "-rotate-90"}`}
                 />

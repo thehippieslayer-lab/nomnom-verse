@@ -1,3 +1,5 @@
+> **Superseded on 2026-12-01** by `docs/nomnom/faces.jsonl`, the double-read sheet with every symbol (notation in `FACE_NOTATION.md`). Kept as the first read.
+
 # Card face reads
 
 Read directly from the 167 images in `public/cards/` on 2026-11-20. **The owner approved this sheet on

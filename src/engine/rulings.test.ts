@@ -8,7 +8,7 @@ import { act, attack, by, fight, inst, pinDice } from "./testkit.ts";
 import type { GameAction, GameState } from "./types.ts";
 
 test("a Companion uses one of the Ally's Utility slots", () => {
-  // Ralph has Utility 2: Medkit and Waggz fill it, so Dragon Scale has no room.
+  // Ralph has Utility 2: Med-kit and Waggz fill it, so Dragon Scale has no room.
   const s = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, hearts: 8, ap: 3, attached: ["ks-bs-88", "ks-bs-14"] }),
     inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
@@ -34,7 +34,7 @@ test("a Stunned card cannot use its activated abilities", () => {
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, hearts: 8, ap: 3, damage: 2, attached: ["ks-bs-88"] }),
     inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
   );
-  assert.ok(Kernel.legal(s0).some((x) => x.type === "activate"), "Medkit can be used");
+  assert.ok(Kernel.legal(s0).some((x) => x.type === "activate"), "Med-kit can be used");
   by(s0, "a")!.stunned = true;
   assert.equal(Kernel.legal(s0).some((x) => x.type === "activate"), false);
 });
@@ -163,7 +163,7 @@ test("Peanut cannot equip Mutations, and its +1 Attack Power is against Kaiju, n
   s.players[0]!.xp = 5;
   s.players[0]!.hand = ["ks-bs-91", "ks-bs-88"];
   const attach = Kernel.legal(s).filter((x) => x.type === "attach").map((x) => x.cardId);
-  assert.deepEqual(attach, ["ks-bs-88"], "Medkit yes, Dragon Scale (a Mutation) no");
+  assert.deepEqual(attach, ["ks-bs-88"], "Med-kit yes, Dragon Scale (a Mutation) no");
   assert.equal(stat(s, by(s, "a")!, "power", by(s, "k")!), 6, "Beta 3 is a Mecha Kaiju");
   assert.equal(stat(s, by(s, "a")!, "power", by(s, "h")!), 5, "Ralph is a Kaiju Hunter, one type");
 });

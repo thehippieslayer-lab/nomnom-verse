@@ -1,0 +1,43 @@
+{
+ "n": 152,
+ "file": "KS-BS-152-Gamma-Bat-ALT.png",
+ "type": "nomster",
+ "name": "Gamma Bat",
+ "perDeck": "4 per deck",
+ "class": "Beast Kaiju",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "flying",
+  "siphon"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6; if 5 or 6, Stun the target (Disable target’s Actions & Genetics until their next Rest)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Their deadly high frequency shockwaves have earned Gamma Bats the nickname ‘Sonic Terror’.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 PONCHO",
+  "set": "-BS 1E- SDR",
+  "number": "#152/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

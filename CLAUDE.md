@@ -7,7 +7,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 ## Rules from the owner
 
 - **Order of truth:** the owner's word, then the rulebook, then the card face, then a reading. Never invent a stat or a rule. When unsure, ask.
-- **Card faces are the truth.** The Grok-era records and docs are not trusted. Faces: `public/cards/`, read into `docs/nomnom/FACE_READS.md`.
+- **Card faces are the truth.** The Grok-era records and docs are not trusted. Faces: `public/cards/`, transcribed into `docs/nomnom/faces.jsonl` (notation in `FACE_NOTATION.md`, region map in `face-map.json`). `FACE_READS.md` is the older first read.
 - **Show the card face** (the image) whenever a card raises a question.
 - **Commit or push only when the owner asks.** Work on `fix/engine-rulebook-alignment`; `main` is the PR target.
 - The owner's email and project details are private: never send them to an outside service.
@@ -47,6 +47,8 @@ Record every owner ruling with `settle` or `add ruling` the moment it is given, 
 npm run kernel       # engine tests (about 180, a few seconds)
 npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
+node scripts/faces-check.mjs                                 # the face sheet: every field and symbol token
+node --experimental-strip-types scripts/faces-records.ts     # face sheet vs cards.ts; should list 0 differences
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 ```
 
@@ -55,7 +57,7 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 ## State on 2026-12-01
 
 - Kernel steps K1–K9 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
-- **Next: Phase F** in `ROADMAP.md`: transcribe all 167 faces again with every symbol, each face read twice. Then K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the new sheet, starter decks first (wave 3a).
+- **Phase F** (face transcription) is done through F5: all 167 faces read twice into `faces.jsonl`, and `cards.ts` matches it. **Next:** F6 (the sheet in the knowledge web and on the table), then K10 (splitting `engine.ts`, no behaviour change), then Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 

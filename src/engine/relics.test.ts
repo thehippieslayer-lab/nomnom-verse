@@ -166,7 +166,7 @@ test("Game Ghost Yellow — CALL: Return 1 card from Discard to your Hand; Champ
   const s0 = table(["ks-bs-145"]);
   s0.players[0]!.discard = ["ks-bs-88", "ks-bs-91"];
   let s = act(s0, { type: "call_relic", cardId: "ks-bs-145", sectorOwner: 0, index: 0 });
-  assert.deepEqual(labels(s), ["Return Medkit", "Return Dragon Scale"]);
+  assert.deepEqual(labels(s), ["Return Med-kit", "Return Dragon Scale"]);
   s = act(s, { type: "choose", index: 1 });
   assert.deepEqual(s.players[0]!.hand, ["ks-bs-91"]);
   assert.deepEqual(s.players[0]!.discard, ["ks-bs-88"]);

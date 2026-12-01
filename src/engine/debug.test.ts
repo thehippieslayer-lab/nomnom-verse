@@ -67,8 +67,8 @@ test("named actions say who", () => {
     "Pass combat",
     "Attach Yokey to Ralph Branch",
     "Swap Feather Wings to packed on Ralph Branch",
-    "Release Medkit from Ralph Branch",
+    "Release Med-kit from Ralph Branch",
     "Release Ralph Branch",
-    "Activate Medkit on Ralph Branch",
+    "Activate Med-kit on Ralph Branch",
   ]);
 });

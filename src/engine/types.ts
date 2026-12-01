@@ -247,7 +247,10 @@ export type Gear = { id: string; cardId: string; owner: 0 | 1; role: GearRole };
 export type CardDef = {
   id: string;
   setCode: string;
+  /** Exactly as the face prints it (owner ruling 2026-12-01), with straight apostrophes. */
   name: string;
+  /** Shown on screen where two faces share a name: alt arts ("Bugadon ALT") and the five Game Ghosts. */
+  label?: string;
   type: CardType;
   classLine: string;
   classTypes: string[];

@@ -50,7 +50,7 @@ test("Rampant Research — You may Discard X to Draw X+1", () => {
   const s0 = table([RESEARCH, "ks-bs-88", "ks-bs-91", "ks-bs-100"]);
   const top = s0.players[0]!.deck.slice(0, 2);
   let s = act(s0, { type: "call_event", cardId: RESEARCH });
-  assert.deepEqual(labels(s), ["Discard Medkit", "Discard Dragon Scale", "Discard Saw Blade", "Stop and draw 1"]);
+  assert.deepEqual(labels(s), ["Discard Med-kit", "Discard Dragon Scale", "Discard Saw Blade", "Stop and draw 1"]);
   s = act(s, { type: "choose", index: 0 });
   assert.deepEqual(labels(s), ["Discard Dragon Scale", "Discard Saw Blade", "Stop and draw 2"]);
   s = act(s, { type: "choose", index: 2 });

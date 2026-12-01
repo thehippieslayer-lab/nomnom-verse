@@ -1,0 +1,47 @@
+{
+ "n": 50,
+ "file": "KS-BS-50-Kuku-Goblin.png",
+ "type": "nomster",
+ "name": "KuKu Goblin",
+ "perDeck": "8 per deck",
+ "class": "Goblin Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "digger"
+ ],
+ "hearts": "5",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to AOE damage."
+  },
+  {
+   "label": "DIG:",
+   "kind": "trigger",
+   "text": "Deal 1 AOE damage to other Locals."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The KuKu goblins notoriously set traps, digging deep pits that are then covered with leaves and twigs.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#50/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

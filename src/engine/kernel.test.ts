@@ -380,11 +380,11 @@ test("Peanut ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target
     while (s.combat && !s.queue.length) s = Kernel.apply(s, { type: "pass_combat" });
     return equipped(s.inst.find((i) => i.id === "d")!);
   };
-  assert.deepEqual(go(2), [], "evens: Medkit is destroyed");
+  assert.deepEqual(go(2), [], "evens: Med-kit is destroyed");
   assert.deepEqual(go(3), ["ks-bs-88"], "odds: nothing happens");
 });
 
-test("Medkit activate heals the bearer for d6, costs 1 AP", () => {
+test("Med-kit activate heals the bearer for d6, costs 1 AP", () => {
   const s0 = fight(
     inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 1, ap: 3, damage: 5, attached: ["ks-bs-88"] }),
     inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 8, hearts: 4, ap: 0 }),
