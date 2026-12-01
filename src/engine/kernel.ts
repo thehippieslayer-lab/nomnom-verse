@@ -24,6 +24,7 @@ function stable(s: GameState): string {
     inst: s.inst,
     activeAlly: s.activeAlly,
     combat: s.combat,
+    window: s.window,
     queue: s.queue,
     queueResume: s.queueResume,
     stack: s.stack,

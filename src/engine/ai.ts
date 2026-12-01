@@ -19,7 +19,7 @@ export function pickAi(s: GameState): GameAction | null {
     "pass_phase",
   ];
   for (const t of prefer) {
-    const hit = legal.find((a) => a.type === t && (a.type !== "move" || advances(s, a)));
+    const hit = legal.find((a) => a.type === t && (a.type !== "move" || advances(s, a)) && (a.type !== "attack" || !ownRelic(s, a)));
     if (hit) {
       if (t === "choose_first") return { type: "choose_first", player: 0 };
       return hit;
@@ -27,6 +27,12 @@ export function pickAi(s: GameState): GameAction | null {
   }
   // Never throw a card away just because nothing better is on the list.
   return legal.find((a) => a.type !== "release") ?? legal[0] ?? null;
+}
+
+/** Either side may Attack a Relic, its owner included. This player leaves its own alone. */
+function ownRelic(s: GameState, a: Extract<GameAction, { type: "attack" }>): boolean {
+  const t = s.inst.find((x) => x.id === a.targetId);
+  return t?.loc === "relic" && t.owner === s.active;
 }
 
 /** A Party member stepping toward the enemy Boss. Nomsters hold their ground. */

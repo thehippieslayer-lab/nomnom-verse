@@ -46,6 +46,7 @@ import {
   type Pending,
   type Phase,
   type Player,
+  type Respond,
   type TriggerOn,
 } from "./types.ts";
 
@@ -140,6 +141,9 @@ function freeNomsterSpaces(s: GameState, who: 0 | 1): number[] {
 
 /** Key cards (rulebook p.vi): only one copy under your control at a time. */
 function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
+  // "You may only have 1 card named 'Game Ghost' under your control."
+  const lim = (c.abilities ?? []).find((a) => a.kind === "limit");
+  if (lim?.kind === "limit" && s.inst.some((i) => i.owner === who && card(i.cardId).name.includes(lim.named))) return true;
   if (!c.unique) return false;
   return s.inst.some(
     (i) =>
@@ -254,7 +258,7 @@ function spawn(
     owner,
     loc,
     slot,
-    space: loc === "party" ? -1 : 0,
+    space: loc === "party" || loc === "relic" ? -1 : 0,
     hearts: c.hearts ?? 0,
     damage: 0,
     ap: 0,
@@ -292,6 +296,7 @@ export function createGame(setup: MatchSetup): GameState {
     revealed: false,
     firstTurnDrawSkip: [true, true],
     combat: null,
+    window: null,
     queue: [],
     queueResume: null,
     stack: [],
@@ -349,7 +354,11 @@ function draw(p: Player, n: number) {
 export function getLegalActions(s: GameState): GameAction[] {
   if (s.winner !== null || s.phase === "game_over") return [];
   if (s.queue.length) return s.queue[0]!.options.map((_, index) => ({ type: "choose" as const, index }));
-  if (s.combat) return [{ type: "pass_combat" }];
+  if (s.window) return [{ type: "pass_response" }, ...responses(s, s.active)];
+  if (s.combat) {
+    const open = s.combat.step === "response" && !s.combat.closed;
+    return [{ type: "pass_combat" }, ...(open ? responses(s, s.active) : [])];
+  }
   const p = s.players[s.active]!;
   switch (s.phase) {
     case "roll_order":
@@ -396,7 +405,7 @@ function turnActions(s: GameState): GameAction[] {
           acts.push({ type: "attach", cardId: id, targetId: t.id });
         }
       }
-      if (c.type === "event" && encoded(c) && (c.callingCost ?? 99) <= p.xp) {
+      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
         acts.push({ type: "call_event", cardId: id });
       }
     }
@@ -442,13 +451,21 @@ function turnActions(s: GameState): GameAction[] {
             if (roomForCompanion(s, t)) acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
         }
+        // Rulebook p.11: a Relic slides under a Sector. Any of the ten, and any number per Sector (owner rulings 2026-11-30).
+        if (c.type === "relic" && encoded(c) && hasBody(c) && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+          for (const sectorOwner of [0, 1] as const) {
+            for (let index = 0; index < s.players[sectorOwner]!.sectors.length; index++) {
+              acts.push({ type: "call_relic", cardId: id, sectorOwner, index });
+            }
+          }
+        }
         // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
         if (c.type === "transformation" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
           for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
         }
       }
       // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
-      if (c.type === "event" && encoded(c) && (c.callingCost ?? 99) <= p.xp) {
+      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
         acts.push({ type: "call_event", cardId: id });
       }
       if (s.phase === "nomster") {
@@ -593,6 +610,56 @@ function encoded(c: CardDef): boolean {
   return !c.text || (c.abilities ?? []).length > 0;
 }
 
+/** The cards a "Target …" line may pick, for the explorer `who`. `at` is where the card that asks stands. */
+function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pick" }>, at?: Inst): Inst[] {
+  return s.inst.filter((i) => {
+    if (i.loc === "relic") return e.who === "local" && !!at && currentHearts(s, i) > 0 && local(s, i, at);
+    if (!ON_BOARD.has(i.loc) || currentHearts(s, i) <= 0) return false;
+    switch (e.who) {
+      case "local":
+        return !!at && local(s, i, at);
+      case "ally":
+        return i.owner === who;
+      case "own-body":
+        return i.owner === who && i.loc !== "boss";
+      case "party-ally":
+        return i.owner === who && i.loc === "party";
+      case "nomster":
+        return i.loc === "nomster" && (defOf(i).dp ?? defOf(i).callingCost ?? 0) >= (e.minCost ?? 0);
+    }
+  });
+}
+
+/** "Foods will Heal 2X hearts": is the Food's bearer within reach of a Relic that says so, or in a Sector that does? */
+function foodDoubled(s: GameState, at: Inst): boolean {
+  if (hasKeyword(s, at, "foods-heal-double")) return true;
+  return s.inst.some(
+    (o) =>
+      o.loc === "relic" &&
+      currentHearts(s, o) > 0 &&
+      carried(o).some((x) => x.a.kind === "keyword" && x.a.keyword === "foods-heal-double" && inReach(s, o, at, x.a.scope.where)),
+  );
+}
+
+/** An Event may be Called when every card it must target is there to target. */
+function eventReady(s: GameState, who: 0 | 1, c: CardDef): boolean {
+  const line = (c.abilities ?? []).find((a) => a.kind === "event");
+  if (!line || line.kind !== "event") return false;
+  return line.do.every((e) => e.do !== "pick" || pickPool(s, who, e).length > 0);
+}
+
+/** A Party member goes back to its owner's hand; what it carried is Discarded. Returns where it stood. */
+function returnToHand(s: GameState, ally: Inst): { slot: number; space: number } {
+  const owner = s.players[ally.owner]!;
+  owner.hand.push(ally.cardId);
+  discardGear(s, ally.gear);
+  owner.discard.push(...(ally.under ?? []));
+  s.inst = s.inst.filter((x) => x.id !== ally.id);
+  leftPlay(s, ally.id);
+  if (s.activeAlly === ally.id) s.activeAlly = null;
+  return { slot: ally.slot, space: ally.space };
+}
+
 /** Attached cards an explorer may Release: their own, in use, and not "cannot be unattached". */
 function releasable(body: Inst, who: 0 | 1): Gear[] {
   return body.gear.filter((g) => g.owner === who && g.role !== "packed" && !printsKeyword(g.cardId, "cannot-unattach"));
@@ -616,6 +683,11 @@ function targets(s: GameState, a: Inst): Inst[] {
   const enemy: 0 | 1 = a.owner === 0 ? 1 : 0;
   const mine = genesOf(s, a);
   const pool = s.inst.filter((t) => {
+    // A Relic is neither Ally nor Enemy: either side may Attack it (p.11).
+    if (t.loc === "relic") {
+      const apart = sectorsApart(s, a, t);
+      return currentHearts(s, t) > 0 && apart != null && (apart === 0 || longRange(mine, apart));
+    }
     if (t.owner !== enemy) return false;
     if (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss") return false;
     // Owner ruling 2026-11-29: Nomsters cannot Attack the enemy Boss.
@@ -627,6 +699,113 @@ function targets(s: GameState, a: Inst): Inst[] {
   }).filter((t) => canHit(s, a, t));
   const taunt = pool.filter((t) => local(s, a, t) && hasKeyword(s, t, "must-be-targeted"));
   return taunt.length ? taunt : pool;
+}
+
+// ---- Responses (rulebook p.16; ENGINE_BLUEPRINT §6.4 step 2) -----------------------------------
+
+function rival(p: 0 | 1): 0 | 1 {
+  return (p ^ 1) as 0 | 1;
+}
+
+/** Give the turn to `who`, now or once the waiting decisions are answered. */
+function handTo(s: GameState, who: 0 | 1): void {
+  if (s.queue.length) s.queueResume = who;
+  else s.active = who;
+}
+
+/**
+ * What `who` may do as a Response right now: Release an attached card that prints "as a Response".
+ * A card that answers a Local Attack needs its bearer in the Sector of the Attacker or of the target.
+ * The card leaves its bearer when the Response is made; what it does waits on the window's stack.
+ */
+function responses(s: GameState, who: 0 | 1): GameAction[] {
+  const cbt = s.combat;
+  const atk = cbt ? s.inst.find((x) => x.id === cbt.attackerId) : undefined;
+  const def = cbt ? s.inst.find((x) => x.id === cbt.targetId) : undefined;
+  const out: GameAction[] = [];
+  for (const body of s.inst) {
+    if (!ON_BOARD.has(body.loc)) continue;
+    const seen = new Set<string>();
+    for (const g of releasable(body, who)) {
+      if (seen.has(g.cardId)) continue;
+      const near = (x: Inst | undefined) => !!x && (x.id === body.id || local(s, body, x));
+      const fits =
+        printsKeyword(g.cardId, "response") || (printsKeyword(g.cardId, "response-local-attack") && (near(atk) || near(def)));
+      if (!fits) continue;
+      seen.add(g.cardId);
+      out.push({ type: "release", instId: body.id, cardId: g.cardId });
+    }
+  }
+  return out;
+}
+
+/** The open Response window, whichever kind it is. */
+function openWindow(s: GameState): { priority?: 0 | 1; passes?: number; pending?: Job[][] } | null {
+  if (s.window) return s.window;
+  return s.combat && s.combat.step === "response" && !s.combat.closed ? s.combat : null;
+}
+
+/** A Response was made: the passes start over and the other explorer may answer it, if they can. */
+function afterResponse(s: GameState, by: 0 | 1): void {
+  const w = openWindow(s);
+  if (!w) return;
+  w.passes = 0;
+  const next = responses(s, rival(by)).length ? rival(by) : by;
+  w.priority = next;
+  handTo(s, next);
+}
+
+/** The window has closed: its Responses resolve first in, last out (p.16; owner ruling 2026-12-01). */
+function resolveResponses(s: GameState, w: { pending?: Job[][] }): void {
+  const waiting = (w.pending ?? []).reverse();
+  w.pending = [];
+  for (const jobs of waiting) pushJobs(s, jobs);
+}
+
+/**
+ * A pass in a Response window. True when the window closes: both passed in a row, or the other
+ * explorer has nothing to respond with.
+ */
+function passWindow(s: GameState, w: { priority?: 0 | 1; passes?: number }): boolean {
+  w.passes = (w.passes ?? 0) + 1;
+  const other = rival(w.priority ?? s.active);
+  if (w.passes < 2 && responses(s, other).length) {
+    w.priority = other;
+    s.active = other;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * A Move or Activate was declared and paid for. If the other explorer can respond, it waits in a
+ * window; otherwise it resolves now. (The acting explorer needs no window of their own: they may
+ * Release a card before or after the action anyway.)
+ */
+function declare(s: GameState, a: Respond["action"], actor: 0 | 1): void {
+  if (!responses(s, rival(actor)).length) {
+    resolveDeclared(s, a);
+    return;
+  }
+  s.window = { action: a, actor, priority: rival(actor), passes: 0 };
+  s.active = rival(actor);
+  log(s, "Response window.");
+}
+
+function resolveDeclared(s: GameState, a: Respond["action"]): void {
+  const i = s.inst.find((x) => x.id === a.instId);
+  if (!i) return;
+  if (a.type === "move") {
+    const from = sectorOf(s, i)?.k;
+    i.space = a.space;
+    log(s, `${card(i.cardId).name} moves to ${describeSpace(s, laneOf(i), a.space)}.`);
+    if (sectorOf(s, i)?.k !== from) noticeEnter(s, i);
+    return;
+  }
+  const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
+  if (!line) return;
+  log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
+  pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do)]);
 }
 
 export function applyAction(s: GameState, a: GameAction): GameState {
@@ -736,14 +915,8 @@ function run(s: GameState, a: GameAction) {
         let space = -1;
         let entered = true;
         if (a.returnAlly) {
-          const ally = mustInst(s, a.returnAlly);
-          space = ally.space;
+          space = returnToHand(s, mustInst(s, a.returnAlly)).space;
           entered = false;
-          p.hand.push(ally.cardId);
-          discardGear(s, ally.gear);
-          p.discard.push(...(ally.under ?? []));
-          s.inst = s.inst.filter((x) => x.id !== ally.id);
-          if (s.activeAlly === ally.id) s.activeAlly = null;
         }
         p.xp -= c.callingCost ?? 0;
         const body = spawn(s, a.cardId, p.id, "party", a.slot, {
@@ -770,6 +943,15 @@ function run(s: GameState, a: GameAction) {
         log(s, `${p.name} calls ${c.name}.`);
         emit(s, "CALL", body);
       }
+      return;
+    }
+    case "call_relic": {
+      const c = card(a.cardId);
+      takeFromHand(p, a.cardId);
+      p.xp -= c.callingCost ?? 0;
+      const body = spawn(s, a.cardId, p.id, "relic", a.index, { resting: false, sector: { owner: a.sectorOwner, index: a.index } });
+      log(s, `${p.name} calls ${c.name} under ${s.players[a.sectorOwner]!.name} S${a.index + 1}.`);
+      emit(s, "CALL", body);
       return;
     }
     case "attach": {
@@ -809,16 +991,22 @@ function run(s: GameState, a: GameAction) {
       p.xp -= c.callingCost ?? 0;
       p.discard.push(a.cardId);
       log(s, `${p.name} plays ${c.name}.`);
+      // The Event's text resolves now. It has no body, so its job speaks from a blank card.
+      const line = (c.abilities ?? []).find((x) => x.kind === "event");
+      if (line?.kind === "event") {
+        const nobody: Inst = {
+          id: "", cardId: a.cardId, owner: p.id, loc: "discard", slot: -1, space: -1, hearts: 0, damage: 0, ap: 0,
+          resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false,
+        };
+        pushJobs(s, [job(s, p.id, a.cardId, "EVENT", nobody, line.do)]);
+      }
       return;
     }
     case "move": {
       const i = mustInst(s, a.instId);
-      const from = sectorOf(s, i)?.k;
       i.ap -= 1;
-      i.space = a.space;
       s.activeAlly = i.id;
-      log(s, `${card(i.cardId).name} moves to ${describeSpace(s, laneOf(i), a.space)}.`);
-      if (sectorOf(s, i)?.k !== from) noticeEnter(s, i);
+      declare(s, a, i.owner);
       return;
     }
     case "warp": {
@@ -835,7 +1023,7 @@ function run(s: GameState, a: GameAction) {
       const t = mustInst(s, a.targetId);
       i.ap -= 1;
       s.activeAlly = i.id;
-      s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false };
+      s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner, passes: 0 };
       t.attackedThisTurn = true;
       // Rulebook p.13: the Response Window starts with the Defender.
       s.active = t.owner;
@@ -843,7 +1031,25 @@ function run(s: GameState, a: GameAction) {
       return;
     }
     case "pass_combat": {
+      // Rulebook p.16: the window closes when both explorers pass in a row.
+      const cbt = s.combat;
+      if (cbt && cbt.step === "response" && !cbt.closed) {
+        if (!passWindow(s, cbt)) return;
+        cbt.closed = true;
+        resolveResponses(s, cbt);
+        // A Response may have cancelled the Attack, or left a decision to answer first.
+        if (!s.combat || s.queue.length) return;
+      }
       advanceCombat(s);
+      return;
+    }
+    case "pass_response": {
+      const w = s.window;
+      if (!w || !passWindow(s, w)) return;
+      s.window = null;
+      s.active = w.actor;
+      resolveResponses(s, w);
+      resolveDeclared(s, w.action);
       return;
     }
     case "activate": {
@@ -852,8 +1058,7 @@ function run(s: GameState, a: GameAction) {
       if (!line) return;
       i.ap -= line.a.cost.ap;
       s.activeAlly = i.id;
-      log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
-      pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do)]);
+      declare(s, a, i.owner);
       return;
     }
     case "rest": {
@@ -896,7 +1101,11 @@ function run(s: GameState, a: GameAction) {
       const i = mustInst(s, a.instId);
       if (a.cardId) {
         const g = releasable(i, p.id).find((x) => x.cardId === a.cardId);
-        if (g) releaseGear(s, i, g);
+        // Inside a Response window this Release is a Response: its effect waits for the window to close.
+        const w = openWindow(s);
+        if (g && w) (w.pending ??= []).push(releaseGear(s, i, g, true));
+        else if (g) releaseGear(s, i, g);
+        afterResponse(s, p.id);
         return;
       }
       releaseBody(s, i);
@@ -992,6 +1201,60 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
       else cbt.order.push(...left);
       return;
     }
+    case "recover": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const ix = value === null ? -1 : pl.discard.indexOf(value);
+      if (ix < 0) return;
+      pl.discard.splice(ix, 1);
+      pl.hand.push(value!);
+      log(s, `${pl.name} returns ${card(value!).name} to their hand.`);
+      return;
+    }
+    case "reveal-who": {
+      const pl = s.players[Number(value) as 0 | 1]!;
+      log(s, `${pl.name} reveals: ${pl.hand.map((id) => card(id).name).join(", ") || "an empty hand"}.`);
+      if (!pl.hand.length) return;
+      ask(
+        s,
+        pl.id,
+        "Discard which card?",
+        unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name}`, value: id })),
+        { do: "discard-one", ctx: { who: pl.id } },
+      );
+      return;
+    }
+    case "discard-one": {
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      if (value === null) return;
+      takeFromHand(pl, value);
+      pl.discard.push(value);
+      log(s, `${pl.name} discards ${card(value).name}.`);
+      return;
+    }
+    case "research": {
+      // Rampant Research: one more card Discarded, or stop and Draw X+1.
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      const n = Number(ctx.n);
+      if (value === null) {
+        draw(pl, n + 1);
+        log(s, `${pl.name} discards ${n} and draws ${n + 1}.`);
+        return;
+      }
+      takeFromHand(pl, value);
+      pl.discard.push(value);
+      askResearch(s, pl.id, n + 1);
+      return;
+    }
+    case "tag-call": {
+      if (value === null) return;
+      const pl = s.players[Number(ctx.who) as 0 | 1]!;
+      takeFromHand(pl, value);
+      const c = card(value);
+      const body = spawn(s, value, pl.id, "party", Number(ctx.slot), { resting: false, ap: c.baseAP ?? 0, space: Number(ctx.space), level: 0 });
+      log(s, `${pl.name} calls ${c.name} for free.`);
+      emit(s, "CALL", body);
+      return;
+    }
     case "bottom": {
       const pl = s.players[Number(ctx.who) as 0 | 1]!;
       if (value === null) return;
@@ -1009,6 +1272,22 @@ function resolveChoice(s: GameState, then: Pending["then"], value: string | null
     default:
       throw new Error("no handler for decision " + then.do);
   }
+}
+
+function askResearch(s: GameState, who: 0 | 1, n: number): void {
+  const pl = s.players[who]!;
+  if (!pl.hand.length) {
+    draw(pl, n + 1);
+    log(s, `${pl.name} discards ${n} and draws ${n + 1}.`);
+    return;
+  }
+  ask(
+    s,
+    who,
+    `Discard another card? (${n} discarded so far)`,
+    [...unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name}`, value: id })), { label: `Stop and draw ${n + 1}`, value: null }],
+    { do: "research", ctx: { who, n } },
+  );
 }
 
 function askBottom(s: GameState, who: 0 | 1, left: number): void {
@@ -1180,12 +1459,14 @@ function advanceCombat(s: GameState) {
     }
     if (currentHearts(s, def) <= 0) {
       const k = s.players[atk.owner]!;
-      const gained = hunterXp(genesOf(s, atk));
+      // Hunter and Boost speak of KOing an Enemy; a Relic is not one.
+      const enemyKO = def.loc !== "relic";
+      const gained = enemyKO ? hunterXp(genesOf(s, atk)) : 0;
       if (gained) {
         k.xp = Math.min(MAX_XP, k.xp + gained);
         log(s, "Hunter: +1 XP.");
       }
-      atk.ap += boostAp(genesOf(s, atk));
+      if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
       ko(s, def, atk.owner);
     }
     if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner);
@@ -1237,7 +1518,8 @@ function otherLocals(s: GameState, at: Inst, exclude: string): Inst[] {
     (i) =>
       i.id !== exclude &&
       local(s, i, at) &&
-      (i.loc === "party" || i.loc === "nomster" || i.loc === "boss") &&
+      // A Relic counts as a Local of its Sector for damage (owner ruling 2026-11-30).
+      (i.loc === "party" || i.loc === "nomster" || i.loc === "boss" || i.loc === "relic") &&
       currentHearts(s, i) > 0,
   );
 }
@@ -1392,6 +1674,10 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
           n = roll(s);
           log(s, `${name} rolls ${n}.`);
         } else n = e.amount === "full" ? t.damage : e.amount;
+        if (j.event === "RELEASE" && isType(card(j.cardId), "food") && foodDoubled(s, j.at)) {
+          n *= 2;
+          log(s, `${name} heals 2X here.`);
+        }
         heal(s, t, n);
         return;
       }
@@ -1482,17 +1768,62 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "gain-ap": {
-      if (self) self.ap += e.n;
+      const t = e.who === "target" ? target : self;
+      if (t) t.ap += e.n;
+      return;
+    }
+    case "release-target": {
+      if (target && target.owner === j.owner && target.loc !== "boss") releaseBody(s, target);
+      return;
+    }
+    case "ko": {
+      if (target) ko(s, target, j.owner);
+      return;
+    }
+    case "recover": {
+      if (!pl.discard.length) return;
+      ask(
+        s,
+        j.owner,
+        `${name}: return which card from your Discard to your hand?`,
+        unique(pl.discard).map((id) => ({ label: `Return ${card(id).name}`, value: id })),
+        { do: "recover", ctx: { who: j.owner } },
+      );
+      return;
+    }
+    case "reveal-discard": {
+      ask(
+        s,
+        j.owner,
+        `${name}: which Explorer reveals their hand and Discards 1?`,
+        ([rival(j.owner), j.owner] as const).map((w) => ({ label: s.players[w]!.name, value: String(w) })),
+        { do: "reveal-who", ctx: {} },
+      );
+      return;
+    }
+    case "discard-draw": {
+      askResearch(s, j.owner, 0);
+      return;
+    }
+    case "tag-team": {
+      if (!target || target.owner !== j.owner || target.loc !== "party") return;
+      const was = card(target.cardId).name;
+      const { slot, space } = returnToHand(s, target);
+      log(s, `${was} returns to ${pl.name}'s hand.`);
+      const options = unique(pl.hand)
+        .filter((id) => (card(id).type === "champion" || isPathfinder(card(id))) && hasBody(card(id)) && !keyTaken(s, j.owner, card(id)))
+        .map((id) => ({ label: `Call ${card(id).name}`, value: id }));
+      ask(s, j.owner, `${name}: Call which Champion or Pathfinder there?`, options, { do: "tag-call", ctx: { who: j.owner, slot, space } });
       return;
     }
     case "pick": {
-      const pool = s.inst.filter((i) => ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && local(s, i, j.at));
+      const pool = pickPool(s, j.owner, e, j.at);
       if (!pool.length) return;
       j.effects.unshift(...clone(e.then));
       ask(
         s,
         j.owner,
-        `${name}: target which Local?`,
+        `${name}: target which ${e.who === "local" ? "Local" : e.who === "nomster" ? "Nomster" : "Ally"}?`,
         pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id })),
         { do: "pick", ctx: { job: j.id } },
       );
@@ -1520,6 +1851,16 @@ function runEffect(s: GameState, j: Job, e: Effect): void {
     }
     case "gain-xp": {
       pl.xp = Math.min(MAX_XP, pl.xp + e.n);
+      return;
+    }
+    case "cancel-attack": {
+      // Only the Attack whose Response window is open (p.17: later steps do not happen, the AP is not returned).
+      const cbt = s.combat;
+      if (!cbt || cbt.step !== "response") return;
+      const atk = s.inst.find((x) => x.id === cbt.attackerId);
+      s.combat = null;
+      log(s, `${name} cancels the Attack.`);
+      handTo(s, atk?.owner ?? rival(j.owner));
       return;
     }
     case "roll": {
@@ -1555,12 +1896,13 @@ function leaveBoard(s: GameState, t: Inst, attachTo?: Inst) {
 }
 
 /** An attached card is Released: off its bearer to its controller's Discard; a Food resolves (p.11). */
-function releaseGear(s: GameState, body: Inst, g: Gear): void {
+function releaseGear(s: GameState, body: Inst, g: Gear, hold = false): Job[] {
   const jobs = collectGear(s, "RELEASE", body, g);
   body.gear = body.gear.filter((x) => x !== g);
   discardGear(s, [g]);
-  log(s, `${card(g.cardId).name} is released.`);
-  pushJobs(s, jobs);
+  log(s, `${card(g.cardId).name} is released${hold ? " as a Response" : ""}.`);
+  if (!hold) pushJobs(s, jobs);
+  return jobs;
 }
 
 function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
@@ -1670,7 +2012,9 @@ function checkWin(s: GameState) {
       s.phase = "game_over";
       log(s, `${s.players[s.winner]!.name} KOs the boss.`);
     }
-    if (s.revealed && partyOf(s, who).length === 0 && s.phase !== "starter" && s.phase !== "mulligan") {
+    // Not while an effect is still resolving: Tag Team empties the Party for a moment before its Call.
+    const settled = !s.queue.length && !s.stack.length;
+    if (settled && s.revealed && partyOf(s, who).length === 0 && s.phase !== "starter" && s.phase !== "mulligan") {
       const other = (who ^ 1) as 0 | 1;
       s.winner = other;
       s.phase = "game_over";

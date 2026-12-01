@@ -42,6 +42,8 @@ export function describeAction(s: GameState, a: GameAction): string {
       return `Transform ${body(s, a.targetId)} into ${card(a.cardId).name}`;
     case "call_event":
       return `Play ${card(a.cardId).name}`;
+    case "call_relic":
+      return `Call ${card(a.cardId).name} under ${s.players[a.sectorOwner]!.name} S${a.index + 1}`;
     case "move":
       return `Move ${body(s, a.instId)} to ${where(s, a.instId, a.space)}`;
     case "warp":
@@ -50,6 +52,8 @@ export function describeAction(s: GameState, a: GameAction): string {
       return `Attack ${body(s, a.targetId)} with ${body(s, a.instId)}`;
     case "pass_combat":
       return "Pass combat";
+    case "pass_response":
+      return "Pass (no Response)";
     case "activate":
       return `Activate ${card(a.cardId).name} on ${body(s, a.instId)}`;
     case "rest":

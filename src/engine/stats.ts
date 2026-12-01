@@ -18,7 +18,7 @@ import type { Ability, CardDef, GameState, Gear, GeneticId, Inst, Keyword, Scope
 
 export type Part = { source: string; amount: number; min?: number };
 
-const IN_PLAY = new Set<Inst["loc"]>(["party", "nomster", "boss"]);
+const IN_PLAY = new Set<Inst["loc"]>(["party", "nomster", "boss", "relic"]);
 
 function defOf(i: Inst): CardDef {
   return card(i.cardId);
@@ -67,6 +67,7 @@ export function fits(scope: Scope, i: Inst, s: GameState | null = null): boolean
   if (scope.synergy && !syn.includes(scope.synergy)) return false;
   if (scope.notSynergy && syn.includes(scope.notSynergy)) return false;
   if (scope.named && c.name !== scope.named) return false;
+  if (scope.loc && i.loc !== scope.loc) return false;
   return true;
 }
 
@@ -121,8 +122,10 @@ export function sectorSynergy(s: GameState, i: Inst): string | undefined {
 
 /** Genes in force: printed, plus granted, minus disabled. Stun turns them all off. */
 export function genes(s: GameState, i: Inst): string[] {
+  // A Relic has no Genetics of its own: a gene icon on its face is in the text it gives to others.
+  if (i.loc === "relic") return [];
   const granted: string[] = [];
-  const all = [...selfAbilities(i, s), ...regional(s, i)].map((x) => x.a);
+  const all = [...selfAbilities(i, s), ...regional(s, i), ...auras(s, i, "genes")].map((x) => x.a);
   for (const a of all) if (a.kind === "genes") granted.push(...(a.grant ?? []));
   let out = activeGenes(i.stunned, defOf(i).genetics, granted);
   for (const a of all) {
@@ -148,14 +151,14 @@ export function inReach(s: GameState, src: Inst, i: Inst, where: Scope["where"])
 }
 
 /** Statics other cards in play print for their Allies or Enemies ("Horned Fly" have +1 power). */
-function auras(s: GameState, i: Inst): Carried[] {
+function auras(s: GameState, i: Inst, kind: "static" | "genes" = "static"): Carried[] {
   const out: Carried[] = [];
   for (const other of s.inst) {
     // Alive without counting auras, so two aura cards never ask each other forever.
     if (other.id === i.id || !IN_PLAY.has(other.loc) || total(explain(s, other, "hearts", undefined, false)) <= other.damage) continue;
     for (const x of carried(other)) {
       const sc = scoped(x.a);
-      if (!sc || sc.who === "self" || x.a.kind !== "static") continue;
+      if (!sc || sc.who === "self" || x.a.kind !== kind) continue;
       if (sc.who === "allies" && other.owner !== i.owner) continue;
       if (sc.who === "enemies" && other.owner === i.owner) continue;
       if (!fits(sc, i, s) || !inReach(s, other, i, sc.where) || !gateOpen(s, other, x)) continue;

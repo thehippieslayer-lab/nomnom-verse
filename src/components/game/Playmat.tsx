@@ -157,6 +157,25 @@ export function Playmat({
             <span className={`pointer-events-none absolute left-[2%] top-[2%] rounded-[3px] bg-bg/80 px-0.5 text-[clamp(6px,0.9vw,10px)] tabular-nums ${up ? "rotate-180" : ""}`}>
               S{index + 1}
             </span>
+            {/* Relics lie under the Sector (rulebook p.11): shown between the two Lanes. */}
+            <div className="pointer-events-none absolute inset-x-[34%] bottom-[4%] flex flex-col items-center gap-[4%]">
+              {state.inst
+                .filter((r) => r.loc === "relic" && r.sector?.owner === owner && r.sector.index === index)
+                .map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    data-relic={r.id}
+                    onClick={() => onInspect(r.cardId)}
+                    title={`${card(r.cardId).name} (Relic, ${state.players[r.owner]!.name})`}
+                    className={`pointer-events-auto rounded-[3px] px-[3px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-tight tabular-nums shadow ${
+                      r.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
+                    } ${up ? "rotate-180" : ""}`}
+                  >
+                    R {heartsLeft(state, r)}♥
+                  </button>
+                ))}
+            </div>
             {[
               { spaces: partySpaces, lane: owner, side: "left-0" },
               { spaces: nomSpaces, lane: enemy, side: "right-0" },

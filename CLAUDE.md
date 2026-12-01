@@ -1,0 +1,71 @@
+# NomNom Verse: notes for Claude
+
+A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards, rulebook v1.1). React 19 / TanStack Start app; the rules engine is a pure, deterministic kernel in `src/engine/`.
+
+`AGENTS.md` in this repo was written for a different agent (Grok, in its own sandbox). Do not follow it: no `/workspace`, no `startup.sh`, no port rules apply here.
+
+## Rules from the owner
+
+- **Order of truth:** the owner's word, then the rulebook, then the card face, then a reading. Never invent a stat or a rule. When unsure, ask.
+- **Card faces are the truth.** The Grok-era records and docs are not trusted. Faces: `public/cards/`, read into `docs/nomnom/FACE_READS.md`.
+- **Show the card face** (the image) whenever a card raises a question.
+- **Commit or push only when the owner asks.** Work on `fix/engine-rulebook-alignment`; `main` is the PR target.
+- The owner's email and project details are private: never send them to an outside service.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Project plan and progress | `docs/nomnom/ROADMAP.md` |
+| Kernel design | `docs/nomnom/ENGINE_BLUEPRINT.md` (its §2 and §13 are out of date; the road map's progress table is current) |
+| Rules engine | `src/engine/` (`engine.ts` is the big one; `stats.ts`, `board.ts`, `effects.ts`, `replace.ts`, `genes.ts`) |
+| Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
+| Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
+| Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
+| Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
+| Stale, do not follow | `KERNEL_BLUEPRINT.md`, `KERNEL_REBUILD.md`, `REBUILD.md`, `KERNEL_AUDIT.md`, `GAME_LAW.md`, `PLAY.md`, `ASKS.md` in `docs/nomnom/` |
+
+## Knowledge web
+
+`node scripts/kg.mjs` holds the cards, genes, rule terms, owner rulings and engine readings. The live half is `docs/nomnom/graph/web.jsonl` (edited by the commands below, no rebuild); the derived half rebuilds itself.
+
+```
+node scripts/kg.mjs 23                 # a card, from its face
+node scripts/kg.mjs rulings            # every owner ruling: read these before changing a rule
+node scripts/kg.mjs readings           # calls the engine makes that the owner has not ruled on
+node scripts/kg.mjs open               # open questions
+node scripts/kg.mjs add reading "Text." about=card:79,term:relic from=K10
+node scripts/kg.mjs settle reading:<id> "What the owner said." date=YYYY-MM-DD
+node scripts/kg.mjs add ruling "Text." about=term:stun date=YYYY-MM-DD
+```
+
+Record every owner ruling with `settle` or `add ruling` the moment it is given, and every judgement call as a reading.
+
+## Commands
+
+```
+npm run kernel       # engine tests (about 180, a few seconds)
+npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
+npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
+node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
+```
+
+Kernel conventions: every decision a player makes is an action (`legal()` lists it, the kernel never picks); card behaviour comes from `abilities.ts`, never from a card name in the rules code; each test names the face line or ruling it proves.
+
+## State on 2026-12-01
+
+- Kernel steps K1–K9 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
+- **Next: K10**, splitting `engine.ts` (about 2,000 lines) into the layout in ENGINE_BLUEPRINT §10 with no behaviour change. Then Phase 3, encoding the remaining cards, starting with the two starter decks (wave 3a).
+- What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
+- About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
+
+## Waiting on the owner
+
+The owner is going through the unruled readings (`node scripts/kg.mjs readings`). Ruled so far: Responses resolve first in, last out. Still worth asking about, with what the engine does today:
+
+- A Response window on a Move or Activate opens only when the other explorer can respond.
+- KOing a Relic gives no XP and does not trigger Hunter or Boost.
+- A card that "must be the target of Local Enemy Attacks" also stops Local Enemies Attacking a Relic there.
+- A card whose heart bonus ends at or under its damage is KO'd at once (leaving Dino Mart, an Item coming off), with no XP Prize.
+- Quick Reflex "within range" is Sector distance only; Flying is not considered.
+- After a Response window closes, the whole stack resolves in one go; priority does not pass again between Responses.

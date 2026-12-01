@@ -36,6 +36,7 @@ const ifTheresAWill = (level?: number): Ability => ({
 /** "Demolishing Strike": +2 Attack Power on the first Attack each turn. */
 const demolishing: Ability = { kind: "static", scope: SELF, mod: { power: 2 }, attack: { first: true }, label: "Demolishing Strike" };
 const wall: Ability[] = [key("cannot-be-passed"), key("must-be-targeted")];
+const ghost: Ability = { kind: "limit", named: "Game Ghost" };
 
 export const ABILITIES: Record<number, Ability[]> = {
   // ---- Triggers, activates and the rest of the printed text the engine ran by hand before K6
@@ -137,11 +138,14 @@ export const ABILITIES: Record<number, Ability[]> = {
     key("cannot-be-stunned"),
   ],
   // Foods resolve when Released (p.11); `self` is the card they were equipped to.
-  80: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 5 }] }], // Kaiju Cookies
+  // Kaiju Cookies, Bubble Crab Chips and Howler Bar: "May be Released as a Response."
+  80: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 5 }] }, key("response")], // Kaiju Cookies
   // Bubble Crab Chips: Heal 2 hearts and gain Water Synergy until the end of turn.
-  81: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", synergy: "Water" }] }],
+  81: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", synergy: "Water" }] }, key("response")],
   // Howler Bar: Heal 2 hearts and Gain +2 move until the end of turn.
-  82: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", mod: { move: 2 } }] }],
+  82: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 2 }, { do: "boost", who: "self", mod: { move: 2 } }] }, key("response")],
+  // Smoke Shell: "You may Release this card in Response to a Local Attack; if you do, Cancel that Attack."
+  103: [key("response-local-attack"), { kind: "trigger", on: "RELEASE", do: [{ do: "cancel-attack" }] }],
   // Spicy Swoodlez: Target Local Heals 3 hearts and gains +1 power until the end of turn.
   83: [
     {
@@ -156,6 +160,54 @@ export const ABILITIES: Record<number, Ability[]> = {
   85: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: 3 }, { do: "gain-ap", n: 1 }] }],
   // Fried Bubble Crab: Full Heal; Gain +2 power and +1 move until the end of turn.
   86: [{ kind: "trigger", on: "RELEASE", do: [{ do: "heal", who: "self", amount: "full" }, { do: "boost", who: "self", mod: { power: 2, move: 1 } }] }],
+
+  // ---- Events (K9): they resolve when Called, then go to the Discard (p.11)
+  // Adrenaline Rush: Target Ally recovers 1AP and Gains +2 power / +2 move until the end of turn.
+  104: [
+    {
+      kind: "event",
+      do: [{ do: "pick", who: "ally", then: [{ do: "gain-ap", n: 1, who: "target" }, { do: "boost", who: "target", mod: { power: 2, move: 2 } }] }],
+    },
+  ],
+  // Rampant Research: You may Discard X to Draw X+1.
+  105: [{ kind: "event", do: [{ do: "discard-draw" }] }],
+  // Cosmic Banishment: Release an Ally you control to K.O. target Nomster with Calling Cost 3 or higher.
+  106: [
+    {
+      kind: "event",
+      do: [
+        { do: "pick", who: "own-body", then: [{ do: "release-target" }] },
+        { do: "pick", who: "nomster", minCost: 3, then: [{ do: "ko", who: "target" }] },
+      ],
+    },
+  ],
+  // Tag Team: Return a Party Ally to your hand to Call a Champion or Pathfinder into the same location for free.
+  107: [{ kind: "event", do: [{ do: "pick", who: "party-ally", then: [{ do: "tag-team" }] }] }],
+
+  // ---- Relics (K9): Called under a Sector; "Local" is every card in that Sector, on both Lanes
+  // Golden Fish: Water Type Allies have +1 power while Local or Adjacent. (Its ENTER Sector rewrite waits for Sector state.)
+  71: [{ kind: "static", scope: { who: "allies", where: "local-or-adjacent", synergy: "Water" }, mod: { power: 1 } }],
+  // Golden Eagle: Party Allies have [Flying] while Local or Adjacent.
+  72: [{ kind: "genes", scope: { who: "allies", where: "local-or-adjacent", loc: "party" }, grant: ["flying"] }],
+  // Golden Boar: Local and Adjacent Foods will Heal 2X hearts.
+  73: [{ kind: "keyword", scope: { who: "all", where: "local-or-adjacent" }, keyword: "foods-heal-double" }],
+  // Golden Wolf: Party Allies have +2 power while Local.
+  74: [{ kind: "static", scope: { who: "allies", where: "local", loc: "party" }, mod: { power: 2 } }],
+  // Golden Turtle: Enemies have -1 move (minimum 0) while Local or Adjacent.
+  75: [{ kind: "static", scope: { who: "enemies", where: "local-or-adjacent" }, mod: { move: -1 }, min: 0 }],
+  // Sword Head's Arena: CALL: Search your deck for a card named "Sword Head". (Its KO'd line waits for the before-KO hook.)
+  76: [{ kind: "trigger", on: "CALL", do: [{ do: "search", named: "Sword Head" }] }],
+  // Glaring Obelisk: Disable [Long Range] Genetics while Local or Adjacent.
+  78: [{ kind: "genes", scope: { who: "all", where: "local-or-adjacent" }, disable: ["long-range"] }],
+  // Game Ghosts: You may only have 1 card named "Game Ghost" under your control.
+  // Blue: CALL: Draw 2. Champion Allies gain +1 move while this card is in Play.
+  144: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "draw", n: 2 }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { move: 1 } }],
+  // Yellow: CALL: Return 1 card from Discard to your Hand. Champion Allies have +1 heart while this card is in Play.
+  145: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "recover" }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { hearts: 1 } }],
+  // Red: CALL: Reveal target Explorer's hand, that Explorer must Discard 1. Champion Allies have +1 power.
+  146: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "reveal-discard" }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { power: 1 } }],
+  147: [ghost], // Game Ghost Volta (its ATTACK roll waits for the trigger wave)
+  148: [ghost], // Game Ghost BDB (its SLAYER line waits for the trigger wave)
 
   // ---- Evasive Maneuvers and other replacements (K5)
   // Mugi: Lvl.1 Evasive Maneuvers. Lvl.3 Search your deck for "Big Red".
@@ -200,7 +252,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   120: [water],
   // Dark and Deep: "Disable [Quick Reflex] and [Digger] while Local."
   121: [water, { kind: "genes", scope: { who: "all", where: "local" }, disable: ["quick-reflexes", "digger"] }],
-  122: [water],
+  // Dockside Kraken: "Local Foods will heal 2X hearts on their targets."
+  122: [water, { kind: "keyword", scope: { who: "all", where: "local" }, keyword: "foods-heal-double" }],
   // Northstar Barrier: "Disable [Digger] while Local."
   124: [{ kind: "genes", scope: { who: "all", where: "local" }, disable: ["digger"] }],
   125: [mountain],

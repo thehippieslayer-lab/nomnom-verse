@@ -74,7 +74,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K9 | Events and Relics | The 4 Events and the 12 Relics. |
 | K10 | Split `engine.ts` | Files small enough to read in one go. |
 
-**Progress (2026-11-27):** K1–K7 are done and pushed, with 126 tests.
+**Progress (2026-12-01):** K1–K9 are done, with 175 tests. K1–K7 are pushed. K10 (splitting `engine.ts`) is next.
 
 | Step | Status |
 |---|---|
@@ -85,6 +85,11 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K5 | Done. `replace.ts` holds the replacement hooks, and Evasive Maneuvers is on the 12 cards that print it. |
 | K6 | Done. `ops`, `mods`, `aura`, `warpTo`, `sticky`, `demolishing`, `quietAttack` and `piercing` are gone from the card records. Trigger, activate and warp abilities plus ten effect primitives replace them, and no rules file names a card. The "cannot be Passed" and "must be the target" text checks are keywords now. |
 | K7 | Done. Attached cards are records with a role (equipped, packed, Companion, hex) and a controller. Foods resolve when Released, Waggz and Lenny can be Called as Companions, and Big Red goes on top of Mugi as a Transformation. The seven Foods, Waggz, Lenny, Big Red, Leroy Lvl.2–3 and Mugi Lvl.3 are encoded. |
+| Audit | 2026-11-30: a full kernel audit and 337 random games found nine rules bugs, all fixed (Level-Up cap, Pathfinders at the Entrance, heart loss KO, Search and Call needing room, Peanut's face, unencoded Items and Events not offered, the mulligan choice, ATTACK triggers after a KO, exact class types). |
+| K8 | Done. An Attack's Response window runs Defender first and closes when both explorers pass in a row; a declared Move or Activate waits in a window when the other explorer can respond. Kaiju Cookies, Bubble Crab Chips and Howler Bar may be Released as a Response, and Smoke Shell cancels a Local Attack. Not built: Sword Head's Response Attack (it needs the ENTER trigger). |
+| K9 | Done. The four Events resolve when Called. Relics are Called in the Party phase under any of the ten Sectors, are Local to both Lanes there, can be Attacked by either side and take AOE (owner rulings 2026-11-30). Ten of the twelve Relics are encoded; Egg of Aeons and Last 3 Acorns wait for Heartlink and the loss hook, and two lines wait for Sector state (Golden Fish's ENTER) and the KO hook (Sword Head's Arena). |
+
+**Still missing in the kernel after K9** (from the 2026-11-30 audit): the Digger, Genius and Imposing genes; the START, End of Turn, ENTER, MOVE, DIG, SLAYER and DEFENSE triggers, and Sector triggers; the before-KO, before-move and before-loss hooks, Heartlink and reflect; cost changes and Call restrictions; Sector rewrites; tokens; Nomster Transformations and the Utility drop on Transform; Raise Shields, once per turn or game, and Sector activates; a per-player `view()` and a structured log; the §11 invariants as a test, and speed (about 100 actions a second).
 
 **Done when:** all invariants in ENGINE_BLUEPRINT §11 run on 1,000 simulated games per commit without a failure, and the 8 already-encoded cards behave exactly as before.
 

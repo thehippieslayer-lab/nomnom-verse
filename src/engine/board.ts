@@ -82,8 +82,30 @@ export function bossSpace(s: Board, owner: 0 | 1): number {
   return laneLength(s, (owner ^ 1) as 0 | 1) - 1;
 }
 
-/** Local (rulebook p.vi): same Lane and same Sector. */
+type Spot = { owner: 0 | 1; index: number };
+
+/** The Sector card a card stands in, or a Relic lies under. */
+function spot(s: Board, i: Inst): Spot | undefined {
+  if (i.loc === "relic") return i.sector;
+  const sec = sectorOf(s, i);
+  return sec && { owner: sec.owner, index: sec.index };
+}
+
+/** A Sector's place, 0–9, in the line of ten. Two Sectors are the same distance apart on either Lane. */
+function along(s: Board, p: Spot): number {
+  return laneSectors(s, 0).find((x) => x.owner === p.owner && x.index === p.index)?.k ?? -1;
+}
+
+/**
+ * Local (rulebook p.vi): same Lane and same Sector. A Relic lies under the whole Sector, so it is Local
+ * to the cards of both Lanes there (owner rulings 2026-11-30).
+ */
 export function local(s: Board, a: Inst, b: Inst): boolean {
+  if (a.loc === "relic" || b.loc === "relic") {
+    const pa = spot(s, a);
+    const pb = spot(s, b);
+    return !!pa && !!pb && pa.owner === pb.owner && pa.index === pb.index;
+  }
   if (laneOf(a) !== laneOf(b)) return false;
   const sa = sectorOf(s, a);
   const sb = sectorOf(s, b);
@@ -92,6 +114,11 @@ export function local(s: Board, a: Inst, b: Inst): boolean {
 
 /** How many Sectors apart on one Lane. Undefined across Lanes or off the map. */
 export function sectorsApart(s: Board, a: Inst, b: Inst): number | undefined {
+  if (a.loc === "relic" || b.loc === "relic") {
+    const pa = spot(s, a);
+    const pb = spot(s, b);
+    return pa && pb ? Math.abs(along(s, pa) - along(s, pb)) : undefined;
+  }
   if (laneOf(a) !== laneOf(b)) return undefined;
   const sa = sectorOf(s, a);
   const sb = sectorOf(s, b);

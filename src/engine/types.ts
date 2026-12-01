@@ -54,6 +54,8 @@ export type Scope = {
   /** A card name, exactly as printed in quotes ("Horned Fly"). */
   named?: string;
   other?: boolean;
+  /** "Party Allies", "Champion Allies": only cards in the Party (or only Nomsters). */
+  loc?: "party" | "nomster";
 };
 
 /** Conditions an ability can carry. */
@@ -103,13 +105,30 @@ export type Effect =
   | { do: "heal"; who: EffectWho | "any-ally"; amount: number | "roll" | "full" }
   /** "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn". */
   | { do: "boost"; who: EffectWho; mod?: Partial<Record<StatKey, number>>; synergy?: string }
-  /** "+1AP until the end of turn": AP to spend now. */
-  | { do: "gain-ap"; n: number }
+  /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
+  | { do: "gain-ap"; n: number; who?: EffectWho }
   | { do: "draw"; n: number }
   /** "Search your deck for …": a card by name, or of a class type, into the hand. */
   | { do: "search"; named?: string; type?: string }
-  /** "Target Local …": the controller picks a card in this card's Sector, then `then` runs on it as `target`. */
-  | { do: "pick"; who: "local"; then: Effect[] }
+  /**
+   * "Target …": the controller picks a card, then `then` runs on it as `target`.
+   * `local`: any card in this card's Sector. `ally`: any card they control in play. `own-body`: one of their
+   * Party members or Nomsters. `party-ally`: one of their Party members. `nomster`: any Nomster in a Nomster
+   * Lane, either side, with Calling Cost at least `minCost`.
+   */
+  | { do: "pick"; who: "local" | "ally" | "own-body" | "party-ally" | "nomster"; minCost?: number; then: Effect[] }
+  /** Release the target (a card the controller controls). */
+  | { do: "release-target" }
+  /** K.O. the target. The explorer whose effect it is counts as the killer. */
+  | { do: "ko"; who: "target" }
+  /** "Return 1 card from Discard to your Hand": the controller picks it. */
+  | { do: "recover" }
+  /** "Reveal target Explorer's hand, that Explorer must Discard 1": the controller picks the explorer, who picks the card. */
+  | { do: "reveal-discard" }
+  /** "You may Discard X to Draw X+1": the controller discards cards one at a time, then draws. */
+  | { do: "discard-draw" }
+  /** "Return [the target] to your hand to Call a Champion or Pathfinder into the same location for free." */
+  | { do: "tag-team" }
   /** "Release all Items and other attachments from the target" (Big Red's CALL, on what it lands on). */
   | { do: "release-gear" }
   /** `other-locals`: every other card in play in this card's Sector, either side. */
@@ -126,6 +145,8 @@ export type Effect =
   /** Release this card and Attach it to the target. */
   | { do: "attach-self"; to: "target" }
   | { do: "gain-xp"; n: number }
+  /** "Cancel that Attack": the Attack whose Response window is open. Does nothing at any other time. */
+  | { do: "cancel-attack" }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | { do: "roll"; atLeast?: number; parity?: "even" | "odd"; then: Effect[]; label?: string };
 
@@ -137,7 +158,7 @@ export type Job = {
   id: string;
   owner: 0 | 1;
   cardId: string;
-  event: TriggerOn | "ACTIVATE";
+  event: TriggerOn | "ACTIVATE" | "EVENT";
   self: string;
   at: Inst;
   target?: string;
@@ -166,6 +187,10 @@ export type Ability = AbilityGate &
   | { kind: "activate"; cost: { ap: number }; name?: string; do: Effect[] }
   /** "May Warp to a [scope] card's Sector for N AP." */
   | { kind: "warp"; to: Scope; cost: { ap: number } }
+  /** "You may only have 1 card named 'Game Ghost' under your control": no Call while you control a card whose name has `named` in it. */
+  | { kind: "limit"; named: string }
+  /** An Event card's text: it resolves when the Event is Called (p.11), then the card is Discarded. */
+  | { kind: "event"; do: Effect[] }
   /** A Transformation: what it may be Called on top of ("Only for cards named 'Mugi'"). */
   | { kind: "transform"; onto: Scope }
   );
@@ -201,7 +226,13 @@ export type Keyword =
   /** "Cannot equip Mutations." */
   | "cannot-equip-mutations"
   /** "[Quick Reflex] will trigger on Long Range Attacks targeting this card" (owner ruling 2026-11-30: otherwise only within range). */
-  | "reflex-any-range";
+  | "reflex-any-range"
+  /** "May be Released as a Response": to a declared Move, Attack or Activate, even off turn (p.16). */
+  | "response"
+  /** "You may Release this card in Response to a Local Attack" (Smoke Shell). */
+  | "response-local-attack"
+  /** "Foods will Heal 2X hearts": on a Relic or a Sector, for the Foods Released within its reach. */
+  | "foods-heal-double";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
@@ -270,7 +301,9 @@ export type Inst = {
   id: string;
   cardId: string;
   owner: 0 | 1;
-  loc: "party" | "nomster" | "boss" | "attached" | "hand" | "deck" | "discard";
+  loc: "party" | "nomster" | "boss" | "relic" | "attached" | "hand" | "deck" | "discard";
+  /** A Relic only: the Sector it lies under (rulebook p.11). It stands on no Lane. */
+  sector?: { owner: 0 | 1; index: number };
   slot: number;
   /** Spaces along this card's Lane in walking order (see board.ts). -1 is the Entrance. */
   space: number;
@@ -326,6 +359,8 @@ export type GameState = {
   revealed: boolean;
   firstTurnDrawSkip: [boolean, boolean];
   combat: Combat | null;
+  /** The open Response window on a Move or Activate, if any. An Attack's window is the combat's first step. */
+  window: Respond | null;
   /**
    * Decisions waiting on an explorer (ENGINE_BLUEPRINT §6.2): every "may", "choose" and "any Ally".
    * While it is not empty, `legal()` offers only the front one's options, to its explorer.
@@ -383,6 +418,26 @@ export type Combat = {
   qrAfter: boolean;
   /** DEFENSE triggers in the order the defending explorer chose (owner ruling 2026-11-29). */
   order?: string[];
+  /** Response window (p.16): who may respond now, passes in a row, and whether it has closed. */
+  priority?: 0 | 1;
+  passes?: number;
+  closed?: boolean;
+  /** Responses made in this window, oldest first. They resolve last in, first out when it closes (owner ruling 2026-12-01). */
+  pending?: Job[][];
+};
+
+/**
+ * A Response window on a declared Move or Activate (rulebook p.16). The action has been paid for and
+ * waits here; it resolves when both explorers pass in a row.
+ */
+export type Respond = {
+  action: Extract<GameAction, { type: "move" | "activate" }>;
+  /** Whose action it is; play returns to them. */
+  actor: 0 | 1;
+  priority: 0 | 1;
+  passes: number;
+  /** Responses made in this window, oldest first. They resolve last in, first out when it closes. */
+  pending?: Job[][];
 };
 
 export type GameAction =
@@ -407,10 +462,14 @@ export type GameAction =
   /** A Transformation Called on top of a card in play. */
   | { type: "transform"; cardId: string; targetId: string }
   | { type: "call_event"; cardId: string }
+  /** A Relic Called under Sector `index` of explorer `sectorOwner` (any of the ten, owner ruling 2026-11-30). */
+  | { type: "call_relic"; cardId: string; sectorOwner: 0 | 1; index: number }
   | { type: "move"; instId: string; space: number }
   | { type: "warp"; instId: string; space: number }
   | { type: "attack"; instId: string; targetId: string }
   | { type: "pass_combat" }
+  /** Pass in the Response window of a Move or Activate. */
+  | { type: "pass_response" }
   | { type: "activate"; instId: string; cardId: string }
   | { type: "rest"; instId: string }
   | { type: "level_up"; instId: string }
