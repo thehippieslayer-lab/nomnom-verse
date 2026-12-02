@@ -241,10 +241,23 @@ test("Game Ghost (148) — SLAYER: Gain +1 move / +1 power / +1 heart (lasting)"
   assert.ok(s.effects.some((e) => e.target === "g" && e.until === "permanent"), "not only until the end of turn");
 });
 
-test("Leroy — Lvl.1: Fire with Fire (+X Attack Power, where X is the amount of Damage on this card)", () => {
+test("Leroy — Lvl.1: Fire with Fire (+X Attack Power this turn, X the Damage on this card): only the turn Lvl.1 is reached (owner ruling 2026-12-02)", () => {
   const s0 = fight(inst({ id: "l", cardId: "ks-bs-5", owner: 0, hearts: 10, damage: 4, ap: 0 }), far());
   s0.players[0]!.deck = [];
-  const before = stat(s0, by(s0, "l")!, "power");
+  const foe = s0.inst.find((i) => i.owner === 1)!;
+  const before = stat(s0, by(s0, "l")!, "power", foe);
   const s = levelTo(s0, "l", 1);
-  assert.equal(stat(s, by(s, "l")!, "power"), before + 4);
+  assert.equal(stat(s, by(s, "l")!, "power", foe), before + 4, "Attack Power, this turn");
+  assert.equal(stat(s, by(s, "l")!, "power"), before, "not printed power");
+  s.effects = s.effects.filter((e) => e.label !== "Fire with Fire"); // as at the end of that turn
+  assert.equal(stat(s, by(s, "l")!, "power", foe), before, "gone after the turn it was reached");
+});
+
+test("Dino Gauntlets on Leroy: Fire with Fire is always active, for every Attack (owner ruling 2026-12-02)", () => {
+  const s = fight(inst({ id: "l", cardId: "ks-bs-5", owner: 0, hearts: 10, damage: 3, ap: 0, level: 1, attached: ["ks-bs-98"] }), far());
+  const foe = s.inst.find((i) => i.owner === 1)!;
+  const plain = fight(inst({ id: "l", cardId: "ks-bs-5", owner: 0, hearts: 10, damage: 3, ap: 0, level: 1 }), far());
+  const foe2 = plain.inst.find((i) => i.owner === 1)!;
+  // The Gauntlets give +2 power and Demolishing Strike (+2 on the 1st Attack); Fire with Fire adds the 3 damage.
+  assert.equal(stat(s, by(s, "l")!, "power", foe), stat(plain, by(plain, "l")!, "power", foe2) + 2 + 2 + 3);
 });

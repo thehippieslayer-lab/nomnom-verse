@@ -309,7 +309,9 @@ export const ABILITIES: Record<number, Ability[]> = {
   91: [{ kind: "static", scope: SELF, mod: { hearts: 2 } }, { kind: "genes", scope: SELF, grant: ["tough-skin"] }],
   // Feather Wings: +2 move and Flying.
   94: [{ kind: "static", scope: SELF, mod: { move: 2 } }, { kind: "genes", scope: SELF, grant: ["flying"] }],
-  98: [{ kind: "static", scope: SELF, mod: { power: 2 } }, demolishing], // Dino Gauntlets
+  // Dino Gauntlets: +2 power and Demolishing Strike while equipped. "If Equipped to a card named 'Leroy', their 'Fire
+  // with Fire' is always active, while equipped."
+  98: [{ kind: "static", scope: SELF, mod: { power: 2 } }, demolishing, key("fire-with-fire-always")],
   // Saw Blade: +2 power; +1 additional power while located in Jungle Sectors.
   100: [
     { kind: "static", scope: SELF, mod: { power: 2 } },
@@ -330,8 +332,19 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Attachments (K7)
   // Leroy: Lvl.2 Gain +1 move. Lvl.3 Search and Call "Lenny" from your deck and Attach.
   5: [
-    // Lvl.1 Fire with Fire (+X Attack Power this turn, where X is the amount of Damage on this card).
-    { level: 1, kind: "static", scope: SELF, mod: { power: 1 }, per: "damage", label: "Fire with Fire" },
+    // Lvl.1 Fire with Fire (+X Attack Power this turn, where X is the amount of Damage on this card). Owner ruling
+    // 2026-12-02: only on the turn Lvl.1 is reached, gone at the end of it; Dino Gauntlets keep it on for every Attack.
+    { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "flag-self", label: "Fire with Fire" }] },
+    {
+      level: 1,
+      kind: "static",
+      scope: SELF,
+      mod: { power: 1 },
+      per: "damage",
+      attack: {},
+      activeIf: { effect: "Fire with Fire", orGearKeyword: "fire-with-fire-always" },
+      label: "Fire with Fire",
+    },
     { level: 2, kind: "static", scope: SELF, mod: { move: 1 } },
     { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search-call", named: "Lenny", from: "deck" }] },
   ],

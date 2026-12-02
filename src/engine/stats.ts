@@ -98,6 +98,12 @@ export function gateOpen(s: GameState | null, i: Inst, x: { a: Ability; attached
   const a = x.a;
   if (a.level != null && i.level < a.level) return false;
   if (a.whileDigging && !i.digging) return false;
+  if (a.activeIf) {
+    const marked = !!s && s.effects.some((e) => e.target === i.id && e.label === a.activeIf!.effect);
+    const kw = a.activeIf.orGearKeyword;
+    const kept = !!kw && inUse(i).some((g) => printsKeyword(g.cardId, kw) && !gearDisabled(s, i, g));
+    if (!marked && !kept) return false;
+  }
   if (a.as === "body" && x.attached) return false;
   if (a.as === "attached" && !x.attached) return false;
   if (a.inSynergy != null && (!s || sectorSynergy(s, i) !== a.inSynergy)) return false;

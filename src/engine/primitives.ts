@@ -352,6 +352,12 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       noticeEnter(s, self);
       return;
     }
+    case "flag-self": {
+      if (!self) return;
+      addEffect(s, { source: j.self, target: self.id, label: e.label, until: "end-of-turn" });
+      log(s, `${defOf(self).name}: ${e.label} this turn.`);
+      return;
+    }
     case "count": {
       const n = bump(s, `turn:count:${j.owner}:${e.key}`);
       if (n === e.n) j.effects.unshift(...clone(e.then));

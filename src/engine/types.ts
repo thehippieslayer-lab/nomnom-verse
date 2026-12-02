@@ -72,6 +72,11 @@ export type AbilityGate = {
   as?: "body" | "attached";
   /** "While Digging": the line works only while the card is Digging. */
   whileDigging?: true;
+  /**
+   * The line works only while the card carries a timed effect with this label ("this turn"), or has an attached card
+   * printing `orGearKeyword` (Leroy's Fire with Fire; Dino Gauntlets keep it on).
+   */
+  activeIf?: { effect: string; orGearKeyword?: Keyword };
   /** A static: "while at 7 hearts or less" (Power Porpoise): only while its hearts left are at most this. */
   atMostHearts?: number;
   /** Attack Power only: counts when the stat is asked for an Attack. */
@@ -176,6 +181,8 @@ export type Effect =
   | { do: "warp-to-synergy"; synergy: string }
   /** "If you Rest 3 or more 'Misthowler' in the same turn": counts this turn, for this explorer; `then` runs on the Nth. */
   | { do: "count"; key: string; n: number; then: Effect[] }
+  /** Mark this card for the rest of the turn, for a line that works only "this turn" (`activeIf`). */
+  | { do: "flag-self"; label: string }
   /** "Discards N": `self` the controller, `explorer` an explorer the controller picks. That explorer picks the cards. */
   | { do: "discard"; n: number; who: "self" | "explorer" }
   /**
@@ -492,6 +499,8 @@ export type Keyword =
   | "end-discard"
   /** A Sector's "Whenever you Discard an Artifact, Mod or Relic, Draw 1" (Belmonti's Arcanum): its owner. */
   | "discard-amr-draw"
+  /** Dino Gauntlets: "If Equipped to a card named 'Leroy', their 'Fire with Fire' is always active, while equipped." */
+  | "fire-with-fire-always"
   /** "DEFENSE: Roll a d6, if odds, Release this card" (Pöhm). */
   | "defense-release-odds"
   /** "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6, Cancel that Move" (Nomkey Lord). */
