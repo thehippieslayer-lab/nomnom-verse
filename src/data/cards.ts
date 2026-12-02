@@ -3727,6 +3727,25 @@ export const CARD_BY_ID: Record<string, CardDef> = Object.fromEntries(
   CARDS.map((c) => [c.id, c]),
 );
 
+/**
+ * Cards that are not among the 167 (not in CARDS, so no face check or picker lists them): a Token a card Creates,
+ * and the rules a rewritten Sector has instead of its own.
+ */
+const virtualCard = (c: Partial<CardDef> & Pick<CardDef, "id" | "name" | "type" | "virtual">): CardDef => ({
+  setCode: "", classLine: "", classTypes: [], unique: false, pathfinder: false, art: "", genetics: [], text: "", ask: [], source: "face", abilities: [], ...c,
+});
+// The Poji King: "Create a Poji Token Nomster with 1 heart/0 AP." Nothing else is printed for it: no power, no move.
+CARD_BY_ID["poji-token"] = virtualCard({ id: "poji-token", name: "Poji Token", type: "nomster", virtual: "token", hearts: 1, baseAP: 0, power: 0, move: 0, classTypes: ["token"] });
+// Tsunomigator: "… is now a Water Sector with Regional Effect, '-2 move (minimum 1) to Non-Water Locals'."
+CARD_BY_ID["rewrite-water"] = virtualCard({
+  id: "rewrite-water",
+  name: "Water Sector (Tsunomigator)",
+  type: "sector",
+  virtual: "rewrite",
+  synergy: "Water",
+  abilities: [{ kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -2 }, min: 1 }],
+});
+
 // The starter decks are in src/data/decks.ts.
 
 export function card(id: string): CardDef {

@@ -5,7 +5,7 @@ import { card } from "../data/cards.ts";
 import { homeSpaces, sameSector } from "./board.ts";
 import { Kernel } from "./kernel.ts";
 import { stat } from "./stats.ts";
-import { act, by, equipped, fight, inst, pinDice } from "./testkit.ts";
+import { act, by, equipped, fight, inst, pinDice, NEUTRAL } from "./testkit.ts";
 import type { GameState, Inst } from "./types.ts";
 
 const labels = (s: GameState) => s.queue[0]?.options.map((o) => o.label) ?? [];
@@ -84,7 +84,7 @@ test("Asterex — START: You may Warp 1 Adjacent Party Member into this Sector (
 test("Dino Mart — START: Reveal the top card of your deck. If a Dino is revealed this way, Draw 1 (its owner's turn and deck)", () => {
   const go = (top: string) => {
     const s0 = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 9 }), inst({ id: "f", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 2, hearts: 4 }));
-    s0.players[0]!.sectors = ["ks-bs-110", "ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108"];
+    s0.players[0]!.sectors = ["ks-bs-110", NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL];
     s0.players[0]!.hand = [];
     s0.players[0]!.deck = [top, "ks-bs-80"];
     s0.players[1]!.deck = ["ks-bs-42"];
@@ -169,7 +169,7 @@ test("Cliffview Labs — Artifacts and Mods cost 1 less to Call into this Sector
   };
   const sawBlade = card("ks-bs-100").callingCost!;
   assert.equal(go("ks-bs-109", "ks-bs-100"), sawBlade - 1, "Saw Blade is a Mod");
-  assert.equal(go("ks-bs-108", "ks-bs-100"), sawBlade, "not in another Sector");
+  assert.equal(go(NEUTRAL, "ks-bs-100"), sawBlade, "not in another Sector");
   assert.equal(go("ks-bs-109", "ks-bs-90"), card("ks-bs-90").callingCost, "Dino Blood is a Mutation");
 });
 
@@ -184,7 +184,7 @@ test("Hunger's Edge Lumber Co. — Equipped Locals generate 1 additional XP at e
 
 test("Rain Master's Canopy — Once per game, Active Explorer may deal 3 Damage to up to 2 Locals", () => {
   const s0 = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 9 }), inst({ id: "a", cardId: "ks-bs-3", owner: 1, space: 0, hearts: 20 }));
-  s0.players[1]!.sectors = ["ks-bs-116", "ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108"];
+  s0.players[1]!.sectors = ["ks-bs-116", NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL];
   // Amos and a Nomkey in the Canopy, on either Lane; a Waggz elsewhere.
   const canopy = { owner: 1 as const, index: 0 };
   const into = (i: Inst) => {

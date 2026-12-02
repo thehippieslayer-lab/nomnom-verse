@@ -16,6 +16,11 @@ const jungle: Ability = { kind: "static", scope: { who: "all", where: "local", t
 const water: Ability = { kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -2 }, min: 1 };
 const mountain: Ability = { kind: "static", scope: { who: "all", where: "local", notSynergy: "Mountain" }, mod: { power: -1 } };
 const desert: Ability = { kind: "keyword", scope: { who: "all", where: "local", synergy: "Desert" }, keyword: "piercing" };
+const tundra: Ability = { kind: "trigger", on: "ENTER", do: [{ do: "damage", who: "self", amount: 1, unlessSynergy: "Tundra" }] };
+/** A Sector's line that reaches every card standing in it. */
+const sectorKey = (keyword: Keyword): Ability => ({ kind: "keyword", scope: { who: "all", where: "local" }, keyword });
+const restDamage: Ability = { kind: "trigger", on: "REST", do: [{ do: "damage", who: "self", amount: 1 }] };
+const restHeal = (amount: number): Ability => ({ kind: "trigger", on: "REST", do: [{ do: "heal", who: "self", amount }] });
 
 /** "Evasive Maneuvers (DEFENSE: Roll a d6; if evens, Cancel the Attack)." */
 const evasive = (level?: number): Ability =>
@@ -497,17 +502,47 @@ export const ABILITIES: Record<number, Ability[]> = {
     jungle,
     { kind: "activate", cost: { ap: 0 }, once: "game", name: "Rain Master's Canopy", do: [{ do: "pick", who: "in-sector", upTo: 2, then: [{ do: "damage", who: "target", amount: 3 }] }] },
   ],
-  117: [jungle],
-  118: [jungle],
-  119: [jungle],
-  120: [water],
+  // Whispering Swamplands: "ENTER: Roll a d6; if odds, that Local cannot Move further this turn. REST: Take 1 Damage."
+  117: [
+    jungle,
+    { kind: "trigger", on: "ENTER", do: [{ do: "roll", parity: "odd", then: [{ do: "restrict", who: "self", flag: "no-move", until: "end-of-turn" }] }] },
+    restDamage,
+  ],
+  // Tangleroot Ravine: "MOVE: Roll a d6, if odds; Cancel that Move."
+  118: [jungle, { kind: "trigger", on: "MOVE", do: [{ do: "roll", parity: "odd", then: [{ do: "cancel-move" }] }] }],
+  // Grove of Silence: "REST: Heal 1 heart. Disable Artifacts and Mods while Local."
+  119: [jungle, restHeal(1), sectorKey("disable-artifacts-mods")],
+  // Dock City Market: "Active Explorer may pay 2XP to Search a Food or Artifact from their Deck."
+  120: [water, { kind: "activate", cost: { ap: 0, xp: 2 }, do: [{ do: "search", types: ["food", "artifact"] }] }],
   // Dark and Deep: "Disable [Quick Reflex] and [Digger] while Local."
   121: [water, { kind: "genes", scope: { who: "all", where: "local" }, disable: ["quick-reflexes", "digger"] }],
   // Dockside Kraken: "Local Foods will heal 2X hearts on their targets."
   122: [water, { kind: "keyword", scope: { who: "all", where: "local" }, keyword: "foods-heal-double" }],
   // Northstar Barrier: "Disable [Digger] while Local."
-  124: [{ kind: "genes", scope: { who: "all", where: "local" }, disable: ["digger"] }],
-  125: [mountain],
+  // Slippery Caverns: "[Tundra]: ENTER: Take 1 Damage if Non-Tundra Local. MOVE: Roll a d6, if 1, Warp backwards 4 spaces;
+  // if 6, Warp forwards 4 spaces." (A Warp takes the place of the Move: reading.)
+  123: [
+    tundra,
+    {
+      kind: "trigger",
+      on: "MOVE",
+      do: [
+        {
+          do: "roll",
+          then: [],
+          cases: [
+            { faces: [1], then: [{ do: "warp-back", who: "self", spaces: 4 }, { do: "cancel-move" }] },
+            { faces: [6], then: [{ do: "warp-back", who: "self", spaces: 4, forward: true }, { do: "cancel-move" }] },
+          ],
+        },
+      ],
+    },
+  ],
+  // Northstar Barrier: "[Tundra]: ENTER: Take 1 Damage if Non-Tundra Local. Locals cannot be targeted by Long Range
+  // Attacks. Disable Digger while Local."
+  124: [tundra, sectorKey("no-long-range-target"), { kind: "genes", scope: { who: "all", where: "local" }, disable: ["digger"] }],
+  // Rockslide Pass: "MOVE: Roll a d6; if odds, Deal 2 AOE Damage to all Locals."
+  125: [mountain, { kind: "trigger", on: "MOVE", do: [{ do: "roll", parity: "odd", then: [{ do: "damage", who: "sector-all", amount: 2, aoe: true }] }] }],
   // Lightning Jaw Chasm: [Mountain]: -1 power to all Non-Mountain Locals. ATTACK: Roll a d6... if 1, KO the
   // Attacker; if 6, KO the Attack Target. (A Sector's trigger: any Local resolving an Attack here sets it off.)
   126: [
@@ -519,11 +554,30 @@ export const ABILITIES: Record<number, Ability[]> = {
     },
   ],
   // Drakkenspear Peak: "Disable Genetics while Local."
-  127: [mountain, { kind: "genes", scope: { who: "all", where: "local" }, disable: "all" }],
-  128: [desert],
-  129: [desert],
+  127: [mountain, restDamage, { kind: "genes", scope: { who: "all", where: "local" }, disable: "all" }],
+  // Gemstone Oasis: "Whenever you Level-Up a Local Ally, Draw 1."
+  128: [desert, sectorKey("level-draw")],
+  // Spiny Gardens: "MOVE: Take 1 Damage unless that card is a Desert Local."
+  129: [desert, { kind: "trigger", on: "MOVE", do: [{ do: "damage", who: "self", amount: 1, unlessSynergy: "Desert" }] }],
   // Serpent's Ruins: "Locals have [Defense Mechanism]." (its 2 damage comes with the trigger work)
-  130: [desert, { kind: "genes", scope: { who: "all", where: "local" }, grant: ["defense-mechanism"] }],
+  // Serpent's Ruins: "Locals have [Defense Mechanism]. [Defense Mechanism] will deal 2 Damage when triggered, while Local."
+  130: [desert, { kind: "genes", scope: { who: "all", where: "local" }, grant: ["defense-mechanism"] }, sectorKey("dm-two")],
+
+  // Belmonti's Arcanum: "Discard 1 at the end of your turn. Whenever you Discard an Artifact, Mod or Relic, Draw 1."
+  108: [sectorKey("end-discard"), sectorKey("discard-amr-draw")],
+  // Zoe's Garage: "Once per turn, Active Explorer may pay to Call an Artifact or Mod from Discard into play. When you Rest a
+  // card named 'Zoe' here, you may Draw 1 and Discard 1." ('Zoe' is Zoe Branch: owner ruling 2026-12-02.)
+  111: [
+    { kind: "activate", cost: { ap: 0 }, once: "turn", do: [{ do: "call-from-discard", types: ["artifact", "mod"] }] },
+    { kind: "trigger", on: "REST", do: [{ do: "loot", named: "Zoe Branch" }] },
+  ],
+  // Hush Street Alley: "Once per turn, Active Explorer may Discard 1 to deal X Damage to any Local, where X is the Calling
+  // Cost of the discard."
+  112: [{ kind: "activate", cost: { ap: 0 }, once: "turn", do: [{ do: "discard-damage" }] }],
+  // Street Top Marketplace: "Once per turn, Active Explorer may pay 5XP to Search their Deck for any Item or Relic."
+  113: [{ kind: "activate", cost: { ap: 0, xp: 5 }, once: "turn", do: [{ do: "search", cardTypes: ["item", "relic"] }] }],
+  // Restful Bonfire: "REST: Heal 2 hearts. Local Enemies may be Passed without Combat."
+  114: [restHeal(2), sectorKey("may-be-passed")],
 
   // ---- Phase 3i: the last cards (each line from its face) ----
   // Horned Fly: "ATTACK: Other 'Horned Fly' deal +1 Damage to the target until the end of turn."
@@ -588,6 +642,30 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "transform", onto: { who: "self", named: "Ralph Branch" } },
     { kind: "trigger", on: "PASS", whileDigging: true, do: [{ do: "damage", who: "target", amount: 2 }] },
     { kind: "static", scope: SELF, mod: { move: 2 }, whileDigging: true, label: "Molediga Ralph (Digging)" },
+  ],
+  // Tsunomigator: "ENTER: Local Sector loses all effects and is now a Water Sector with Regional Effect, '-2 move
+  // (minimum 1) to Non-Water Locals', until this card leaves."
+  34: [{ kind: "trigger", on: "ENTER", do: [{ do: "rewrite-sector", cardId: "rewrite-water" }] }],
+  // Döka the Wild: "Once per game during your Party Phase, you may pay XP equal to the Calling Cost of a Dino in this
+  // Sector to attach them to this card as a Companion." "This card gains +X hearts, +X power; where X is the Calling
+  // Cost of that Dino, while attached."
+  149: [
+    { kind: "tame", type: "dino" },
+    { kind: "static", scope: SELF, mod: { hearts: 1, power: 1 }, per: "companion-cost", label: "Döka the Wild (its Dino)" },
+  ],
+  // The Last 3 Acorns: "If your final Party Ally is KO'd while this card is in Play, you do not lose the Game. Instead,
+  // Release this card- Search and Call a Champion from your Deck into any Space in your Party Lane."
+  160: [key("last-acorns")],
+  // The Poji King: "(1 AP) Inspiration: Create a Poji Token Nomster with 1 heart/0 AP and place them on any space in
+  // this Sector. Roll a d6; if 1, Release this card." "Poji Tokens have [Defense Mechanism]."
+  166: [
+    {
+      kind: "activate",
+      cost: { ap: 1 },
+      name: "Inspiration",
+      do: [{ do: "create-token", cardId: "poji-token" }, { do: "roll", then: [], cases: [{ faces: [1], then: [{ do: "release-self" }] }] }],
+    },
+    { kind: "genes", scope: { who: "allies", named: "Poji Token" }, grant: ["defense-mechanism"] },
   ],
   // Dragon of Aeons: "Can only be Called into Sectors containing 'Egg of Aeons'."
   // "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)."

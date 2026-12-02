@@ -2,14 +2,15 @@
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
 import type { ChoiceOption, Effect, GameState, Inst, Pending } from "./types.ts";
-import { sectorOf } from "./board.ts";
+import { describeSpace, laneLength, sectorOf, sectorRules } from "./board.ts";
 import { heal } from "./combat.ts";
-import { drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { discardGear, mayEquip, releaseBody, roomToEquip, roomToPack } from "./gear.ts";
+import { collectGear, drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { addGear, attachCost, discardGear, mayEquip, releaseBody, roomToEquip, roomToPack } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
 import { callBody } from "./primitives.ts";
 import { draw, spawn } from "./setup.ts";
+import { isType } from "./stats.ts";
 
 /**
  * Put a decision to an explorer (ENGINE_BLUEPRINT §6.2). Play passes to them until it is answered.
@@ -109,6 +110,85 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       log(s, `${ctx.by}: ${card(g.cardId).name} Warps to ${card(to.cardId).name}, ${g.role}.`);
       return;
     }
+    case "loot": {
+      if (value === null) return;
+      const who = Number(ctx.who) as 0 | 1;
+      draw(s.players[who]!, 1);
+      log(s, `${s.players[who]!.name} draws 1.`);
+      askDiscard(s, who, String(ctx.by), 1);
+      return;
+    }
+    case "garage-card": {
+      if (value === null) return;
+      const who = Number(ctx.who) as 0 | 1;
+      const pl = s.players[who]!;
+      const c = card(value);
+      const to = s.inst.filter((x) => x.owner === who && x.loc === "party" && mayEquip(s, x, c) && attachCost(s, c, x) <= pl.xp);
+      ask(s, who, `${ctx.by}: Equip ${c.name} to which Party Ally?`, to.map((x) => ({ label: `On ${card(x.cardId).name}`, value: `${value}|${x.id}` })), {
+        do: "garage-to",
+        ctx: { who, by: ctx.by },
+      });
+      return;
+    }
+    case "garage-to": {
+      const who = Number(ctx.who) as 0 | 1;
+      const pl = s.players[who]!;
+      const [id, toId] = String(value).split("|");
+      const t = s.inst.find((x) => x.id === toId);
+      const ix = pl.discard.indexOf(id!);
+      if (!t || ix < 0) return;
+      pl.discard.splice(ix, 1);
+      pl.xp -= attachCost(s, card(id!), t);
+      const g = addGear(s, t, id!, who, "equipped");
+      log(s, `${ctx.by}: ${pl.name} Calls ${card(id!).name} from the Discard onto ${card(t.cardId).name}.`);
+      pushJobs(s, collectGear(s, "CALL", t, g));
+      return;
+    }
+    case "alley-discard": {
+      const who = Number(ctx.who) as 0 | 1;
+      const x = card(String(value)).callingCost ?? 0;
+      discardFromHand(s, who, String(value));
+      // Then "any Local": a card in this Sector, either side.
+      const j = s.stack.find((y) => y.id === ctx.job);
+      if (j && x > 0) j.effects.unshift({ do: "pick", who: "in-sector", then: [{ do: "damage", who: "target", amount: x }] });
+      return;
+    }
+    case "create-token": {
+      const who = Number(ctx.who) as 0 | 1;
+      const used = new Set(s.inst.filter((x) => x.owner === who && x.loc === "nomster").map((x) => x.slot));
+      let slot = 0;
+      while (used.has(slot)) slot++;
+      const t = spawn(s, String(ctx.cardId), who, "nomster", slot, { space: Number(value), resting: false, ap: 0 });
+      log(s, `${ctx.by}: a ${card(t.cardId).name} is Created.`);
+      return;
+    }
+    case "acorns-champion": {
+      // The Last 3 Acorns: the Champion, then the space of the Party Lane it goes to.
+      const who = Number(ctx.who) as 0 | 1;
+      const last = laneLength(s, who) - 1;
+      ask(s, who, `The Last 3 Acorns: Call ${card(String(value)).name} into which space of your Party Lane?`, Array.from({ length: last + 1 }, (_, sp) => ({ label: `Into ${describeSpace(s, who, sp)}`, value: `${value}|${sp}` })), {
+        do: "acorns-space",
+        ctx: { who },
+      });
+      return;
+    }
+    case "acorns-space": {
+      const who = Number(ctx.who) as 0 | 1;
+      const [id, sp] = String(value).split("|");
+      const pl = s.players[who]!;
+      const ix = pl.deck.indexOf(id!);
+      if (ix < 0) return;
+      pl.deck.splice(ix, 1);
+      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      const c = card(id!);
+      const used = new Set(s.inst.filter((x) => x.owner === who && x.loc === "party").map((x) => x.slot));
+      let slot = 0;
+      while (used.has(slot)) slot++;
+      const body = spawn(s, id!, who, "party", slot, { resting: false, ap: c.baseAP ?? 0, space: Number(sp), level: 0 });
+      log(s, `The Last 3 Acorns: ${pl.name} Searches and Calls ${c.name}.`);
+      emit(s, "CALL", body);
+      return;
+    }
     case "release-over-dp": {
       // Over Maximum DP (owner ruling 2026-12-02): the picked Nomster is Released.
       const i = s.inst.find((x) => x.id === value && x.loc === "nomster");
@@ -174,8 +254,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const who = Number(ctx.who) as 0 | 1;
       const pl = s.players[who]!;
       if (value === null || !pl.hand.includes(value)) return;
-      takeFromHand(pl, value);
-      pl.discard.push(value);
+      discardFromHand(s, pl.id, value);
       log(s, `${pl.name} discards ${card(value).name}.`);
       askDiscard(s, who, String(ctx.name), Number(ctx.left) - 1);
       return;
@@ -234,8 +313,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
     case "discard-one": {
       const pl = s.players[Number(ctx.who) as 0 | 1]!;
       if (value === null) return;
-      takeFromHand(pl, value);
-      pl.discard.push(value);
+      discardFromHand(s, pl.id, value);
       log(s, `${pl.name} discards ${card(value).name}.`);
       return;
     }
@@ -248,8 +326,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
         log(s, `${pl.name} discards ${n} and draws ${n + 1}.`);
         return;
       }
-      takeFromHand(pl, value);
-      pl.discard.push(value);
+      discardFromHand(s, pl.id, value);
       askResearch(s, pl.id, n + 1);
       return;
     }
@@ -369,4 +446,21 @@ export function freeSpaceBeside(s: GameState, mover: Inst, ally: Inst): number |
   );
   if (!free.length) return undefined;
   return free.reduce((a, b) => (Math.abs(b - ally.space) < Math.abs(a - ally.space) ? b : a));
+}
+
+/**
+ * A card goes from an explorer's hand to their Discard. Belmonti's Arcanum: "Whenever you Discard an Artifact, Mod or
+ * Relic, Draw 1" (its owner; each such Sector they own counts).
+ */
+export function discardFromHand(s: GameState, who: 0 | 1, id: string): void {
+  const pl = s.players[who]!;
+  takeFromHand(pl, id);
+  pl.discard.push(id);
+  const c = card(id);
+  if (!(c.type === "relic" || (c.type === "item" && (isType(c, "artifact") || isType(c, "mod"))))) return;
+  const n = pl.sectors.filter((_, k) => (card(sectorRules(s, who, k)).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === "discard-amr-draw")).length;
+  if (n) {
+    draw(pl, n);
+    log(s, `${pl.name} draws ${n} (Belmonti's Arcanum).`);
+  }
 }

@@ -143,6 +143,35 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S1.2" }], hand: ["Molediga Ralph"], xp: 3 },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S1.1" }] },
   },
+  {
+    name: "Tsunomigator walks into Dino Mart",
+    about: "Tsunomigator (34) ENTER: the Local Sector loses all effects and is a Water Sector, -2 move (minimum 1) to Non-Water Locals, until it leaves.",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S2.1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Tsunomigator", id: "tsuno", at: "B S3.1" }, { card: "Bugadon", id: "bug", at: "B S2.3" }] },
+  },
+  {
+    name: "Döka the Wild meets a Dino",
+    about: "Döka the Wild (149): once per game in the Party phase, pay XP equal to a Dino's Calling Cost in its Sector to take it as a Companion; +X hearts and power, X its Calling Cost.",
+    A: { party: [{ card: "Döka the Wild", id: "doka", at: "B S1" }], xp: 4 },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Cactuarnasaur", id: "cactus", at: "B S1" }] },
+  },
+  {
+    name: "The Last 3 Acorns and a last Champion",
+    about: "The Last 3 Acorns (160): if your final Party Ally is KO'd while it is in play, you do not lose: Release it and Search and Call a Champion from your deck into any space of your Party Lane.",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1", damage: 6 }], relics: [{ card: "The Last 3 Acorns", id: "acorns", under: "A S3" }], deck: ["Med-kit", "Mugi", "Ralph Branch"] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S1" }] },
+  },
+  {
+    name: "The Poji King's Inspiration",
+    about: "The Poji King (166): (1 AP) Create a Poji Token Nomster (1 heart, 0 AP) on any space in this Sector; roll a d6, on a 1 Release the King. Poji Tokens have Defense Mechanism.",
+    dice: [4],
+    A: { party: [{ card: "The Poji King", id: "king", at: "A S2.1" }, { card: "Zoe Branch", id: "zoe" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

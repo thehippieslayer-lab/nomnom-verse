@@ -1,15 +1,16 @@
 // Applying an action: the entry point, and one case per action type.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { describeSpace, laneOf } from "./board.ts";
+import { describeSpace, laneOf, sectorOf, sectorRules } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
-import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
+import { collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
+import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
+import { hasKeyword } from "./stats.ts";
 import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
@@ -25,6 +26,7 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   if (resume != null && !n.combat) handTo(n, resume);
   shrinkKO(n);
   syncMaxDp(n);
+  settleRewrites(n);
   releaseOverDp(n);
   stopDigging(n);
   checkWin(n);
@@ -36,6 +38,19 @@ export function applyAction(s: GameState, a: GameAction): GameState {
  * Nomsters until they hold no more than it (owner ruling 2026-12-02). One at a time, their choice; after each
  * Release this runs again and asks again while they are still over.
  */
+/** A rewrite lasts "until this card leaves": its card left play, or the Sector it rewrote (reading). */
+export function settleRewrites(s: GameState) {
+  if (!s.rewrites?.length) return;
+  s.rewrites = s.rewrites.filter((r) => {
+    const src = s.inst.find((x) => x.id === r.source);
+    const at = src && sectorOf(s, src);
+    const keep = !!at && at.owner === r.owner && at.index === r.index;
+    if (!keep) log(s, `${card(s.players[r.owner]!.sectors[r.index]!).name} has its own effects again.`);
+    return keep;
+  });
+  if (!s.rewrites.length) delete s.rewrites;
+}
+
 export function releaseOverDp(s: GameState) {
   if (s.winner !== null) return;
   for (const p of s.players) {
@@ -246,6 +261,14 @@ export function run(s: GameState, a: GameAction) {
       i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
+      // MOVE (p.19): a Sector's MOVE line triggers as a Local declares a Move, before it resolves (reading).
+      pushJobs(s, collect(s, "MOVE", i));
+      if (s.cancelMove) {
+        delete s.cancelMove;
+        log(s, "The Move does not happen.");
+        return;
+      }
+      if (!s.inst.includes(i) || currentHearts(s, i) <= 0) return;
       declare(s, a, i.owner);
       return;
     }
@@ -311,6 +334,22 @@ export function run(s: GameState, a: GameAction) {
       declare(s, a, i.owner);
       return;
     }
+    case "tame": {
+      // Döka the Wild: pay XP equal to the Dino's Calling Cost; it leaves play and Attaches to Döka as a Companion.
+      const i = mustInst(s, a.instId);
+      const t = mustInst(s, a.targetId);
+      const c = card(t.cardId);
+      p.xp -= c.callingCost ?? 0;
+      bump(s, `game:tame:${i.id}`);
+      const from = t.owner;
+      leaveBoard(s, t);
+      const pl = s.players[from]!;
+      const ix = pl.discard.lastIndexOf(t.cardId);
+      if (ix >= 0) pl.discard.splice(ix, 1);
+      i.gear.push({ id: `g${s.nextInst++}`, cardId: t.cardId, owner: p.id, role: "companion", ...(from !== p.id ? { home: from } : {}) });
+      log(s, `${card(i.cardId).name} takes ${c.name} as a Companion.`);
+      return;
+    }
     case "dig": {
       const i = mustInst(s, a.instId);
       i.digging = true;
@@ -320,11 +359,12 @@ export function run(s: GameState, a: GameAction) {
     }
     case "sector_activate": {
       // "Once per game, Active Explorer may …": the line belongs to the Sector; once per game for each explorer.
-      const id = s.players[a.sectorOwner]!.sectors[a.index]!;
+      const id = sectorRules(s, a.sectorOwner, a.index);
       const line = (card(id).abilities ?? []).find((x) => x.kind === "activate");
       const anchor = s.inst.find((x) => x.owner === p.id && (x.loc === "boss" || x.loc === "party" || x.loc === "nomster"));
       if (!line || line.kind !== "activate" || !anchor) return;
-      bump(s, sectorOnceKey(a.sectorOwner, a.index, p.id));
+      if (line.once) bump(s, sectorOnceKey(a.sectorOwner, a.index, p.id, line.once));
+      p.xp -= line.cost.xp ?? 0;
       log(s, `${p.name} uses ${card(id).name}.`);
       const j = job(s, p.id, id, "ACTIVATE", anchor, line.do);
       j.sector = { owner: a.sectorOwner, index: a.index };
@@ -355,6 +395,11 @@ export function run(s: GameState, a: GameAction) {
       p.xp -= c.callingCost ?? 0;
       i.level += 1;
       log(s, `${c.name} levels to ${i.level}.`);
+      // Gemstone Oasis: "Whenever you Level-Up a Local Ally, Draw 1."
+      if (hasKeyword(s, i, "level-draw")) {
+        draw(p, 1);
+        log(s, `${p.name} draws 1 (${card(sectorRules(s, sectorOf(s, i)!.owner, sectorOf(s, i)!.index)).name}).`);
+      }
       emit(s, "LEVEL", i);
       return;
     }
@@ -391,8 +436,8 @@ export function run(s: GameState, a: GameAction) {
 }
 
 /** The counter behind a Sector's "Once per game" line, for one explorer. */
-export function sectorOnceKey(owner: 0 | 1, index: number, who: 0 | 1): string {
-  return `game:sector:${owner}:${index}:${who}`;
+export function sectorOnceKey(owner: 0 | 1, index: number, who: 0 | 1, once: "game" | "turn" = "game"): string {
+  return `${once}:sector:${owner}:${index}:${who}`;
 }
 
 

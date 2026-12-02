@@ -54,6 +54,8 @@ export function describeAction(s: GameState, a: GameAction): string {
       return "Pass combat";
     case "pass_response":
       return "Pass (no Response)";
+    case "tame":
+      return `${body(s, a.instId)} takes ${body(s, a.targetId)} as a Companion`;
     case "activate":
       return `Activate ${a.name ?? card(a.cardId).name} on ${body(s, a.instId)}`;
     case "rest":

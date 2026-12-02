@@ -110,7 +110,9 @@ export type TriggerOn =
   /** "Whenever this card Digs" (p.19). */
   | "DIG"
   /** "Whenever this card passes an Enemy": it Moves past an Enemy on its Lane; `target` is that Enemy. */
-  | "PASS";
+  | "PASS"
+  /** A Sector's "MOVE: …": a Local there declares a Move (it triggers before the Move resolves). */
+  | "MOVE";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -152,7 +154,18 @@ export type Effect =
    * "Search your deck for …": a card by name, of a class type ("a Food"), or of a card type ("a Champion"),
    * into the hand. When more than one different card fits, the controller picks.
    */
-  | { do: "search"; named?: string; type?: string; cardType?: CardType; /** "a Champion or Pathfinder": any Pathfinder too. */ orPathfinder?: true }
+  | {
+      do: "search";
+      named?: string;
+      type?: string;
+      cardType?: CardType;
+      /** "a Champion or Pathfinder": any Pathfinder too. */
+      orPathfinder?: true;
+      /** "any Item or Relic": any of these card types. */
+      cardTypes?: CardType[];
+      /** "a Food or Artifact": any of these class types. */
+      types?: string[];
+    }
   /** "Discards N": `self` the controller, `explorer` an explorer the controller picks. That explorer picks the cards. */
   | { do: "discard"; n: number; who: "self" | "explorer" }
   /**
@@ -194,7 +207,16 @@ export type Effect =
   | { do: "release-gear" }
   /** `other-locals`: every other card in play in this card's Sector, either side. `target`: the card picked. */
   /** `near`: every other card in this card's Sector or an Adjacent one ("All Local and Adjacent cards"), either side. */
-  | { do: "damage"; who: "self" | "other-locals" | "near" | "target"; amount: number; aoe?: boolean; piercing?: boolean }
+  | {
+      do: "damage";
+      /** `sector-all`: every card in the Sector the line belongs to, either Lane (a Sector's "all Locals"). */
+      who: "self" | "other-locals" | "near" | "sector-all" | "target";
+      amount: number;
+      aoe?: boolean;
+      piercing?: boolean;
+      /** "Take 1 Damage if Non-Tundra Local", "unless that card is a Desert Local": a card of this synergy takes none. */
+      unlessSynergy?: string;
+    }
   | { do: "stun"; who: "target" }
   /**
    * Destroy one Item equipped to the target; the effect's controller picks which. `types`: only Items of these
@@ -276,11 +298,23 @@ export type Effect =
    */
   | { do: "hex-from-discard" }
   /** "Warp a Local N Spaces backward" (Teleport): away from where it walks, ignoring what stands in the way. */
-  | { do: "warp-back"; spaces: number }
+  | { do: "warp-back"; spaces: number; /** "Warp forwards". */ forward?: true; /** The card the line speaks for (a Sector's MOVE: the mover). */ who?: "self" }
+  /** "Cancel that Move" (a Sector's MOVE line): the Move being declared does not happen; its AP stays spent. */
+  | { do: "cancel-move" }
+  /** "Pay to Call an Artifact or Mod from Discard into play" (Zoe's Garage): the explorer picks the card and the Ally. */
+  | { do: "call-from-discard"; types: string[] }
+  /** "Discard 1 to deal X Damage to any Local, where X is the Calling Cost of the discard" (Hush Street Alley). */
+  | { do: "discard-damage" }
+  /** "When you Rest a card named '[named]' here, you may Draw 1 and Discard 1" (Zoe's Garage): that card's explorer. */
+  | { do: "loot"; named: string }
   /** "Warp 1 Nomster Ally to the same Sector as another Nomster Ally" (Mastermind): the explorer picks both. */
   | { do: "mastermind" }
   /** "Warp 1 Item from one Party Ally to another and Equip it, if able" (Tool-a-Port): the explorer picks both. */
   | { do: "tool-a-port" }
+  /** "Local Sector loses all effects and is now [cardId's rules] until this card leaves" (Tsunomigator). */
+  | { do: "rewrite-sector"; cardId: string }
+  /** "Create a [Token] … and place them on any space in this Sector" (The Poji King): the explorer picks the space. */
+  | { do: "create-token"; cardId: string }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | {
       do: "roll";
@@ -326,8 +360,11 @@ export type Ability = AbilityGate &
       mod: Partial<Record<StatKey, number>>;
       /** "(minimum 1)": this modifier never takes the stat below `min`. */
       min?: number;
-      /** `mod` counts once per point of damage on this card ("+X, where X is the Damage on this card"), or per Item equipped to it. */
-      per?: "damage" | "item";
+      /**
+       * `mod` counts once per point of damage on this card ("+X, where X is the Damage on this card"), per Item
+       * equipped to it, or per point of Calling Cost of the Dino attached to it as a Companion (Döka the Wild).
+       */
+      per?: "damage" | "item" | "companion-cost";
     }
   | { kind: "genes"; scope: Scope; grant?: GeneticId[]; disable?: GeneticId[] | "all" }
   | { kind: "keyword"; scope: Scope; keyword: Keyword }
@@ -337,7 +374,15 @@ export type Ability = AbilityGate &
    * "(1 AP) Name: …": an Action the card (or its bearer) takes. On a Sector: "Once per game, Active Explorer may …",
    * taken by the explorer whose turn it is (`once`), with no AP to pay.
    */
-  | { kind: "activate"; cost: { ap: number }; name?: string; once?: "game"; do: Effect[] }
+  | {
+      kind: "activate";
+      /** `xp`: "Active Explorer may pay 5XP to …" (a Sector's line). */
+      cost: { ap: number; xp?: number };
+      name?: string;
+      /** A Sector's line: "Once per game" or "Once per turn", for each explorer; unset on a Sector, any number of times. */
+      once?: "game" | "turn";
+      do: Effect[];
+    }
   /** "May be Called into Play for 1XP if the target is a card named 'Zoe'": its cost when Attached to such a card. */
   | { kind: "call-cost"; onto: Scope; cost: number }
   /** "May Warp to a [scope] card's Sector for N AP." */
@@ -346,6 +391,11 @@ export type Ability = AbilityGate &
   | { kind: "limit"; named: string }
   /** An Event card's text: it resolves when the Event is Called (p.11), then the card is Discarded. */
   | { kind: "event"; do: Effect[] }
+  /**
+   * Döka the Wild: "Once per game during your Party Phase, you may pay XP equal to the Calling Cost of a [type] in
+   * this Sector to attach them to this card as a Companion."
+   */
+  | { kind: "tame"; type: string }
   /** A Transformation: what it may be Called on top of ("Only for cards named 'Mugi'"). */
   | { kind: "transform"; onto: Scope }
   /**
@@ -413,6 +463,25 @@ export type Keyword =
   | "leaves-on-heal"
   /** "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand" (on the line's scope). */
   | "ko-to-hand"
+  /**
+   * The Last 3 Acorns: "If your final Party Ally is KO'd while this card is in Play, you do not lose the Game. Instead,
+   * Release this card- Search and Call a Champion from your Deck into any Space in your Party Lane."
+   */
+  | "last-acorns"
+  /** A Sector's "Local Enemies may be Passed without Combat" (Restful Bonfire). */
+  | "may-be-passed"
+  /** A Sector's "Disable Artifacts and Mods while Local" (Grove of Silence). */
+  | "disable-artifacts-mods"
+  /** A Sector's "Locals cannot be targeted by Long Range Attacks" (Northstar Barrier). */
+  | "no-long-range-target"
+  /** A Sector's "Whenever you Level-Up a Local Ally, Draw 1" (Gemstone Oasis). */
+  | "level-draw"
+  /** A Sector's "Defense Mechanism will deal 2 Damage when triggered, while Local" (Serpent's Ruins). */
+  | "dm-two"
+  /** A Sector's "Discard 1 at the end of your turn" (Belmonti's Arcanum): its owner's End of Turn. */
+  | "end-discard"
+  /** A Sector's "Whenever you Discard an Artifact, Mod or Relic, Draw 1" (Belmonti's Arcanum): its owner. */
+  | "discard-amr-draw"
   /** "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker" (Smandergeist). */
   | "reflect";
 
@@ -424,7 +493,8 @@ export type Keyword =
 export type GearRole = "equipped" | "packed" | "companion" | "hex";
 
 /** A card attached to an instance. `owner` is the explorer who controls it, and whose Discard it goes to. */
-export type Gear = { id: string; cardId: string; owner: 0 | 1; role: GearRole };
+/** `home`: whose Discard it goes to when that is not its controller's (a Dino Döka the Wild took from the other side). */
+export type Gear = { id: string; cardId: string; owner: 0 | 1; role: GearRole; home?: 0 | 1 };
 
 export type CardDef = {
   id: string;
@@ -465,6 +535,8 @@ export type CardDef = {
   abilities?: Ability[];
   ask: string[];
   source: "owner" | "face" | "ask";
+  /** Not one of the 167 cards: a Token (it leaves play to nowhere) or a Sector's rewritten rules. */
+  virtual?: "token" | "rewrite";
 };
 
 
@@ -571,6 +643,13 @@ export type GameState = {
   effects: TimedEffect[];
   /** Once-per-turn ("turn:…") and once-per-game ("game:…") counters. */
   counters: Record<string, number>;
+  /**
+   * Sectors whose rules are rewritten for a while (Tsunomigator: "Local Sector loses all effects and is now a Water
+   * Sector … until this card leaves"): read `cardId`'s rules there instead of the Sector card's. Its spaces stay.
+   */
+  rewrites?: { owner: 0 | 1; index: number; cardId: string; source: string }[];
+  /** Set for a moment by a MOVE line that cancels the Move being declared. */
+  cancelMove?: boolean;
 };
 
 /** Flags a timed effect can put on a card. */
@@ -672,6 +751,8 @@ export type GameAction =
   | { type: "pass_response" }
   /** `name`: which Activate, where one card prints two (Cathulhu's Mastermind and Null Field). */
   | { type: "activate"; instId: string; cardId: string; name?: string }
+  /** Döka the Wild takes a Dino in its Sector as a Companion. */
+  | { type: "tame"; instId: string; targetId: string }
   /** A Sector's "Active Explorer may …" line, used by the explorer whose turn it is. */
   | { type: "sector_activate"; sectorOwner: 0 | 1; index: number }
   | { type: "rest"; instId: string }

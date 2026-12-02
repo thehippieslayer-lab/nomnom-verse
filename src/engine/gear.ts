@@ -16,7 +16,7 @@ export function addGear(s: GameState, body: Inst, cardId: string, owner: 0 | 1, 
 
 /** Attached cards leaving go to their controller's Discard. */
 export function discardGear(s: GameState, gear: Gear[]) {
-  for (const g of gear) s.players[g.owner]!.discard.push(g.cardId);
+  for (const g of gear) s.players[g.home ?? g.owner]!.discard.push(g.cardId);
 }
 
 /** Can this card take a card attached to it at all? */
@@ -95,7 +95,7 @@ export function leaveBoard(s: GameState, t: Inst, attachTo?: Inst) {
   if (attachTo) {
     const hex = attachTo.owner !== t.owner && printsKeyword(t.cardId, "attaches-to-enemy");
     addGear(s, attachTo, t.cardId, t.owner, hex ? "hex" : "equipped");
-  } else owner.discard.push(t.cardId);
+  } else if (!c.virtual) owner.discard.push(t.cardId); // A Token leaves play to nowhere.
   // Rulebook p.11: cards under a Transformation follow it.
   owner.discard.push(...(t.under ?? []));
   // Rulebook p.vi: a card leaving goes with its Equipped and Packed Items.

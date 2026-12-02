@@ -37,7 +37,11 @@ export function randomSetup(g: number, mode: "starter" | "all"): MatchSetup {
 export function cardCount(s: GameState): number {
   let n = 0;
   for (const p of s.players) n += p.deck.length + p.hand.length + p.discard.length;
-  for (const i of s.inst) if (i.loc !== "boss") n += 1 + i.gear.length + (i.under?.length ?? 0);
+  // Cards revealed and waiting on a decision ("place up to 1 … and the rest back in any order") are held in it.
+  const held = (v: unknown) => (typeof v === "string" && v ? v.split(",").length : 0);
+  for (const q of s.queue) n += q.then.do === "reveal-order" ? held(q.then.ctx.rest) + held(q.then.ctx.placed) : held(q.then.ctx.cards);
+  // A Token (The Poji King's) is not a card.
+  for (const i of s.inst) if (i.loc !== "boss") n += (card(i.cardId).virtual ? 0 : 1) + i.gear.length + (i.under?.length ?? 0);
   return n;
 }
 
@@ -63,7 +67,9 @@ export function checkState(s: GameState, total: number, a?: GameAction): Violati
     if (i.damage < 0) bad("damage never negative", name);
     if (i.ap < 0) bad("AP never negative", name);
     if (settled && heartsLeft(s, i) <= 0) bad("a body at 0 hearts never survives", name);
-    const used = i.gear.filter((g) => g.role !== "packed").length;
+    // A Dino Döka the Wild takes as a Companion is its own text's, not a Utility slot.
+    const tames = (card(i.cardId).abilities ?? []).some((a) => a.kind === "tame");
+    const used = i.gear.filter((g) => g.role !== "packed" && !(tames && g.role === "companion")).length;
     if (used > (card(i.cardId).utility ?? 0)) bad("attached within Utility", `${name} holds ${used}`);
     if (i.loc === "nomster" && i.gear.some((g) => g.role === "equipped" && card(g.cardId).type === "item")) bad("Nomsters equip no Items", name);
     if (card(i.cardId).unique && i.loc !== "boss" && s.inst.filter((o) => o.owner === i.owner && o.cardId === i.cardId && o.loc !== "boss").length > 1) bad("one Key card of a name in play", name);

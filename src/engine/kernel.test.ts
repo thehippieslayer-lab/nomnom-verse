@@ -8,7 +8,7 @@ import { d6 } from "./rng.ts";
 import { heartsLeft } from "./engine.ts";
 import { MAX_XP } from "./types.ts";
 import type { Ability, Effect, GameAction, GameState, Inst, MatchSetup } from "./types.ts";
-import { equipped, gearFor, packedOf, type Fixture } from "./testkit.ts";
+import { equipped, gearFor, packedOf, type Fixture, NEUTRAL } from "./testkit.ts";
 
 function setup(): MatchSetup {
   return {
@@ -54,7 +54,8 @@ test("a stat printed as X is recorded as X, not as a number", () => {
 });
 
 test("every face read is in the records", () => {
-  const cards = Object.values(CARD_BY_ID);
+  // The 167 cards; a Token and a rewritten Sector's rules are not faces.
+  const cards = Object.values(CARD_BY_ID).filter((c) => !c.virtual);
   assert.equal(cards.filter((c) => c.source === "ask").length, 0);
   // Nothing waits on a rule any more: Pitterpat's "X" was ruled on 2026-11-29.
   const waiting = cards.filter((c) => c.ask.length > 0).map((c) => c.id).sort();
@@ -210,7 +211,7 @@ function sectorStart(s: GameState, lane: 0 | 1, k: number): number {
   return laneSectors(s, lane)[k]!.first;
 }
 
-const NEUTRAL = "ks-bs-108";
+
 
 function fight(atk: Inst, def: Inst): GameState {
   const s = Kernel.create(setup());
@@ -363,8 +364,12 @@ test("Cactuarnasaur cannot be Passed even after Attack", () => {
   );
 });
 
-test("cards whose text is not written yet carry no abilities", () => {
-  assert.deepEqual(CARD_BY_ID["ks-bs-166"]?.abilities, []);
+test("every card that prints rules text runs it: no Champion, Nomster, Item, Event, Relic or Transformation is left without abilities", () => {
+  // Pitterpat and Acorn Hydra print only their "X" stats, which the record carries (xStats).
+  const missing = CARDS.filter((c) => c.type !== "sector" && c.type !== "boss" && c.text.trim() && !(c.abilities ?? []).length && !c.xStats?.length).map(
+    (c) => `${c.id} ${c.name}`,
+  );
+  assert.deepEqual(missing, []);
 });
 
 test("Peanut ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target", () => {
@@ -396,7 +401,8 @@ test("Med-kit activate heals the bearer for d6, costs 1 AP", () => {
 });
 
 test("every card an ability names by name exists", () => {
-  const names = new Set(CARDS.map((c) => c.name));
+  // The Poji Token is a name too, though not a card of the set.
+  const names = new Set(Object.values(CARD_BY_ID).map((c) => c.name));
   const named: string[] = [];
   const walk = (es: Effect[]) => {
     for (const e of es) {
@@ -565,7 +571,7 @@ test("Nimble is +2 move in a City sector", () => {
     .map((a) => ("space" in a ? a.space : -1));
   // Owner ruling 2026-11-29: a Nomster may also walk back onto the enemy side; only forward steps are checked here.
   assert.deepEqual(plain.filter((x) => x! > home[0]!), home.slice(1, 2));
-  s0.players[0]!.sectors[0] = "ks-bs-108";
+  s0.players[0]!.sectors[0] = NEUTRAL;
   home = stand();
   const city = Kernel.legal(s0)
     .filter((a) => a.type === "move" && "instId" in a && a.instId === "a")

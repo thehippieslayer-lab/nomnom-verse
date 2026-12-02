@@ -1,7 +1,7 @@
 // Triggers (ENGINE_BLUEPRINT §6.1-6.2): collecting them, ordering them, and resolving the stack.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local, sectorOf } from "./board.ts";
+import { local, sectorOf, sectorRules } from "./board.ts";
 import { gateOpen, gearDisabled } from "./stats.ts";
 import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
 import { ask } from "./choices.ts";
@@ -57,9 +57,10 @@ export function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst
   const sec = ON_BOARD.has(subject.loc) ? sectorOf(s, subject) : undefined;
   // A Digging card ignores Regional Effects (p.23), a Sector's trigger lines included.
   if (sec && on !== "ENEMY_ENTERS" && on !== "LEVEL" && on !== "START" && !subject.digging) {
-    for (const a of card(sec.cardId).abilities ?? []) {
+    const rules = sectorRules(s, sec.owner, sec.index);
+    for (const a of card(rules).abilities ?? []) {
       if (a.kind !== "trigger" || a.on !== on) continue;
-      out.push(job(s, sec.owner, sec.cardId, on, subject, a.do, other));
+      out.push(job(s, sec.owner, rules, on, subject, a.do, other));
     }
   }
   return out;

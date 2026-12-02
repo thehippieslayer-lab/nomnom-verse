@@ -5,9 +5,9 @@ import { describeAction } from "./debug.ts";
 import { Kernel } from "./kernel.ts";
 import { get, scenario } from "./scenario.ts";
 import { scenarioNamed } from "./scenarios.ts";
-import { stat } from "./stats.ts";
+import { sectorSynergy, stat } from "./stats.ts";
 import { pinDice } from "./sandbox.ts";
-import { sectorOf } from "./board.ts";
+import { describeSpace, sectorAt, sectorOf } from "./board.ts";
 import { heal } from "./combat.ts";
 import { genesOf } from "./query.ts";
 import { attackWith, choose, passCombat, passResponses } from "./playkit.ts";
@@ -295,4 +295,102 @@ test("Molediga Ralph (143) passing an Enemy while not Digging deals nothing", ()
   const past = Kernel.legal(s).find((a) => a.type === "move" && a.instId === "ralph" && a.space > get(s, "peanut").space)!;
   s = passResponses(Kernel.apply(s, past));
   assert.equal(get(s, "peanut").damage, 0);
+});
+
+test("Tsunomigator (34) ENTER: Dino Mart loses its effects and is a Water Sector (-2 move to Non-Water Locals) until it leaves", () => {
+  let s = load("Tsunomigator walks into Dino Mart");
+  const bugHearts = stat(s, get(s, "bug"), "hearts");
+  const ralphMove = stat(s, get(s, "ralph"), "move");
+  const into = Kernel.legal(s).find((a) => a.type === "move" && a.instId === "tsuno" && sectorAt(s, 0, a.space)?.index === 1 && sectorAt(s, 0, a.space)?.owner === 1)!;
+  assert.ok(into, "Tsunomigator can walk into B S2");
+  s = passResponses(Kernel.apply(s, into));
+  assert.equal(stat(s, get(s, "bug"), "hearts"), bugHearts - 1, "no Dino Mart heart");
+  assert.equal(stat(s, get(s, "ralph"), "move"), Math.max(1, ralphMove - 2), "-2 move (minimum 1) for a City card");
+  assert.equal(sectorSynergy(s, get(s, "ralph")), "Water");
+  // It leaves the Sector: Dino Mart has its own effects again.
+  s.activeAlly = null;
+  const away = Kernel.legal(s).find((a) => a.type === "move" && a.instId === "tsuno" && sectorAt(s, 0, a.space)?.index === 2)!;
+  s = passResponses(Kernel.apply(s, away));
+  assert.equal(stat(s, get(s, "bug"), "hearts"), bugHearts);
+  assert.equal(sectorSynergy(s, get(s, "ralph")), "City");
+});
+
+test("Döka the Wild (149): pays XP equal to a Dino's Calling Cost in its Sector to take it as a Companion, and gains +X hearts and power", () => {
+  let s = load("Döka the Wild meets a Dino");
+  const h = stat(s, get(s, "doka"), "hearts");
+  const p = stat(s, get(s, "doka"), "power");
+  s = choose(s, /takes Cactuarnasaur as a Companion/);
+  assert.ok(!s.inst.some((i) => i.id === "cactus"), "it leaves play");
+  assert.equal(get(s, "doka").gear[0]?.cardId, "ks-bs-42");
+  assert.equal(get(s, "doka").gear[0]?.role, "companion");
+  assert.equal(s.players[0].xp, 4 - 3);
+  assert.equal(s.players[1].dpFree, 5, "B gets its DP back");
+  assert.equal(stat(s, get(s, "doka"), "hearts"), h + 3);
+  assert.equal(stat(s, get(s, "doka"), "power"), p + 3);
+  assert.ok(!Kernel.legal(s).some((a) => a.type === "tame"), "once per game");
+});
+
+test("Döka the Wild (149): the Dino it took goes to its owner's Discard when Döka leaves", () => {
+  let s = load("Döka the Wild meets a Dino");
+  s = choose(s, /takes Cactuarnasaur as a Companion/);
+  s.activeAlly = null;
+  s = choose(s, /^Release Döka the Wild$/);
+  assert.ok(s.players[1].discard.includes("ks-bs-42"), "B's card, to B's Discard");
+  assert.ok(s.players[0].discard.includes("ks-bs-149"));
+});
+
+test("The Last 3 Acorns (160): the final Party Ally is KO'd, and its explorer Calls a Champion from the deck into any Party Lane space instead of losing", () => {
+  let s = load("The Last 3 Acorns and a last Champion");
+  s = passCombat(attackWith(s, "peanut", "zoe"));
+  assert.ok(!s.inst.some((i) => i.id === "zoe"));
+  assert.equal(s.winner, null, "A does not lose");
+  assert.ok(!s.inst.some((i) => i.id === "acorns"), "the Acorns are Released");
+  assert.equal(s.queue[0]?.who, 0);
+  assert.deepEqual(s.queue[0]!.options.map((o) => o.value).sort(), ["ks-bs-1", "ks-bs-2"], "a Champion from the deck");
+  s = choose(s, /^Call Mugi/);
+  s = choose(s, /^Into A S1 space 1/);
+  const mugi = s.inst.find((i) => i.cardId === "ks-bs-2")!;
+  assert.equal(mugi.loc, "party");
+  assert.equal(describeSpace(s, 0, mugi.space), "A S1 space 1");
+  s = passCombat(s);
+  assert.equal(s.winner, null);
+});
+
+test("Without The Last 3 Acorns, the same KO loses the game", () => {
+  const sc = { ...scenarioNamed("The Last 3 Acorns and a last Champion") };
+  sc.A = { ...sc.A, relics: [] };
+  let s = scenario(sc);
+  s = passCombat(attackWith(s, "peanut", "zoe"));
+  assert.equal(s.winner, 1);
+});
+
+test("The Poji King (166) Inspiration: a Poji Token Nomster (1 heart, 0 AP, Defense Mechanism) on a space of its Sector; the roll was not a 1", () => {
+  let s = load("The Poji King's Inspiration");
+  s = choose(s, /^Activate (Inspiration|The Poji King) on The Poji King/);
+  s = passResponses(s);
+  s = choose(s, /^On A S2/);
+  const tok = s.inst.find((i) => i.cardId === "poji-token")!;
+  assert.ok(tok);
+  assert.equal(tok.owner, 0);
+  assert.equal(tok.loc, "nomster");
+  assert.equal(stat(s, tok, "hearts"), 1);
+  assert.equal(tok.ap, 0);
+  assert.ok(genesOf(s, tok).includes("defense-mechanism"));
+  assert.equal(s.players[0].dpFree, 5, "no DP");
+  assert.ok(s.inst.some((i) => i.id === "king"), "a 4: the King stays");
+});
+
+test("The Poji King (166): on a 1 the King is Released; a KO'd Token goes nowhere", () => {
+  let s = scenario({ ...scenarioNamed("The Poji King's Inspiration"), dice: [1] });
+  s = choose(s, /^Activate (Inspiration|The Poji King) on The Poji King/);
+  s = passResponses(s);
+  s = choose(s, /^On A S2/);
+  assert.ok(!s.inst.some((i) => i.id === "king"), "Released");
+  const tok = s.inst.find((i) => i.cardId === "poji-token")!;
+  const n = s.players[0].discard.length;
+  tok.damage = 1;
+  s = choose(s, /^Pass phase/);
+  assert.ok(!s.inst.some((i) => i.cardId === "poji-token"));
+  assert.equal(s.players[0].discard.filter((id) => id === "poji-token").length, 0, "a Token is not a card");
+  assert.ok(s.players[0].discard.length >= n);
 });

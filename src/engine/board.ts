@@ -140,3 +140,12 @@ export function sameSector(s: Board, a: Inst, b: Inst): boolean {
   const x = spot(s, a), y = spot(s, b);
   return !!x && !!y && x.owner === y.owner && x.index === y.index;
 }
+
+/**
+ * The card whose rules a Sector has now: its own, or what rewrote it for a while (Tsunomigator). Its spaces are
+ * always its own card's (laneSectors).
+ */
+export function sectorRules(s: Pick<GameState, "players" | "rewrites">, owner: 0 | 1, index: number): string {
+  const r = s.rewrites?.find((x) => x.owner === owner && x.index === index);
+  return r ? r.cardId : s.players[owner]!.sectors[index]!;
+}

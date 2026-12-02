@@ -1,12 +1,17 @@
 // Shared helpers for engine tests. Not a test file itself.
+import { CARD_BY_ID, card } from "../data/cards.ts";
 import { AMOS_BOSS, AMOS_DECK, RALPH_BOSS, RALPH_DECK } from "../data/decks.ts";
 import { Kernel } from "./kernel.ts";
 import { d6 } from "./rng.ts";
 import { printsKeyword } from "./stats.ts";
 import type { GameAction, GameState, Gear, Inst } from "./types.ts";
 
-/** Belmonti's Arcanum: one space, City, no stat or gene effect. */
-export const NEUTRAL = "ks-bs-108";
+/**
+ * A blank Sector for rule tests: Belmonti's Arcanum's printed stats (City, one space) with no text. Every real Sector
+ * prints a line now, so this one is registered here, for tests only; it is not one of the 167 cards.
+ */
+export const NEUTRAL = "test-blank-sector";
+CARD_BY_ID[NEUTRAL] = { ...card("ks-bs-108"), id: NEUTRAL, name: "Blank Sector (tests)", text: "", abilities: [], virtual: "rewrite" };
 
 /** Fixture shorthand: `attached` cards are in use (a card that Attaches to Enemies as the other explorer's hex), `packed` are packed. */
 export type Fixture = Partial<Inst> & Pick<Inst, "id" | "cardId" | "owner"> & { attached?: string[]; packed?: string[] };

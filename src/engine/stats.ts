@@ -11,7 +11,7 @@
  *   9 clamps: a modifier with `min` never takes the stat below it; nothing goes below 0
  */
 import { card } from "../data/cards.ts";
-import { sectorOf, sectorsApart } from "./board.ts";
+import { sectorOf, sectorRules, sectorsApart } from "./board.ts";
 import { effectsOn, timedMod } from "./effects.ts";
 import { activeGenes, nimbleExtra } from "./genes.ts";
 import type { Ability, CardDef, GameState, Gear, GeneticId, Inst, Keyword, Scope, StatKey } from "./types.ts";
@@ -39,6 +39,12 @@ export function inUse(i: Inst): Gear[] {
 export function gearDisabled(s: GameState | null, i: Inst, g: Gear): boolean {
   if (!s) return false;
   const c = card(g.cardId);
+  // Grove of Silence: "Disable Artifacts and Mods while Local" (a Regional Effect: Digging or Immune cards ignore it).
+  if (c.type === "item" && (isType(c, "artifact") || isType(c, "mod")) && IN_PLAY.has(i.loc) && i.loc !== "relic" && !i.digging) {
+    const sec = sectorOf(s, i);
+    const printedImmune = (defOf(i).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === "immune-regional");
+    if (sec && !printedImmune && (card(sectorRules(s, sec.owner, sec.index)).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === "disable-artifacts-mods")) return true;
+  }
   return s.effects.some((e) => e.target === i.id && e.flag === "disabled-items" && c.type === "item" && (!e.types || e.types.some((t) => isType(c, t))));
 }
 
@@ -131,7 +137,7 @@ export function regional(s: GameState, i: Inst): Carried[] {
   if (!IN_PLAY.has(i.loc) || immuneRegional(i)) return [];
   const sec = sectorOf(s, i);
   if (!sec) return [];
-  const sector = card(sec.cardId);
+  const sector = card(sectorRules(s, sec.owner, sec.index));
   return (sector.abilities ?? [])
     .filter((a) => {
       const sc = scoped(a);
@@ -142,7 +148,7 @@ export function regional(s: GameState, i: Inst): Carried[] {
 
 export function sectorSynergy(s: GameState, i: Inst): string | undefined {
   const sec = sectorOf(s, i);
-  return sec ? card(sec.cardId).synergy : undefined;
+  return sec ? card(sectorRules(s, sec.owner, sec.index)).synergy : undefined;
 }
 
 /** Genes in force: printed, plus granted, minus disabled. Stun turns them all off. */
@@ -209,7 +215,14 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAura
   const line = ({ from, a }: Carried) => {
     if (a.kind !== "static") return;
     // "+X, where X is …": the line counts once per point of damage, or per Item equipped, on this card.
-    const n = a.per === "damage" ? i.damage : a.per === "item" ? i.gear.filter((g) => g.role === "equipped" && card(g.cardId).type === "item").length : 1;
+    const n =
+      a.per === "damage"
+        ? i.damage
+        : a.per === "item"
+          ? i.gear.filter((g) => g.role === "equipped" && card(g.cardId).type === "item").length
+          : a.per === "companion-cost"
+            ? i.gear.filter((g) => g.role === "companion" && isType(card(g.cardId), "dino")).reduce((t, g) => t + (card(g.cardId).callingCost ?? 0), 0)
+            : 1;
     const v = a.mod[key];
     add(a.label ?? from.name, v === undefined ? undefined : v * n, a.min);
   };

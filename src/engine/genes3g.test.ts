@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { card } from "../data/cards.ts";
 import { Kernel } from "./kernel.ts";
 import { stat } from "./stats.ts";
-import { act, by, fight, inst, pinDice } from "./testkit.ts";
+import { act, by, fight, inst, pinDice, NEUTRAL } from "./testkit.ts";
 import type { GameState } from "./types.ts";
 
 function settle(s: GameState): GameState {
@@ -102,8 +102,8 @@ test("Digger — Digging lasts until its controller's next turn", () => {
 
 test("Digger — a Sector that says \"Disable Digger while Local\" stops Digging (owner ruling 2026-12-02); so does a stun", () => {
   const s0 = fight(bugadon({ space: 2 }), inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 9 }));
-  s0.players[1]!.sectors = ["ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108"];
-  s0.players[0]!.sectors = ["ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108"];
+  s0.players[1]!.sectors = [NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL];
+  s0.players[0]!.sectors = [NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL, NEUTRAL];
   // Put The Dark and Deep where space 3 of Bugadon's Lane is.
   const s1 = act(s0, { type: "dig", instId: "b" });
   const owner = [0, 1] as const;

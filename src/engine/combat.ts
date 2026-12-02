@@ -126,7 +126,8 @@ export function advanceCombat(s: GameState) {
         log(s, `${card(def.cardId).name}: Reflect rolls ${r}.`);
         if (r % 2 === 0) cbt.reflect = true;
       } else if (tr === "defense-mechanism") {
-        applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
+        // Serpent's Ruins: "Defense Mechanism will deal 2 Damage when triggered, while Local."
+        applyDamage(s, atk, hasKeyword(s, def, "dm-two") ? 2 : defenseMechanismDamage(genesOf(s, def)), false, def);
       } else if (tr === "quick-reflexes") {
         const qr = roll(s);
         const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);

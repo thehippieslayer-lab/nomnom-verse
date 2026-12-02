@@ -1,11 +1,11 @@
 // The list of legal actions (ENGINE_BLUEPRINT §10 legal.ts): every decision a player can make right now.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { laneLength, laneOf, local, sectorOf, sectorsApart } from "./board.ts";
+import { laneLength, laneOf, local, sameSector, sectorOf, sectorRules, sectorsApart } from "./board.ts";
 import { count } from "./effects.ts";
 import { sectorOnceKey } from "./actions.ts";
 import { hasFlag } from "./effects.ts";
-import { printsKeyword } from "./stats.ts";
+import { isType, printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
 import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformDp, transformOnto } from "./gear.ts";
 import { ON_BOARD, callSpaces, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
@@ -57,13 +57,16 @@ export function turnActions(s: GameState): GameAction[] {
     return acts;
   }
 
-  // A Sector's "Once per game, Active Explorer may …" (Rain Master's Canopy): any of the ten, in the Party or Nomster phase.
+  // A Sector's "Active Explorer may …" (Rain Master's Canopy once per game, Hush Street Alley once per turn, Dock City
+  // Market any number of times): any of the ten, in the Party or Nomster phase, paying any XP it asks.
   if (s.phase === "party" || s.phase === "nomster") {
     for (const owner of [0, 1] as const) {
-      s.players[owner]!.sectors.forEach((id, index) => {
-        const line = (card(id).abilities ?? []).find((x) => x.kind === "activate");
-        if (!line || line.kind !== "activate" || line.once !== "game") return;
-        if (count(s, sectorOnceKey(owner, index, me)) > 0) return;
+      s.players[owner]!.sectors.forEach((_, index) => {
+        const line = (card(sectorRules(s, owner, index)).abilities ?? []).find((x) => x.kind === "activate");
+        if (!line || line.kind !== "activate") return;
+        if (line.once && count(s, sectorOnceKey(owner, index, me, line.once)) > 0) return;
+        if ((line.cost.xp ?? 0) > p.xp) return;
+        if (!sectorActivateUseful(s, me, line.do)) return;
         acts.push({ type: "sector_activate", sectorOwner: owner, index });
       });
     }
@@ -237,6 +240,16 @@ export function turnActions(s: GameState): GameAction[] {
       seen.add(key);
       acts.push({ type: "activate", instId: a.id, cardId, ...(two && line.name ? { name: line.name } : {}) });
     }
+    // Döka the Wild: once per game in the Party phase, a Dino in its Sector, for XP equal to its Calling Cost.
+    if (s.phase === "party") {
+      for (const { a: line } of lines(s, a, "tame")) {
+        if (count(s, `game:tame:${a.id}`) > 0) continue;
+        for (const t of s.inst) {
+          if (t === a || (t.loc !== "party" && t.loc !== "nomster") || currentHearts(s, t) <= 0 || !isType(defOf(t), line.type) || !sameSector(s, a, t)) continue;
+          if ((defOf(t).callingCost ?? 99) <= p.xp && !defOf(t).virtual) acts.push({ type: "tame", instId: a.id, targetId: t.id });
+        }
+      }
+    }
     const c = defOf(a);
     if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {
       acts.push({ type: "level_up", instId: a.id });
@@ -324,4 +337,14 @@ export function eventReady(s: GameState, who: 0 | 1, c: CardDef): boolean {
   // Tag Team Calls a different card from the one it Returns, so one must be in hand.
   const tag = line.do.some((e) => e.do === "pick" && e.then.some((t) => t.do === "tag-team"));
   return !tag || tagCalls(s, who).length > 0;
+}
+
+/** A Sector's Activate is offered only when it could do something (no paying for a Search of an empty deck, …). */
+function sectorActivateUseful(s: GameState, me: 0 | 1, es: Effect[]): boolean {
+  const p = s.players[me]!;
+  for (const e of es) {
+    if (e.do === "discard-damage" && !p.hand.length) return false;
+    if (e.do === "call-from-discard" && !p.discard.some((id) => card(id).type === "item" && e.types.some((t) => isType(card(id), t)))) return false;
+  }
+  return true;
 }

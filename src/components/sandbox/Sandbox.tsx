@@ -58,6 +58,11 @@ function load(): Run {
 function Thumb({ id, className = "" }: { id: string; className?: string }) {
   const c = CARD_BY_ID[id];
   if (!c) return null;
+  // A Token (The Poji King's) has no card face: a plain tile with its name.
+  if (!c.art)
+    return (
+      <span className={`flex aspect-[5/7] items-center justify-center rounded-[4px] bg-raised p-0.5 text-center text-[8px] leading-tight ${className}`}>{c.name}</span>
+    );
   return <img src={c.art} alt={c.label ?? c.name} loading="lazy" draggable={false} className={`aspect-[5/7] rounded-[4px] object-cover ${className}`} />;
 }
 

@@ -20,6 +20,8 @@ export function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: 
 export function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
   // Digger (p.23): while Digging it "may Pass Enemies and be Passed by Enemies".
   if (mover.digging || blocker.digging) return true;
+  // Restful Bonfire: "Local Enemies may be Passed without Combat."
+  if (hasKeyword(s, blocker, "may-be-passed")) return true;
   if (hasKeyword(s, blocker, "cannot-be-passed")) return false;
   if (blocker.attackedThisTurn) return true;
   // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
@@ -73,6 +75,8 @@ export function targets(s: GameState, a: Inst): Inst[] {
     if (t.digging) return false;
     const apart = sectorsApart(s, a, t);
     if (apart == null) return false;
+    // Northstar Barrier: "Locals cannot be targeted by Long Range Attacks" (an Attack from another Sector).
+    if (apart !== 0 && hasKeyword(s, t, "no-long-range-target")) return false;
     return apart === 0 || longRange(mine, apart);
   }).filter((t) => canHit(s, a, t));
   const taunt = pool.filter((t) => local(s, a, t) && hasKeyword(s, t, "must-be-targeted"));

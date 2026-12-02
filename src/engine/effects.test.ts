@@ -6,8 +6,9 @@ import { addEffect, bump, count, leftPlay, once } from "./effects.ts";
 import { Kernel } from "./kernel.ts";
 import { stat } from "./stats.ts";
 import type { GameState, Inst } from "./types.ts";
+import { NEUTRAL } from "./testkit.ts";
 
-const NEUTRAL = "ks-bs-108";
+
 
 function table(): GameState {
   const s = Kernel.create({

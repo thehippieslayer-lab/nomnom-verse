@@ -5,12 +5,12 @@ import { describeSpace, laneLength, laneOf, laneSectors, local, sameSector, sect
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
-import { carried, hasKeyword, ignoresRegional, inReach, isType, printsKeyword } from "./stats.ts";
+import { carried, fits, hasKeyword, ignoresRegional, inReach, isType, printsKeyword, synergies } from "./stats.ts";
 import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
 import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip, roomToPack } from "./gear.ts";
+import { addGear, attachCost, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip, roomToPack } from "./gear.ts";
 import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
@@ -121,9 +121,27 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         return;
       }
       if (e.who === "self") {
-        if (!self) return;
+        if (!self || !s.inst.includes(self)) return;
+        // A Sector's own line is Regional Effects (p.27): Immune and Digging cards take none, and its K.O. gives no XP.
+        const fromSector = card(j.cardId).type === "sector";
+        if (fromSector && ignoresRegional(s, self)) return;
+        if (e.unlessSynergy && synergies(s, self).includes(e.unlessSynergy)) return;
         applyDamage(s, self, e.amount, false, null, e.aoe ? "aoe" : "effect");
-        if (currentHearts(s, self) <= 0) ko(s, self, j.owner);
+        if (currentHearts(s, self) <= 0) ko(s, self, fromSector ? null : j.owner);
+        return;
+      }
+      if (e.who === "sector-all") {
+        // "Deal 2 AOE Damage to all Locals": every card in this Sector, either Lane, the mover too.
+        const sec = j.sector ?? (sectorOf(s, j.at) && { owner: sectorOf(s, j.at)!.owner, index: sectorOf(s, j.at)!.index });
+        if (!sec) return;
+        const hit = s.inst.filter((x) => {
+          if (!(x.loc === "party" || x.loc === "nomster" || x.loc === "boss" || x.loc === "relic") || currentHearts(s, x) <= 0) return false;
+          if (x.loc === "relic") return x.sector?.owner === sec.owner && x.sector.index === sec.index;
+          const at = sectorOf(s, x);
+          return !!at && at.owner === sec.owner && at.index === sec.index && !ignoresRegional(s, x);
+        });
+        for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
+        koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), null);
         return;
       }
       // "All Local and Adjacent cards": the Sector it stood in and the next one along its Lane, either way.
@@ -179,7 +197,11 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const fitsSearch = (id: string) =>
         e.named
           ? card(id).name === e.named
-          : e.cardType
+          : e.cardTypes
+            ? e.cardTypes.includes(card(id).type)
+            : e.types
+              ? e.types.some((t) => isType(card(id), t))
+              : e.cardType
             ? card(id).type === e.cardType || (!!e.orPathfinder && isPathfinder(card(id)))
             : !!e.type && isType(card(id), e.type);
       const found = unique(pl.deck.filter(fitsSearch));
@@ -264,9 +286,10 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "warp-back": {
+      const target = e.who === "self" ? self : j.target ? s.inst.find((x) => x.id === j.target) : undefined;
       if (!target || !s.inst.includes(target) || !(target.loc === "party" || target.loc === "nomster")) return;
       // A Party walks its Lane upward from its Entrance; Nomsters advance the other way, onto the enemy Party.
-      const dir = target.loc === "party" ? -1 : 1;
+      const dir = (target.loc === "party" ? -1 : 1) * (e.forward ? -1 : 1);
       const lane = laneOf(target);
       const last = laneLength(s, lane) - 1;
       const from = target.space < 0 ? 0 : target.space;
@@ -276,7 +299,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       if (to === from) return;
       const was = sectorOf(s, target);
       target.space = to;
-      log(s, `${name}: ${defOf(target).name} is Warped back to ${describeSpace(s, lane, to)}.`);
+      log(s, `${name}: ${defOf(target).name} is Warped ${e.forward ? "forward" : "back"} to ${describeSpace(s, lane, to)}.`);
       const now = sectorOf(s, target);
       if (now && (!was || was.k !== now.k)) noticeEnter(s, target);
       return;
@@ -296,6 +319,65 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
             options.push({ label: `${card(g.cardId).name} from ${defOf(b).name}`, value: `${b.id}|${g.id}` });
       if (!options.length) return;
       ask(s, j.owner, `${name}: Warp which Item?`, options, { do: "toolaport-from", ctx: { by: name } });
+      return;
+    }
+    case "loot": {
+      if (!self || !fits({ who: "self", named: e.named }, self, s)) return;
+      ask(s, self.owner, `${name}: Draw 1 and Discard 1?`, [{ label: "Draw 1 and Discard 1", value: "yes" }, { label: "Decline", value: null }], { do: "loot", ctx: { who: self.owner, by: name } });
+      return;
+    }
+    case "cancel-move": {
+      s.cancelMove = true;
+      log(s, `${name} cancels the Move.`);
+      return;
+    }
+    case "call-from-discard": {
+      // Zoe's Garage: an Artifact or Mod from the Discard, paid for, onto a Party Ally with room (as a Call).
+      const options = unique(pl.discard)
+        .filter((id) => card(id).type === "item" && e.types.some((t) => isType(card(id), t)))
+        .filter((id) => s.inst.some((x) => x.owner === j.owner && x.loc === "party" && mayEquip(s, x, card(id)) && attachCost(s, card(id), x) <= pl.xp))
+        .map((id) => ({ label: `Call ${card(id).name}`, value: id }));
+      if (!options.length) {
+        log(s, `${name}: no ${e.types.join(" or ")} in the Discard can be Called.`);
+        return;
+      }
+      ask(s, j.owner, `${name}: Call which card from your Discard?`, [...options, { label: "None", value: null }], { do: "garage-card", ctx: { who: j.owner, by: name } });
+      return;
+    }
+    case "discard-damage": {
+      // Hush Street Alley: the card to Discard, then the Local that takes X.
+      if (!pl.hand.length) return;
+      ask(s, j.owner, `${name}: Discard which card (X = its Calling Cost)?`, unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name} (X = ${card(id).callingCost ?? 0})`, value: id })), {
+        do: "alley-discard",
+        ctx: { who: j.owner, job: j.id },
+      });
+      return;
+    }
+    case "rewrite-sector": {
+      const sec = self ? sectorOf(s, self) : undefined;
+      if (!self || !sec) return;
+      s.rewrites = [...(s.rewrites ?? []).filter((r) => !(r.owner === sec.owner && r.index === sec.index)), { owner: sec.owner, index: sec.index, cardId: e.cardId, source: self.id }];
+      log(s, `${name}: ${card(sec.cardId).name} loses all effects and is now ${card(e.cardId).name}.`);
+      return;
+    }
+    case "create-token": {
+      // The Poji King: a Token Nomster of its explorer's, on a free space of this Sector's Nomster side. Not a Call: no
+      // DP, no Nomster action; it needs a free Nomster slot.
+      if (!self) return;
+      const sec = sectorOf(s, self);
+      if (!sec) return;
+      const lane = (j.owner ^ 1) as 0 | 1;
+      const here = laneSectors(s, lane).find((x) => x.owner === sec.owner && x.index === sec.index)!;
+      const spaces = Array.from({ length: here.spaces }, (_, k) => here.first + k).filter((sp) => freeNomsterSpaces(s, j.owner).includes(sp));
+      const slots = s.inst.filter((x) => x.owner === j.owner && x.loc === "nomster").map((x) => x.slot);
+      if (!spaces.length || slots.length >= NOMSTER_SLOTS) {
+        log(s, `${name}: no free Nomster space in this Sector for a ${card(e.cardId).name}.`);
+        return;
+      }
+      ask(s, j.owner, `${name}: place the ${card(e.cardId).name} on which space?`, spaces.map((sp) => ({ label: `On ${describeSpace(s, lane, sp)}`, value: String(sp) })), {
+        do: "create-token",
+        ctx: { who: j.owner, cardId: e.cardId, by: name },
+      });
       return;
     }
     case "free-attack": {
