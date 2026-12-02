@@ -12,24 +12,25 @@ Written 2026-11-25, last updated 2026-12-01. This is the plan for the whole proj
 
 ---
 
-## Where things stand (2026-12-01)
+## Where things stand (2026-12-02)
 
 | Area | State |
 |---|---|
-| **Card data** | 167 faces read into [FACE_READS.md](FACE_READS.md) and written into `src/data/cards.ts`; the records agree with that sheet. The sheet itself is a first read: symbols inside rules text are written as words, badges are only partly noted, and flavor text and footers are left out. |
-| **Knowledge web** | `node scripts/kg.mjs`: cards face-first, genes, rule terms, rulebook pages, the icon legend (52 icons), and every owner ruling. The live half (`graph/web.jsonl`) is edited by command. No reading is waiting on the owner except one added on 2026-12-01. |
-| **Decks** | The official Ralph Branch and Amos Saurus starter lists (40 cards each), Big Daddy Battleship vs Asterex. |
-| **Engine** | Kernel steps K1–K9 done; 180 tests pass. 105 of 167 cards have text running; 62 have none, 13 of them in the starter decks. |
+| **Card data** | All 167 faces read twice, with every symbol, into `docs/nomnom/faces.jsonl` (Phase F). `src/data/cards.ts` matches it; `npm run faces` (part of `npm run check`) fails if a record drifts. |
+| **Knowledge web** | `node scripts/kg.mjs`: cards from the new sheet with their symbols, genes, rule terms, rulebook pages, the 53-icon legend, every owner ruling. No owner question is open; 18 engine readings wait for confirmation (`kg.mjs readings`). |
+| **Decks** | The official Ralph Branch and Amos Saurus starter lists (40 cards each), Big Daddy Battleship vs Asterex. Every starter card runs its text. |
+| **Engine** | Kernel K1–K10 done, split into one module per concern. 254 tests pass. 151 of 167 cards run their text; the 16 left each need a new hook (Phase 3 below). |
 | **AI** | Picks the first legal action from a fixed list. Games finish, but it does not play well. |
-| **App** | React 19 / TanStack Start. `/play` shows the playmat board; picks are still lists, not card clicks. |
-| **Repo** | Everything is committed and pushed; draft pull request #1 into `main`. |
+| **App** | React 19 / TanStack Start. `/play` shows the playmat board; the card inspector draws printed text with its symbols; picks are still lists, not card clicks. |
+| **Repo** | Everything is committed and pushed; draft pull request #1 into `main` (43 commits), mergeable. |
 
 ## What comes next, in order
 
-1. **Phase F: transcribe every card face again, symbols included.** Done on 2026-12-01.
-2. **K10: split `engine.ts`.** Done on 2026-12-01.
-3. **Phase 3: encode the cards** from the new sheet, starter decks first. Each wave brings in the kernel pieces its cards need.
-4. Phases 4–8 (AI, table, decks, play with others, ship) as before.
+1. **Phase F** (face transcription) and **K10** (engine split): done on 2026-12-01.
+2. **Phase 3: encode the cards.** 151 of 167 done; the 16 left need the hooks listed under Phase 3.
+3. **The kernel items deferred to after wave 3a:** the §11 invariants as a test, a per-player `view()`, a structured log, and speed. The AI and the table both need them.
+4. **Phase 4 (AI)** can start now: every starter card works.
+5. Phases 5–8 (table, decks, play with others, ship).
 
 ---
 
@@ -83,7 +84,7 @@ Ten steps, each one merged with all tests passing. No big-bang rewrite.
 | K9 | Events and Relics | The 4 Events and the 12 Relics. |
 | K10 | Split `engine.ts` | Files small enough to read in one go. |
 
-**Progress (2026-12-01):** K1–K10 are done and pushed. Phase 2 is complete; Phase 3 (encoding the cards) is next.
+**Progress (2026-12-02):** K1–K10 are done and pushed. Phase 2's step list is complete; its "done when" (the §11 invariants on 1,000 simulated games per commit) is not yet met: the fuzz script checks invariants on 20–40 games by hand.
 
 | Step | Status |
 |---|---|
