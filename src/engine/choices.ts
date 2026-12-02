@@ -1,9 +1,9 @@
 // Decisions put to a player (ENGINE_BLUEPRINT §6.2): "may", "choose", "target", and what each answer does.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import type { ChoiceOption, GameState, Pending } from "./types.ts";
+import type { ChoiceOption, Effect, GameState, Pending } from "./types.ts";
 import { heal } from "./combat.ts";
-import { drain, emit, job } from "./events.ts";
+import { drain, emit, job, pushJobs } from "./events.ts";
 import { discardGear } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
@@ -81,6 +81,14 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       t.gear = t.gear.filter((x) => x !== g);
       discardGear(s, [g]);
       log(s, `${card(String(ctx.by))?.name ?? "?"} destroys ${card(g.cardId).name}.`);
+      const j = s.stack.find((x) => x.id === ctx.job);
+      if (j && ctx.then) j.effects.unshift(...(JSON.parse(String(ctx.then)) as Effect[]));
+      // Kittersnat: the Destroyed Food's RELEASE lines resolve for the card that Destroyed it, under its explorer.
+      const me = s.inst.find((x) => x.id === ctx.self);
+      if (ctx.release && me) {
+        const lines = (card(g.cardId).abilities ?? []).filter((a) => a.kind === "trigger" && a.on === "RELEASE");
+        pushJobs(s, lines.map((a) => job(s, me.owner, g.cardId, "RELEASE", me, a.kind === "trigger" ? a.do : [])));
+      }
       return;
     }
     case "defense-first": {

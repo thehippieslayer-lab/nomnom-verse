@@ -146,7 +146,10 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         j.owner,
         `${name}: destroy which Item on ${card(target.cardId).name}?`,
         items.map((g) => ({ label: `Destroy ${card(g.cardId).name}`, value: g.id })),
-        { do: "destroy-item", ctx: { targetId: target.id, by: j.cardId } },
+        {
+          do: "destroy-item",
+          ctx: { targetId: target.id, by: j.cardId, job: j.id, self: j.self, then: e.then ? JSON.stringify(e.then) : null, release: e.resolveRelease ? 1 : 0 },
+        },
       );
       return;
     }

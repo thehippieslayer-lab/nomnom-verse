@@ -177,7 +177,15 @@ export type Effect =
    * Destroy one Item equipped to the target; the effect's controller picks which. `types`: only Items of these
    * classes ("an Artifact or Mod", "a Food"). Hammerdactyl's guard keeps Artifacts and Mods from being Destroyed.
    */
-  | { do: "destroy-item"; who: "target"; types?: string[] }
+  | {
+      do: "destroy-item";
+      who: "target";
+      types?: string[];
+      /** Runs once an Item is Destroyed ("to gain +1 power until the end of turn"). */
+      then?: Effect[];
+      /** "…and resolve its RELEASE effects on this card": the Destroyed Item's RELEASE lines, for this card. */
+      resolveRelease?: true;
+    }
   /**
    * Search and Call a card by name, attached to self (an Item equipped, a Companion as one). Not an action (p.27).
    * From deck, hand or discard ("from any zone"), or only the deck.

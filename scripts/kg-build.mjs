@@ -101,7 +101,8 @@ export async function build() {
       spaces: c.spaces,
       genes: c.genetics,
       text: c.text,
-      encoded: (c.abilities?.length ?? 0) > 0,
+      // "X" stats (Pitterpat, Acorn Hydra) are computed from the record's xStats: that is their whole text.
+      encoded: (c.abilities?.length ?? 0) > 0 || !!c.xStats?.length,
       source: c.source,
       ask: c.ask,
       art: c.art,

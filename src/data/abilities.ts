@@ -87,6 +87,10 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Misthowler Pack: REST: Release Misthowler Pack if you have no "Misthowler" under your control.
   // ATTACK: Roll a d6; if 5-6, Stun the target.
   61: [{ kind: "trigger", on: "REST", do: [{ do: "release-self", unlessControls: "Misthowler" }] }, STUN_5_6],
+  // Catana: ATTACK: Destroy a Food equipped to the target to gain +1 power until the end of turn.
+  66: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target", types: ["food"], then: [{ do: "boost", who: "self", mod: { power: 1 } }] }] }],
+  // Kittersnat: ATTACK: Destroy a Food equipped to the target and resolve its RELEASE effects on this card.
+  67: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target", types: ["food"], resolveRelease: true }] }],
   // Elecko: ATTACK: Destroy an Artifact or Mod on the target after this Attack resolves.
   68: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target", types: ["artifact", "mod"] }] }],
   // Purreocelium: If an Enemy Enters this Sector, reduce their move to 0 until the end of turn.

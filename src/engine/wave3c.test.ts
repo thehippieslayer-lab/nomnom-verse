@@ -145,3 +145,23 @@ test("Amplicat — (2 AP) Turn Up: Roll a d6; if 4 or higher, Stun target Local"
   pinDice(low, 3);
   assert.equal(by(act(low, { type: "activate", instId: "a", cardId: "ks-bs-134" }), "r")!.stunned, false);
 });
+
+test("Catana — ATTACK: Destroy a Food equipped to the target to gain +1 power until the end of turn", () => {
+  const s0 = ambush("ks-bs-66", ["ks-bs-80", "ks-bs-100"]);
+  const before = stat(s0, by(s0, "n")!, "power");
+  const s = settle(act(s0, { type: "attack", instId: "n", targetId: "r" }));
+  assert.deepEqual(equipped(by(s, "r")!), ["ks-bs-100"], "the Food goes, the Saw Blade stays");
+  assert.equal(stat(s, by(s, "n")!, "power"), before + 1);
+  const none = settle(act(ambush("ks-bs-66", ["ks-bs-100"]), { type: "attack", instId: "n", targetId: "r" }));
+  assert.equal(stat(none, by(none, "n")!, "power"), before, "no Food, no gain");
+});
+
+test("Kittersnat — ATTACK: Destroy a Food equipped to the target and resolve its RELEASE effects on this card", () => {
+  const s0 = ambush("ks-bs-67", ["ks-bs-80"]);
+  by(s0, "n")!.damage = 6;
+  const s = settle(act(s0, { type: "attack", instId: "n", targetId: "r" }));
+  assert.deepEqual(equipped(by(s, "r")!), [], "Kaiju Cookies is Destroyed");
+  assert.equal(by(s, "n")!.damage, 3, "6, plus 2 from Ralph's Quick Reflex, less the 5 Kaiju Cookies heals Kittersnat");
+  assert.ok(s.log.includes("Kittersnat heals 5."), "the Food's RELEASE resolved on Kittersnat");
+  assert.ok(s.players[1]!.discard.includes("ks-bs-80"), "to its owner's Discard");
+});
