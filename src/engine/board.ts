@@ -134,3 +134,9 @@ export function describeSpace(s: Board, lane: 0 | 1, space: number): string {
   const name = `${s.players[sec.owner]!.name} S${sec.index + 1}`;
   return sec.spaces > 1 ? `${name} space ${space - sec.first + 1}` : name;
 }
+
+/** The same Sector, whichever Lane each card stands on ("while [this card] is in the same Sector"). */
+export function sameSector(s: Board, a: Inst, b: Inst): boolean {
+  const x = spot(s, a), y = spot(s, b);
+  return !!x && !!y && x.owner === y.owner && x.index === y.index;
+}

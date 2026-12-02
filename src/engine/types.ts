@@ -173,14 +173,18 @@ export type Effect =
   /** `other-locals`: every other card in play in this card's Sector, either side. `target`: the card picked. */
   | { do: "damage"; who: "self" | "other-locals" | "target"; amount: number; aoe?: boolean; piercing?: boolean }
   | { do: "stun"; who: "target" }
-  /** Destroy one Item equipped to the target; the card's controller picks which. */
-  | { do: "destroy-item"; who: "target" }
+  /**
+   * Destroy one Item equipped to the target; the effect's controller picks which. `types`: only Items of these
+   * classes ("an Artifact or Mod", "a Food"). Hammerdactyl's guard keeps Artifacts and Mods from being Destroyed.
+   */
+  | { do: "destroy-item"; who: "target"; types?: string[] }
   /**
    * Search and Call a card by name, attached to self (an Item equipped, a Companion as one). Not an action (p.27).
    * From deck, hand or discard ("from any zone"), or only the deck.
    */
   | { do: "search-call"; named: string; from?: "deck" }
-  | { do: "release-self" }
+  /** `unlessControls`: only when its explorer controls no card with exactly this name ("if you have no 'Misthowler'"). */
+  | { do: "release-self"; unlessControls?: string }
   /** Release this card and Attach it to the target. */
   | { do: "attach-self"; to: "target" }
   | { do: "gain-xp"; n: number }
@@ -190,7 +194,16 @@ export type Effect =
    * "Reveal the top N cards of your deck, place up to 1 [card type] into your hand and the rest back in any order":
    * the controller picks the card (or none), then the order the rest go back on top.
    */
-  | { do: "reveal-take"; n: number; cardType: CardType }
+  | {
+      do: "reveal-take";
+      n: number;
+      /** Only cards of this type may be taken; unset: any card. */
+      cardType?: CardType;
+      /** "place 1": the explorer must take one (when any fits); unset: "up to 1". */
+      must?: true;
+      /** Where the rest go, in the order the explorer picks: back on top (default) or on the bottom. */
+      rest?: "top" | "bottom";
+    }
   /** "Target … cannot declare Attacks until their next Rest": a flag on the target for that long. */
   | { do: "restrict"; who: EffectWho; flag: EffectFlag; until: TimedEffect["until"] }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
@@ -294,7 +307,9 @@ export type Keyword =
   /** "Foods will Heal 2X hearts": on a Relic or a Sector, for the Foods Released within its reach. */
   | "foods-heal-double"
   /** "Cards with the 'Companion' Ability will Attach to this card for 1XP less" (Tamer T). */
-  | "companion-discount";
+  | "companion-discount"
+  /** "Artifacts and Mods equipped to your Allies cannot be Destroyed while [this card] is in the same Sector" (Hammerdactyl). */
+  | "guards-artifacts-mods";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item

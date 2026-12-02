@@ -114,7 +114,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
         pl.hand.push(value);
         log(s, `${pl.name} places ${card(value).name} into their hand.`);
       }
-      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), cards, []);
+      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), cards, [], ctx.where === "bottom" ? "bottom" : "top");
       return;
     }
     case "reveal-order": {
@@ -122,7 +122,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const placed = ctx.placed ? String(ctx.placed).split(",") : [];
       if (value === null || !rest.includes(value)) return;
       rest.splice(rest.indexOf(value), 1);
-      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), rest, [...placed, value]);
+      askReturnOrder(s, Number(ctx.who) as 0 | 1, String(ctx.name), rest, [...placed, value], ctx.where === "bottom" ? "bottom" : "top");
       return;
     }
     case "search-take": {
@@ -257,19 +257,22 @@ export function askDefenseOrder(s: GameState, who: 0 | 1, left: string[], all = 
 }
 
 /**
- * "The rest back in any order": the explorer picks the card to go on top, then the next, and so on. `placed` are
- * the cards already chosen, top first; the last one left goes under them, and all of it back on top of the deck.
+ * "The rest back in any order": the explorer picks the first card, then the next, and so on. `placed` are the
+ * cards already chosen in order; the last one left goes after them. `where`: all of it back on top of the deck
+ * (the first picked on top), or on the bottom (the first picked nearest the rest of the deck).
  */
-export function askReturnOrder(s: GameState, who: 0 | 1, name: string, rest: string[], placed: string[]): void {
+export function askReturnOrder(s: GameState, who: 0 | 1, name: string, rest: string[], placed: string[], where: "top" | "bottom" = "top"): void {
   const pl = s.players[who]!;
   if (rest.length <= 1 || new Set(rest).size === 1) {
-    pl.deck.unshift(...placed, ...rest);
-    if (placed.length + rest.length) log(s, `${pl.name} puts ${placed.length + rest.length} card(s) back on top of their deck.`);
+    if (where === "top") pl.deck.unshift(...placed, ...rest);
+    else pl.deck.push(...placed, ...rest);
+    if (placed.length + rest.length) log(s, `${pl.name} puts ${placed.length + rest.length} card(s) on the ${where} of their deck.`);
     return;
   }
-  ask(s, who, `${name}: which card goes ${placed.length ? "next" : "on top of your deck"}?`, unique(rest).map((id) => ({ label: card(id).name, value: id })), {
+  const first = where === "top" ? "on top of your deck" : "first, under your deck";
+  ask(s, who, `${name}: which card goes ${placed.length ? "next" : first}?`, unique(rest).map((id) => ({ label: card(id).name, value: id })), {
     do: "reveal-order",
-    ctx: { who, name, rest: rest.join(","), placed: placed.join(",") },
+    ctx: { who, name, rest: rest.join(","), placed: placed.join(","), where },
   });
 }
 

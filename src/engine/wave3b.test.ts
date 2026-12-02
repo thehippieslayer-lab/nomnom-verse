@@ -232,7 +232,8 @@ test("Mako — Lvl.1: I Need Backup! (Search your Deck for a Champion or Pathfin
 });
 
 test("Game Ghost (148) — SLAYER: Gain +1 move / +1 power / +1 heart (lasting)", () => {
-  const s0 = fight(inst({ id: "g", cardId: "ks-bs-148", owner: 0, hearts: 8, space: 7 }), inst({ id: "n", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 7, hearts: 4, damage: 3 }));
+  // Canoppi (6 hearts, no aura) is the card K.O.'d.
+  const s0 = fight(inst({ id: "g", cardId: "ks-bs-148", owner: 0, hearts: 8, space: 7 }), inst({ id: "n", cardId: "ks-bs-58", owner: 1, loc: "nomster", space: 7, hearts: 6, damage: 5 }));
   s0.inst.push(inst({ id: "w", cardId: "ks-bs-14", owner: 1, slot: 1, space: 9 }));
   const before = ["move", "power", "hearts"].map((k) => stat(s0, by(s0, "g")!, k as "move"));
   const s = settle(act(s0, { type: "attack", instId: "g", targetId: "n" }));

@@ -56,11 +56,61 @@ const raiseShields = (level?: number): Ability => ({
   name: "Raise Shields",
   do: [{ do: "restrict", who: "self", flag: "shield", until: "used" }],
 });
+/** "ATTACK: Roll a d6; if 5-6, Stun the target." Sand Turtle, Misthowler Pack. */
+const STUN_5_6: Ability = { kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] };
 /** "Lvl.N: Draw 1": once, on reaching the level. */
 const levelDraw = (level: number, n: number): Ability => ({ level, kind: "trigger", on: "LEVEL", do: [{ do: "draw", n }] });
 const ghost: Ability = { kind: "limit", named: "Game Ghost" };
 
 export const ABILITIES: Record<number, Ability[]> = {
+  // ---- Wave 3c: the other Nomsters (Phase 3), and Items that need no new hook, from docs/nomnom/faces.jsonl
+  // Grand Azura: Local Enemies have -1AP (minimum 1). (Its REST Warp to the nearest Tundra Sector waits for a Warp rule.)
+  29: [{ kind: "static", scope: { who: "enemies", where: "local" }, mod: { ap: -1 }, min: 1, label: "Grand Azura" }],
+  // Molediga: CALL: Search your Deck for a "Molediga".
+  32: [{ kind: "trigger", on: "CALL", do: [{ do: "search", named: "Molediga" }] }],
+  // Scytheratops: Gain +2 move while in Jungle Sectors.
+  39: [{ kind: "static", scope: SELF, mod: { move: 2 }, inSynergy: "Jungle", label: "Scytheratops (Jungle)" }],
+  // Hammerdactyl: Artifacts and Mods equipped to your Allies cannot be Destroyed while Hammerdactyl is in the same Sector.
+  41: [key("guards-artifacts-mods")],
+  // Nomkey: -1 move (minimum 1) to Local Enemies.
+  45: [{ kind: "static", scope: { who: "enemies", where: "local" }, mod: { move: -1 }, min: 1, label: "Nomkey" }],
+  // Televine: (2 AP) Channel Surf: Reveal the top 5 cards of your deck, place 1 into your hand and the rest on the
+  // bottom of your deck in any order.
+  46: [{ kind: "activate", cost: { ap: 2 }, name: "Channel Surf", do: [{ do: "reveal-take", n: 5, must: true, rest: "bottom" }] }],
+  // Sand Turtle: ATTACK: Roll a d6; if 5-6, Stun the target.
+  48: [STUN_5_6],
+  // Garden Sprites: (1 AP) Regen: Heal Local Allies by 4 hearts. REST: Heal 1 heart.
+  57: [
+    { kind: "activate", cost: { ap: 1 }, name: "Regen", do: [{ do: "heal", who: "local-allies", amount: 4 }] },
+    { kind: "trigger", on: "REST", do: [{ do: "heal", who: "self", amount: 1 }] },
+  ],
+  // Misthowler Pack: REST: Release Misthowler Pack if you have no "Misthowler" under your control.
+  // ATTACK: Roll a d6; if 5-6, Stun the target.
+  61: [{ kind: "trigger", on: "REST", do: [{ do: "release-self", unlessControls: "Misthowler" }] }, STUN_5_6],
+  // Elecko: ATTACK: Destroy an Artifact or Mod on the target after this Attack resolves.
+  68: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target", types: ["artifact", "mod"] }] }],
+  // Purreocelium: If an Enemy Enters this Sector, reduce their move to 0 until the end of turn.
+  69: [{ kind: "trigger", on: "ENEMY_ENTERS", do: [{ do: "restrict", who: "target", flag: "no-move", until: "end-of-turn" }] }],
+  // Grandpa Acorn: Gain Focus / +2 hearts / +1AP and generate +1XP at each Rest, while this card is equipped.
+  95: [
+    { kind: "genes", scope: SELF, grant: ["focus"] },
+    { kind: "static", scope: SELF, mod: { hearts: 2, ap: 1 } },
+    { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1 }] },
+  ],
+  // Zoe's Holo Ring: Gain Focus and generate +1XP at each Rest, while this card is equipped.
+  // (Its "May be Called into Play for 1XP if the target is a card named 'Zoe'" waits on an owner ruling.)
+  97: [{ kind: "genes", scope: SELF, grant: ["focus"] }, { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1 }] }],
+  // Chef's Knife: Gain +1 power while this card is Equipped. Gain an additional +1 power while Equipped to a Chef.
+  // SLAYER: Search your deck for a Food.
+  99: [
+    { kind: "static", scope: SELF, mod: { power: 1 } },
+    { kind: "static", scope: { who: "self", type: "chef" }, mod: { power: 1 }, label: "Chef's Knife (Chef)" },
+    { kind: "trigger", on: "SLAYER", do: [{ do: "search", type: "food" }] },
+  ],
+  // Amplicat: (2 AP) Turn Up: Roll a d6; if 4 or higher, Stun target Local. (Its ATTACK line, disabling Local Items
+  // until the end of turn, waits for a timed disable on Items.)
+  134: [{ kind: "activate", cost: { ap: 2 }, name: "Turn Up", do: [{ do: "roll", atLeast: 4, then: [{ do: "pick", who: "local-other", then: [{ do: "stun", who: "target" }] }] }] }],
+
   // ---- Wave 3b: the other Champions, Pathfinders and Bosses (Phase 3), from docs/nomnom/faces.jsonl
   // Belmonti: Lvl.1 Draw 1. Lvl.2 Draw 2. Lvl.3 (1 AP) New Discovery.
   8: [levelDraw(1, 1), levelDraw(2, 2), newDiscovery(3)],

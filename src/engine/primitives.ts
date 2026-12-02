@@ -1,7 +1,7 @@
 // Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local, sectorsApart } from "./board.ts";
+import { local, sameSector, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
@@ -133,7 +133,13 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "destroy-item": {
-      const items = target ? target.gear.filter((g) => g.role === "equipped") : [];
+      const guarded = (g: { cardId: string }) =>
+        !!target &&
+        ["artifact", "mod"].some((t) => isType(card(g.cardId), t)) &&
+        s.inst.some((x) => x.owner === target.owner && ON_BOARD.has(x.loc) && sameSector(s, x, target) && hasKeyword(s, x, "guards-artifacts-mods"));
+      const items = target
+        ? target.gear.filter((g) => g.role === "equipped" && card(g.cardId).type === "item" && (!e.types || e.types.some((t) => isType(card(g.cardId), t))) && !guarded(g))
+        : [];
       if (!target || !items.length) return;
       ask(
         s,
@@ -189,16 +195,17 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const top = pl.deck.splice(0, e.n);
       if (!top.length) return;
       log(s, `${pl.name} reveals ${top.map((id) => card(id).name).join(", ")}.`);
-      const takeable = unique(top.filter((id) => card(id).type === e.cardType));
+      const takeable = unique(top.filter((id) => !e.cardType || card(id).type === e.cardType));
+      const where = e.rest ?? "top";
       if (!takeable.length) {
-        askReturnOrder(s, j.owner, name, top, []);
+        askReturnOrder(s, j.owner, name, top, [], where);
         return;
       }
       const options: ChoiceOption[] = takeable.map((id) => ({ label: `Take ${card(id).name}`, value: id }));
-      options.push({ label: "Take none", value: null });
-      ask(s, j.owner, `${name}: place up to 1 ${e.cardType} into your hand?`, options, {
+      if (!e.must) options.push({ label: "Take none", value: null });
+      ask(s, j.owner, `${name}: place ${e.must ? "" : "up to "}1 ${e.cardType ?? "card"} into your hand?`, options, {
         do: "reveal-take",
-        ctx: { who: j.owner, name, cards: top.join(",") },
+        ctx: { who: j.owner, name, cards: top.join(","), where },
       });
       return;
     }
@@ -313,6 +320,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "release-self": {
+      if (e.unlessControls && s.inst.some((x) => x.owner === j.owner && ON_BOARD.has(x.loc) && card(x.cardId).name === e.unlessControls)) return;
       if (self) releaseBody(s, self);
       return;
     }
