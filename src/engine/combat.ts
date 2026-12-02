@@ -111,7 +111,8 @@ export function advanceCombat(s: GameState) {
     // Volley from Above: the Attack Damage lands as AOE Damage on the target and the other cards in its Sector.
     const volley = hasKeyword(s, atk, "volley");
     const splash = volley ? s.inst.filter((x) => x !== atk && x !== def && ON_BOARD.has(x.loc) && currentHearts(s, x) > 0 && local(s, x, def)) : [];
-    applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
+    if (cbt.shielded) log(s, `${card(def.cardId).name} takes no damage (Raise Shields).`);
+    else applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
     for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
     endAttack(s);
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {

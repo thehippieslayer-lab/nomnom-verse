@@ -3,7 +3,7 @@
 import { card } from "../data/cards.ts";
 import { describeSpace, laneOf } from "./board.ts";
 import { shuffle } from "./rng.ts";
-import { bump, endAttack, rested } from "./effects.ts";
+import { bump, consume, endAttack, rested } from "./effects.ts";
 import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
@@ -234,6 +234,11 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       t.attackedThisTurn = true;
+      // Raise Shields: a raised shield is used up by the next Attack declared on the card (owner ruling 2026-12-02).
+      if (consume(s, t, "shield")) {
+        s.combat.shielded = true;
+        log(s, `${card(t.cardId).name}'s shield is used up: this Attack will deal it no damage.`);
+      }
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
       emit(s, "DECLARE", i, t);

@@ -231,3 +231,18 @@ test("Zoe's Holo Ring — May be Called into Play for 1XP if the target is a car
   const toRalph = act(s, { type: "attach", cardId: "ks-bs-97", targetId: "r" });
   assert.equal(5 - toRalph.players[0]!.xp, card("ks-bs-97").callingCost, "its printed cost on anyone else");
 });
+
+test("Raise Shields — raised ahead, used up by the next Attack declared on the card; other damage leaves it (owner ruling 2026-12-02)", () => {
+  // Kaya at Lvl.1 with a raised shield, in a Sector with Rain Master (Rainsong deals 3).
+  const s0 = fight(inst({ id: "m", cardId: "ks-bs-28", owner: 1, loc: "nomster", space: 3, hearts: 8, ap: 3 }), inst({ id: "k", cardId: "ks-bs-7", owner: 0, space: 3, hearts: 8, level: 1 }));
+  s0.effects.push({ id: "sh", source: "k", target: "k", label: "Raise Shields", flag: "shield", until: "used" });
+  pinDice(s0, 2);
+  let s = act(s0, { type: "activate", instId: "m", cardId: "ks-bs-28" });
+  assert.equal(by(s, "k")!.damage, 3, "Rainsong is not an Attack: Kaya takes it");
+  assert.ok(s.effects.some((e) => e.flag === "shield"), "the shield is still up");
+  s.activeAlly = null;
+  pinDice(s, 1, 1);
+  s = settle(act(s, { type: "attack", instId: "m", targetId: "k" }));
+  assert.equal(by(s, "k")!.damage, 3, "the Attack deals Kaya no damage");
+  assert.equal(s.effects.some((e) => e.flag === "shield"), false, "and uses the shield up");
+});
