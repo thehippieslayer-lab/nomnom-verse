@@ -18,7 +18,7 @@ import type { Ability, CardDef, GameState, Gear, GeneticId, Inst, Keyword, Scope
 
 export type Part = { source: string; amount: number; min?: number };
 
-const IN_PLAY = new Set<Inst["loc"]>(["party", "nomster", "boss", "relic"]);
+export const IN_PLAY = new Set<Inst["loc"]>(["party", "nomster", "boss", "relic"]);
 
 function defOf(i: Inst): CardDef {
   return card(i.cardId);
@@ -73,13 +73,16 @@ export function isType(c: CardDef, type: string): boolean {
   return c.classTypes.includes(type.toLowerCase());
 }
 
+const plainName = (x: string) => x.toLowerCase().replace(/[\s'’”"]/g, "");
+
 export function fits(scope: Scope, i: Inst, s: GameState | null = null): boolean {
   const c = defOf(i);
   const syn = synergies(s, i);
   if (scope.type && !isType(c, scope.type)) return false;
   if (scope.synergy && !syn.includes(scope.synergy)) return false;
   if (scope.notSynergy && syn.includes(scope.notSynergy)) return false;
-  if (scope.named && c.name !== scope.named) return false;
+  // Names match ignoring spaces and apostrophes (owner ruling 2026-11-20: "Sword Head" and "Swordhead" are one name).
+  if (scope.named && plainName(c.name) !== plainName(scope.named)) return false;
   if (scope.loc && i.loc !== scope.loc) return false;
   return true;
 }

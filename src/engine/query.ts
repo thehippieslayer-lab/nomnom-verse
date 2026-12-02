@@ -1,7 +1,7 @@
 // Reading the state: card definitions, genes, stats, who is where, and the log. No rules decisions.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { homeSpaces, local } from "./board.ts";
+import { homeSpaces, local, sectorAt, sectorOf } from "./board.ts";
 import { d6 } from "./rng.ts";
 import { carried, fits, gateOpen, genes as statGenes, hearts as statHearts, inReach, stat } from "./stats.ts";
 import type { Ability, CardDef, Gear, GameState, Inst, Player } from "./types.ts";
@@ -164,4 +164,33 @@ export function mustInst(s: GameState, id: string): Inst {
   const i = s.inst.find((x) => x.id === id);
   if (!i) throw new Error("missing inst " + id);
   return i;
+}
+
+/** Two printed names for one card: spaces, apostrophes and case aside (owner ruling 2026-11-20: Sword Head / Swordhead). */
+export function sameName(a: string, b: string): boolean {
+  const k = (x: string) => x.toLowerCase().replace(/[\s'’”"]/g, "");
+  return k(a) === k(b);
+}
+
+/** Does this Sector hold a card named `name`: the Sector card, a Relic under it, or a card standing in it? */
+export function sectorHolds(s: GameState, spot: { owner: 0 | 1; index: number }, name: string): boolean {
+  const sec = s.players[spot.owner]!.sectors[spot.index];
+  if (sec && sameName(card(sec).name, name)) return true;
+  return s.inst.some((i) => {
+    if (!sameName(defOf(i).name, name) || currentHearts(s, i) <= 0) return false;
+    if (i.loc === "relic") return i.sector?.owner === spot.owner && i.sector.index === spot.index;
+    if (!ON_BOARD.has(i.loc)) return false;
+    const at = sectorOf(s, i);
+    return !!at && at.owner === spot.owner && at.index === spot.index;
+  });
+}
+
+/** Free Nomster spaces a card may be Called into: "Can only be Called into Sectors containing …" narrows them. */
+export function callSpaces(s: GameState, who: 0 | 1, cardId: string): number[] {
+  const need = (card(cardId).abilities ?? []).filter((a) => a.kind === "call-into").map((a) => (a as { contains: string }).contains);
+  return freeNomsterSpaces(s, who).filter((sp) => {
+    if (!need.length) return true;
+    const sec = sectorAt(s, (who ^ 1) as 0 | 1, sp);
+    return !!sec && need.every((n) => sectorHolds(s, { owner: sec.owner, index: sec.index }, n));
+  });
 }

@@ -4,19 +4,34 @@ import { endAttack } from "./effects.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
-import { hasKeyword } from "./stats.ts";
+import { IN_PLAY, hasKeyword } from "./stats.ts";
 import { MAX_XP, type GameState, type Inst } from "./types.ts";
 import { askDefenseOrder } from "./choices.ts";
 import { collect, emit, imposingJobs, pushJobs } from "./events.ts";
-import { ON_BOARD, currentHearts, genesOf, log, powerOf, roll } from "./query.ts";
+import { ON_BOARD, currentHearts, genesOf, lines, log, powerOf, roll, sameName } from "./query.ts";
 import { reflexInRange } from "./reach.ts";
 import { ko, koMany } from "./turn.ts";
 import { local } from "./board.ts";
 
-export function heal(s: GameState, t: Inst, n: number): void {
+/**
+ * "Heartlink: '[name]' (Healing or Damage that affects one will affect both instead)": the card of that name its
+ * explorer controls in play.
+ */
+export function heartlinked(s: GameState, t: Inst): Inst | undefined {
+  const named = lines(s, t, "heartlink")[0]?.a.named;
+  if (!named) return undefined;
+  return s.inst.find((x) => x !== t && x.owner === t.owner && IN_PLAY.has(x.loc) && sameName(card(x.cardId).name, named) && currentHearts(s, x) > 0);
+}
+
+export function heal(s: GameState, t: Inst, n: number, linked = false): void {
   const before = t.damage;
   t.damage -= healTaken(s, t, n);
   log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
+  const other = linked ? undefined : heartlinked(s, t);
+  if (other && before > t.damage) {
+    log(s, `Heartlink: ${card(other.cardId).name} heals too.`);
+    heal(s, other, before - t.damage, true);
+  }
 }
 
 export function applyDamage(
@@ -26,6 +41,7 @@ export function applyDamage(
   piercing: boolean,
   source: Inst | null,
   kind: DamageKind = "effect",
+  linked = false,
 ): number {
   // "Other 'Horned Fly' deal +1 Damage to the target until the end of turn": raised before anything reduces it.
   if (source && raw > 0) {
@@ -38,6 +54,13 @@ export function applyDamage(
     source.damage -= healTaken(s, source, 1);
   }
   log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
+  // Heartlink: the same damage lands on the linked card (once: it does not bounce back). At 0 hearts it is KO'd.
+  const other = n > 0 && !linked ? heartlinked(s, t) : undefined;
+  if (other) {
+    other.damage += n;
+    log(s, `Heartlink: ${card(other.cardId).name} takes ${n} damage too.`);
+    if (currentHearts(s, other) <= 0) ko(s, other, source && source.owner !== other.owner && other.loc === "nomster" ? source.owner : null, source ?? undefined);
+  }
   return n;
 }
 

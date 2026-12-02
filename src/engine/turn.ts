@@ -1,7 +1,7 @@
 // Turn flow (rulebook p.07-08): KOs, Waking, the phases, End of Turn, and the win check.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { endOfTurn } from "./effects.ts";
-import { stat } from "./stats.ts";
+import { IN_PLAY, carried, fits, inReach, stat } from "./stats.ts";
 import { MAX_XP, type GameState, type Inst, type Job, type Phase } from "./types.ts";
 import { collect, job, pushJobs } from "./events.ts";
 import { card } from "../data/cards.ts";
@@ -36,9 +36,29 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
       const k = s.players[killer]!;
       k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
     }
+    const toHand = koReturnsToHand(s, t);
     leaveBoard(s, t);
+    if (toHand) {
+      // Sword Head's Arena: "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand."
+      const pl = s.players[t.owner]!;
+      const ix = pl.discard.lastIndexOf(t.cardId);
+      if (ix >= 0) pl.hand.push(...pl.discard.splice(ix, 1));
+      log(s, `${c.name} returns to ${pl.name}'s hand (${toHand}).`);
+    }
   }
   pushJobs(s, jobs);
+}
+
+/** A card in play whose line returns `t` to its owner's hand when it is KO'd here; that card's name, or undefined. */
+function koReturnsToHand(s: GameState, t: Inst): string | undefined {
+  for (const x of s.inst) {
+    if (x === t || !IN_PLAY.has(x.loc) || currentHearts(s, x) <= 0) continue;
+    for (const l of carried(x, s)) {
+      const a = l.a;
+      if (a.kind === "keyword" && a.keyword === "ko-to-hand" && fits(a.scope, t, s) && inReach(s, x, t, a.scope.where)) return l.from.name;
+    }
+  }
+  return undefined;
 }
 
 export function wake(s: GameState, who: 0 | 1) {

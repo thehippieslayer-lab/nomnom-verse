@@ -8,7 +8,7 @@ import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
 import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
-import { ON_BOARD, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
+import { ON_BOARD, callSpaces, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
 import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
 import { responses } from "./respond.ts";
 
@@ -156,7 +156,7 @@ export function turnActions(s: GameState): GameAction[] {
             if (!nomsOf(s, me).some((i) => i.slot === n)) slot = n;
           }
           if (slot >= 0) {
-            for (const space of freeNomsterSpaces(s, me)) {
+            for (const space of callSpaces(s, me, id)) {
               acts.push({ type: "call", cardId: id, dest: "nomster", slot, space });
             }
           }

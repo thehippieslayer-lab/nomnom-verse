@@ -7,6 +7,8 @@ import { get, scenario } from "./scenario.ts";
 import { scenarioNamed } from "./scenarios.ts";
 import { stat } from "./stats.ts";
 import { pinDice } from "./sandbox.ts";
+import { sectorOf } from "./board.ts";
+import { heal } from "./combat.ts";
 import type { GameState } from "./types.ts";
 
 /** Play the legal action whose description matches. */
@@ -105,4 +107,89 @@ test("Smandergeist (64) KO'd: it Respawns on the same space, Resting, with 4 hea
   pinDice(s, [1]);
   s = passCombat(choose(s, /^Attack Smandergeist with Zoe/));
   assert.ok(!s.inst.some((i) => i.cardId === "ks-bs-64"), "once per game");
+});
+
+test("Egg of Aeons (77) Called: it Searches and Calls 'Dragon of Aeons' from any zone into its Sector (27: only Sectors containing the Egg)", () => {
+  let s = load("Egg of Aeons Called with the Dragon in the deck");
+  s = choose(s, /^Call Egg of Aeons under A S2/);
+  const dragon = s.inst.find((i) => i.cardId === "ks-bs-27")!;
+  assert.ok(dragon, "the Dragon is Called");
+  assert.equal(dragon.loc, "nomster");
+  assert.deepEqual(sectorOf(s, dragon) && [sectorOf(s, dragon)!.owner, sectorOf(s, dragon)!.index], [0, 1], "into the Egg's Sector");
+  assert.equal(s.players[0].dpFree, 5 - 3, "it pays its DP");
+  assert.ok(!s.players[0].deck.includes("ks-bs-27"));
+});
+
+test("Dragon of Aeons (27) can only be Called into Sectors containing 'Egg of Aeons'", () => {
+  const s = scenario({
+    name: "x",
+    turn: "A",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch" }], hand: ["Dragon of Aeons"], relics: [{ card: "Egg of Aeons", under: "A S3" }] },
+    B: { party: [{ card: "Amos Saurus" }] },
+  });
+  const calls = Kernel.legal(s).filter((a) => a.type === "call" && a.cardId === "ks-bs-27");
+  assert.ok(calls.length > 0);
+  for (const a of calls) assert.match(describeAction(s, a), /A S3/);
+  const none = scenario({ name: "y", phase: "nomster", A: { party: [{ card: "Zoe Branch" }], hand: ["Dragon of Aeons"] }, B: { party: [{ card: "Amos Saurus" }] } });
+  assert.ok(!Kernel.legal(none).some((a) => a.type === "call" && a.cardId === "ks-bs-27"), "no Egg, no Call");
+});
+
+test("Heartlink (27, 77): damage to the Dragon lands on the Egg too, and healing one heals both", () => {
+  let s = load("Dragon and Egg of Aeons, Heartlinked");
+  s = passCombat(choose(s, /^Attack Dragon of Aeons with Amos Saurus/));
+  const d = get(s, "dragon").damage;
+  assert.ok(d > 0);
+  assert.equal(get(s, "egg").damage, d, "the Egg takes the same damage");
+  heal(s, get(s, "egg"), 2);
+  assert.equal(get(s, "dragon").damage, d - 2, "healing the Egg heals the Dragon");
+  assert.equal(get(s, "egg").damage, d - 2);
+});
+
+test("Sword Head (30): only into Sectors containing Sword Head's Arena (76, printed 'Swordhead's Arena')", () => {
+  const s = scenario({
+    name: "x",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch" }] },
+    B: { party: [{ card: "Amos Saurus" }], hand: ["Sword Head"], relics: [{ card: "Swordhead's Arena", under: "B S4" }] },
+  });
+  const calls = Kernel.legal(s).filter((a) => a.type === "call" && a.cardId === "ks-bs-30");
+  assert.ok(calls.length > 0);
+  for (const a of calls) assert.match(describeAction(s, a), /B S4/);
+});
+
+test("Sword Head (30): a Local Enemy enters, and it may Attack them for 0 AP while resting; then the turn goes on", () => {
+  let s = load("Sword Head waits in its Arena");
+  s = choose(s, /^Move Zoe Branch to B S1/);
+  assert.equal(s.queue[0]?.who, 1, "B decides");
+  assert.match(s.queue[0]!.prompt, /Sword Head/);
+  s = choose(s, /^Use Sword Head/);
+  assert.ok(s.combat, "an Attack is declared");
+  s = passCombat(s);
+  assert.ok(get(s, "zoe").damage > 0);
+  assert.equal(get(s, "sword").ap, 0, "0 AP");
+  assert.equal(s.active, 0, "back to A's turn");
+  assert.equal(s.phase, "party");
+});
+
+test("Sword Head (30) may decline", () => {
+  let s = load("Sword Head waits in its Arena");
+  s = choose(s, /^Move Zoe Branch to B S1/);
+  s = choose(s, /^Decline/);
+  assert.equal(s.combat, null);
+  assert.equal(get(s, "zoe").damage, 0);
+  assert.equal(s.active, 0);
+});
+
+test("Sword Head's Arena (76): a Sword Head KO'd in its Sector returns to its owner's hand", () => {
+  let s = load("Sword Head waits in its Arena");
+  get(s, "sword").damage = 13;
+  get(s, "zoe").level = 1; // +1 power: 2, less 1 for Sword Head's Tough Skin
+  s = choose(s, /^Move Zoe Branch to B S1/);
+  s = choose(s, /^Decline/);
+  s = passCombat(attackWith(s, "zoe", "sword"));
+  assert.ok(!s.inst.some((i) => i.id === "sword"));
+  assert.ok(s.players[1].hand.includes("ks-bs-30"), "back to B's hand");
+  assert.ok(!s.players[1].discard.includes("ks-bs-30"));
 });

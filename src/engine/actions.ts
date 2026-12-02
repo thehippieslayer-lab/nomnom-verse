@@ -10,8 +10,8 @@ import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
-import { clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
-import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
+import { callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
+import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
 import { advance, checkWin, ko, koMany, startOfTurn } from "./turn.ts";
 
@@ -19,7 +19,10 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   const legal = getLegalActions(s);
   if (!legal.some((x) => sameAction(x, a))) return s;
   const n = clone(s);
+  // An Attack made off turn by a trigger (Sword Head): when it is over, play goes back to whoever's turn it is.
+  const resume = n.combat?.resume;
   run(n, a);
+  if (resume != null && !n.combat) handTo(n, resume);
   shrinkKO(n);
   syncMaxDp(n);
   releaseOverDp(n);
@@ -164,7 +167,7 @@ export function run(s: GameState, a: GameAction) {
       } else {
         const cost = c.dp ?? c.callingCost ?? 0;
         p.dpFree -= cost;
-        const space = a.space ?? freeNomsterSpaces(s, p.id)[0];
+        const space = a.space ?? callSpaces(s, p.id, a.cardId)[0];
         if (space == null) return;
         s.nomsterCalled = true;
         const body = spawn(s, a.cardId, p.id, "nomster", a.slot, {

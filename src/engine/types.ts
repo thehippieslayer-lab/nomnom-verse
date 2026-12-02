@@ -238,7 +238,12 @@ export type Effect =
    * (owner ruling 2026-12-02: it pays its DP, goes into the next available Nomster slot, and cannot take its explorer
    * over Maximum DP). `may`: the explorer is asked first.
    */
-  | { do: "call-body"; named: string; from: "deck" | "discard" | "top"; may?: true }
+  | { do: "call-body"; named: string; from: "deck" | "discard" | "top" | "any"; may?: true }
+  /**
+   * "This card may Attack them as a Response for 0 AP, even while resting" (Sword Head): an Attack on the target,
+   * no AP spent, Resting or not, if it could hit them. The turn goes back to the explorer whose turn it is after.
+   */
+  | { do: "free-attack"; who: "target" }
   /** "Warp [the target] into this Sector" (Asterex's START): to the space of this card's Sector nearest the target. */
   | { do: "pull-here"; who: "target" }
   /** "Reveal the top card of your deck. If a [type] is revealed this way, Draw 1." */
@@ -327,6 +332,14 @@ export type Ability = AbilityGate &
   | { kind: "event"; do: Effect[] }
   /** A Transformation: what it may be Called on top of ("Only for cards named 'Mugi'"). */
   | { kind: "transform"; onto: Scope }
+  /**
+   * "Can only be Called into Sectors containing 'Egg of Aeons'": the Sector holds a card of that name (the Sector
+   * itself, a Relic under it, or a card standing in it). Names match ignoring spaces and apostrophes (owner ruling
+   * 2026-11-20: "Sword Head" and "Swordhead" are one name).
+   */
+  | { kind: "call-into"; contains: string }
+  /** "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)." */
+  | { kind: "heartlink"; named: string }
   );
 
 export type Keyword =
@@ -380,6 +393,8 @@ export type Keyword =
   | "artifacts-mods-cost-less"
   /** "Your Max DP is now 6" (Zara Deena Lvl.3): while this card is in play (owner ruling 2026-12-02). */
   | "max-dp-six"
+  /** "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand" (on the line's scope). */
+  | "ko-to-hand"
   /** "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker" (Smandergeist). */
   | "reflect";
 
@@ -586,6 +601,8 @@ export type Combat = {
   /** Response window (p.16): who has the chance to respond now, and whether it has closed. */
   priority?: 0 | 1;
   closed?: boolean;
+  /** An Attack made off turn by a trigger (Sword Head): play goes back to this explorer when it ends. */
+  resume?: 0 | 1;
   /** Reflect came up: the Attack's damage goes to the Attacker instead (Smandergeist). */
   reflect?: boolean;
   /** Responses made in this window, oldest first. They resolve last in, first out, all in one go (owner rulings 2026-12-01). */

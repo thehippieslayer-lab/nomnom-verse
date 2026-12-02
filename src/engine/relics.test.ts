@@ -194,7 +194,7 @@ test("Sword Head's Arena — CALL: Search your deck for a card named \"Sword Hea
   assert.deepEqual(s.players[0]!.hand, ["ks-bs-30"]);
 });
 
-test("a Relic whose text is not in the engine yet is not offered (Egg of Aeons, Last 3 Acorns)", () => {
-  const s = table(["ks-bs-77", "ks-bs-160"]);
+test("a Relic whose text is not in the engine yet is not offered (The Last 3 Acorns)", () => {
+  const s = table(["ks-bs-160"]);
   assert.equal(Kernel.legal(s).some((x) => x.type === "call_relic"), false);
 });

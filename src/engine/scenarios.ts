@@ -78,6 +78,25 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1" }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Smandergeist", id: "smander", at: "B S1", damage: 7 }] },
   },
+  {
+    name: "Egg of Aeons Called with the Dragon in the deck",
+    about: "Egg of Aeons (77): Search and Call 'Dragon of Aeons' from any zone. Dragon of Aeons (27): only into Sectors containing the Egg.",
+    A: { party: [{ card: "Zoe Branch", id: "zoe" }], hand: ["Egg of Aeons"], deck: ["Ralph Branch", "Dragon of Aeons", "Mugi"], xp: 4 },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  },
+  {
+    name: "Dragon and Egg of Aeons, Heartlinked",
+    about: "Heartlink (27, 77): Healing or Damage that affects one will affect both instead.",
+    turn: "B",
+    A: { party: [{ card: "Zoe Branch", id: "zoe" }], nomsters: [{ card: "Dragon of Aeons", id: "dragon", at: "A S2" }], relics: [{ card: "Egg of Aeons", id: "egg", under: "A S2" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos", at: "A S2" }] },
+  },
+  {
+    name: "Sword Head waits in its Arena",
+    about: "Sword Head (30): only into Sectors with Sword Head's Arena (76); when a Local Enemy enters, it may Attack them as a Response for 0 AP, even while resting. Arena: a Sword Head KO'd here returns to its owner's hand.",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "A S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Sword Head", id: "sword", at: "B S1", resting: true, ap: 0 }], relics: [{ card: "Swordhead's Arena", id: "arena", under: "B S1" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

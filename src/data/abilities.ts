@@ -401,8 +401,12 @@ export const ABILITIES: Record<number, Ability[]> = {
   74: [{ kind: "static", scope: { who: "allies", where: "local", loc: "party" }, mod: { power: 2 } }],
   // Golden Turtle: Enemies have -1 move (minimum 0) while Local or Adjacent.
   75: [{ kind: "static", scope: { who: "enemies", where: "local-or-adjacent" }, mod: { move: -1 }, min: 0 }],
-  // Sword Head's Arena: CALL: Search your deck for a card named "Sword Head". (Its KO'd line waits for the before-KO hook.)
-  76: [{ kind: "trigger", on: "CALL", do: [{ do: "search", named: "Sword Head" }] }],
+  // Sword Head's Arena (printed "Swordhead's Arena"): CALL: Search your deck for a card named "Swordhead".
+  // "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand."
+  76: [
+    { kind: "trigger", on: "CALL", do: [{ do: "search", named: "Sword Head" }] },
+    { kind: "keyword", scope: { who: "all", where: "local", named: "Sword Head" }, keyword: "ko-to-hand" },
+  ],
   // Glaring Obelisk: Disable [Long Range] Genetics while Local or Adjacent.
   78: [{ kind: "genes", scope: { who: "all", where: "local-or-adjacent" }, disable: ["long-range"] }],
   // Game Ghosts: You may only have 1 card named "Game Ghost" under your control.
@@ -550,6 +554,18 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Smandergeist (and 163): "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
   // "KO'd: Respawn at the same location, Resting, with 4 hearts; this may only be done once per game."
   64: [key("reflect"), { kind: "trigger", on: "KO", do: [{ do: "respawn", hearts: 4 }] }],
+  // Dragon of Aeons: "Can only be Called into Sectors containing 'Egg of Aeons'."
+  // "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)."
+  27: [{ kind: "call-into", contains: "Egg of Aeons" }, { kind: "heartlink", named: "Egg of Aeons" }],
+  // Egg of Aeons: "Search and Call a card named 'Dragon of Aeons' from any zone." (when it is Called: reading)
+  // "Heartlink: 'Dragon of Aeons'."
+  77: [{ kind: "trigger", on: "CALL", do: [{ do: "call-body", named: "Dragon of Aeons", from: "any" }] }, { kind: "heartlink", named: "Dragon of Aeons" }],
+  // Sword Head: "May only be Called into Sectors that contain 'Sword Head's Arena'."
+  // "When a Local Enemy enters, this card may Attack them as a Response for 0 AP, even while resting."
+  30: [
+    { kind: "call-into", contains: "Sword Head's Arena" },
+    { kind: "trigger", on: "ENEMY_ENTERS", may: true, prompt: "Sword Head: Attack them as a Response for 0 AP?", do: [{ do: "free-attack", who: "target" }] },
+  ],
 };
 
 /** Alt art → base card number, where the face says "Same text as N". */
