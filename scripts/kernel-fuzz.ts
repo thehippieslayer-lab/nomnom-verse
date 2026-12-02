@@ -1,4 +1,5 @@
-// Random games with invariant checks (ENGINE_BLUEPRINT §11). Not part of npm test: it is slow.
+// Random games with invariant checks, and a count of the actions they took. The full invariant list (ENGINE_BLUEPRINT
+// §11) now lives in src/engine/invariants.ts: `npm run invariants` runs it on 1,000 games, and npm test on a few.
 //   node --experimental-strip-types scripts/kernel-fuzz.ts [games=20] [starter|all]
 // starter: the two official starter decks. all: 40 random cards from the whole set, random Sectors and Bosses.
 // Prints one line per broken invariant with an example; no '!!' lines means clean.

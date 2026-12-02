@@ -1,0 +1,123 @@
+/**
+ * The kernel's invariants (ENGINE_BLUEPRINT §11), checked on random games. Used by the fast run in
+ * `invariants.test.ts` (part of `npm run check`) and by `scripts/kernel-invariants.ts` (1,000 games).
+ */
+import { card, CARDS } from "../data/cards.ts";
+import { STARTERS } from "../data/decks.ts";
+import { Kernel } from "./kernel.ts";
+import { heartsLeft } from "./query.ts";
+import { MAX_DP_IN_PLAY, MAX_XP, type GameAction, type GameState, type MatchSetup } from "./types.ts";
+
+export type Violation = { rule: string; detail: string };
+
+/** A small seeded random source for picking actions; the kernel's own dice are separate. */
+function rng(seed: number): () => number {
+  let x = seed | 0 || 1;
+  return () => {
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    return (x >>> 0) / 4294967296;
+  };
+}
+
+/** A match for game `g`: the two starter decks, or ("all") 40 random cards from the whole set, random Sectors and Bosses. */
+export function randomSetup(g: number, mode: "starter" | "all"): MatchSetup {
+  const r = rng(g * 7919 + 13);
+  if (mode === "starter") return { seed: g + 1, names: ["A", "B"], decks: STARTERS.decks(), sectors: STARTERS.sectors(), bosses: STARTERS.bosses };
+  const pool = CARDS.filter((c) => ["champion", "nomster", "item", "event", "relic", "transformation"].includes(c.type));
+  const secs = CARDS.filter((c) => c.type === "sector").map((c) => c.id);
+  const bosses = CARDS.filter((c) => c.type === "boss" && c.hearts && c.baseAP != null).map((c) => c.id);
+  const deck = () => Array.from({ length: 40 }, () => pool[Math.floor(r() * pool.length)]!.id);
+  const five = () => [...secs].sort(() => r() - 0.5).slice(0, 5);
+  return { seed: g + 1, names: ["A", "B"], decks: [deck(), deck()], sectors: [five(), five()], bosses: [bosses[Math.floor(r() * bosses.length)]!, bosses[Math.floor(r() * bosses.length)]!] };
+}
+
+/** Cards a player owns, wherever they are (Bosses aside): the total must never change. */
+function cardCount(s: GameState): number {
+  let n = 0;
+  for (const p of s.players) n += p.deck.length + p.hand.length + p.discard.length;
+  for (const i of s.inst) if (i.loc !== "boss") n += 1 + i.gear.length + (i.under?.length ?? 0);
+  return n;
+}
+
+/** Every invariant that holds after each action. `a` is the action just applied, for the report. */
+export function checkState(s: GameState, total: number, a?: GameAction): Violation[] {
+  const out: Violation[] = [];
+  const bad = (rule: string, detail: string) => out.push({ rule, detail: `${detail}${a ? ` after ${JSON.stringify(a)}` : ""}` });
+  const settled = s.winner === null && !s.combat && !s.queue.length && !s.stack.length;
+  const count = cardCount(s);
+  if (count !== total) bad("card count conserved", `${count} cards, started with ${total}`);
+  for (const p of s.players) {
+    if (p.xp < 0 || p.xp > MAX_XP) bad("XP within 0..5", `${p.name} has ${p.xp}`);
+    const max = p.dpMax ?? MAX_DP_IN_PLAY;
+    if (p.dpFree < 0 || p.dpFree > max) bad("DP within 0..Maximum", `${p.name} has ${p.dpFree} free of ${max}`);
+    const held = s.inst.filter((i) => i.owner === p.id && i.loc === "nomster").reduce((t, i) => t + (card(i.cardId).dp ?? card(i.cardId).callingCost ?? 0), 0);
+    const transformed = s.inst.some((i) => i.loc === "nomster" && (i.under ?? []).length);
+    if (!transformed && held + p.dpFree !== max) bad("DP held + free = Maximum", `${p.name}: ${held} held + ${p.dpFree} free, Maximum ${max}`);
+  }
+  for (const i of s.inst) {
+    const name = card(i.cardId).name;
+    if (i.damage < 0) bad("damage never negative", name);
+    if (i.ap < 0) bad("AP never negative", name);
+    if (settled && heartsLeft(s, i) <= 0) bad("a body at 0 hearts never survives", name);
+    const used = i.gear.filter((g) => g.role !== "packed").length;
+    if (used > (card(i.cardId).utility ?? 0)) bad("attached within Utility", `${name} holds ${used}`);
+    if (i.loc === "nomster" && i.gear.some((g) => g.role === "equipped" && card(g.cardId).type === "item")) bad("Nomsters equip no Items", name);
+    if (card(i.cardId).unique && i.loc !== "boss" && s.inst.filter((o) => o.owner === i.owner && o.cardId === i.cardId && o.loc !== "boss").length > 1) bad("one Key card of a name in play", name);
+    if (i.loc === "nomster" && s.inst.filter((o) => o.loc === "nomster" && o.owner === i.owner && o.space === i.space).length > 1) bad("Nomsters never share a space", name);
+  }
+  for (const e of s.effects) {
+    if (e.until !== "permanent" && !s.inst.some((i) => i.id === e.target)) bad("timed effects belong to a card in play", `${e.label ?? "effect"} on ${e.target}`);
+  }
+  const legal = Kernel.legal(s);
+  if (s.winner === null && !legal.length) bad("legal actions while the game goes on", `phase ${s.phase}, turn ${s.turn}`);
+  for (const x of legal) {
+    if (!("cardId" in x) || !x.cardId || !["call", "attach", "call_relic", "transform"].includes(x.type)) continue;
+    const c = card(x.cardId);
+    const body = ["champion", "nomster", "relic", "transformation"].includes(c.type);
+    const unset = c.callingCost == null || (body && c.hearts == null && !c.xStats?.includes("hearts")) || ((c.type === "champion" || c.type === "nomster") && c.baseAP == null);
+    if (unset) bad("no card with an unset stat is Callable", c.name);
+  }
+  return out;
+}
+
+/** Play one random game, checking every invariant after every action. */
+export function playChecked(setup: MatchSetup, maxSteps: number, seed: number): { violations: Violation[]; finished: boolean; steps: number; actions: Record<string, number> } {
+  const r = rng(seed);
+  const violations: Violation[] = [];
+  const actions: Record<string, number> = {};
+  const acts: GameAction[] = [];
+  let s = Kernel.create(setup);
+  const total = cardCount(s);
+  // §11: an illegal action returns the same state object.
+  if (Kernel.apply(s, { type: "attack", instId: "no-such-card", targetId: "none" }) !== s) violations.push({ rule: "illegal apply returns the same state", detail: "attack by a missing card" });
+  let steps = 0;
+  try {
+    while (s.winner === null && steps < maxSteps) {
+      const legal = Kernel.legal(s);
+      if (!legal.length) break;
+      // Mostly progress, sometimes anything; rarely Release a body or mulligan (they end games early).
+      let a = legal[Math.floor(r() * legal.length)]!;
+      if (r() < 0.25) a = legal.find((x) => x.type === "pass_phase" || x.type === "pass_combat") ?? a;
+      if (a.type === "release" && r() < 0.97) a = legal.find((x) => x.type !== "release") ?? a;
+      if (a.type === "mulligan" && legal.length > 1 && r() < 0.9) a = legal.find((x) => x.type !== "mulligan") ?? a;
+      actions[a.type] = (actions[a.type] ?? 0) + 1;
+      const n = Kernel.apply(s, a);
+      if (n === s) {
+        violations.push({ rule: "every legal action is accepted", detail: JSON.stringify(a) });
+        break;
+      }
+      acts.push(a);
+      s = n;
+      steps++;
+      violations.push(...checkState(s, total, a));
+      if (violations.length > 20) break;
+    }
+    // §11: replay(setup, actions) gives the same hash.
+    if (Kernel.hash(Kernel.replay(setup, acts)) !== Kernel.hash(s)) violations.push({ rule: "replay gives the same hash", detail: `${acts.length} actions` });
+  } catch (e) {
+    violations.push({ rule: "no exception", detail: `${(e as Error).message} after ${JSON.stringify(acts[acts.length - 1])}` });
+  }
+  return { violations, finished: s.winner !== null, steps, actions };
+}
