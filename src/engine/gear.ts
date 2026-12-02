@@ -2,7 +2,7 @@
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
 import { leftPlay } from "./effects.ts";
-import { fits, hasKeyword, isType, printsKeyword } from "./stats.ts";
+import { fits, genes, hasKeyword, isType, printsKeyword } from "./stats.ts";
 import { MAX_DP_IN_PLAY, type CardDef, type Gear, type GearRole, type GameState, type Inst, type Job } from "./types.ts";
 import { collect, collectGear, pushJobs } from "./events.ts";
 import { currentHearts, defOf, log, partyOf } from "./query.ts";
@@ -113,4 +113,15 @@ export function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
   leaveBoard(s, t, attachTo);
   log(s, `${defOf(t).name} is released.`);
   pushJobs(s, jobs);
+}
+
+/**
+ * What it costs to Attach card `c` to `t`: its Calling Cost, 1 XP less for an Item Called targeting a card
+ * with Genius (p.23), and 1 XP less for a Companion Attaching to a card that says so (Tamer T). Never below 0.
+ */
+export function attachCost(s: GameState, c: CardDef, t: Inst): number {
+  let cost = c.callingCost ?? 0;
+  if (c.type === "item" && genes(s, t).includes("genius")) cost -= 1;
+  if (printsKeyword(c.id, "companion") && hasKeyword(s, t, "companion-discount")) cost -= 1;
+  return Math.max(0, cost);
 }

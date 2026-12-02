@@ -46,11 +46,40 @@ const chefsKiss = (level: number): Ability => ({
   name: "Chef's Kiss",
   do: [{ do: "pick", who: "local", then: [{ do: "heal", who: "target", amount: "roll" }] }],
 });
+/** "(1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order." */
+const newDiscovery = (level: number): Ability => ({ level, kind: "activate", cost: { ap: 1 }, name: "New Discovery", do: [{ do: "reveal-take", n: 3, cardType: "item" }] });
 /** "Lvl.N: Draw 1": once, on reaching the level. */
 const levelDraw = (level: number, n: number): Ability => ({ level, kind: "trigger", on: "LEVEL", do: [{ do: "draw", n }] });
 const ghost: Ability = { kind: "limit", named: "Game Ghost" };
 
 export const ABILITIES: Record<number, Ability[]> = {
+  // ---- Wave 3b: the other Champions, Pathfinders and Bosses (Phase 3), from docs/nomnom/faces.jsonl
+  // Belmonti: Lvl.1 Draw 1. Lvl.2 Draw 2. Lvl.3 (1 AP) New Discovery.
+  8: [levelDraw(1, 1), levelDraw(2, 2), newDiscovery(3)],
+  // Zara Deena: Lvl.1 Gain +1AP. Lvl.2 (1 AP) New Discovery. (Lvl.3 "Your Max DP is now 6" waits on an owner ruling.)
+  13: [{ level: 1, kind: "static", scope: SELF, mod: { ap: 1 } }, newDiscovery(2)],
+  // Dawntree Guardian: Pathfinder. Piercing. Demolishing Strike.
+  22: [piercing, demolishing],
+  // Leo Draxis: SLAYER: Local Allies gain +3 power until the end of turn. KO'd: Local Allies Heal 3 hearts.
+  132: [
+    { kind: "trigger", on: "SLAYER", do: [{ do: "boost", who: "allies", where: "local", mod: { power: 3 } }] },
+    { kind: "trigger", on: "KO", do: [{ do: "heal", who: "local-allies", amount: 3 }] },
+  ],
+  // Tamer T: (1 AP) Befriend: Target Local Enemy cannot declare Attacks until their next Rest. Roll a d6; if 1,
+  // Release this card. Cards with the "Companion" Ability will Attach to this card for 1XP less.
+  167: [
+    {
+      kind: "activate",
+      cost: { ap: 1 },
+      name: "Befriend",
+      do: [
+        { do: "pick", who: "local-enemy", then: [{ do: "restrict", who: "target", flag: "no-attack", until: "target-next-rest" }] },
+        { do: "roll", then: [], cases: [{ faces: [1], then: [{ do: "release-self" }] }] },
+      ],
+    },
+    key("companion-discount"),
+  ],
+
   // ---- Wave 3a: the starter decks (Phase 3), from docs/nomnom/faces.jsonl
   // Amos Saurus: Lvl.1 Draw 1. Lvl.2 Gain +1AP. Lvl.3 Trained to the Bone.
   3: [levelDraw(1, 1), { level: 2, kind: "static", scope: SELF, mod: { ap: 1 } }, trainedToTheBone],
@@ -58,7 +87,7 @@ export const ABILITIES: Record<number, Ability[]> = {
   // 1 Item into your hand and the rest back in any order. (Lvl.3 Volley from Above waits on an owner ruling.)
   6: [
     { level: 1, kind: "static", scope: SELF, mod: { power: 1 } },
-    { level: 2, kind: "activate", cost: { ap: 1 }, name: "New Discovery", do: [{ do: "reveal-take", n: 3, cardType: "item" }] },
+    newDiscovery(2),
   ],
   // Chikinhead: Lvl.1 Search your deck for a Food. Lvl.2 Chef's Kiss. Lvl.3 Heal your Party by 5 hearts.
   9: [

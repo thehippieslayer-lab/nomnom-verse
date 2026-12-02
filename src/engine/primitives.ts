@@ -62,9 +62,12 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
   const pl = s.players[j.owner]!;
   switch (e.do) {
     case "heal": {
-      if (e.who === "party") {
+      if (e.who === "party" || e.who === "local-allies") {
         const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
-        for (const i of s.inst.filter((x) => x.owner === j.owner && x.loc === "party" && currentHearts(s, x) > 0)) heal(s, i, n);
+        const group = s.inst.filter(
+          (x) => x.owner === j.owner && currentHearts(s, x) > 0 && (e.who === "party" ? x.loc === "party" : ON_BOARD.has(x.loc) && local(s, x, j.at)),
+        );
+        for (const i of group) heal(s, i, n);
         return;
       }
       if (e.who !== "any-ally") {
@@ -155,6 +158,13 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       });
       return;
     }
+    case "restrict": {
+      const t = e.who === "self" ? self : target;
+      if (!t || !s.inst.includes(t)) return;
+      addEffect(s, { source: j.self, target: t.id, label: name, flag: e.flag, until: e.until });
+      log(s, `${card(t.cardId).name}: ${e.flag === "no-attack" ? "cannot declare Attacks" : e.flag} (${name}).`);
+      return;
+    }
     case "reveal-take": {
       const top = pl.deck.splice(0, e.n);
       if (!top.length) return;
@@ -179,7 +189,9 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
     }
     case "boost": {
       if (e.who === "allies") {
-        const group = s.inst.filter((i) => i.owner === j.owner && ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && (!e.type || isType(defOf(i), e.type)));
+        const group = s.inst.filter(
+          (i) => i.owner === j.owner && ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && (!e.type || isType(defOf(i), e.type)) && (e.where !== "local" || local(s, i, j.at)),
+        );
         for (const t of group) addEffect(s, { source: j.self, target: t.id, label: name, ...(e.mod ? { mod: e.mod } : {}), until: "end-of-turn" });
         log(s, `${name}: ${group.map((t) => card(t.cardId).name).join(", ") || "no Ally"} gain${group.length === 1 ? "s" : ""} it until the end of turn.`);
         return;

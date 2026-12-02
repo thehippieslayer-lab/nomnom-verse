@@ -5,7 +5,7 @@ import { laneLength, laneOf, local } from "./board.ts";
 import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
-import { mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
+import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
 import { ON_BOARD, canStart, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
 import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
 import { responses } from "./respond.ts";
@@ -98,16 +98,16 @@ export function turnActions(s: GameState): GameAction[] {
             }
           }
         }
-        if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
+        if (c.type === "item" && encoded(c) && c.callingCost != null && !keyTaken(s, me, c)) {
           for (const t of partyOf(s, me)) {
-            if (!mayEquip(s, t, c)) continue;
+            if (!mayEquip(s, t, c) || attachCost(s, c, t) > p.xp) continue;
             acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
         }
         // "You may Call this card into play Attached to a Party Ally."
-        if (printsKeyword(id, "companion") && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+        if (printsKeyword(id, "companion") && c.callingCost != null && !keyTaken(s, me, c)) {
           for (const t of partyOf(s, me)) {
-            if (roomForCompanion(s, t)) acts.push({ type: "attach", cardId: id, targetId: t.id });
+            if (roomForCompanion(s, t) && attachCost(s, c, t) <= p.xp) acts.push({ type: "attach", cardId: id, targetId: t.id });
           }
         }
         // Rulebook p.11: a Relic slides under a Sector. Any of the ten, and any number per Sector (owner rulings 2026-11-30).

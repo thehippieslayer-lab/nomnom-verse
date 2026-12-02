@@ -8,7 +8,7 @@ import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } fro
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
+import { addGear, attachCost, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
 import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
@@ -164,8 +164,8 @@ export function run(s: GameState, a: GameAction) {
     case "attach": {
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
-      p.xp -= c.callingCost ?? 0;
       const t = mustInst(s, a.targetId);
+      p.xp -= attachCost(s, c, t);
       const g = addGear(s, t, a.cardId, p.id, c.type === "item" ? "equipped" : "companion");
       log(s, `${c.name} attaches to ${card(t.cardId).name}${g.role === "companion" ? " as a Companion" : ""}.`);
       pushJobs(s, collectGear(s, "CALL", t, g));

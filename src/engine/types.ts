@@ -107,13 +107,16 @@ export type EffectWho = "self" | "target";
  * `target` is the other card of the event: the defender, the Enemy that entered.
  */
 export type Effect =
-  /** `full`: "Full Heal", all damage. `party`: every card in the controller's Party ("Heal your Party by 5"). */
-  | { do: "heal"; who: EffectWho | "any-ally" | "party"; amount: number | "roll" | "full" }
+  /**
+   * `full`: "Full Heal", all damage. `party`: every card in the controller's Party ("Heal your Party by 5").
+   * `local-allies`: every card the controller has in play in this card's Sector ("Local Allies Heal 3").
+   */
+  | { do: "heal"; who: EffectWho | "any-ally" | "party" | "local-allies"; amount: number | "roll" | "full" }
   /**
    * "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn".
    * `allies`: every card the controller has in play, this one included, of class `type` ("to Kaiju Hunter Allies").
    */
-  | { do: "boost"; who: EffectWho | "allies"; type?: string; mod?: Partial<Record<StatKey, number>>; synergy?: string }
+  | { do: "boost"; who: EffectWho | "allies"; type?: string; /** "Local Allies": only those in this card's Sector. */ where?: "local"; mod?: Partial<Record<StatKey, number>>; synergy?: string }
   /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
   | { do: "gain-ap"; n: number; who?: EffectWho }
   | { do: "draw"; n: number }
@@ -175,6 +178,8 @@ export type Effect =
    * the controller picks the card (or none), then the order the rest go back on top.
    */
   | { do: "reveal-take"; n: number; cardType: CardType }
+  /** "Target … cannot declare Attacks until their next Rest": a flag on the target for that long. */
+  | { do: "restrict"; who: EffectWho; flag: EffectFlag; until: TimedEffect["until"] }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | {
       do: "roll";
@@ -272,7 +277,9 @@ export type Keyword =
   /** "You may Release this card in Response to a Local Attack" (Smoke Shell). */
   | "response-local-attack"
   /** "Foods will Heal 2X hearts": on a Relic or a Sector, for the Foods Released within its reach. */
-  | "foods-heal-double";
+  | "foods-heal-double"
+  /** "Cards with the 'Companion' Ability will Attach to this card for 1XP less" (Tamer T). */
+  | "companion-discount";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
