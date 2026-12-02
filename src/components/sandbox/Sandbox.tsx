@@ -18,6 +18,8 @@ import {
   TEST_IMPORTS,
   type Zone,
 } from "@/engine/sandbox";
+import { buildScenario, checkBoard, type Scenario } from "@/engine/scenario";
+import { SCENARIOS } from "@/engine/scenarios";
 import { explain, stat, total } from "@/engine/stats";
 import type { GameAction, GameState, GearRole, Inst, Phase, StatKey } from "@/engine/types";
 import { useEffect, useMemo, useState } from "react";
@@ -137,6 +139,21 @@ export function Sandbox() {
   }, [run]);
 
   const legal = useMemo(() => Kernel.legal(s), [s]);
+  const problems = useMemo(() => checkBoard(s), [s]);
+  const [about, setAbout] = useState("");
+
+  /** Load a scenario (scenarios.ts, or one pasted as JSON) as the new setup. */
+  function loadScenario(sc: Scenario) {
+    try {
+      const st = buildScenario(sc);
+      push({ start: st, actions: [], state: st });
+      setSel(null);
+      setAbout(sc.about ?? "");
+      setNote(`loaded: ${sc.name}`);
+    } catch (e) {
+      setNote((e as Error).message);
+    }
+  }
   const inst = sel ? s.inst.find((i) => i.id === sel) : undefined;
   const cols = laneSectors(s, 0);
   const pool = useMemo(
@@ -501,6 +518,49 @@ export function Sandbox() {
 
       {/* The turn, the dice, the selected card, and export. */}
       <aside className="flex flex-col gap-3">
+        <Panel title="Scenario">
+          <select
+            value=""
+            onChange={(e) => {
+              const sc = SCENARIOS.find((x) => x.name === e.target.value);
+              if (sc) loadScenario(sc);
+            }}
+            className="w-full rounded-[6px] border border-line bg-bg px-2 py-1.5 text-xs"
+          >
+            <option value="">Load a scenario ({SCENARIOS.length})</option>
+            {SCENARIOS.map((sc) => (
+              <option key={sc.name} value={sc.name}>
+                {sc.name}
+              </option>
+            ))}
+          </select>
+          {about && <p className="mt-2 text-xs text-muted">{about}</p>}
+          <div className="mt-2 flex flex-wrap gap-1">
+            <Small
+              onClick={() => {
+                const text = prompt('Paste a scenario: {"name": "...", "A": {"party": [{"card": "Ralph Branch", "at": "B S1"}]}, "B": {...}}');
+                if (!text) return;
+                try {
+                  loadScenario(JSON.parse(text) as Scenario);
+                } catch {
+                  setNote("that is not JSON");
+                }
+              }}
+            >
+              paste scenario
+            </Small>
+          </div>
+          <p className="mt-2 text-[10px] uppercase text-muted">board check</p>
+          {problems.length === 0 && <p className="text-xs text-emerald-400">Legal board.</p>}
+          <ul className="space-y-0.5">
+            {problems.map((p, k) => (
+              <li key={k} className={`text-xs ${p.startsWith("note:") ? "text-muted" : "text-[#e08a7a]"}`}>
+                {p}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+
         <Panel title="Turn">
           <div className="flex flex-wrap gap-1">
             {[0, 1].map((n) => (

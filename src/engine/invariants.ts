@@ -34,7 +34,7 @@ export function randomSetup(g: number, mode: "starter" | "all"): MatchSetup {
 }
 
 /** Cards a player owns, wherever they are (Bosses aside): the total must never change. */
-function cardCount(s: GameState): number {
+export function cardCount(s: GameState): number {
   let n = 0;
   for (const p of s.players) n += p.deck.length + p.hand.length + p.discard.length;
   for (const i of s.inst) if (i.loc !== "boss") n += 1 + i.gear.length + (i.under?.length ?? 0);

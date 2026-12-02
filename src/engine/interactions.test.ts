@@ -1,0 +1,80 @@
+// Interactions between cards, each played from a scenario (scenarios.ts) rather than found in random games.
+// Each test names the face lines and rulings it proves.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { describeAction } from "./debug.ts";
+import { Kernel } from "./kernel.ts";
+import { heartsLeft } from "./query.ts";
+import { checkBoard, get, scenario } from "./scenario.ts";
+import { SCENARIOS, scenarioNamed } from "./scenarios.ts";
+import type { GameState } from "./types.ts";
+
+/** Play the legal action whose description matches. */
+function choose(s: GameState, re: RegExp): GameState {
+  const a = Kernel.legal(s).find((x) => re.test(describeAction(s, x)));
+  if (!a) throw new Error(`no action like ${re}; legal: ${Kernel.legal(s).map((x) => describeAction(s, x)).join(" | ")}`);
+  return Kernel.apply(s, a);
+}
+
+/** Pass every combat step until the combat ends or someone must decide something else. */
+function passCombat(s: GameState): GameState {
+  while (s.combat && s.winner === null) {
+    const pass = Kernel.legal(s).find((a) => a.type === "pass_combat");
+    if (!pass) break;
+    s = Kernel.apply(s, pass);
+  }
+  return s;
+}
+
+const load = (name: string) => scenario(scenarioNamed(name));
+
+test("every scenario is a legal board", () => {
+  for (const sc of SCENARIOS) {
+    const bad = checkBoard(scenario(sc)).filter((p) => !p.startsWith("note:"));
+    assert.deepEqual(bad, [], sc.name);
+  }
+});
+
+test("Zoe Lvl.3 Volley from Above: the target and an unshielded Ally take the damage; a raised shield takes it instead (rulings 2026-12-02)", () => {
+  let s = load("Volley from Above against a raised shield");
+  s = passCombat(choose(s, /^Attack Peanut the Runt with Zoe Branch/));
+  assert.equal(get(s, "peanut").damage, 2, "the target still takes the damage");
+  assert.equal(get(s, "ralph").damage, 2, "Allies are hit too");
+  assert.equal(get(s, "mugi").damage, 0, "Raise Shields nullifies AOE damage");
+  assert.ok(!s.effects.some((e) => e.target === "mugi" && e.flag === "shield"), "and is used up");
+  assert.equal(get(s, "zoe").damage, 0, "never the Attacker");
+});
+
+test("Peanut's ATTACK destroys Roland-1's Item after a shield took the Attack: the lost Heart KOs Roland, no XP (rulings 2026-12-01, 2026-12-02)", () => {
+  let s = load("Peanut destroys the Item holding Roland-1 up");
+  s = passCombat(choose(s, /^Attack Roland-1 with Peanut/));
+  assert.ok(s.log.includes("Roland-1 takes no damage (shield)."));
+  assert.ok(s.log.includes("Peanut the Runt destroys Med-kit."));
+  assert.ok(!s.inst.some((i) => i.id === "roland"), "Roland-1 is KO'd");
+  assert.equal(s.players[1].xp, 0, "nobody gains its XP Prize");
+});
+
+test("Smoke Shell cancels a Local Nomster's Attack (103; ruling 2026-12-01)", () => {
+  let s = load("Smoke Shell against a Nomster's Attack");
+  s = choose(s, /^Attack Ralph Branch with Peanut/);
+  s = choose(s, /Smoke Shell/);
+  s = passCombat(s);
+  assert.equal(get(s, "ralph").damage, 0);
+  assert.ok(!get(s, "ralph").gear.length, "the Shell is Released");
+});
+
+test("Bugadon Digging in Dino Mart loses the Dino Mart Heart, and with 2 damage it is KO'd (engine reading 2026-12-02, not ruled)", () => {
+  let s = load("Bugadon digs in Dino Mart while hurt");
+  assert.equal(heartsLeft(s, get(s, "bug")), 1, "+1 Heart from Dino Mart while Local");
+  s = choose(s, /^Dig/);
+  assert.ok(!s.inst.some((i) => i.id === "bug"), "Digging ignores Dino Mart, so 2 damage on 2 Hearts KOs it");
+  assert.equal(s.players[0].xp, 0, "a heart bonus ending gives no XP");
+});
+
+test("Zara Deena KO'd at Lvl.3 while her explorer holds 6 DP: free DP never goes below 0", { todo: "the owner has not ruled what happens to DP held over the Maximum" }, () => {
+  let s = load("Zara Deena leaves at Lvl.3 while 6 DP is held");
+  assert.equal(s.players[0].dpMax, 6);
+  s = passCombat(choose(s, /^Attack Zara Deena with Peanut/));
+  assert.ok(!s.inst.some((i) => i.id === "zara"));
+  assert.ok(s.players[0].dpFree >= 0, `A has ${s.players[0].dpFree} DP free`);
+});

@@ -22,7 +22,8 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
 | Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
-| Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): place any card anywhere, edit its state, pin dice, play legal actions, export the run as a test |
+| Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): load a scenario or place any card anywhere, see the board check, pin dice, play legal actions, export the run as a test |
+| Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
 | Stale, do not follow | `KERNEL_BLUEPRINT.md`, `KERNEL_REBUILD.md`, `REBUILD.md`, `KERNEL_AUDIT.md`, `GAME_LAW.md`, `PLAY.md`, `ASKS.md` in `docs/nomnom/` |
 
@@ -54,6 +55,14 @@ node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games w
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
 ```
 
+**Testing a card or an interaction: use a scenario, not random games** (owner, 2026-12-02: random games do not reliably reach a given conflict). Write the board that conflict needs into `src/engine/scenarios.ts`: cards by name, places as the table labels them, a shield, dice, damage, whose turn and phase. `scenario()` refuses a board play could not reach. Then play it in `interactions.test.ts` with `choose(s, /^Attack …/)` and assert what the face or ruling says. The sandbox loads the same scenarios to look at one by hand. A conflict nobody has ruled on gets a reading or an open question in the knowledge web, and a `todo` test until the owner answers. The random-game invariant run (`npm run invariants`) stays a safety net, not the way cards are tested.
+
+```ts
+{ name: "Volley from Above against a raised shield", about: "Zoe Branch Lvl.3 …",
+  A: { party: [{ card: "Zoe Branch", id: "zoe", level: 3, at: "B S1" }, { card: "Mugi", id: "mugi", at: "B S1", shield: true }] },
+  B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S1" }] } }
+```
+
 Kernel conventions: every decision a player makes is an action (`legal()` lists it, the kernel never picks); card behaviour comes from `abilities.ts`, never from a card name in the rules code; each test names the face line or ruling it proves.
 
 ## State on 2026-12-02
@@ -67,6 +76,6 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 ## Waiting on the owner
 
-The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. No question is open (`node scripts/kg.mjs open`). Raise Shields, ruled 2026-12-02: it pops on any damage, nullifying the next damage of any kind dealt to the card; Tough Skin is a static ability. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
+The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. One question is open (`node scripts/kg.mjs open`): Zara Deena leaving while 6 DP is held (found by a scenario, 2026-12-02). Raise Shields, ruled 2026-12-02: it pops on any damage, nullifying the next damage of any kind dealt to the card; Tough Skin is a static ability. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
 
 Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.
