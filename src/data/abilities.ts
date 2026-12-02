@@ -69,8 +69,12 @@ const ghost: Ability = { kind: "limit", named: "Game Ghost" };
 
 export const ABILITIES: Record<number, Ability[]> = {
   // ---- Wave 3c: the other Nomsters (Phase 3), and Items that need no new hook, from docs/nomnom/faces.jsonl
-  // Grand Azura: Local Enemies have -1AP (minimum 1). (Its REST Warp to the nearest Tundra Sector waits for a Warp rule.)
-  29: [{ kind: "static", scope: { who: "enemies", where: "local" }, mod: { ap: -1 }, min: 1, label: "Grand Azura" }],
+  // Grand Azura: "REST: If located in a Non-Tundra Sector, Warp this card to the nearest Tundra Sector." "Local Enemies
+  // have -1AP (minimum 1)."
+  29: [
+    { kind: "trigger", on: "REST", do: [{ do: "warp-to-synergy", synergy: "Tundra" }] },
+    { kind: "static", scope: { who: "enemies", where: "local" }, mod: { ap: -1 }, min: 1, label: "Grand Azura" },
+  ],
   // Beta 3: ATTACK: Roll a d6... if 3-4, +1 Attack Power; if 5-6, +2 Attack Power. (Owner ruling 2026-12-02: rolled
   // when the Attack is declared; the bonus counts for that Attack.)
   31: [
@@ -151,7 +155,11 @@ export const ABILITIES: Record<number, Ability[]> = {
   ],
   // Amplicat: (2 AP) Turn Up: Roll a d6; if 4 or higher, Stun target Local. (Its ATTACK line, disabling Local Items
   // until the end of turn, waits for a timed disable on Items.)
-  134: [{ kind: "activate", cost: { ap: 2 }, name: "Turn Up", do: [{ do: "roll", atLeast: 4, then: [{ do: "pick", who: "local-other", then: [{ do: "stun", who: "target" }] }] }] }],
+  134: [
+    // "ATTACK: Disable Local Items until the end of this turn."
+    { kind: "trigger", on: "ATTACK", do: [{ do: "restrict", who: "local", flag: "disabled-items", until: "end-of-turn" }] },
+    { kind: "activate", cost: { ap: 2 }, name: "Turn Up", do: [{ do: "roll", atLeast: 4, then: [{ do: "pick", who: "local-other", then: [{ do: "stun", who: "target" }] }] }] },
+  ],
 
   // ---- Wave 3b: the other Champions, Pathfinders and Bosses (Phase 3), from docs/nomnom/faces.jsonl
   // Belmonti: Lvl.1 Draw 1. Lvl.2 Draw 2. Lvl.3 (1 AP) New Discovery.
@@ -268,7 +276,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   63: [evasive(), piercing, { kind: "trigger", on: "ATTACK", do: [{ do: "pick", who: "local-other", upTo: 2, then: [{ do: "damage", who: "target", amount: 1 }] }] }],
   // Gamma Bat, ATTACK: Roll a d6; on 5-6 the target is Stunned.
   33: [{ kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] }],
-  35: [piercing], // Power Porpoise
+  // Power Porpoise: Piercing. "Gain +3 power while at 7 hearts or less."
+  35: [piercing, { kind: "static", scope: SELF, mod: { power: 3 }, atMostHearts: 7, label: "Power Porpoise (7 hearts or less)" }],
   // Bugadon, KO'd: Deal 2 AOE Damage to all Locals.
   // Bugadon: CALL: You may Search and Call a "Bugadon" from your deck. KO'd: Deal 2 AOE Damage to all Locals.
   40: [
@@ -312,7 +321,9 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "trigger", on: "RELEASE", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
     { kind: "trigger", on: "KO", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
   ],
-  141: [key("cannot-be-passed")], // Nomkey Lord (its Move roll waits for the trigger wave)
+  // Nomkey Lord: "Only for cards named 'Nomkey'." "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6,
+  // Cancel that Move." "This card cannot be Passed."
+  141: [{ kind: "transform", onto: { who: "self", named: "Nomkey" } }, key("guard-sector-moves"), key("cannot-be-passed")],
   // Sir Nameless: CALL: you may Return a Party Ally to your hand to Warp this card to their location. REST: Release this card.
   165: [key("call-return-ally"), { kind: "trigger", on: "REST", do: [{ do: "release-self" }] }],
 
@@ -396,8 +407,13 @@ export const ABILITIES: Record<number, Ability[]> = {
   107: [{ kind: "event", do: [{ do: "pick", who: "party-ally", then: [{ do: "tag-team" }] }] }],
 
   // ---- Relics (K9): Called under a Sector; "Local" is every card in that Sector, on both Lanes
-  // Golden Fish: Water Type Allies have +1 power while Local or Adjacent. (Its ENTER Sector rewrite waits for Sector state.)
-  71: [{ kind: "static", scope: { who: "allies", where: "local-or-adjacent", synergy: "Water" }, mod: { power: 1 } }],
+  // Golden Fish: Water Type Allies have +1 power while Local or Adjacent. "ENTER: Local Sector loses all effects and is
+  // now a Water Sector with Regional Effect, '-1 move (minimum 1) to Non-Water Locals'." (A Relic enters its Sector when
+  // it is Called under it: reading.)
+  71: [
+    { kind: "static", scope: { who: "allies", where: "local-or-adjacent", synergy: "Water" }, mod: { power: 1 } },
+    { kind: "trigger", on: "CALL", do: [{ do: "rewrite-sector", cardId: "rewrite-water-1" }] },
+  ],
   // Golden Eagle: Party Allies have [Flying] while Local or Adjacent.
   72: [{ kind: "genes", scope: { who: "allies", where: "local-or-adjacent", loc: "party" }, grant: ["flying"] }],
   // Golden Boar: Local and Adjacent Foods will Heal 2X hearts.
@@ -421,7 +437,26 @@ export const ABILITIES: Record<number, Ability[]> = {
   145: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "recover" }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { hearts: 1 } }],
   // Red: CALL: Reveal target Explorer's hand, that Explorer must Discard 1. Champion Allies have +1 power.
   146: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "reveal-discard" }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { power: 1 } }],
-  147: [ghost], // Game Ghost Volta (its ATTACK roll waits for the trigger wave)
+  // Game Ghost (147): "ATTACK: Roll a d6; if 1-2: Warp the target 3 Spaces backward. if 3-4: Destroy up to 1 Item on the
+  // target if 5-6: Stun the target."
+  147: [
+    ghost,
+    {
+      kind: "trigger",
+      on: "ATTACK",
+      do: [
+        {
+          do: "roll",
+          then: [],
+          cases: [
+            { faces: [1, 2], then: [{ do: "warp-back", spaces: 3 }] },
+            { faces: [3, 4], then: [{ do: "destroy-item", who: "target", may: true }] },
+            { faces: [5, 6], then: [{ do: "stun", who: "target" }] },
+          ],
+        },
+      ],
+    },
+  ],
   // Game Ghost (BDB): only 1 "Game Ghost" under your control. SLAYER: Gain +1 move / +1 power / +1 heart.
   148: [ghost, { kind: "trigger", on: "SLAYER", do: [{ do: "boost", who: "self", mod: { move: 1, power: 1, hearts: 1 }, lasting: true }] }],
 
@@ -439,19 +474,39 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Bell Dragon: Pathfinder. Evasive Maneuvers. +1 heart / +1 power / +1 move to Local and Adjacent Allies.
   25: [evasive(), { kind: "static", scope: { who: "allies", where: "local-or-adjacent" }, mod: { hearts: 1, power: 1, move: 1 }, label: "Bell Dragon" }],
   26: [key("truth-seeker")], // Truth Seeker
-  36: [key("cannot-be-healed")], // Kangoroh: "Cannot be Healed."
-  50: [key("immune-aoe")], // Kuku Goblin: "Immune to AOE damage."
-  53: [key("nullify-attack-damage")], // Pohm: "Nullify Attack Damage dealt to this card."
+  // Kangoroh: "If this card Attacks the same Enemy 2X on your turn, you may Destroy an Artifact, Mod, or Food equipped to
+  // the target." "Cannot be Healed."
+  36: [{ kind: "trigger", on: "REPEAT_ATTACK", do: [{ do: "destroy-item", who: "target", types: ["artifact", "mod", "food"], may: true }] }, key("cannot-be-healed")],
+  // Kuku Goblin: "Immune to AOE damage." "DIG: Deal 1 AOE damage to other Locals."
+  50: [key("immune-aoe"), { kind: "trigger", on: "DIG", do: [{ do: "damage", who: "other-locals", amount: 1, aoe: true }] }],
+  // Pohm: "-2 move (minimum 1) on Local Enemies." "DEFENSE: Roll a d6, if odds, Release this card." "Nullify Attack Damage
+  // dealt to this card."
+  53: [
+    { kind: "static", scope: { who: "enemies", where: "local" }, mod: { move: -2 }, min: 1, label: "Pöhm" },
+    key("defense-release-odds"),
+    key("nullify-attack-damage"),
+  ],
   // Prowlumbra: Piercing; "While in City Sectors, this card has Evasive Maneuvers."
   55: [piercing, { ...evasive(), inSynergy: "City" }],
-  60: [evasive()], // Misthowler
+  // Misthowler: Evasive Maneuvers. "If you Rest 3 or more 'Misthowler' in the same turn, you may Search and Call
+  // 'Misthowler Pack' from your deck."
+  60: [
+    evasive(),
+    { kind: "trigger", on: "REST", do: [{ do: "count", key: "rest:Misthowler", n: 3, then: [{ do: "call-body", named: "Misthowler Pack", from: "deck", may: true }] }] },
+  ],
   65: [evasive()], // Blitzen
   // Roland-1: Cannot be Stunned. (1 AP) Raise Shields (the next damage dealt to this card is reduced to 0).
   // Gain +1 heart for each Item equipped to this card.
   136: [key("cannot-be-stunned"), raiseShields(), { kind: "static", scope: SELF, mod: { hearts: 1 }, per: "item", label: "Roland-1 (per Item)" }],
   // Voltaraptor Amos: "This card will not trigger Evasive Maneuvers with Attacks."
   // Voltaraptor Amos: "Only for cards named 'Amos'" (Amos Saurus, as 'Zoe' is Zoe Branch: owner ruling 2026-12-02).
-  142: [{ kind: "transform", onto: { who: "self", named: "Amos Saurus" } }, key("no-evasive")],
+  // "If this card would roll for Quick Reflex, the roll is automatically evens." "SLAYER: Draw 1."
+  142: [
+    { kind: "transform", onto: { who: "self", named: "Amos Saurus" } },
+    key("reflex-evens"),
+    key("no-evasive"),
+    { kind: "trigger", on: "SLAYER", do: [{ do: "draw", n: 1 }] },
+  ],
 
   // Bosses: "Immune to Regional Effects."
   // Lily: Immune to Regional Effects. REST: Roll a d6; Heal all Local and Adjacent Allies by the result.
@@ -471,8 +526,12 @@ export const ABILITIES: Record<number, Ability[]> = {
     key("reflex-any-range"),
   ],
   // The Dawn Tree: Immune to Regional Effects. (1 AP) Rejuvenate: Heal 1 heart on any Ally.
-  // (Its "1st time damaged each turn" line waits for a damaged trigger.)
-  20: [immune, { kind: "activate", cost: { ap: 1 }, name: "Rejuvenate", do: [{ do: "heal", who: "any-ally", amount: 1 }] }],
+  // "The 1st time this card is damaged each turn, you may Search any Zone for 'Dawntree Guardian'."
+  20: [
+    immune,
+    { kind: "activate", cost: { ap: 1 }, name: "Rejuvenate", do: [{ do: "heal", who: "any-ally", amount: 1 }] },
+    { kind: "trigger", on: "DAMAGED", may: true, do: [{ do: "search", named: "Dawntree Guardian", from: "any" }] },
+  ],
   // Mako: "Immune to Regional Effects." Lvl.2: Evasive Maneuvers.
   // Mako: Immune to Regional Effects. Lvl.1 I Need Backup! (Search your Deck for a Champion or Pathfinder).
   // Lvl.2 Evasive Maneuvers. Lvl.3 Draw 2 to Discard 1.

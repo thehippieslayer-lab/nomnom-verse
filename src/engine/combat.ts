@@ -1,11 +1,11 @@
 // Combat (rulebook p.16-17; ENGINE_BLUEPRINT §6.4): the steps of an Attack, damage and healing.
 // Split out of engine.ts in K10 with no change in behaviour.
-import { endAttack } from "./effects.ts";
+import { bump, endAttack } from "./effects.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
 import { IN_PLAY, hasKeyword, printsKeyword } from "./stats.ts";
-import { discardGear } from "./gear.ts";
+import { discardGear, releaseBody } from "./gear.ts";
 import { MAX_XP, type GameState, type Inst } from "./types.ts";
 import { askDefenseOrder } from "./choices.ts";
 import { collect, emit, imposingJobs, pushJobs } from "./events.ts";
@@ -64,6 +64,11 @@ export function applyDamage(
     source.damage -= healTaken(s, source, 1);
   }
   log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
+  // "The 1st time this card is damaged each turn" (The Dawn Tree).
+  if (n > 0) {
+    const jobs = collect(s, "DAMAGED", t);
+    if (jobs.length && bump(s, `turn:damaged:${t.id}`) === 1) pushJobs(s, jobs);
+  }
   // Heartlink: the same damage lands on the linked card (once: it does not bounce back). At 0 hearts it is KO'd.
   const other = n > 0 && !linked ? heartlinked(s, t) : undefined;
   if (other) {
@@ -99,6 +104,7 @@ export function advanceCombat(s: GameState) {
         genesOf(s, def).includes("defense-mechanism") ? "defense-mechanism" : null,
         !quiet && genesOf(s, def).includes("quick-reflexes") && reflexInRange(s, atk, def) ? "quick-reflexes" : null,
         hasKeyword(s, def, "reflect") ? "reflect" : null,
+        hasKeyword(s, def, "defense-release-odds") ? "release-odds" : null,
       ].filter((x): x is string => x !== null);
       // Owner ruling 2026-11-29: with more than one DEFENSE trigger, the defending explorer orders them.
       if (trig.length > 1) {
@@ -120,6 +126,16 @@ export function advanceCombat(s: GameState) {
           s.combat = null;
           return;
         }
+      } else if (tr === "release-odds") {
+        // Pöhm: "DEFENSE: Roll a d6, if odds, Release this card." The Attack then has no target.
+        const r = roll(s);
+        log(s, `${card(def.cardId).name} rolls ${r}.`);
+        if (r % 2 === 1) {
+          releaseBody(s, def);
+          s.combat = null;
+          log(s, "The Attack has no target.");
+          return;
+        }
       } else if (tr === "reflect") {
         // Smandergeist: "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
         const r = roll(s);
@@ -129,10 +145,12 @@ export function advanceCombat(s: GameState) {
         // Serpent's Ruins: "Defense Mechanism will deal 2 Damage when triggered, while Local."
         applyDamage(s, atk, hasKeyword(s, def, "dm-two") ? 2 : defenseMechanismDamage(genesOf(s, def)), false, def);
       } else if (tr === "quick-reflexes") {
-        const qr = roll(s);
+        // Voltaraptor Amos: "If this card would roll for Quick Reflex, the roll is automatically evens."
+        const evens = hasKeyword(s, def, "reflex-evens");
+        const qr = evens ? 2 : roll(s);
         const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
         if (reflex) {
-          log(s, `Quick Reflex rolls ${qr}.`);
+          log(s, evens ? "Quick Reflex: automatically evens." : `Quick Reflex rolls ${qr}.`);
           if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
           else cbt.qrAfter = true;
         }

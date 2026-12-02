@@ -17,9 +17,9 @@ Written 2026-11-25, rewritten 2026-12-02. This is the plan for the whole project
 | Area | State |
 |---|---|
 | **Card data** | All 167 faces read twice, every symbol included, into `faces.jsonl`. `cards.ts` matches it; `npm run faces` (part of `npm run check`) fails if a record drifts. |
-| **Rulings** | 60+ owner rulings recorded. No owner question is open. 18 engine readings (judgement calls) wait for the owner to confirm or overrule (`kg.mjs readings`). |
-| **Engine** | Deterministic kernel, K1–K10 done, one module per concern. 263 tests, each naming the face line or ruling it proves. 151 of 167 cards run their printed text. Speed: about 660 actions a second. |
-| **What is not right yet** | 16 cards, about 20 Sector lines on 15 non-starter Sectors, and 2 Relic lines have no text in the engine. No hidden information: the kernel has no per-player view. (Digger and Imposing, the last starter gaps, were built on 2026-12-02: 3g.) |
+| **Rulings** | 90+ owner rulings recorded. No owner question is open. 49 engine readings (judgement calls) wait for the owner to confirm or overrule (`kg.mjs readings`); 30 of them come from encoding the last cards on 2026-12-02. |
+| **Engine** | Deterministic kernel, K1–K11 done, one module per concern. 343 tests, each naming the face line or ruling it proves. **All 167 cards run every printed line**, each Sector included; a test fails if a face prints a line its card does not run. Cards and conflicts are tested from scenarios (`scenario.ts`), and `/sandbox` loads them. |
+| **What is not right yet** | 49 readings await the owner. No play-coverage report yet (every card Called and every line triggered in simulated games). No hidden information: the kernel has no per-player view. |
 | **AI** | Picks the first legal action from a fixed preference list. Games finish; it does not play well. |
 | **App** | React 19 / TanStack Start. `/play`: one human against the AI on the playmat board; the card inspector draws printed text with symbols. Choices are lists of buttons, not card clicks. |
 | **Repo** | Everything is on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (45 commits), mergeable. GitHub runs no checks on it. |
@@ -52,18 +52,19 @@ Rounds on 2026-11-20, -22, -29, -30, 2026-12-01 and -02. Highlights: card types 
 ### Phase F: Face transcription (2026-12-01)
 A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card type (`face-map.json`, edited by the owner in the Card Reading Map artifact). All 167 faces read twice by independent readers; the two reads agreed on every printed value. `cards.ts` rewritten from the sheet after the owner approved the differences. The knowledge web and the table's card inspector read from the sheet; the check fails on drift.
 
-### Phase 3: Encoding the cards (2026-12-01 to -02): 151 of 167
+### Phase 3: Encoding the cards (2026-12-01 to -02): all 167
 - **3a, starter decks:** all 39 cards run their printed text (see the gene gap above).
 - **3b, Champions, Pathfinders, Bosses** and **3c, Nomsters and Items:** all but the 16 below.
 - Kernel pieces built on the way: ENTER, SLAYER, START, DECLARE and repeat-Attack triggers; Sector triggers and Sector Activates; Search and Call into play; reveal-and-take; searches, discards and up-to-N picks that ask the player; group boosts and heals; per-damage and per-Item statics; the Genius gene and attach-cost changes; Maximum DP; Volley from Above; timed restrictions; filtered destroys.
 - Tests: `wave3a`, `wave3b`, `wave3c` and `rulings1202` test files, one test per face line.
+- **3h, 3i, 3j (2026-12-02):** the last 16 cards (`wave3i`), every Sector line (`wave3s`), and 12 cards found running only part of their text (`wave3j`), each played from a scenario. New machinery: Heartlink, Reflect, Respawn, Call restrictions, a 0 AP Response Attack, Sector rewrites, hexes from the Discard, per-target damage marks, Item Disables, granted and named Activates, Nomster Transformations, taming, the loss hook, Tokens, MOVE and DAMAGED triggers, recurring Sector Activates with XP costs, the end-of-turn and discard hooks. Every judgement call is a reading.
 
 ---
 
 ## Reflection: what is left, honestly
 
 1. **"Every starter card works" was not true until 3g.** Their printed text ran, but Digger (Bugadon) and Imposing (Asterex) were genes the engine ignored. Built on 2026-12-02 with four owner rulings on Digger; every gene in the rulebook now runs.
-2. **The rest of the set.** 16 cards need new hooks (listed in Phase 3 below). 15 non-starter Sectors miss about 20 lines between them; the "not encoded" count never showed them because a Sector with any encoded line looks done. Golden Fish's ENTER line and Sword Head's Arena's KO line are missing too.
+2. **The rest of the set: done 2026-12-02.** The last 16 cards, every Sector line, and 12 partly encoded cards the card-level count had hidden. A line-by-line test now keeps it so. What remains is the owner's word on 49 readings.
 3. **No one has checked that every card gets played.** Phase 3's own "done when" asks that every card be Called in at least one simulated game; nothing measures it yet.
 4. **Phase 2's "done when" is not met.** The invariants in ENGINE_BLUEPRINT §11 run by hand on 20–40 random games (`kernel-fuzz.ts`), not as part of every check, and not on 1,000 games.
 5. **Hidden information.** The kernel hands the whole state to anyone. Hands, decks and face-down cards must be hidden per player before the table shows two humans a game, and before an AI can be fair.
@@ -84,8 +85,8 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 | 3g | **Starter genes. Done 2026-12-02.** Imposing: 1 AOE damage to other Locals after each Move, Attack, Activate, Swap or Warp resolves. Digger: a free Dig before the card's first Action; while Digging it cannot Attack or be Attacked, Passes and is Passed, ignores Regional Effects (effects still reach it), until its controller's next turn; stopped by a stun or "Disable Digger" Sectors; the DIG trigger. Tests in `genes3g.test.ts`. | Bugadon, Asterex; also Molediga, Sand Turtle, KuKu Goblin, Rocksnout, The Dawn Tree, Lily, Tsunomigator | Both genes have tests from the rulebook p.23–24 text, and the starter decks play with them in fuzz games. |
 | 3h ✔ | **Sector lines.** Sector REST and MOVE triggers, End of Turn lines, once-per-turn Sector Activates, Sector disables, "cannot be targeted by Long Range", Passing without Combat. | Belmonti's Arcanum, Zoe's Garage, Hush Street Alley, Street Top Marketplace, Restful Bonfire, Whispering Swamplands, Tangleroot Ravine, Grove of Silence, Dock City Market, Slippery Caverns, Northstar Barrier, Rockslide Pass, Drakkenspear Peak, Gemstone Oasis, Spiny Gardens | `kg.mjs` flags a Sector line by line, and every Sector line runs. **Done 2026-12-02:** every Sector line runs (`wave3s.test.ts`), as readings where the book is silent. |
 | 3i ✔ | **Hooks for the last 16**, one at a time, each with its owner questions: before-KO (Smandergeist's respawn, Sword Head's Arena), Reflect (Smandergeist), Heartlink (Dragon and Egg of Aeons), Call restrictions and a Response Attack (Sword Head), Sector rewrites (Tsunomigator, Golden Fish), an attach-on-KO hex (Scorpion Cactus), per-target damage bonuses (Horned Fly), timed Item disables (Light Marin, Cathulhu, Amplicat's ATTACK), granted Activates with Warps (Belmonti's Scepter, Cathulhu), Nomster Transformations (Alpha Bugadon), Döka's Companions, the loss hook (The Last 3 Acorns), tokens (The Poji King). | the 16 | `kg.mjs open encoded` is empty. **Done 2026-12-02:** all 16 run, each played from a scenario (`wave3i.test.ts`), the judgement calls recorded as readings. Line-by-line coverage then found 12 cards running only part of their text (3j). |
-| 3j | **Coverage report.** A script plays random games over the whole set and lists any card never Called, any line never triggered. | all | Every card Called and every line triggered at least once across the report's games. |
-| 3k | **Readings round.** Show the owner the 18 readings, with faces, grouped by card. | — | Each is a ruling. |
+| 3j | **Coverage report.** (Part done 2026-12-02: a test that every printed line has an encoding.) A script plays random games over the whole set and lists any card never Called, any line never triggered. | all | Every card Called and every line triggered at least once across the report's games. |
+| 3k | **Readings round.** Show the owner the 49 readings, with faces, grouped by card. | — | Each is a ruling. |
 
 ### Phase K: harden the kernel (before the AI and the table depend on it)
 

@@ -280,11 +280,18 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
     }
     case "search-take": {
       const pl = s.players[Number(ctx.who) as 0 | 1]!;
-      const ix = value === null ? -1 : pl.deck.indexOf(value);
-      if (ix < 0) return;
-      pl.deck.splice(ix, 1);
-      pl.hand.push(value!);
-      pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      if (value === null) return;
+      // From the deck if it is there (then shuffled), else from the Discard ("Search any Zone").
+      const ix = pl.deck.indexOf(value);
+      if (ix >= 0) {
+        pl.deck.splice(ix, 1);
+        pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+      } else {
+        const d = pl.discard.indexOf(value);
+        if (d < 0) return;
+        pl.discard.splice(d, 1);
+      }
+      pl.hand.push(value);
       log(s, `${pl.name} searches ${card(value!).name} into their hand.`);
       return;
     }

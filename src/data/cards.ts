@@ -3746,6 +3746,16 @@ CARD_BY_ID["rewrite-water"] = virtualCard({
   abilities: [{ kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -2 }, min: 1 }],
 });
 
+// The Golden Fish: "… is now a Water Sector with Regional Effect, '-1 move (minimum 1) to Non-Water Locals'."
+CARD_BY_ID["rewrite-water-1"] = virtualCard({
+  id: "rewrite-water-1",
+  name: "Water Sector (The Golden Fish)",
+  type: "sector",
+  virtual: "rewrite",
+  synergy: "Water",
+  abilities: [{ kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -1 }, min: 1 }],
+});
+
 // The starter decks are in src/data/decks.ts.
 
 export function card(id: string): CardDef {

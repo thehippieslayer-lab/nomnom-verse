@@ -1,7 +1,7 @@
 // Applying an action: the entry point, and one case per action type.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { describeSpace, laneOf, sectorOf, sectorRules } from "./board.ts";
+import { describeSpace, laneOf, sectorAt, sectorOf, sectorRules } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
@@ -43,7 +43,7 @@ export function settleRewrites(s: GameState) {
   if (!s.rewrites?.length) return;
   s.rewrites = s.rewrites.filter((r) => {
     const src = s.inst.find((x) => x.id === r.source);
-    const at = src && sectorOf(s, src);
+    const at = src && (src.loc === "relic" ? src.sector : sectorOf(s, src));
     const keep = !!at && at.owner === r.owner && at.index === r.index;
     if (!keep) log(s, `${card(s.players[r.owner]!.sectors[r.index]!).name} has its own effects again.`);
     return keep;
@@ -263,6 +263,19 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       // MOVE (p.19): a Sector's MOVE line triggers as a Local declares a Move, before it resolves (reading).
       pushJobs(s, collect(s, "MOVE", i));
+      // Nomkey Lord: "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6, Cancel that Move."
+      const into = sectorAt(s, laneOf(i), a.space);
+      const from = sectorOf(s, i);
+      if (into && (!from || from.k !== into.k)) {
+        for (const g of s.inst) {
+          if (g.owner === i.owner || g.loc !== "nomster" || currentHearts(s, g) <= 0 || !hasKeyword(s, g, "guard-sector-moves")) continue;
+          const at = sectorOf(s, g);
+          if (!at || at.owner !== into.owner || at.index !== into.index) continue;
+          const r = roll(s);
+          log(s, `${card(g.cardId).name} rolls ${r}.`);
+          if (r >= 5) s.cancelMove = true;
+        }
+      }
       if (s.cancelMove) {
         delete s.cancelMove;
         log(s, "The Move does not happen.");

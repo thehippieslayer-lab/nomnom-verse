@@ -1,11 +1,11 @@
 // Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { describeSpace, laneLength, laneOf, laneSectors, local, sameSector, sectorOf, sectorsApart } from "./board.ts";
+import { describeSpace, laneLength, laneOf, laneSectors, local, sameSector, sectorOf, sectorRules, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
-import { carried, fits, hasKeyword, ignoresRegional, inReach, isType, printsKeyword, synergies } from "./stats.ts";
+import { carried, fits, hasKeyword, ignoresRegional, inReach, isType, printsKeyword, sectorSynergy, synergies } from "./stats.ts";
 import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
@@ -15,7 +15,7 @@ import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
 import { targets } from "./reach.ts";
-import { hasFlag } from "./effects.ts";
+import { bump, hasFlag } from "./effects.ts";
 import { draw, spawn } from "./setup.ts";
 import { ko, koMany } from "./turn.ts";
 
@@ -204,13 +204,16 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
               : e.cardType
             ? card(id).type === e.cardType || (!!e.orPathfinder && isPathfinder(card(id)))
             : !!e.type && isType(card(id), e.type);
-      const found = unique(pl.deck.filter(fitsSearch));
+      const found = unique([...pl.deck, ...(e.from === "any" ? pl.discard : [])].filter(fitsSearch));
       if (!found.length) {
         log(s, `${name}: nothing found.`);
         return;
       }
       // Every decision goes to the player: with more than one different card to take, they pick.
-      ask(s, j.owner, `${name}: take which card from your deck?`, found.map((id) => ({ label: `Take ${card(id).name}`, value: id })), {
+      const opts: ChoiceOption[] = found.map((id) => ({ label: `Take ${card(id).name}`, value: id }));
+      // A Search a line says "may" make: the explorer can take nothing.
+      if (j.may) opts.push({ label: "Take none", value: null });
+      ask(s, j.owner, `${name}: take which card${e.from === "any" ? "" : " from your deck"}?`, opts, {
         do: "search-take",
         ctx: { who: j.owner },
       });
@@ -326,6 +329,32 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       ask(s, self.owner, `${name}: Draw 1 and Discard 1?`, [{ label: "Draw 1 and Discard 1", value: "yes" }, { label: "Decline", value: null }], { do: "loot", ctx: { who: self.owner, by: name } });
       return;
     }
+    case "warp-to-synergy": {
+      if (!self || !(self.loc === "nomster" || self.loc === "party")) return;
+      if (sectorSynergy(s, self) === e.synergy) return;
+      const lane = laneOf(self);
+      const here = sectorOf(s, self);
+      if (!here) return;
+      // The nearest Sector of that Synergy along its Lane with a free space for it; the nearest space in it.
+      const free = (sp: number) => self.loc !== "nomster" || !s.inst.some((x) => x !== self && x.loc === "nomster" && x.owner === self.owner && x.space === sp);
+      const cands = laneSectors(s, lane)
+        .filter((x) => card(sectorRules(s, x.owner, x.index)).synergy === e.synergy)
+        .map((x) => ({ x, spaces: Array.from({ length: x.spaces }, (_, k) => x.first + k).filter(free) }))
+        .filter((c) => c.spaces.length);
+      if (!cands.length) return;
+      const dist = (c: (typeof cands)[number]) => Math.abs(c.x.k - here.k);
+      const best = cands.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+      const to = best.spaces.reduce((a, b) => (Math.abs(b - self.space) < Math.abs(a - self.space) ? b : a));
+      self.space = to;
+      log(s, `${name}: Warps to ${describeSpace(s, lane, to)}.`);
+      noticeEnter(s, self);
+      return;
+    }
+    case "count": {
+      const n = bump(s, `turn:count:${j.owner}:${e.key}`);
+      if (n === e.n) j.effects.unshift(...clone(e.then));
+      return;
+    }
     case "cancel-move": {
       s.cancelMove = true;
       log(s, `${name} cancels the Move.`);
@@ -354,7 +383,9 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "rewrite-sector": {
-      const sec = self ? sectorOf(s, self) : undefined;
+      // A Relic lies under its Sector; a card on the board stands in one.
+      const spot = self?.loc === "relic" ? self.sector : self ? sectorOf(s, self) : undefined;
+      const sec = spot && laneSectors(s, 0).find((x) => x.owner === spot.owner && x.index === spot.index);
       if (!self || !sec) return;
       s.rewrites = [...(s.rewrites ?? []).filter((r) => !(r.owner === sec.owner && r.index === sec.index)), { owner: sec.owner, index: sec.index, cardId: e.cardId, source: self.id }];
       log(s, `${name}: ${card(sec.cardId).name} loses all effects and is now ${card(e.cardId).name}.`);

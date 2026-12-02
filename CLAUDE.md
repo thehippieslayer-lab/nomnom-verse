@@ -18,7 +18,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 |---|---|
 | Project plan and progress | `docs/nomnom/ROADMAP.md` |
 | Kernel design | `docs/nomnom/ENGINE_BLUEPRINT.md` (its §2 and §13 are out of date; the road map's progress table is current) |
-| Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts` |
+| Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts`; test helpers `testkit.ts` (fixtures) and `playkit.ts` (play a scenario forward) |
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
 | Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
@@ -34,7 +34,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 ```
 node scripts/kg.mjs 23                 # a card, from its face
 node scripts/kg.mjs rulings            # every owner ruling: read these before changing a rule
-node scripts/kg.mjs readings           # calls the engine makes that the owner has not ruled on
+node scripts/kg.mjs readings           # calls the engine makes that the owner has not ruled on (49)
 node scripts/kg.mjs open               # open questions
 node scripts/kg.mjs add reading "Text." about=card:79,term:relic from=K10
 node scripts/kg.mjs settle reading:<id> "What the owner said." date=YYYY-MM-DD
@@ -69,10 +69,10 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
-- **Phase 3** (encoding the cards): 151 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts` and `rulings1202.test.ts`. Every gene runs (Digger and Imposing built in 3g, `genes3g.test.ts`). Not done: 16 cards, about 20 lines on non-starter Sectors.
+- **Phase 3** (encoding the cards) is done: all 167 cards run every printed line, Sectors included (`wave3a|b|c`, `rulings1202`, `genes3g`, and from scenarios `wave3i` (the last 16), `wave3s` (Sector lines), `wave3j` (lines the card-level count missed, plus a test that no face prints a line its card does not run)). The calls the rulebook leaves open are readings (`node scripts/kg.mjs readings`, 49).
 - **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 is done (invariants in `npm run check`, plus the card sandbox at `/sandbox`), then K12 per-player view, K13 structured log; then the heuristic AI and the table.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
-- About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
+- Virtual cards (not among the 167, so no face check lists them): the Poji Token, the rewritten-Sector rules (`rewrite-water`, `rewrite-water-1`), and the test kit's blank Sector.
 
 ## Waiting on the owner
 

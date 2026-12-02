@@ -224,6 +224,8 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAura
             ? i.gear.filter((g) => g.role === "companion" && isType(card(g.cardId), "dino")).reduce((t, g) => t + (card(g.cardId).callingCost ?? 0), 0)
             : 1;
     const v = a.mod[key];
+    // "While at 7 hearts or less": asked only for the stat it changes, so working out hearts here never loops.
+    if (v !== undefined && a.atMostHearts != null && hearts(s, i) > a.atMostHearts) return;
     add(a.label ?? from.name, v === undefined ? undefined : v * n, a.min);
   };
 

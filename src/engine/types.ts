@@ -72,6 +72,8 @@ export type AbilityGate = {
   as?: "body" | "attached";
   /** "While Digging": the line works only while the card is Digging. */
   whileDigging?: true;
+  /** A static: "while at 7 hearts or less" (Power Porpoise): only while its hearts left are at most this. */
+  atMostHearts?: number;
   /** Attack Power only: counts when the stat is asked for an Attack. */
   attack?: { first?: boolean; vsType?: string; /** "(vs) Jungle and Water Types": the target has one of these Synergies. */ vsSynergy?: string[] };
   /** The name the explain view and the log give this line. Defaults to the card's name. */
@@ -112,7 +114,9 @@ export type TriggerOn =
   /** "Whenever this card passes an Enemy": it Moves past an Enemy on its Lane; `target` is that Enemy. */
   | "PASS"
   /** A Sector's "MOVE: …": a Local there declares a Move (it triggers before the Move resolves). */
-  | "MOVE";
+  | "MOVE"
+  /** "The 1st time this card is damaged each turn" (The Dawn Tree): it takes damage for the first time this turn. */
+  | "DAMAGED";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -165,7 +169,13 @@ export type Effect =
       cardTypes?: CardType[];
       /** "a Food or Artifact": any of these class types. */
       types?: string[];
+      /** "Search any Zone": the Discard as well as the deck. */
+      from?: "any";
     }
+  /** "Warp this card to the nearest [synergy] Sector" (Grand Azura), unless it already stands in one. */
+  | { do: "warp-to-synergy"; synergy: string }
+  /** "If you Rest 3 or more 'Misthowler' in the same turn": counts this turn, for this explorer; `then` runs on the Nth. */
+  | { do: "count"; key: string; n: number; then: Effect[] }
   /** "Discards N": `self` the controller, `explorer` an explorer the controller picks. That explorer picks the cards. */
   | { do: "discard"; n: number; who: "self" | "explorer" }
   /**
@@ -482,6 +492,12 @@ export type Keyword =
   | "end-discard"
   /** A Sector's "Whenever you Discard an Artifact, Mod or Relic, Draw 1" (Belmonti's Arcanum): its owner. */
   | "discard-amr-draw"
+  /** "DEFENSE: Roll a d6, if odds, Release this card" (Pöhm). */
+  | "defense-release-odds"
+  /** "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6, Cancel that Move" (Nomkey Lord). */
+  | "guard-sector-moves"
+  /** "If this card would roll for Quick Reflex, the roll is automatically evens" (Voltaraptor Amos). */
+  | "reflex-evens"
   /** "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker" (Smandergeist). */
   | "reflect";
 

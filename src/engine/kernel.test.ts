@@ -258,7 +258,8 @@ test("Piercing ignores Tough Skin", () => {
     return;
   }
   const s0 = fight(
-    inst({ id: "a", cardId: "ks-bs-35", owner: 0, loc: "nomster", hearts: 8, ap: 2 }),
+    // Its printed 14 hearts: Ralph's Quick Reflex must not take it to 7 or less, where it gains +3 power.
+    inst({ id: "a", cardId: "ks-bs-35", owner: 0, loc: "nomster", hearts: 14, ap: 2 }),
     // Nomsters never fight Nomsters. The target is a party member wearing Dragon Scale (Tough Skin).
     inst({ id: "d", cardId: "ks-bs-1", owner: 1, hearts: 8, ap: 0, attached: ["ks-bs-91"] }),
   );
