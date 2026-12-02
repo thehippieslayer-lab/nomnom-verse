@@ -17,9 +17,9 @@ Written 2026-11-25, rewritten 2026-12-02. This is the plan for the whole project
 | Area | State |
 |---|---|
 | **Card data** | All 167 faces read twice, every symbol included, into `faces.jsonl`. `cards.ts` matches it; `npm run faces` (part of `npm run check`) fails if a record drifts. |
-| **Rulings** | 90+ owner rulings recorded. No owner question is open. 22 engine readings (judgement calls) wait for the owner to confirm or overrule (`kg.mjs readings`); 7 more were ruled on 2026-12-02 (Respawn, Reflect, Ralph/Amos names, Nomster Transformations, MOVE declare-then-spend, Tsunomigator, Döka). |
+| **Rulings** | 90+ owner rulings recorded. No owner question is open. 12 engine readings (judgement calls) wait for the owner to confirm or overrule (`kg.mjs readings`); 7 more were ruled on 2026-12-02 (Respawn, Reflect, Ralph/Amos names, Nomster Transformations, MOVE declare-then-spend, Tsunomigator, Döka). |
 | **Engine** | Deterministic kernel, K1–K11 done, one module per concern. 343 tests, each naming the face line or ruling it proves. **All 167 cards run every printed line**, each Sector included; a test fails if a face prints a line its card does not run. Cards and conflicts are tested from scenarios (`scenario.ts`), and `/sandbox` loads them. |
-| **What is not right yet** | 22 readings await the owner. No play-coverage report yet (every card Called and every line triggered in simulated games). No hidden information: the kernel has no per-player view. |
+| **What is not right yet** | 12 readings await the owner. No play-coverage report yet (every card Called and every line triggered in simulated games). No hidden information: the kernel has no per-player view. |
 | **AI** | Picks the first legal action from a fixed preference list. Games finish; it does not play well. |
 | **App** | React 19 / TanStack Start. `/play`: one human against the AI on the playmat board; the card inspector draws printed text with symbols. Choices are lists of buttons, not card clicks. |
 | **Repo** | Everything is on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (45 commits), mergeable. GitHub runs no checks on it. |
@@ -64,7 +64,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 ## Reflection: what is left, honestly
 
 1. **"Every starter card works" was not true until 3g.** Their printed text ran, but Digger (Bugadon) and Imposing (Asterex) were genes the engine ignored. Built on 2026-12-02 with four owner rulings on Digger; every gene in the rulebook now runs.
-2. **The rest of the set: done 2026-12-02.** The last 16 cards, every Sector line, and 12 partly encoded cards the card-level count had hidden. A line-by-line test now keeps it so. What remains is the owner's word on 22 readings.
+2. **The rest of the set: done 2026-12-02.** The last 16 cards, every Sector line, and 12 partly encoded cards the card-level count had hidden. A line-by-line test now keeps it so. What remains is the owner's word on 12 readings.
 3. **No one has checked that every card gets played.** Phase 3's own "done when" asks that every card be Called in at least one simulated game; nothing measures it yet.
 4. **Phase 2's "done when" is not met.** The invariants in ENGINE_BLUEPRINT §11 run by hand on 20–40 random games (`kernel-fuzz.ts`), not as part of every check, and not on 1,000 games.
 5. **Hidden information.** The kernel hands the whole state to anyone. Hands, decks and face-down cards must be hidden per player before the table shows two humans a game, and before an AI can be fair.
@@ -86,7 +86,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 | 3h ✔ | **Sector lines.** Sector REST and MOVE triggers, End of Turn lines, once-per-turn Sector Activates, Sector disables, "cannot be targeted by Long Range", Passing without Combat. | Belmonti's Arcanum, Zoe's Garage, Hush Street Alley, Street Top Marketplace, Restful Bonfire, Whispering Swamplands, Tangleroot Ravine, Grove of Silence, Dock City Market, Slippery Caverns, Northstar Barrier, Rockslide Pass, Drakkenspear Peak, Gemstone Oasis, Spiny Gardens | `kg.mjs` flags a Sector line by line, and every Sector line runs. **Done 2026-12-02:** every Sector line runs (`wave3s.test.ts`), as readings where the book is silent. |
 | 3i ✔ | **Hooks for the last 16**, one at a time, each with its owner questions: before-KO (Smandergeist's respawn, Sword Head's Arena), Reflect (Smandergeist), Heartlink (Dragon and Egg of Aeons), Call restrictions and a Response Attack (Sword Head), Sector rewrites (Tsunomigator, Golden Fish), an attach-on-KO hex (Scorpion Cactus), per-target damage bonuses (Horned Fly), timed Item disables (Light Marin, Cathulhu, Amplicat's ATTACK), granted Activates with Warps (Belmonti's Scepter, Cathulhu), Nomster Transformations (Alpha Bugadon), Döka's Companions, the loss hook (The Last 3 Acorns), tokens (The Poji King). | the 16 | `kg.mjs open encoded` is empty. **Done 2026-12-02:** all 16 run, each played from a scenario (`wave3i.test.ts`), the judgement calls recorded as readings. Line-by-line coverage then found 12 cards running only part of their text (3j). |
 | 3j | **Coverage report.** (Part done 2026-12-02: a test that every printed line has an encoding.) A script plays random games over the whole set and lists any card never Called, any line never triggered. | all | Every card Called and every line triggered at least once across the report's games. |
-| 3k | **Readings round.** Show the owner the 22 readings (rounds 1-3 done 2026-12-02), with faces, grouped by card. | — | Each is a ruling. |
+| 3k | **Readings round.** Show the owner the 12 readings (rounds 1-4 done 2026-12-02), with faces, grouped by card. | — | Each is a ruling. |
 
 ### Phase K: harden the kernel (before the AI and the table depend on it)
 

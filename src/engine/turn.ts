@@ -9,6 +9,7 @@ import { card } from "../data/cards.ts";
 import { leaveBoard } from "./gear.ts";
 import { bossOf, currentHearts, defOf, keyTaken, lines, log, partyOf } from "./query.ts";
 import { ask, askDiscard } from "./choices.ts";
+import { heartlinked } from "./combat.ts";
 import { draw } from "./setup.ts";
 
 /**
@@ -22,6 +23,8 @@ export function ko(s: GameState, t: Inst, killer: 0 | 1 | null, by?: Inst) {
 /** Cards KO'd at the same moment: their KO'd triggers, and the SLAYER triggers of the card that did it, as one batch. */
 export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst) {
   const jobs: Job[] = [];
+  // Heartlink (owner ruling 2026-12-02): when one of the pair is KO'd, the other is KO'd too, giving no XP Prize.
+  const linked: Inst[] = [];
   for (const t of ts) {
     if (!s.inst.includes(t)) continue;
     const c = defOf(t);
@@ -40,6 +43,8 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
       k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
     }
     const toHand = koReturnsToHand(s, t);
+    const partner = heartlinked(s, t);
+    if (partner && !ts.includes(partner)) linked.push(partner);
     leaveBoard(s, t);
     if (toHand) {
       // Sword Head's Arena: "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand."
@@ -50,6 +55,11 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
     }
   }
   pushJobs(s, jobs);
+  const fall = linked.filter((x) => s.inst.includes(x));
+  if (fall.length) {
+    for (const x of fall) log(s, `Heartlink: ${card(x.cardId).name} falls with its pair.`);
+    koMany(s, fall, null);
+  }
 }
 
 /** A card in play whose line returns `t` to its owner's hand when it is KO'd here; that card's name, or undefined. */

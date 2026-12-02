@@ -394,3 +394,19 @@ test("The Poji King (166): on a 1 the King is Released; a KO'd Token goes nowher
   assert.equal(s.players[0].discard.filter((id) => id === "poji-token").length, 0, "a Token is not a card");
   assert.ok(s.players[0].discard.length >= n);
 });
+
+test("Heartlink (27, 77): destroying the Egg KOs the Dragon with no XP Prize; KOing the Dragon destroys the Egg (owner ruling 2026-12-02)", () => {
+  let s = load("Dragon and Egg of Aeons, Heartlinked");
+  get(s, "egg").damage = 11;
+  get(s, "dragon").damage = 0;
+  s = passCombat(choose(s, /^Attack Egg of Aeons with Amos Saurus/));
+  assert.ok(!s.inst.some((i) => i.id === "egg"), "the Egg is destroyed");
+  assert.ok(!s.inst.some((i) => i.id === "dragon"), "the Dragon falls with it");
+  assert.equal(s.players[1].xp, 0, "no XP Prize for the Dragon");
+  let t = load("Dragon and Egg of Aeons, Heartlinked");
+  get(t, "dragon").damage = 11;
+  get(t, "egg").damage = 0;
+  t = passCombat(choose(t, /^Attack Dragon of Aeons with Amos Saurus/));
+  assert.ok(!t.inst.some((i) => i.id === "dragon"));
+  assert.ok(!t.inst.some((i) => i.id === "egg"), "KOing the Dragon destroys the Egg");
+});

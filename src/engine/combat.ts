@@ -74,7 +74,8 @@ export function applyDamage(
   if (other) {
     other.damage += n;
     log(s, `Heartlink: ${card(other.cardId).name} takes ${n} damage too.`);
-    if (currentHearts(s, other) <= 0) ko(s, other, source && source.owner !== other.owner && other.loc === "nomster" ? source.owner : null, source ?? undefined);
+    // Owner ruling 2026-12-02: a card KO'd through its Heartlink gives no XP Prize.
+    if (currentHearts(s, other) <= 0) ko(s, other, null);
   }
   return n;
 }
