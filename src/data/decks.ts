@@ -4,6 +4,7 @@
  * https://thenomnomicon.com/amos-starter-deck-kickstarter-deck/, saved in docs/nomnom/kb/articles/web-*-starter-beta.md).
  * Chosen by the owner on 2026-11-25. The site marks them beta (the printer changed after); they replace the
  * Hunters / Hunger lists Grok had made up. Each entry is [copies, card number]; the boss is not in the deck.
+ * Owner, 2026-12-02: Ralph's Arm added to Ralph's deck and Dino Gauntlets to Amos's (41 cards each).
  */
 
 const expand = (list: [number, number][]): string[] => list.flatMap(([n, num]) => Array<string>(n).fill(`ks-bs-${num}`));
@@ -29,6 +30,7 @@ export const RALPH_DECK: readonly string[] = expand([
   [1, 106], // Cosmic Banishment
   [2, 105], // Rampant Research
   [2, 107], // Tag Team
+  [1, 87], // Ralph's Arm (added by the owner, 2026-12-02)
 ]);
 /** Cliffview Labs, Hunger's Edge Lumber Co, Lightning Jaw Chasm, Rain Master's Canopy, Dark and Deep. */
 export const RALPH_SECTORS: readonly string[] = ["ks-bs-109", "ks-bs-115", "ks-bs-126", "ks-bs-116", "ks-bs-121"];
@@ -54,6 +56,7 @@ export const AMOS_DECK: readonly string[] = expand([
   [1, 106], // Cosmic Banishment
   [2, 105], // Rampant Research
   [2, 107], // Tag Team
+  [1, 98], // Dino Gauntlets (added by the owner, 2026-12-02)
 ]);
 /** Cliffview Labs, Dino Mart, Lightning Jaw Chasm, Rain Master's Canopy, Dockside Kraken. */
 export const AMOS_SECTORS: readonly string[] = ["ks-bs-109", "ks-bs-110", "ks-bs-126", "ks-bs-116", "ks-bs-122"];
