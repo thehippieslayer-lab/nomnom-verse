@@ -63,7 +63,7 @@ test("Smoke Shell cancels a Local Nomster's Attack (103; ruling 2026-12-01)", ()
   assert.ok(!get(s, "ralph").gear.length, "the Shell is Released");
 });
 
-test("Bugadon Digging in Dino Mart loses the Dino Mart Heart, and with 2 damage it is KO'd (engine reading 2026-12-02, not ruled)", () => {
+test("Bugadon Digging in Dino Mart loses the Dino Mart Heart, and with 2 damage it is KO'd (owner ruling 2026-12-02: Dino Mart is Regional)", () => {
   let s = load("Bugadon digs in Dino Mart while hurt");
   assert.equal(heartsLeft(s, get(s, "bug")), 1, "+1 Heart from Dino Mart while Local");
   s = choose(s, /^Dig/);

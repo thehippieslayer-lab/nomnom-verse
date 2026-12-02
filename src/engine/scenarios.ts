@@ -29,7 +29,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: "Bugadon digs in Dino Mart while hurt",
-    about: "Dino Mart (110): Dinos have +1 Heart while Local. Digger: ignores Regional Effects while Digging. Bugadon (40) is a Dino Digger with 2 Hearts.",
+    about: "Dino Mart (110): Dinos have +1 Heart while Local. Digger: ignores Regional Effects while Digging. Bugadon (40) is a Dino Digger with 2 Hearts. Dino Mart is Regional (ruling 2026-12-02).",
     turn: "B",
     phase: "nomster",
     A: { party: [{ card: "Ralph Branch", id: "ralph" }] },
