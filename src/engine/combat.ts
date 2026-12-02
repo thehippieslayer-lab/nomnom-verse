@@ -1,6 +1,6 @@
 // Combat (rulebook p.16-17; ENGINE_BLUEPRINT §6.4): the steps of an Attack, damage and healing.
 // Split out of engine.ts in K10 with no change in behaviour.
-import { bump, endAttack } from "./effects.ts";
+import { bump, count, endAttack } from "./effects.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
@@ -187,6 +187,10 @@ export function advanceCombat(s: GameState) {
       applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
       for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
     }
+    // Voltaraptor, Kangoroh: "If this card Attacks the same target 2X on your turn": the second Attack must hit
+    // (owner ruling 2026-12-02); a Reflected Attack does not hit its target. Triggered after the hit's KO, so a line
+    // that needs the target (Kangoroh's Destroy) finds none if it fell.
+    const repeat = !cbt.reflect && count(s, `turn:attacks:${atk.id}:${def.id}`) === 2;
     endAttack(s);
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {
       applyDamage(s, atk, powerOf(s, def), false, def);
@@ -207,6 +211,7 @@ export function advanceCombat(s: GameState) {
     // (owner ruling 2026-12-02; plain AOE Damage gives none).
     if (splash.length) koMany(s, splash.filter((x) => s.inst.includes(x) && currentHearts(s, x) <= 0), atk.owner, atk);
     if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner, def);
+    if (repeat && s.inst.includes(atk)) emit(s, "REPEAT_ATTACK", atk, def);
     return;
   }
   if (cbt.step === "resolve") {

@@ -132,7 +132,7 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Elecko: ATTACK: Destroy an Artifact or Mod on the target after this Attack resolves.
   68: [{ kind: "trigger", on: "ATTACK", do: [{ do: "destroy-item", who: "target", types: ["artifact", "mod"] }] }],
   // Purreocelium: If an Enemy Enters this Sector, reduce their move to 0 until the end of turn.
-  69: [{ kind: "trigger", on: "ENEMY_ENTERS", do: [{ do: "restrict", who: "target", flag: "no-move", until: "end-of-turn" }] }],
+  69: [{ kind: "trigger", on: "ENEMY_ENTERS", do: [{ do: "restrict", who: "target", flag: "move-zero", until: "end-of-turn" }] }],
   // Grandpa Acorn: Gain Focus / +2 hearts / +1AP and generate +1XP at each Rest, while this card is equipped.
   95: [
     { kind: "genes", scope: SELF, grant: ["focus"] },

@@ -102,10 +102,11 @@ test("Elecko — ATTACK: Destroy an Artifact or Mod on the target; Hammerdactyl 
   assert.deepEqual(equipped(by(s, "r")!), ["ks-bs-100"], "Hammerdactyl in the same Sector keeps it");
 });
 
-test("Purreocelium — If an Enemy Enters this Sector, reduce their move to 0 until the end of turn", () => {
-  const s0 = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3 }), inst({ id: "p", cardId: "ks-bs-69", owner: 1, loc: "nomster", space: 3, hearts: 7 }));
+test("Purreocelium — If an Enemy Enters this Sector, reduce their move to 0 until the end of turn; no move bonus raises it (owner ruling 2026-12-02)", () => {
+  const s0 = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 2, ap: 3, attached: ["ks-bs-94"] }), inst({ id: "p", cardId: "ks-bs-69", owner: 1, loc: "nomster", space: 3, hearts: 7 }));
   const s = act(s0, { type: "move", instId: "r", space: 3 });
-  assert.ok(s.effects.some((e) => e.target === "r" && e.flag === "no-move" && e.until === "end-of-turn"));
+  assert.ok(s.effects.some((e) => e.target === "r" && e.flag === "move-zero" && e.until === "end-of-turn"));
+  assert.equal(stat(s, by(s, "r")!, "move"), 0, "Feather Wings' +2 move does not raise it");
   assert.equal(Kernel.legal(s).some((x) => x.type === "move" && x.instId === "r"), false);
 });
 

@@ -331,8 +331,9 @@ export function run(s: GameState, a: GameAction) {
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
       emit(s, "DECLARE", i, t);
-      // "If this card Attacks the same target 2X on your turn": counted as each Attack is declared.
-      if (bump(s, `turn:attacks:${i.id}:${t.id}`) === 2) emit(s, "REPEAT_ATTACK", i, t);
+      // "If this card Attacks the same target 2X on your turn": counted as each Attack is declared; its line triggers
+      // when the second one hits (owner ruling 2026-12-02, combat.ts).
+      bump(s, `turn:attacks:${i.id}:${t.id}`);
       // Rulebook p.13: the Response Window starts with the Defender.
       s.active = t.owner;
       log(s, `${card(i.cardId).name} declares Attack on ${card(t.cardId).name}.`);

@@ -262,6 +262,8 @@ export function total(parts: Part[]): number {
 }
 
 export function stat(s: GameState, i: Inst, key: StatKey, vs?: Inst): number {
+  // Purreocelium: "reduce their move to 0 until the end of turn": no bonus raises it meanwhile.
+  if (key === "move" && s.effects.some((e) => e.target === i.id && e.flag === "move-zero")) return 0;
   return total(explain(s, i, key, vs));
 }
 

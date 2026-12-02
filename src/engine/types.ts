@@ -105,7 +105,7 @@ export type TriggerOn =
   | "ENTER"
   /** "Whenever this card K.O.'s another card" (p.19); `target` is the card K.O.'d. Once per card. */
   | "SLAYER"
-  /** "If this card Attacks the same target 2X on your turn": it declares its second Attack on one target this turn. */
+  /** "If this card Attacks the same target 2X on your turn": its second Attack on one target this turn hits (owner ruling 2026-12-02). */
   | "REPEAT_ATTACK"
   /**
    * This card declares an Attack; `target` is the defender. Owner ruling 2026-12-02: the ATTACK lines that add
@@ -680,7 +680,8 @@ export type GameState = {
 };
 
 /** Flags a timed effect can put on a card. */
-export type EffectFlag = "no-attack" | "no-move" | "shield" | "disabled-items" | "disabled-genes";
+/** `move-zero`: "reduce their move to 0": move is 0 and no bonus raises it while it lasts (owner ruling 2026-12-02). */
+export type EffectFlag = "no-attack" | "no-move" | "move-zero" | "shield" | "disabled-items" | "disabled-genes";
 
 /** A modifier or flag with a lifetime (ENGINE_BLUEPRINT §4.3). */
 export type TimedEffect = {

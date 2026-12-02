@@ -60,9 +60,10 @@ test("Kangoroh (36): Attacking the same Enemy 2X on its turn, it may Destroy an 
     B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Kangoroh", id: "kang", at: "B S1" }] },
   });
   s = passCombat(attackWith(s, "kang", "zoe"));
+  get(s, "zoe").damage = 0; // so the second hit does not KO her
   s.activeAlly = null;
-  s = attackWith(s, "kang", "zoe");
-  assert.match(s.queue[0]?.prompt ?? "", /destroy which Item/);
+  s = passCombat(attackWith(s, "kang", "zoe"));
+  assert.match(s.queue[0]?.prompt ?? "", /destroy which Item/, "once the second Attack hits (owner ruling 2026-12-02)");
   s = choose(s, /Destroy Ralph's Arm/);
   assert.ok(!get(s, "zoe").gear.some((g) => g.cardId === "ks-bs-87"));
 });

@@ -129,13 +129,14 @@ export function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
  */
 export function attachCost(s: GameState, c: CardDef, t: Inst): number {
   let cost = c.callingCost ?? 0;
-  // "May be Called into Play for 1XP if the target is a card named 'Zoe'" (Zoe's Holo Ring).
-  for (const a of c.abilities ?? []) if (a.kind === "call-cost" && fits(a.onto, t, s)) cost = Math.min(cost, a.cost);
+  // "May be Called into Play for 1XP if the target is a card named 'Zoe'" (Zoe's Holo Ring): an alternate cost, which
+  // nothing reduces (owner ruling 2026-12-02). The explorer pays the cheaper of it and the reduced Calling Cost.
+  const alt = (c.abilities ?? []).filter((a) => a.kind === "call-cost" && fits(a.onto, t, s)).map((a) => (a as { cost: number }).cost);
   // "Artifacts and Mods cost 1 less to Call into this Sector" (Cliffview Labs): Attached to a card standing there.
   if (c.type === "item" && ["artifact", "mod"].some((x) => isType(c, x)) && hasKeyword(s, t, "artifacts-mods-cost-less")) cost -= 1;
   if (c.type === "item" && genes(s, t).includes("genius")) cost -= 1;
   if (printsKeyword(c.id, "companion") && hasKeyword(s, t, "companion-discount")) cost -= 1;
-  return Math.max(0, cost);
+  return Math.min(Math.max(0, cost), ...alt);
 }
 
 /**

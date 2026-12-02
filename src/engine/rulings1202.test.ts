@@ -227,7 +227,7 @@ test("Zoe's Holo Ring — May be Called into Play for 1XP if the target is a car
   s.players[0]!.hand = ["ks-bs-97", "ks-bs-97"];
   s.players[0]!.xp = 5;
   const toZoe = act(s, { type: "attach", cardId: "ks-bs-97", targetId: "z" });
-  assert.equal(5 - toZoe.players[0]!.xp, 0, "1 XP, less 1 for Zoe's Genius");
+  assert.equal(5 - toZoe.players[0]!.xp, 1, "1 XP: an alternate cost nothing reduces, Genius included (owner ruling 2026-12-02)");
   const toRalph = act(s, { type: "attach", cardId: "ks-bs-97", targetId: "r" });
   assert.equal(5 - toRalph.players[0]!.xp, card("ks-bs-97").callingCost, "its printed cost on anyone else");
 });

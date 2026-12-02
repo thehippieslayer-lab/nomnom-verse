@@ -148,7 +148,7 @@ function settle(s: GameState): GameState {
   return s;
 }
 
-test("Voltaraptor — If this card Attacks the same target 2X on your turn, recover 1AP", () => {
+test("Voltaraptor — If this card Attacks the same target 2X on your turn, recover 1AP: when the second Attack hits (owner ruling 2026-12-02)", () => {
   const s0 = fight(
     inst({ id: "v", cardId: "ks-bs-37", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
     inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 20 }),
@@ -157,8 +157,9 @@ test("Voltaraptor — If this card Attacks the same target 2X on your turn, reco
   let s = settle(act(s0, { type: "attack", instId: "v", targetId: "r" }));
   assert.equal(by(s, "v")!.ap, 1, "the first Attack costs its AP");
   s = act(s, { type: "attack", instId: "v", targetId: "r" });
-  assert.equal(by(s, "v")!.ap, 1, "the second Attack on the same target recovers the AP it cost");
+  assert.equal(by(s, "v")!.ap, 0, "nothing yet as it is declared");
   s = settle(s);
+  assert.equal(by(s, "v")!.ap, 1, "the second Attack on the same target hit: the AP it cost comes back");
   // A second Attack on a different target does not count.
   const t = fight(
     inst({ id: "v", cardId: "ks-bs-37", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
