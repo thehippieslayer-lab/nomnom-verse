@@ -108,8 +108,14 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
     case "damage": {
       if (e.who === "target") {
         if (!target || !s.inst.includes(target)) return;
-        applyDamage(s, target, e.amount, !!e.piercing, self ?? null, e.aoe ? "aoe" : "effect");
-        if (currentHearts(s, target) <= 0) ko(s, target, e.aoe ? null : j.owner, self);
+        // A Sector's own line is Regional Effects (p.27): Immune cards take none of it, and its K.O. gives no XP Prize.
+        const fromSector = card(j.cardId).type === "sector";
+        if (fromSector && hasKeyword(s, target, "immune-regional")) {
+          log(s, `${card(target.cardId).name} is Immune to Regional Effects.`);
+          return;
+        }
+        applyDamage(s, target, e.amount, !!e.piercing, fromSector ? null : (self ?? null), e.aoe ? "aoe" : "effect");
+        if (currentHearts(s, target) <= 0) ko(s, target, e.aoe || fromSector ? null : j.owner, fromSector ? undefined : self);
         return;
       }
       if (e.who === "self") {
@@ -346,12 +352,13 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "pick": {
-      const pool = pickPool(s, j.owner, e, j.at).filter((i) => e.upTo == null || !(j.picked ?? []).includes(i.id));
+      const pool = pickPool(s, j.owner, e, j.at, j.sector).filter((i) => e.upTo == null || !(j.picked ?? []).includes(i.id));
       if (!pool.length) return;
       // "Up to N": after this pick and its line, the next pick (one fewer), until N or "Done".
       const more = e.upTo != null && e.upTo > 1 ? [{ ...clone(e), upTo: e.upTo - 1 }] : [];
       j.effects.unshift(...clone(e.then), ...more);
-      const what = e.who === "local-enemy" ? "Enemy in this Sector" : e.who.startsWith("local") ? "Local" : e.who === "nomster" ? "Nomster" : "Ally";
+      const what =
+        e.who === "local-enemy" ? "Enemy in this Sector" : e.who.startsWith("local") || e.who === "in-sector" ? "Local" : e.who === "nomster" ? "Nomster" : "Ally";
       const options: ChoiceOption[] = pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id }));
       if (e.upTo != null) options.push({ label: "Done", value: null });
       ask(s, j.owner, `${name}: target which ${what}?`, options, { do: "pick", ctx: { job: j.id } });
@@ -379,7 +386,11 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "gain-xp": {
-      pl.xp = Math.min(MAX_XP, pl.xp + e.n);
+      // The XP goes to the explorer of the card the line speaks for (a Sector's REST line: the card that Rested).
+      if (e.ifEquipped && !(self && self.gear.some((g) => g.role === "equipped" && card(g.cardId).type === "item"))) return;
+      const to = s.players[self?.owner ?? j.owner]!;
+      to.xp = Math.min(MAX_XP, to.xp + e.n);
+      if (e.ifEquipped) log(s, `${name}: ${to.name} generates ${e.n} more XP.`);
       return;
     }
     case "cancel-attack": {

@@ -58,12 +58,12 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
-- **Phase 3** (encoding the cards): 144 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts`. The 23 left wait on the owner questions below or on a new hook; `ROADMAP.md` lists which.
+- **Phase 3** (encoding the cards): 151 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts` and `rulings1202.test.ts`. The 16 left each need a new hook; `ROADMAP.md` lists which.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 
 ## Waiting on the owner
 
-The engine follows every owner ruling (`node scripts/kg.mjs rulings`). Open questions (`node scripts/kg.mjs open`), each blocking only its own lines: Beta 3 and Dino Wolf (does an ATTACK bonus add to that Attack?), Volley from Above (Zoe Lvl.3, Tankylosaurus, Alpha Bugadon), Asterex's START Warp (enemy or own Party Member?), Dino Mart's START (whose turn and deck?), Bugadon's CALL (cost and place; also Agobo, Crocopossum), Cliffview Labs / Hunger's Edge / Rain Master's Canopy, Zara Deena's Max DP 6, Zoe's Holo Ring's "named Zoe", and the older one on stacking before-damage replacements. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
+The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. One older question stays open (`node scripts/kg.mjs open`): how two before-damage replacements stack on one hit (Raise Shields with Tough Skin). Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
 
 Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.

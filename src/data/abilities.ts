@@ -130,9 +130,13 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "static", scope: SELF, mod: { hearts: 2, ap: 1 } },
     { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1 }] },
   ],
-  // Zoe's Holo Ring: Gain Focus and generate +1XP at each Rest, while this card is equipped.
-  // (Its "May be Called into Play for 1XP if the target is a card named 'Zoe'" waits on an owner ruling.)
-  97: [{ kind: "genes", scope: SELF, grant: ["focus"] }, { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1 }] }],
+  // Zoe's Holo Ring: May be Called into Play for 1XP if the target is a card named "Zoe" (owner ruling 2026-12-02:
+  // Zoe Branch). Gain Focus and generate +1XP at each Rest, while this card is equipped.
+  97: [
+    { kind: "call-cost", onto: { who: "self", named: "Zoe Branch" }, cost: 1 },
+    { kind: "genes", scope: SELF, grant: ["focus"] },
+    { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1 }] },
+  ],
   // Chef's Knife: Gain +1 power while this card is Equipped. Gain an additional +1 power while Equipped to a Chef.
   // SLAYER: Search your deck for a Food.
   99: [
@@ -147,8 +151,9 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Wave 3b: the other Champions, Pathfinders and Bosses (Phase 3), from docs/nomnom/faces.jsonl
   // Belmonti: Lvl.1 Draw 1. Lvl.2 Draw 2. Lvl.3 (1 AP) New Discovery.
   8: [levelDraw(1, 1), levelDraw(2, 2), newDiscovery(3)],
-  // Zara Deena: Lvl.1 Gain +1AP. Lvl.2 (1 AP) New Discovery. (Lvl.3 "Your Max DP is now 6" waits on an owner ruling.)
-  13: [{ level: 1, kind: "static", scope: SELF, mod: { ap: 1 } }, newDiscovery(2)],
+  // Zara Deena: Lvl.1 Gain +1AP. Lvl.2 (1 AP) New Discovery. Lvl.3 Your Max DP is now 6 (owner ruling 2026-12-02:
+  // while she is in play at Lvl.3).
+  13: [{ level: 1, kind: "static", scope: SELF, mod: { ap: 1 } }, newDiscovery(2), { level: 3, ...key("max-dp-six") }],
   // Dawntree Guardian: Pathfinder. Piercing. Demolishing Strike.
   22: [piercing, demolishing],
   // Leo Draxis: SLAYER: Local Allies gain +3 power until the end of turn. KO'd: Local Allies Heal 3 hearts.
@@ -477,8 +482,16 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "static", scope: { who: "all", where: "local", type: "dino" }, mod: { hearts: 1 } },
     { kind: "trigger", on: "START", do: [{ do: "reveal-top", type: "dino", then: [{ do: "draw", n: 1 }] }] },
   ],
-  115: [jungle],
-  116: [jungle],
+  // Cliffview Labs: Artifacts and Mods cost 1 less to Call into this Sector.
+  109: [{ kind: "keyword", scope: { who: "all", where: "local" }, keyword: "artifacts-mods-cost-less" }],
+  // Hunger's Edge Lumber Co.: [Jungle]: Local Critters have +1 power. Equipped Locals generate 1 additional XP at each Rest.
+  115: [jungle, { kind: "trigger", on: "REST", do: [{ do: "gain-xp", n: 1, ifEquipped: true }] }],
+  // Rain Master's Canopy: [Jungle]: Local Critters have +1 power. Once per game, Active Explorer may deal 3 Damage to
+  // up to 2 Locals.
+  116: [
+    jungle,
+    { kind: "activate", cost: { ap: 0 }, once: "game", name: "Rain Master's Canopy", do: [{ do: "pick", who: "in-sector", upTo: 2, then: [{ do: "damage", who: "target", amount: 3 }] }] },
+  ],
   117: [jungle],
   118: [jungle],
   119: [jungle],

@@ -158,11 +158,12 @@ export type Effect =
   | {
       do: "pick";
       /**
+       * `in-sector`: any card in the Sector the line belongs to (a Sector's own line), either Lane.
        * `local-enemy`: an Enemy in this card's Sector. `local-other`: any other card in this card's Sector.
        * `local-ally`: one of the controller's cards in this card's Sector. `adjacent-enemy-party`: an Enemy Party
        * Member one Sector away on this card's Lane.
        */
-      who: "local" | "local-enemy" | "local-other" | "local-ally" | "adjacent-enemy-party" | "ally" | "own-body" | "party-ally" | "nomster";
+      who: "local" | "in-sector" | "local-enemy" | "local-other" | "local-ally" | "adjacent-enemy-party" | "ally" | "own-body" | "party-ally" | "nomster";
       minCost?: number;
       /** "Up to N": pick one at a time, a different card each time, or stop ("Done" ends the line). */
       upTo?: number;
@@ -210,7 +211,8 @@ export type Effect =
   | { do: "release-self"; unlessControls?: string }
   /** Release this card and Attach it to the target. */
   | { do: "attach-self"; to: "target" }
-  | { do: "gain-xp"; n: number }
+  /** XP for the explorer of the card the line speaks for. `ifEquipped`: only if that card has an Item equipped. */
+  | { do: "gain-xp"; n: number; ifEquipped?: true }
   /** "Cancel that Attack": the Attack whose Response window is open. Does nothing at any other time. */
   | { do: "cancel-attack" }
   /**
@@ -271,6 +273,8 @@ export type Job = {
   batch: number;
   /** Cards already picked by an "up to N" pick in this line. */
   picked?: string[];
+  /** A Sector's own line: which Sector it is ("in-sector" picks from it). */
+  sector?: { owner: 0 | 1; index: number };
   ordered?: boolean;
 };
 
@@ -289,8 +293,13 @@ export type Ability = AbilityGate &
   | { kind: "keyword"; scope: Scope; keyword: Keyword }
   /** "KO'd: …", "ATTACK: …". `may`: the controller is asked and can decline. */
   | { kind: "trigger"; on: TriggerOn; may?: boolean; prompt?: string; do: Effect[] }
-  /** "(1 AP) Name: …": an Action the card (or its bearer) takes. */
-  | { kind: "activate"; cost: { ap: number }; name?: string; do: Effect[] }
+  /**
+   * "(1 AP) Name: …": an Action the card (or its bearer) takes. On a Sector: "Once per game, Active Explorer may …",
+   * taken by the explorer whose turn it is (`once`), with no AP to pay.
+   */
+  | { kind: "activate"; cost: { ap: number }; name?: string; once?: "game"; do: Effect[] }
+  /** "May be Called into Play for 1XP if the target is a card named 'Zoe'": its cost when Attached to such a card. */
+  | { kind: "call-cost"; onto: Scope; cost: number }
   /** "May Warp to a [scope] card's Sector for N AP." */
   | { kind: "warp"; to: Scope; cost: { ap: number } }
   /** "You may only have 1 card named 'Game Ghost' under your control": no Call while you control a card whose name has `named` in it. */
@@ -347,7 +356,11 @@ export type Keyword =
    * "Volley from Above (Attack Damage is now AOE Damage to other Locals)": the target and every other card in its
    * Sector, Allies too, take the Attack's damage as AOE Damage (owner ruling 2026-12-02).
    */
-  | "volley";
+  | "volley"
+  /** "Artifacts and Mods cost 1 less to Call into this Sector" (Cliffview Labs): for the cards standing in it. */
+  | "artifacts-mods-cost-less"
+  /** "Your Max DP is now 6" (Zara Deena Lvl.3): while this card is in play (owner ruling 2026-12-02). */
+  | "max-dp-six";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
@@ -455,6 +468,8 @@ export type Player = {
   bossId: string;
   xp: number;
   dpFree: number;
+  /** Maximum DP: 5, or 6 while Zara Deena is in play at Lvl.3. `dpFree` follows it when it changes. */
+  dpMax?: number;
   mulligans: number;
   kept: boolean;
   starter?: string;
@@ -588,6 +603,8 @@ export type GameAction =
   /** Pass in the Response window of a Move or Activate. */
   | { type: "pass_response" }
   | { type: "activate"; instId: string; cardId: string }
+  /** A Sector's "Active Explorer may …" line, used by the explorer whose turn it is. */
+  | { type: "sector_activate"; sectorOwner: 0 | 1; index: number }
   | { type: "rest"; instId: string }
   | { type: "level_up"; instId: string }
   | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }

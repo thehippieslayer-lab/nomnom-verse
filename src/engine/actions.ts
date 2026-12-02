@@ -8,7 +8,7 @@ import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } fro
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, attachCost, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
+import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
 import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
@@ -21,6 +21,7 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   const n = clone(s);
   run(n, a);
   shrinkKO(n);
+  syncMaxDp(n);
   checkWin(n);
   return n;
 }
@@ -275,6 +276,19 @@ export function run(s: GameState, a: GameAction) {
       declare(s, a, i.owner);
       return;
     }
+    case "sector_activate": {
+      // "Once per game, Active Explorer may …": the line belongs to the Sector; once per game for each explorer.
+      const id = s.players[a.sectorOwner]!.sectors[a.index]!;
+      const line = (card(id).abilities ?? []).find((x) => x.kind === "activate");
+      const anchor = s.inst.find((x) => x.owner === p.id && (x.loc === "boss" || x.loc === "party" || x.loc === "nomster"));
+      if (!line || line.kind !== "activate" || !anchor) return;
+      bump(s, sectorOnceKey(a.sectorOwner, a.index, p.id));
+      log(s, `${p.name} uses ${card(id).name}.`);
+      const j = job(s, p.id, id, "ACTIVATE", anchor, line.do);
+      j.sector = { owner: a.sectorOwner, index: a.index };
+      pushJobs(s, [j]);
+      return;
+    }
     case "rest": {
       const i = mustInst(s, a.instId);
       i.resting = true;
@@ -330,4 +344,9 @@ export function run(s: GameState, a: GameAction) {
       return;
     }
   }
+}
+
+/** The counter behind a Sector's "Once per game" line, for one explorer. */
+export function sectorOnceKey(owner: 0 | 1, index: number, who: 0 | 1): string {
+  return `game:sector:${owner}:${index}:${who}`;
 }

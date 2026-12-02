@@ -58,6 +58,8 @@ export function describeAction(s: GameState, a: GameAction): string {
       return `Activate ${card(a.cardId).name} on ${body(s, a.instId)}`;
     case "rest":
       return `Rest ${body(s, a.instId)}`;
+    case "sector_activate":
+      return `Use ${card(s.players[a.sectorOwner]!.sectors[a.index]!).name}`;
     case "level_up":
       return `Level up ${body(s, a.instId)}`;
     case "swap":

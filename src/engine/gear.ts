@@ -82,7 +82,7 @@ export function leaveBoard(s: GameState, t: Inst, attachTo?: Inst) {
   const owner = s.players[t.owner]!;
   if (t.loc === "nomster") {
     const cost = c.dp ?? c.callingCost ?? 0;
-    owner.dpFree = Math.min(MAX_DP_IN_PLAY, owner.dpFree + cost);
+    owner.dpFree = Math.min(owner.dpMax ?? MAX_DP_IN_PLAY, owner.dpFree + cost);
   }
   if (attachTo) {
     const hex = attachTo.owner !== t.owner && printsKeyword(t.cardId, "attaches-to-enemy");
@@ -121,7 +121,27 @@ export function releaseBody(s: GameState, t: Inst, attachTo?: Inst) {
  */
 export function attachCost(s: GameState, c: CardDef, t: Inst): number {
   let cost = c.callingCost ?? 0;
+  // "May be Called into Play for 1XP if the target is a card named 'Zoe'" (Zoe's Holo Ring).
+  for (const a of c.abilities ?? []) if (a.kind === "call-cost" && fits(a.onto, t, s)) cost = Math.min(cost, a.cost);
+  // "Artifacts and Mods cost 1 less to Call into this Sector" (Cliffview Labs): Attached to a card standing there.
+  if (c.type === "item" && ["artifact", "mod"].some((x) => isType(c, x)) && hasKeyword(s, t, "artifacts-mods-cost-less")) cost -= 1;
   if (c.type === "item" && genes(s, t).includes("genius")) cost -= 1;
   if (printsKeyword(c.id, "companion") && hasKeyword(s, t, "companion-discount")) cost -= 1;
   return Math.max(0, cost);
+}
+
+/**
+ * Keep each explorer's DP in step with their Maximum DP: 6 while they have a card in play that says so (Zara Deena
+ * at Lvl.3, owner ruling 2026-12-02), else 5. DP free rises or falls by the change.
+ */
+export function syncMaxDp(s: GameState): void {
+  for (const p of s.players) {
+    const max = MAX_DP_IN_PLAY + (s.inst.some((i) => i.owner === p.id && (i.loc === "party" || i.loc === "nomster") && hasKeyword(s, i, "max-dp-six")) ? 1 : 0);
+    const was = p.dpMax ?? MAX_DP_IN_PLAY;
+    if (max !== was) {
+      p.dpFree += max - was;
+      p.dpMax = max;
+      log(s, `${p.name}'s Maximum DP is now ${max}.`);
+    }
+  }
 }

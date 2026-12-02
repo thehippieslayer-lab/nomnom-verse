@@ -159,3 +159,75 @@ test("Alpha Horned Fly — ATTACK: Search and Call a \"Horned Fly\" from your Di
   assert.deepEqual(nomsters(s).map((x) => x[0]), ["ks-bs-62"]);
   assert.deepEqual(s.players[0]!.discard, []);
 });
+
+test("Cliffview Labs — Artifacts and Mods cost 1 less to Call into this Sector", () => {
+  const go = (sector: string, item: string) => {
+    const s = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 4 }), inst({ id: "x", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4 }), sector);
+    s.players[0]!.hand = [item];
+    s.players[0]!.xp = 5;
+    return 5 - act(s, { type: "attach", cardId: item, targetId: "r" }).players[0]!.xp;
+  };
+  const sawBlade = card("ks-bs-100").callingCost!;
+  assert.equal(go("ks-bs-109", "ks-bs-100"), sawBlade - 1, "Saw Blade is a Mod");
+  assert.equal(go("ks-bs-108", "ks-bs-100"), sawBlade, "not in another Sector");
+  assert.equal(go("ks-bs-109", "ks-bs-90"), card("ks-bs-90").callingCost, "Dino Blood is a Mutation");
+});
+
+test("Hunger's Edge Lumber Co. — Equipped Locals generate 1 additional XP at each Rest", () => {
+  const go = (gear: string[]) => {
+    const s = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 4, attached: gear }), inst({ id: "x", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4 }), "ks-bs-115");
+    s.players[0]!.xp = 0;
+    return act(s, { type: "rest", instId: "r" }).players[0]!.xp;
+  };
+  assert.equal(go(["ks-bs-100"]), go([]) + 1);
+});
+
+test("Rain Master's Canopy — Once per game, Active Explorer may deal 3 Damage to up to 2 Locals", () => {
+  const s0 = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 9 }), inst({ id: "a", cardId: "ks-bs-3", owner: 1, space: 0, hearts: 20 }));
+  s0.players[1]!.sectors = ["ks-bs-116", "ks-bs-108", "ks-bs-108", "ks-bs-108", "ks-bs-108"];
+  // Amos and a Nomkey in the Canopy, on either Lane; a Waggz elsewhere.
+  const canopy = { owner: 1 as const, index: 0 };
+  const into = (i: Inst) => {
+    i.space = [...Array(30).keys()].find((n) => sameSector(s0, { ...i, space: n }, { ...i, loc: "relic", sector: canopy } as Inst))!;
+    return i;
+  };
+  into(by(s0, "a")!);
+  const w = inst({ id: "w", cardId: "ks-bs-14", owner: 1, slot: 1, space: 0 });
+  w.space = [...Array(10).keys()].find((n) => !sameSector(s0, { ...w, space: n }, { ...w, loc: "relic", sector: canopy } as Inst))!;
+  s0.inst.push(into(inst({ id: "k", cardId: "ks-bs-45", owner: 0, loc: "nomster", space: 0, hearts: 10 })), w);
+  const use = Kernel.legal(s0).find((x) => x.type === "sector_activate");
+  assert.deepEqual(use, { type: "sector_activate", sectorOwner: 1, index: 0 }, "any explorer's Sector, by the explorer whose turn it is");
+  let s = act(s0, use!);
+  assert.deepEqual(labels(s), ["Amos Saurus (Enemy)", "Nomkey", "Done"], "the cards in that Sector, both Lanes");
+  s = act(s, { type: "choose", index: 0 });
+  s = act(s, { type: "choose", index: 0 });
+  assert.equal(by(s, "a")!.damage, 3);
+  assert.equal(by(s, "k")!.damage, 3);
+  assert.equal(Kernel.legal(s).some((x) => x.type === "sector_activate"), false, "once per game");
+});
+
+test("Zara Deena — Lvl.3: Your Max DP is now 6 (only while she is in play at Lvl.3)", () => {
+  const s0 = fight(inst({ id: "z", cardId: "ks-bs-13", owner: 0, ap: 0 }), inst({ id: "x", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4 }));
+  s0.inst.push(inst({ id: "r", cardId: "ks-bs-1", owner: 0, slot: 1, space: 5 }));
+  s0.players[0]!.deck = [];
+  let s = s0;
+  for (let k = 0; k < 3; k++) {
+    s.players[0]!.xp = 5;
+    s = act(s, { type: "level_up", instId: "z" });
+    while (s.queue.length) s = act(s, { type: "choose", index: s.queue[0]!.options.length - 1 });
+  }
+  assert.equal(s.players[0]!.dpFree, 6, "6 DP at Lvl.3");
+  s = act(s, { type: "release", instId: "z" });
+  assert.equal(s.players[0]!.dpFree, 5, "back to 5 once she leaves play");
+});
+
+test("Zoe's Holo Ring — May be Called into Play for 1XP if the target is a card named \"Zoe\" (Zoe Branch)", () => {
+  const s = fight(inst({ id: "z", cardId: "ks-bs-6", owner: 0, hearts: 7 }), inst({ id: "x", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4 }));
+  s.inst.push(inst({ id: "r", cardId: "ks-bs-1", owner: 0, slot: 1, space: 7 }));
+  s.players[0]!.hand = ["ks-bs-97", "ks-bs-97"];
+  s.players[0]!.xp = 5;
+  const toZoe = act(s, { type: "attach", cardId: "ks-bs-97", targetId: "z" });
+  assert.equal(5 - toZoe.players[0]!.xp, 0, "1 XP, less 1 for Zoe's Genius");
+  const toRalph = act(s, { type: "attach", cardId: "ks-bs-97", targetId: "r" });
+  assert.equal(5 - toRalph.players[0]!.xp, card("ks-bs-97").callingCost, "its printed cost on anyone else");
+});

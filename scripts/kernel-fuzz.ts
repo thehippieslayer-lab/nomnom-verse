@@ -47,9 +47,9 @@ for (let g = 0; g < N; g++) {
       let cnt = 0;
       for (const p of s.players) { cnt += p.deck.length + p.hand.length + p.discard.length;
         if (p.xp < 0 || p.xp > 5) note("XP out of 0..5", `game ${g} xp ${p.xp} after ${a.type}`);
-        if (p.dpFree < 0 || p.dpFree > 5) note("DP out of 0..5", `game ${g} dp ${p.dpFree} after ${a.type}`);
+        if (p.dpFree < 0 || p.dpFree > (p.dpMax ?? 5)) note("DP out of 0..Max", `game ${g} dp ${p.dpFree} after ${a.type}`);
         const held = s.inst.filter((i: any) => i.owner === p.id && i.loc === "nomster").reduce((t: number, i: any) => t + (card(i.cardId).dp ?? card(i.cardId).callingCost ?? 0), 0);
-        if (held + p.dpFree !== 5 && !s.inst.some((i: any)=> (i.under??[]).length && i.loc==="nomster")) note("DP held + free != 5", `game ${g} held ${held} free ${p.dpFree} after ${JSON.stringify(a)}`);
+        if (held + p.dpFree !== (p.dpMax ?? 5) && !s.inst.some((i: any)=> (i.under??[]).length && i.loc==="nomster")) note("DP held + free != 5", `game ${g} held ${held} free ${p.dpFree} after ${JSON.stringify(a)}`);
       }
       for (const i of s.inst) { if (i.loc !== "boss") cnt += 1 + i.gear.length + (i.under?.length ?? 0);
         if (i.damage < 0) note("negative damage", `game ${g} ${card(i.cardId).name}`);

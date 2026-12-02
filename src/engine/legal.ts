@@ -1,7 +1,9 @@
 // The list of legal actions (ENGINE_BLUEPRINT §10 legal.ts): every decision a player can make right now.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { laneLength, laneOf, local, sectorsApart } from "./board.ts";
+import { laneLength, laneOf, local, sectorOf, sectorsApart } from "./board.ts";
+import { count } from "./effects.ts";
+import { sectorOnceKey } from "./actions.ts";
 import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
@@ -53,6 +55,18 @@ export function turnActions(s: GameState): GameAction[] {
 
   if (s.phase === "start" || s.phase === "waking" || s.phase === "end") {
     return acts;
+  }
+
+  // A Sector's "Once per game, Active Explorer may …" (Rain Master's Canopy): any of the ten, in the Party or Nomster phase.
+  if (s.phase === "party" || s.phase === "nomster") {
+    for (const owner of [0, 1] as const) {
+      s.players[owner]!.sectors.forEach((id, index) => {
+        const line = (card(id).abilities ?? []).find((x) => x.kind === "activate");
+        if (!line || line.kind !== "activate" || line.once !== "game") return;
+        if (count(s, sectorOnceKey(owner, index, me)) > 0) return;
+        acts.push({ type: "sector_activate", sectorOwner: owner, index });
+      });
+    }
   }
 
   if (s.phase === "last_call") {
@@ -246,13 +260,17 @@ export function encoded(c: CardDef): boolean {
 }
 
 /** The cards a "Target …" line may pick, for the explorer `who`. `at` is where the card that asks stands. */
-export function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pick" }>, at?: Inst): Inst[] {
+export function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pick" }>, at?: Inst, sector?: { owner: 0 | 1; index: number }): Inst[] {
   return s.inst.filter((i) => {
     if (i.loc === "relic") return e.who === "local" && !!at && currentHearts(s, i) > 0 && local(s, i, at);
     if (!ON_BOARD.has(i.loc) || currentHearts(s, i) <= 0) return false;
     switch (e.who) {
       case "local":
         return !!at && local(s, i, at);
+      case "in-sector": {
+        const sec = sectorOf(s, i);
+        return !!sector && !!sec && sec.owner === sector.owner && sec.index === sector.index;
+      }
       case "local-enemy":
         return !!at && i.owner !== who && local(s, i, at);
       case "local-other":
