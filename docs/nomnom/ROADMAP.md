@@ -91,7 +91,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 
 | # | Work | Done when |
 |---|---|---|
-| K11 | **Invariants as a test.** The §11 invariants (card count conserved, DP and XP in range, no body at 0 hearts surviving, legal actions always accepted, no stuck state) as a test in `npm run check` on a few fast games, and a 1,000-game run in a separate script. | `npm run check` fails on a broken invariant; the 1,000-game run is clean. |
+| K11 ✔ | **Invariants as a test.** The §11 invariants (card count conserved, DP and XP in range, no body at 0 hearts surviving, legal actions always accepted, no stuck state) as a test in `npm run check` on a few fast games, and a 1,000-game run in a separate script. | `npm run check` fails on a broken invariant; the 1,000-game run is clean. **Done 2026-12-02:** `invariants.ts`, a fast test in `npm run check`, and `npm run invariants` (900 games ran before the owner turned to card-by-card testing). Added the **card sandbox** (`/sandbox`, `src/engine/sandbox.ts`): set a board up by hand, play legal actions on it, and export the run as a `node:test` that passes as written. |
 | K12 | **Per-player view.** `view(state, who)`: the other explorer's hand and both decks hidden (counts only), the Discard public, the log redacted to match. The table and the AI read only views. | A test proves nothing hidden leaks into a view or its log. |
 | K13 | **Structured log.** Every event (Move, Attack declared, dice roll, damage, heal, KO, Call, draw) as data beside the text line. | The table can replay a match from the events alone. |
 | K14 | **Speed.** Stop deep-copying the whole state on each action (copy only what an action touches), and cache the legal-action list. | 5,000+ actions a second on the starter decks; the fixed-seed replay is unchanged. |
@@ -140,7 +140,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 ```
 Done:  Phase 0 ─ Phase 1 (ongoing) ─ K1…K10 ─ Phase F ─ Phase 3 (151/167)
 
-Next:  3g starter genes ✔ ─► K11 invariants ─► K12 view ─► 4.1 heuristic AI ─► 5.1–5.3 table
+Next:  3g starter genes ✔ ─► K11 invariants ✔ (+ sandbox) ─► K12 view ─► 4.1 heuristic AI ─► 5.1–5.3 table
                      │                    └► K13 structured log ─► 5.4 feedback
                      └► 3h Sector lines ─► 3i hooks for the last 16 ─► 3j coverage ─► 4.4 balance
        K14 speed before 4.2 look-ahead

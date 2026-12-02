@@ -22,6 +22,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
 | Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
+| Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): place any card anywhere, edit its state, pin dice, play legal actions, export the run as a test |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
 | Stale, do not follow | `KERNEL_BLUEPRINT.md`, `KERNEL_REBUILD.md`, `REBUILD.md`, `KERNEL_AUDIT.md`, `GAME_LAW.md`, `PLAY.md`, `ASKS.md` in `docs/nomnom/` |
 
@@ -47,6 +48,7 @@ Record every owner ruling with `settle` or `add ruling` the moment it is given, 
 npm run kernel       # engine tests (about 180, a few seconds)
 npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
+npm run invariants   # random games checked against every §11 invariant (default 1,000; pass a number)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
@@ -59,7 +61,7 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
 - **Phase 3** (encoding the cards): 151 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts` and `rulings1202.test.ts`. Every gene runs (Digger and Imposing built in 3g, `genes3g.test.ts`). Not done: 16 cards, about 20 lines on non-starter Sectors.
-- **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 invariants as a test (3g is done), K12 per-player view, K13 structured log; then the heuristic AI and the table.
+- **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 is done (invariants in `npm run check`, plus the card sandbox at `/sandbox`), then K12 per-player view, K13 structured log; then the heuristic AI and the table.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 
