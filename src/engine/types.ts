@@ -550,8 +550,6 @@ export type Combat = {
   targetId: string;
   step: CombatStep;
   qrAfter: boolean;
-  /** Raise Shields was used up when this Attack was declared: it deals the target no damage (owner ruling 2026-12-02). */
-  shielded?: boolean;
   /** DEFENSE triggers in the order the defending explorer chose (owner ruling 2026-11-29). */
   order?: string[];
   /** Response window (p.16): who has the chance to respond now, and whether it has closed. */

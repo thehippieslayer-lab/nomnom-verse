@@ -3,8 +3,9 @@
  *
  * Before damage, healing, a stun or an Attack happens, the kernel asks here what actually happens.
  * Card text reaches these through keyword abilities (src/data/abilities.ts) and timed effects
- * (Raise Shields is not one: it is spent when an Attack is declared, see actions.ts), never through card names.
+ * (a shield from Raise Shields), never through card names.
  */
+import { consume } from "./effects.ts";
 import { afterToughSkin } from "./genes.ts";
 import { genes, hasKeyword } from "./stats.ts";
 import type { GameState, Inst } from "./types.ts";
@@ -20,6 +21,7 @@ export function damageTaken(
   opts: { kind: DamageKind; piercing: boolean },
 ): { amount: number; why?: string } {
   if (raw <= 0) return { amount: 0 };
+  if (consume(s, t, "shield")) return { amount: 0, why: "shield" };
   if (opts.kind === "attack" && hasKeyword(s, t, "nullify-attack-damage")) return { amount: 0, why: "nullifies Attack Damage" };
   if (opts.kind === "aoe" && hasKeyword(s, t, "immune-aoe")) return { amount: 0, why: "immune to AOE" };
   return { amount: afterToughSkin(raw, genes(s, t), opts.piercing) };
