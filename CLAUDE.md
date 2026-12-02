@@ -76,6 +76,6 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 ## Waiting on the owner
 
-The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. One question is open (`node scripts/kg.mjs open`): Zara Deena leaving while 6 DP is held (found by a scenario, 2026-12-02). Raise Shields, ruled 2026-12-02: it pops on any damage, nullifying the next damage of any kind dealt to the card; Tough Skin is a static ability. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
+The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. No question is open (`node scripts/kg.mjs open`). Zara Deena, ruled 2026-12-02: if Maximum DP falls below the DP held, the explorer must Release Nomsters (their choice, one at a time) until they hold no more than it. Raise Shields, ruled 2026-12-02: it pops on any damage, nullifying the next damage of any kind dealt to the card; Tough Skin is a static ability. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
 
 Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.

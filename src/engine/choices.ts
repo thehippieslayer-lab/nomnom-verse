@@ -4,7 +4,7 @@ import { card } from "../data/cards.ts";
 import type { ChoiceOption, Effect, GameState, Pending } from "./types.ts";
 import { heal } from "./combat.ts";
 import { drain, emit, job, pushJobs } from "./events.ts";
-import { discardGear } from "./gear.ts";
+import { discardGear, releaseBody } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
 import { callBody } from "./primitives.ts";
@@ -52,6 +52,12 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const [j] = s.stack.splice(ix, 1);
       j!.ordered = true;
       s.stack.unshift(j!);
+      return;
+    }
+    case "release-over-dp": {
+      // Over Maximum DP (owner ruling 2026-12-02): the picked Nomster is Released.
+      const i = s.inst.find((x) => x.id === value && x.loc === "nomster");
+      if (i) releaseBody(s, i);
       return;
     }
     case "may": {

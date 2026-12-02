@@ -4,8 +4,8 @@ import { card } from "../data/cards.ts";
 import { describeSpace, laneOf } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { bump, endAttack, rested } from "./effects.ts";
-import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
-import { answer, askBottom } from "./choices.ts";
+import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
+import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
@@ -22,9 +22,31 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   run(n, a);
   shrinkKO(n);
   syncMaxDp(n);
+  releaseOverDp(n);
   stopDigging(n);
   checkWin(n);
   return n;
+}
+
+/**
+ * An explorer whose Nomsters hold more DP than their Maximum (Zara Deena left play or lost Lvl.3) must Release
+ * Nomsters until they hold no more than it (owner ruling 2026-12-02). One at a time, their choice; after each
+ * Release this runs again and asks again while they are still over.
+ */
+export function releaseOverDp(s: GameState) {
+  if (s.winner !== null) return;
+  for (const p of s.players) {
+    if (p.dpFree >= 0 || s.queue.some((q) => q.then.do === "release-over-dp" && q.who === p.id)) continue;
+    const noms = s.inst.filter((i) => i.owner === p.id && i.loc === "nomster");
+    const max = p.dpMax ?? MAX_DP_IN_PLAY;
+    ask(
+      s,
+      p.id,
+      `Your Nomsters hold ${max - p.dpFree} DP, over your Maximum of ${max}: Release a Nomster`,
+      noms.map((i) => ({ label: `Release ${card(i.cardId).name}`, value: i.id })),
+      { do: "release-over-dp", ctx: {} },
+    );
+  }
 }
 
 /**

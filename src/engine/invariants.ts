@@ -51,7 +51,9 @@ export function checkState(s: GameState, total: number, a?: GameAction): Violati
   for (const p of s.players) {
     if (p.xp < 0 || p.xp > MAX_XP) bad("XP within 0..5", `${p.name} has ${p.xp}`);
     const max = p.dpMax ?? MAX_DP_IN_PLAY;
-    if (p.dpFree < 0 || p.dpFree > max) bad("DP within 0..Maximum", `${p.name} has ${p.dpFree} free of ${max}`);
+    // Below 0 only while they are choosing which Nomsters to Release (Maximum DP fell; owner ruling 2026-12-02).
+    const releasing = s.queue.some((q) => q.who === p.id && q.then.do === "release-over-dp");
+    if ((p.dpFree < 0 && !releasing) || p.dpFree > max) bad("DP within 0..Maximum", `${p.name} has ${p.dpFree} free of ${max}`);
     const held = s.inst.filter((i) => i.owner === p.id && i.loc === "nomster").reduce((t, i) => t + (card(i.cardId).dp ?? card(i.cardId).callingCost ?? 0), 0);
     const transformed = s.inst.some((i) => i.loc === "nomster" && (i.under ?? []).length);
     if (!transformed && held + p.dpFree !== max) bad("DP held + free = Maximum", `${p.name}: ${held} held + ${p.dpFree} free, Maximum ${max}`);

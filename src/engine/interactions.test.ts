@@ -71,10 +71,32 @@ test("Bugadon Digging in Dino Mart loses the Dino Mart Heart, and with 2 damage 
   assert.equal(s.players[0].xp, 0, "a heart bonus ending gives no XP");
 });
 
-test("Zara Deena KO'd at Lvl.3 while her explorer holds 6 DP: free DP never goes below 0", { todo: "the owner has not ruled what happens to DP held over the Maximum" }, () => {
+test("Zara Deena KO'd at Lvl.3 while her explorer holds 6 DP: they must Release Nomsters until they hold 5 or less (13; ruling 2026-12-02)", () => {
   let s = load("Zara Deena leaves at Lvl.3 while 6 DP is held");
   assert.equal(s.players[0].dpMax, 6);
   s = passCombat(choose(s, /^Attack Zara Deena with Peanut/));
   assert.ok(!s.inst.some((i) => i.id === "zara"));
-  assert.ok(s.players[0].dpFree >= 0, `A has ${s.players[0].dpFree} DP free`);
+  assert.equal(s.players[0].dpMax, 5);
+  assert.equal(s.queue[0]?.who, 0, "A decides");
+  assert.deepEqual(s.queue[0]!.options.map((o) => o.value), ["cactus", "mole", "bug"], "any of their Nomsters");
+  s = passCombat(choose(s, /Release Bugadon/));
+  assert.ok(!s.inst.some((i) => i.id === "bug"));
+  assert.ok(s.inst.some((i) => i.id === "cactus") && s.inst.some((i) => i.id === "mole"), "only as many as it takes");
+  assert.equal(s.players[0].dpFree, 0);
+  assert.ok(!s.queue.some((q) => q.then.do === "release-over-dp"), "within the Maximum: no more asks");
+});
+
+test("still over the Maximum after one Release: they are asked again (ruling 2026-12-02)", () => {
+  let s = load("Zara Deena leaves at Lvl.3 while 6 DP is held");
+  s.players[0].dpFree = -2; // as if 7 DP were held: one Bugadon (1 DP) is not enough
+  s.players[0].dpMax = 5;
+  s.inst = s.inst.filter((i) => i.id !== "zara");
+  s = choose(s, /^Rest|^Pass phase/);
+  assert.equal(s.queue[0]?.then.do, "release-over-dp");
+  s = choose(s, /Release Bugadon/);
+  assert.equal(s.players[0].dpFree, -1);
+  assert.equal(s.queue[0]?.then.do, "release-over-dp", "asked again");
+  s = choose(s, /Release Molediga/);
+  assert.equal(s.players[0].dpFree, 1);
+  assert.equal(s.queue.length, 0);
 });

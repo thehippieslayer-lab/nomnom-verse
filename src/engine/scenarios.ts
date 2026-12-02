@@ -37,7 +37,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     name: "Zara Deena leaves at Lvl.3 while 6 DP is held",
-    about: "Zara Deena (13) Lvl.3: Your Max DP is now 6, only while she is in play at Lvl.3 (ruling 2026-12-02). What happens to DP held over 5 is not ruled.",
+    about: "Zara Deena (13) Lvl.3: Your Max DP is now 6, only while she is in play at Lvl.3; DP held over the Maximum must be Released down to it (rulings 2026-12-02).",
     turn: "B",
     phase: "nomster",
     A: {
