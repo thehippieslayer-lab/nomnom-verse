@@ -265,6 +265,17 @@ export type Effect =
    * (its XP Prize too); the card then comes back from the Discard onto the space it left, holding its DP again.
    */
   | { do: "respawn"; hearts: number }
+  /**
+   * "KO'd: Attach this card to a Local Enemy" (Scorpion Cactus): the card, now in its owner's Discard, Attaches to
+   * the target as a hex (a hex takes a Utility slot: owner ruling 2026-11-29).
+   */
+  | { do: "hex-from-discard" }
+  /** "Warp a Local N Spaces backward" (Teleport): away from where it walks, ignoring what stands in the way. */
+  | { do: "warp-back"; spaces: number }
+  /** "Warp 1 Nomster Ally to the same Sector as another Nomster Ally" (Mastermind): the explorer picks both. */
+  | { do: "mastermind" }
+  /** "Warp 1 Item from one Party Ally to another and Equip it, if able" (Tool-a-Port): the explorer picks both. */
+  | { do: "tool-a-port" }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | {
       do: "roll";
@@ -393,6 +404,8 @@ export type Keyword =
   | "artifacts-mods-cost-less"
   /** "Your Max DP is now 6" (Zara Deena Lvl.3): while this card is in play (owner ruling 2026-12-02). */
   | "max-dp-six"
+  /** On an attached card: "if that Enemy Heals, send this card to Discard" (Scorpion Cactus). */
+  | "leaves-on-heal"
   /** "If a card named 'Swordhead' is KO'd while here, Return it to their owner's hand" (on the line's scope). */
   | "ko-to-hand"
   /** "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker" (Smandergeist). */
@@ -652,7 +665,8 @@ export type GameAction =
   | { type: "pass_combat" }
   /** Pass in the Response window of a Move or Activate. */
   | { type: "pass_response" }
-  | { type: "activate"; instId: string; cardId: string }
+  /** `name`: which Activate, where one card prints two (Cathulhu's Mastermind and Null Field). */
+  | { type: "activate"; instId: string; cardId: string; name?: string }
   /** A Sector's "Active Explorer may …" line, used by the explorer whose turn it is. */
   | { type: "sector_activate"; sectorOwner: 0 | 1; index: number }
   | { type: "rest"; instId: string }

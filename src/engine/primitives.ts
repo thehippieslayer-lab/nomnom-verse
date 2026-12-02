@@ -1,7 +1,7 @@
 // Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local, sameSector, sectorOf, sectorsApart } from "./board.ts";
+import { describeSpace, laneLength, laneOf, laneSectors, local, sameSector, sectorOf, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
@@ -10,7 +10,7 @@ import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, t
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
 import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip } from "./gear.ts";
+import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip, roomToPack } from "./gear.ts";
 import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
@@ -238,6 +238,54 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         addEffect(s, { source: j.self, target: t.id, label: name, flag: e.flag, until: e.until, ...(e.types ? { types: e.types } : {}) });
         log(s, `${card(t.cardId).name}: ${what} (${name}).`);
       }
+      return;
+    }
+    case "hex-from-discard": {
+      if (!target || !s.inst.includes(target)) return;
+      const ix = pl.discard.lastIndexOf(j.cardId);
+      if (ix < 0) return;
+      if (!roomToEquip(s, target)) {
+        log(s, `${name} cannot attach: ${defOf(target).name} has no free Utility slot.`);
+        return;
+      }
+      pl.discard.splice(ix, 1);
+      addGear(s, target, j.cardId, j.owner, "hex");
+      log(s, `${name} Attaches to ${defOf(target).name}.`);
+      return;
+    }
+    case "warp-back": {
+      if (!target || !s.inst.includes(target) || !(target.loc === "party" || target.loc === "nomster")) return;
+      // A Party walks its Lane upward from its Entrance; Nomsters advance the other way, onto the enemy Party.
+      const dir = target.loc === "party" ? -1 : 1;
+      const lane = laneOf(target);
+      const last = laneLength(s, lane) - 1;
+      const from = target.space < 0 ? 0 : target.space;
+      let to = Math.max(0, Math.min(last, from + dir * e.spaces));
+      // A Nomster never shares a space with another of its explorer's: it stops at the nearest free one short of it.
+      while (target.loc === "nomster" && to !== from && s.inst.some((x) => x !== target && x.loc === "nomster" && x.owner === target.owner && x.space === to)) to -= dir;
+      if (to === from) return;
+      const was = sectorOf(s, target);
+      target.space = to;
+      log(s, `${name}: ${defOf(target).name} is Warped back to ${describeSpace(s, lane, to)}.`);
+      const now = sectorOf(s, target);
+      if (now && (!was || was.k !== now.k)) noticeEnter(s, target);
+      return;
+    }
+    case "mastermind": {
+      const mine = s.inst.filter((x) => x.owner === j.owner && x.loc === "nomster" && currentHearts(s, x) > 0);
+      if (mine.length < 2) return;
+      ask(s, j.owner, `${name}: Warp which Nomster Ally?`, mine.map((x) => ({ label: `Warp ${defOf(x).name}`, value: x.id })), { do: "mastermind-from", ctx: { by: name } });
+      return;
+    }
+    case "tool-a-port": {
+      const party = s.inst.filter((x) => x.owner === j.owner && x.loc === "party");
+      const options: ChoiceOption[] = [];
+      for (const b of party)
+        for (const g of b.gear)
+          if (card(g.cardId).type === "item" && g.owner === j.owner && party.some((o) => o !== b && (roomToEquip(s, o) || roomToPack(o))))
+            options.push({ label: `${card(g.cardId).name} from ${defOf(b).name}`, value: `${b.id}|${g.id}` });
+      if (!options.length) return;
+      ask(s, j.owner, `${name}: Warp which Item?`, options, { do: "toolaport-from", ctx: { by: name } });
       return;
     }
     case "free-attack": {

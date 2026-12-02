@@ -194,3 +194,8 @@ export function callSpaces(s: GameState, who: 0 | 1, cardId: string): number[] {
     return !!sec && need.every((n) => sectorHolds(s, { owner: sec.owner, index: sec.index }, n));
   });
 }
+
+/** The Activate line an action names: by card, and by name where the card prints more than one. */
+export function activateLine(s: GameState, i: Inst, a: { cardId: string; name?: string }) {
+  return lines(s, i, "activate").find((x) => x.cardId === a.cardId && (a.name == null || x.a.name === a.name));
+}

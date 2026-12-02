@@ -97,6 +97,29 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Zoe Branch", id: "zoe", at: "A S1" }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Sword Head", id: "sword", at: "B S1", resting: true, ap: 0 }], relics: [{ card: "Swordhead's Arena", id: "arena", under: "B S1" }] },
   },
+  {
+    name: "Scorpion Cactus, one heart from its KO",
+    about: "Scorpion Cactus (49) KO'd: Attach to a Local Enemy, 1 Damage each time they Rest; cannot be Released; Discarded if that Enemy Heals.",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1", gear: ["Med-kit"] }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Scorpion Cactus", id: "cactus", at: "B S1", damage: 1 }] },
+  },
+  {
+    name: "Cathulhu's Mastermind and Null Field",
+    about: "Cathulhu (133): (2 AP) Mastermind: Warp 1 Nomster Ally to another's Sector. (2 AP) Null Field: Disable Local Mutations until the end of turn.",
+    turn: "A",
+    phase: "nomster",
+    A: {
+      party: [{ card: "Zoe Branch", id: "zoe" }],
+      nomsters: [{ card: "Cathulhu", id: "cathulhu", at: "A S1" }, { card: "Bugadon", id: "bug", at: "A S3" }, { card: "Molediga", id: "mole", at: "A S5" }],
+    },
+    B: { party: [{ card: "Amos Saurus", id: "amos", at: "A S1", gear: ["Dino Blood"] }] },
+  },
+  {
+    name: "Belmonti's Scepter: Tool-a-Port and Teleport",
+    about: "Belmonti's Scepter (101), while Equipped: (1 AP) Tool-a-Port: Warp 1 Item from one Party Ally to another and Equip it, if able. (2 AP) Teleport: Warp a Local 5 Spaces backward.",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S2", gear: ["Belmonti's Scepter", "Med-kit"] }, { card: "Ralph Branch", id: "ralph" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S2" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

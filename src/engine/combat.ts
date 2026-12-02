@@ -4,7 +4,8 @@ import { endAttack } from "./effects.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
-import { IN_PLAY, hasKeyword } from "./stats.ts";
+import { IN_PLAY, hasKeyword, printsKeyword } from "./stats.ts";
+import { discardGear } from "./gear.ts";
 import { MAX_XP, type GameState, type Inst } from "./types.ts";
 import { askDefenseOrder } from "./choices.ts";
 import { collect, emit, imposingJobs, pushJobs } from "./events.ts";
@@ -27,6 +28,15 @@ export function heal(s: GameState, t: Inst, n: number, linked = false): void {
   const before = t.damage;
   t.damage -= healTaken(s, t, n);
   log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
+  // Scorpion Cactus: "if that Enemy Heals, send this card to Discard."
+  if (before > t.damage) {
+    const off = t.gear.filter((g) => printsKeyword(g.cardId, "leaves-on-heal"));
+    if (off.length) {
+      t.gear = t.gear.filter((g) => !off.includes(g));
+      discardGear(s, off);
+      log(s, `${off.map((g) => card(g.cardId).name).join(", ")} goes to the Discard.`);
+    }
+  }
   const other = linked ? undefined : heartlinked(s, t);
   if (other && before > t.damage) {
     log(s, `Heartlink: ${card(other.cardId).name} heals too.`);

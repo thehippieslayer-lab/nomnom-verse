@@ -55,7 +55,7 @@ export function describeAction(s: GameState, a: GameAction): string {
     case "pass_response":
       return "Pass (no Response)";
     case "activate":
-      return `Activate ${card(a.cardId).name} on ${body(s, a.instId)}`;
+      return `Activate ${a.name ?? card(a.cardId).name} on ${body(s, a.instId)}`;
     case "rest":
       return `Rest ${body(s, a.instId)}`;
     case "dig":

@@ -223,10 +223,14 @@ export function turnActions(s: GameState): GameAction[] {
     }
     const seen = new Set<string>();
     // Stun turns off card actions, Activate included (rulebook p.vii; owner ruling 2026-11-29).
-    for (const { cardId, a: line } of cardActions ? lines(s, a, "activate") : []) {
-      if (a.ap < line.cost.ap || seen.has(cardId)) continue;
-      seen.add(cardId);
-      acts.push({ type: "activate", instId: a.id, cardId });
+    const acts_ = cardActions ? lines(s, a, "activate") : [];
+    for (const { cardId, a: line } of acts_) {
+      // The action names the line only where one card prints two Activates (Cathulhu, Belmonti's Scepter).
+      const two = acts_.filter((x) => x.cardId === cardId).length > 1;
+      const key = `${cardId}:${two ? line.name : ""}`;
+      if (a.ap < line.cost.ap || seen.has(key)) continue;
+      seen.add(key);
+      acts.push({ type: "activate", instId: a.id, cardId, ...(two && line.name ? { name: line.name } : {}) });
     }
     const c = defOf(a);
     if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {

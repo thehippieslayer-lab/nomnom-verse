@@ -6,7 +6,7 @@ import { fits, hasKeyword, printsKeyword } from "./stats.ts";
 import type { GameAction, GameState, Inst, Job, Respond } from "./types.ts";
 import { imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { releasable } from "./gear.ts";
-import { ON_BOARD, currentHearts, lines, log, rival, roll, warpLine } from "./query.ts";
+import { ON_BOARD, activateLine, currentHearts, lines, log, rival, roll, warpLine } from "./query.ts";
 
 /** Give the turn to `who`, now or once the waiting decisions are answered. */
 export function handTo(s: GameState, who: 0 | 1): void {
@@ -104,7 +104,7 @@ export function resolveDeclared(s: GameState, a: Respond["action"]): void {
     pushJobs(s, imposingJobs(s, i));
     return;
   }
-  const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
+  const line = activateLine(s, i, a);
   if (!line) return;
   log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
   pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do), ...imposingJobs(s, i)]);
@@ -127,7 +127,7 @@ export function cancelledOnDeclare(s: GameState, a: GameAction): boolean {
     if (r % 2 === 1) {
       const cost =
         a.type === "activate"
-          ? (lines(s, i, "activate").find((x) => x.cardId === a.cardId)?.a.cost.ap ?? 1)
+          ? (activateLine(s, i, a)?.a.cost.ap ?? 1)
           : a.type === "warp"
             ? (warpLine(s, i)?.cost.ap ?? 1)
             : 1;

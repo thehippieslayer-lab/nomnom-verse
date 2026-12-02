@@ -10,7 +10,7 @@ import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
-import { callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
+import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
 import { advance, checkWin, ko, koMany, startOfTurn } from "./turn.ts";
@@ -300,7 +300,7 @@ export function run(s: GameState, a: GameAction) {
     case "activate": {
       const i = mustInst(s, a.instId);
       i.actedThisTurn = true;
-      const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
+      const line = activateLine(s, i, a);
       if (!line) return;
       i.ap -= line.a.cost.ap;
       s.activeAlly = i.id;

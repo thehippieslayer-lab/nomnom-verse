@@ -168,12 +168,12 @@ test("Peanut cannot equip Mutations, and its +1 Attack Power is against Kaiju, n
   assert.equal(stat(s, by(s, "a")!, "power", by(s, "h")!), 5, "Ralph is a Kaiju Hunter, one type");
 });
 
-test("an Item whose text is not in the engine yet is not offered", () => {
+test("every Item is encoded now, Belmonti's Scepter (the last) included, so each is offered", () => {
   const s = fight(inst({ id: "a", cardId: "ks-bs-1", owner: 0, ap: 3 }), far());
   s.players[0]!.xp = 5;
   s.players[0]!.hand = ["ks-bs-101", "ks-bs-88"];
   const played = Kernel.legal(s).filter((x) => x.type === "attach" || x.type === "call_event").map((x) => x.cardId);
-  assert.deepEqual(played, ["ks-bs-88"]);
+  assert.deepEqual(played, ["ks-bs-101", "ks-bs-88"]);
 });
 
 test("mulligan: the explorer picks the card that goes to the bottom", () => {

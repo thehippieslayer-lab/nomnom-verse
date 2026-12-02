@@ -1,10 +1,11 @@
 // Decisions put to a player (ENGINE_BLUEPRINT §6.2): "may", "choose", "target", and what each answer does.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import type { ChoiceOption, Effect, GameState, Pending } from "./types.ts";
+import type { ChoiceOption, Effect, GameState, Inst, Pending } from "./types.ts";
+import { sectorOf } from "./board.ts";
 import { heal } from "./combat.ts";
-import { drain, emit, job, pushJobs } from "./events.ts";
-import { discardGear, releaseBody } from "./gear.ts";
+import { drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { discardGear, mayEquip, releaseBody, roomToEquip, roomToPack } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
 import { callBody } from "./primitives.ts";
@@ -52,6 +53,60 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const [j] = s.stack.splice(ix, 1);
       j!.ordered = true;
       s.stack.unshift(j!);
+      return;
+    }
+    case "mastermind-from": {
+      // Mastermind: then the Ally whose Sector it goes to, among those with a free space there for it.
+      const mover = s.inst.find((x) => x.id === value);
+      if (!mover) return;
+      const spots = s.inst.filter((x) => x !== mover && x.owner === mover.owner && x.loc === "nomster" && freeSpaceBeside(s, mover, x) != null);
+      if (!spots.length) {
+        log(s, `${ctx.by}: no free space beside another Nomster Ally.`);
+        return;
+      }
+      ask(s, mover.owner, `${ctx.by}: Warp ${card(mover.cardId).name} to the Sector of which Nomster Ally?`, spots.map((x) => ({ label: `Beside ${card(x.cardId).name}`, value: `${mover.id}|${x.id}` })), {
+        do: "mastermind-to",
+        ctx: { by: ctx.by },
+      });
+      return;
+    }
+    case "mastermind-to": {
+      const [moverId, allyId] = String(value).split("|");
+      const mover = s.inst.find((x) => x.id === moverId);
+      const ally = s.inst.find((x) => x.id === allyId);
+      if (!mover || !ally) return;
+      const to = freeSpaceBeside(s, mover, ally);
+      if (to == null) return;
+      const was = sectorOf(s, mover);
+      mover.space = to;
+      log(s, `${ctx.by}: ${card(mover.cardId).name} is Warped beside ${card(ally.cardId).name}.`);
+      const now = sectorOf(s, mover);
+      if (now && (!was || was.k !== now.k)) noticeEnter(s, mover);
+      return;
+    }
+    case "toolaport-from": {
+      const [fromId, gearId] = String(value).split("|");
+      const from = s.inst.find((x) => x.id === fromId);
+      const g = from?.gear.find((x) => x.id === gearId);
+      if (!from || !g) return;
+      const to = s.inst.filter((x) => x !== from && x.owner === from.owner && x.loc === "party" && (roomToEquip(s, x) || roomToPack(x)));
+      ask(s, from.owner, `${ctx.by}: Warp ${card(g.cardId).name} to which Party Ally?`, to.map((x) => ({ label: `To ${card(x.cardId).name}`, value: `${from.id}|${g.id}|${x.id}` })), {
+        do: "toolaport-to",
+        ctx: { by: ctx.by },
+      });
+      return;
+    }
+    case "toolaport-to": {
+      const [fromId, gearId, toId] = String(value).split("|");
+      const from = s.inst.find((x) => x.id === fromId);
+      const to = s.inst.find((x) => x.id === toId);
+      const g = from?.gear.find((x) => x.id === gearId);
+      if (!from || !to || !g) return;
+      from.gear = from.gear.filter((x) => x !== g);
+      // "Equip it, if able": Equipped when the Ally has room (and may equip it), else Packed.
+      g.role = mayEquip(s, to, card(g.cardId)) ? "equipped" : "packed";
+      to.gear.push(g);
+      log(s, `${ctx.by}: ${card(g.cardId).name} Warps to ${card(to.cardId).name}, ${g.role}.`);
       return;
     }
     case "release-over-dp": {
@@ -303,4 +358,15 @@ export function askDiscard(s: GameState, who: 0 | 1, name: string, left: number)
     do: "discard-pick",
     ctx: { who, name, left },
   });
+}
+
+/** A free space for Nomster `mover` in the Sector `ally` stands in, nearest the ally; undefined if there is none. */
+export function freeSpaceBeside(s: GameState, mover: Inst, ally: Inst): number | undefined {
+  const sec = sectorOf(s, ally);
+  if (!sec) return undefined;
+  const free = Array.from({ length: sec.spaces }, (_, k) => sec.first + k).filter(
+    (sp) => !s.inst.some((x) => x !== mover && x.loc === "nomster" && x.owner === mover.owner && x.space === sp),
+  );
+  if (!free.length) return undefined;
+  return free.reduce((a, b) => (Math.abs(b - ally.space) < Math.abs(a - ally.space) ? b : a));
 }

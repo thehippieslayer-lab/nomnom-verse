@@ -554,6 +554,26 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Smandergeist (and 163): "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
   // "KO'd: Respawn at the same location, Resting, with 4 hearts; this may only be done once per game."
   64: [key("reflect"), { kind: "trigger", on: "KO", do: [{ do: "respawn", hearts: 4 }] }],
+  // Scorpion Cactus: "KO'd: Attach this card to a Local Enemy and deal 1 Damage each time they Rest. Once Attached,
+  // this card cannot be Released; if that Enemy Heals, send this card to Discard."
+  49: [
+    { kind: "trigger", on: "KO", do: [{ do: "pick", who: "local-enemy", then: [{ do: "hex-from-discard" }] }] },
+    { kind: "trigger", on: "REST", as: "attached", do: [{ do: "damage", who: "self", amount: 1 }] },
+    key("cannot-unattach"),
+    key("leaves-on-heal"),
+  ],
+  // Cathulhu: "(2 AP) Mastermind: Warp 1 Nomster Ally to the same Sector as another Nomster Ally."
+  // "(2 AP) Null Field: Disable Local Mutations until the end of turn."
+  133: [
+    { kind: "activate", cost: { ap: 2 }, name: "Mastermind", do: [{ do: "mastermind" }] },
+    { kind: "activate", cost: { ap: 2 }, name: "Null Field", do: [{ do: "restrict", who: "local", flag: "disabled-items", types: ["mutation"], until: "end-of-turn" }] },
+  ],
+  // Belmonti's Scepter: "While this card is Equipped, Gain: (1 AP) Tool-a-Port: Warp 1 Item from one Party Ally to
+  // another and Equip it, if able. (2 AP) Teleport: Warp a Local 5 Spaces backward."
+  101: [
+    { kind: "activate", as: "attached", cost: { ap: 1 }, name: "Tool-a-Port", do: [{ do: "tool-a-port" }] },
+    { kind: "activate", as: "attached", cost: { ap: 2 }, name: "Teleport", do: [{ do: "pick", who: "local", then: [{ do: "warp-back", spaces: 5 }] }] },
+  ],
   // Dragon of Aeons: "Can only be Called into Sectors containing 'Egg of Aeons'."
   // "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)."
   27: [{ kind: "call-into", contains: "Egg of Aeons" }, { kind: "heartlink", named: "Egg of Aeons" }],

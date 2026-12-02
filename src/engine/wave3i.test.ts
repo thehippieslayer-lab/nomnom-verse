@@ -21,6 +21,11 @@ export function choose(s: GameState, re: RegExp): GameState {
 /** Pass every combat step until the combat ends or someone must decide something else. */
 export function passCombat(s: GameState): GameState {
   while (s.combat && s.winner === null) {
+    // The order of two DEFENSE triggers: the first listed.
+    if (s.queue[0]?.then.do === "defense-first") {
+      s = Kernel.apply(s, { type: "choose", index: 0 });
+      continue;
+    }
     const pass = Kernel.legal(s).find((a) => a.type === "pass_combat");
     if (!pass) break;
     s = Kernel.apply(s, pass);
@@ -29,6 +34,16 @@ export function passCombat(s: GameState): GameState {
 }
 
 const load = (name: string) => scenario(scenarioNamed(name));
+
+/** Close a Move or Activate's Response window, if one opened. */
+export function passResponses(s: GameState): GameState {
+  while (s.window) {
+    const pass = Kernel.legal(s).find((a) => a.type === "pass_response");
+    if (!pass) break;
+    s = Kernel.apply(s, pass);
+  }
+  return s;
+}
 
 /** Declare an Attack by these two scenario ids (two cards may share a name). */
 export function attackWith(s: GameState, atk: string, target: string): GameState {
@@ -192,4 +207,75 @@ test("Sword Head's Arena (76): a Sword Head KO'd in its Sector returns to its ow
   assert.ok(!s.inst.some((i) => i.id === "sword"));
   assert.ok(s.players[1].hand.includes("ks-bs-30"), "back to B's hand");
   assert.ok(!s.players[1].discard.includes("ks-bs-30"));
+});
+
+test("Scorpion Cactus (49) KO'd: it Attaches to a Local Enemy, deals 1 each time they Rest, cannot be Released, and goes to Discard when they Heal", () => {
+  let s = load("Scorpion Cactus, one heart from its KO");
+  s = passCombat(attackWith(s, "zoe", "cactus"));
+  assert.ok(!s.inst.some((i) => i.id === "cactus"), "KO'd");
+  const hex = get(s, "zoe").gear.find((g) => g.cardId === "ks-bs-49");
+  assert.ok(hex, "attached to Zoe, the only Local Enemy");
+  assert.equal(hex!.role, "hex");
+  assert.equal(hex!.owner, 1, "still B's card");
+  assert.ok(!s.players[1].discard.includes("ks-bs-49"));
+  assert.ok(!Kernel.legal(s).some((a) => a.type === "release" && a.cardId === "ks-bs-49"), "cannot be Released");
+  const before = get(s, "zoe").damage;
+  s.activeAlly = null;
+  s = choose(s, /^Rest Zoe Branch/);
+  assert.equal(get(s, "zoe").damage, before + 1, "1 Damage when they Rest");
+  heal(s, get(s, "zoe"), 1);
+  assert.ok(!get(s, "zoe").gear.some((g) => g.cardId === "ks-bs-49"), "Healing sends it to Discard");
+  assert.ok(s.players[1].discard.includes("ks-bs-49"), "B's Discard");
+});
+
+test("Cathulhu (133) Mastermind: Warp a Nomster Ally into another Nomster Ally's Sector", () => {
+  let s = load("Cathulhu's Mastermind and Null Field");
+  s = choose(s, /^Activate Mastermind on Cathulhu/);
+  s = passResponses(s);
+  s = choose(s, /^Warp Bugadon/);
+  s = choose(s, /^Beside Molediga/);
+  const at = sectorOf(s, get(s, "bug"))!;
+  assert.deepEqual([at.owner, at.index], [0, 4], "Bugadon is in A S5 with Molediga");
+  assert.notEqual(get(s, "bug").space, get(s, "mole").space, "on a free space of its own");
+  assert.equal(get(s, "cathulhu").ap, 3 - 2);
+});
+
+test("Cathulhu (133) Null Field: Mutations on Local cards are Disabled until the end of turn", () => {
+  let s = load("Cathulhu's Mastermind and Null Field");
+  const before = stat(s, get(s, "amos"), "power");
+  s = choose(s, /^Activate Null Field on Cathulhu/);
+  s = passResponses(s);
+  assert.equal(stat(s, get(s, "amos"), "power"), before - 2, "Dino Blood gives nothing");
+  s = choose(s, /^Pass phase/);
+  s = choose(s, /^Pass phase/);
+  while (s.active === 0 && Kernel.legal(s).some((a) => a.type === "pass_phase")) s = choose(s, /^Pass phase/);
+  assert.equal(stat(s, get(s, "amos"), "power"), before, "until the end of turn");
+});
+
+test("Belmonti's Scepter (101) Tool-a-Port: an Item Warps from one Party Ally to another, Equipped if able", () => {
+  let s = load("Belmonti's Scepter: Tool-a-Port and Teleport");
+  s = choose(s, /^Activate Tool-a-Port on Zoe/);
+  s = passResponses(s);
+  s = choose(s, /^Med-kit from Zoe/);
+  assert.ok(!get(s, "zoe").gear.some((g) => g.cardId === "ks-bs-88"));
+  assert.equal(get(s, "ralph").gear.find((g) => g.cardId === "ks-bs-88")?.role, "equipped");
+});
+
+test("Belmonti's Scepter (101) Teleport: a Local Warps 5 Spaces backward (an enemy Nomster toward its own Final Sector)", () => {
+  let s = load("Belmonti's Scepter: Tool-a-Port and Teleport");
+  const from = get(s, "peanut").space;
+  s = choose(s, /^Activate Teleport on Zoe/);
+  s = passResponses(s);
+  s = choose(s, /^Peanut the Runt/);
+  assert.equal(get(s, "peanut").space, from + 5);
+  assert.equal(get(s, "zoe").ap, 3 - 2);
+});
+
+test("Belmonti's Scepter (101) Teleport on an Ally Party member: 5 Spaces back toward its Entrance", () => {
+  let s = load("Belmonti's Scepter: Tool-a-Port and Teleport");
+  const from = get(s, "zoe").space;
+  s = choose(s, /^Activate Teleport on Zoe/);
+  s = passResponses(s);
+  s = choose(s, /^Zoe Branch/);
+  assert.equal(get(s, "zoe").space, from - 5);
 });
