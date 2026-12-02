@@ -70,6 +70,8 @@ export type AbilityGate = {
    * Unset: either (an Item is only ever attached, a Nomster only ever a body).
    */
   as?: "body" | "attached";
+  /** "While Digging": the line works only while the card is Digging. */
+  whileDigging?: true;
   /** Attack Power only: counts when the stat is asked for an Attack. */
   attack?: { first?: boolean; vsType?: string; /** "(vs) Jungle and Water Types": the target has one of these Synergies. */ vsSynergy?: string[] };
   /** The name the explain view and the log give this line. Defaults to the card's name. */
@@ -106,7 +108,9 @@ export type TriggerOn =
   /** The start of its explorer's turn (rulebook p.08). On a Sector, its owner's (owner ruling 2026-12-02). */
   | "START"
   /** "Whenever this card Digs" (p.19). */
-  | "DIG";
+  | "DIG"
+  /** "Whenever this card passes an Enemy": it Moves past an Enemy on its Lane; `target` is that Enemy. */
+  | "PASS";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -189,7 +193,8 @@ export type Effect =
   /** "Release all Items and other attachments from the target" (Big Red's CALL, on what it lands on). */
   | { do: "release-gear" }
   /** `other-locals`: every other card in play in this card's Sector, either side. `target`: the card picked. */
-  | { do: "damage"; who: "self" | "other-locals" | "target"; amount: number; aoe?: boolean; piercing?: boolean }
+  /** `near`: every other card in this card's Sector or an Adjacent one ("All Local and Adjacent cards"), either side. */
+  | { do: "damage"; who: "self" | "other-locals" | "near" | "target"; amount: number; aoe?: boolean; piercing?: boolean }
   | { do: "stun"; who: "target" }
   /**
    * Destroy one Item equipped to the target; the effect's controller picks which. `types`: only Items of these

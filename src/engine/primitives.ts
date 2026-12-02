@@ -126,7 +126,17 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         if (currentHearts(s, self) <= 0) ko(s, self, j.owner);
         return;
       }
-      const hit = otherLocals(s, j.at, j.self);
+      // "All Local and Adjacent cards": the Sector it stood in and the next one along its Lane, either way.
+      const hit =
+        e.who === "near"
+          ? s.inst.filter(
+              (x) =>
+                x.id !== j.self &&
+                (x.loc === "party" || x.loc === "nomster" || x.loc === "boss" || x.loc === "relic") &&
+                currentHearts(s, x) > 0 &&
+                (local(s, x, j.at) || ((x.loc === "relic" || laneOf(x) === laneOf(j.at)) && sectorsApart(s, x, j.at) === 1)),
+            )
+          : otherLocals(s, j.at, j.self);
       for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
       // Owner ruling 2026-11-27: nobody gains the XP Prize of a Nomster KO'd by Bugadon's explosion.
       koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), e.aoe ? null : j.owner, self);

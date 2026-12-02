@@ -120,6 +120,29 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S2", gear: ["Belmonti's Scepter", "Med-kit"] }, { card: "Ralph Branch", id: "ralph" }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S2" }] },
   },
+  {
+    name: "Bugadon ready to become Alpha Bugadon",
+    about: "Alpha Bugadon (140): Only for cards named 'Bugadon'; a Nomster Transformation spends the Nomster action (p.11).",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch", id: "zoe" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S2", damage: 1 }], hand: ["Alpha Bugadon"] },
+  },
+  {
+    name: "Alpha Bugadon about to fall",
+    about: "Alpha Bugadon (140) KO'd: Deal 4 AOE Damage to All Local and Adjacent cards. (B S2 is Dino Mart: +1 Heart for a Dino.)",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S2", level: 1 }, { card: "Ralph Branch", id: "ralph", at: "B S1" }, { card: "Mugi", id: "mugi", at: "B S4" }] },
+    B: {
+      party: [{ card: "Amos Saurus", id: "amos" }],
+      nomsters: [{ card: "Alpha Bugadon", id: "alpha", at: "B S2", damage: 5 }, { card: "Light Marin", id: "marin", at: "B S3" }],
+    },
+  },
+  {
+    name: "Ralph ready to become Molediga Ralph",
+    about: "Molediga Ralph (143): Only for cards named 'Ralph'. Passing an Enemy while Digging deals 2 Damage to it; +2 move while Digging.",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S1.2" }], hand: ["Molediga Ralph"], xp: 3 },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S1.1" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

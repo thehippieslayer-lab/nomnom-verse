@@ -7,7 +7,7 @@ import { sectorOnceKey } from "./actions.ts";
 import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
-import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
+import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformDp, transformOnto } from "./gear.ts";
 import { ON_BOARD, callSpaces, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
 import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
 import { responses } from "./respond.ts";
@@ -133,7 +133,7 @@ export function turnActions(s: GameState): GameAction[] {
           }
         }
         // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
-        if (c.type === "transformation" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+        if (c.type === "transformation" && c.callingColor !== "red" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
           for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
         }
       }
@@ -142,6 +142,11 @@ export function turnActions(s: GameState): GameAction[] {
         acts.push({ type: "call_event", cardId: id });
       }
       if (s.phase === "nomster") {
+        // Rulebook p.11: a Nomster's Transformation spends the Nomster action. It holds the form's DP: it pays the
+        // difference, within Maximum DP (reading).
+        if (c.type === "transformation" && c.callingColor === "red" && !s.nomsterCalled && !keyTaken(s, me, c)) {
+          for (const t of transformOnto(s, me, c)) if (transformDp(t, c) <= p.dpFree) acts.push({ type: "transform", cardId: id, targetId: t.id });
+        }
         if (
           (c.type === "nomster" || isPathfinder(c)) &&
           hasBody(c) &&

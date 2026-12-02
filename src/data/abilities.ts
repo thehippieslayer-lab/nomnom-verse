@@ -445,7 +445,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Gain +1 heart for each Item equipped to this card.
   136: [key("cannot-be-stunned"), raiseShields(), { kind: "static", scope: SELF, mod: { hearts: 1 }, per: "item", label: "Roland-1 (per Item)" }],
   // Voltaraptor Amos: "This card will not trigger Evasive Maneuvers with Attacks."
-  142: [key("no-evasive")],
+  // Voltaraptor Amos: "Only for cards named 'Amos'" (Amos Saurus, as 'Zoe' is Zoe Branch: owner ruling 2026-12-02).
+  142: [{ kind: "transform", onto: { who: "self", named: "Amos Saurus" } }, key("no-evasive")],
 
   // Bosses: "Immune to Regional Effects."
   // Lily: Immune to Regional Effects. REST: Roll a d6; Heal all Local and Adjacent Allies by the result.
@@ -573,6 +574,20 @@ export const ABILITIES: Record<number, Ability[]> = {
   101: [
     { kind: "activate", as: "attached", cost: { ap: 1 }, name: "Tool-a-Port", do: [{ do: "tool-a-port" }] },
     { kind: "activate", as: "attached", cost: { ap: 2 }, name: "Teleport", do: [{ do: "pick", who: "local", then: [{ do: "warp-back", spaces: 5 }] }] },
+  ],
+  // Alpha Bugadon: "Only for cards named 'Bugadon'." "Volley From Above (Attack Damage is now AOE Damage to other
+  // Locals)." "KO'd: Deal 4 AOE Damage to All Local and Adjacent cards."
+  140: [
+    { kind: "transform", onto: { who: "self", named: "Bugadon" } },
+    key("volley"),
+    { kind: "trigger", on: "KO", do: [{ do: "damage", who: "near", amount: 4, aoe: true }] },
+  ],
+  // Molediga Ralph: "Only for cards named 'Ralph'" (Ralph Branch, as above). "Whenever this card passes an Enemy while
+  // Digging, Deal 2 Damage to that Enemy." "Gain +2 move while Digging."
+  143: [
+    { kind: "transform", onto: { who: "self", named: "Ralph Branch" } },
+    { kind: "trigger", on: "PASS", whileDigging: true, do: [{ do: "damage", who: "target", amount: 2 }] },
+    { kind: "static", scope: SELF, mod: { move: 2 }, whileDigging: true, label: "Molediga Ralph (Digging)" },
   ],
   // Dragon of Aeons: "Can only be Called into Sectors containing 'Egg of Aeons'."
   // "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)."

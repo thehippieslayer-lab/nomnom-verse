@@ -7,24 +7,7 @@ import { Kernel } from "./kernel.ts";
 import { heartsLeft } from "./query.ts";
 import { checkBoard, get, scenario } from "./scenario.ts";
 import { SCENARIOS, scenarioNamed } from "./scenarios.ts";
-import type { GameState } from "./types.ts";
-
-/** Play the legal action whose description matches. */
-function choose(s: GameState, re: RegExp): GameState {
-  const a = Kernel.legal(s).find((x) => re.test(describeAction(s, x)));
-  if (!a) throw new Error(`no action like ${re}; legal: ${Kernel.legal(s).map((x) => describeAction(s, x)).join(" | ")}`);
-  return Kernel.apply(s, a);
-}
-
-/** Pass every combat step until the combat ends or someone must decide something else. */
-function passCombat(s: GameState): GameState {
-  while (s.combat && s.winner === null) {
-    const pass = Kernel.legal(s).find((a) => a.type === "pass_combat");
-    if (!pass) break;
-    s = Kernel.apply(s, pass);
-  }
-  return s;
-}
+import { choose, passCombat } from "./playkit.ts";
 
 const load = (name: string) => scenario(scenarioNamed(name));
 

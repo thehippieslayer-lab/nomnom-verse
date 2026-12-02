@@ -33,7 +33,15 @@ export function roomForCompanion(s: GameState, body: Inst): boolean {
 export function transformOnto(s: GameState, me: 0 | 1, c: CardDef): Inst[] {
   const line = (c.abilities ?? []).find((a) => a.kind === "transform");
   if (!line || line.kind !== "transform") return [];
-  return partyOf(s, me).filter((t) => fits(line.onto, t, s) && currentHearts(s, t) > 0);
+  // A red cost is a Nomster's Transformation (rulebook p.11: spend the Nomster action); green, a Champion's (pay XP).
+  const pool = c.callingColor === "red" ? s.inst.filter((i) => i.owner === me && i.loc === "nomster") : partyOf(s, me);
+  return pool.filter((t) => fits(line.onto, t, s) && currentHearts(s, t) > 0);
+}
+
+/** DP a Nomster pays to Transform into `c`: the form's DP less the DP it holds now, never below 0 (reading). */
+export function transformDp(t: Inst, c: CardDef): number {
+  const held = defOf(t).dp ?? defOf(t).callingCost ?? 0;
+  return Math.max(0, (c.dp ?? c.callingCost ?? 0) - held);
 }
 
 export function utilityOf(inst: Inst): number | null {

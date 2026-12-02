@@ -4,7 +4,7 @@ import { card } from "../data/cards.ts";
 import { describeSpace, laneOf, local, sectorOf } from "./board.ts";
 import { fits, hasKeyword, printsKeyword } from "./stats.ts";
 import type { GameAction, GameState, Inst, Job, Respond } from "./types.ts";
-import { imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
+import { collect, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { releasable } from "./gear.ts";
 import { ON_BOARD, activateLine, currentHearts, lines, log, rival, roll, warpLine } from "./query.ts";
 
@@ -98,9 +98,20 @@ export function resolveDeclared(s: GameState, a: Respond["action"]): void {
   if (!i) return;
   if (a.type === "move") {
     const from = sectorOf(s, i)?.k;
+    // The Enemies it walks past on its Lane ("Whenever this card passes an Enemy").
+    const was = i.space < 0 ? -1 : i.space;
+    const passed = s.inst.filter(
+      (b) =>
+        b.owner !== i.owner &&
+        (b.loc === "nomster" || b.loc === "party") &&
+        laneOf(b) === laneOf(i) &&
+        currentHearts(s, b) > 0 &&
+        (a.space > was ? b.space > was && b.space < a.space : b.space < was && b.space > a.space),
+    );
     i.space = a.space;
     log(s, `${card(i.cardId).name} moves to ${describeSpace(s, laneOf(i), a.space)}.`);
     if (sectorOf(s, i)?.k !== from) noticeEnter(s, i);
+    for (const b of passed) pushJobs(s, collect(s, "PASS", i, b));
     pushJobs(s, imposingJobs(s, i));
     return;
   }

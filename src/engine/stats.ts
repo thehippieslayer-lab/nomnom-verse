@@ -91,6 +91,7 @@ export function fits(scope: Scope, i: Inst, s: GameState | null = null): boolean
 export function gateOpen(s: GameState | null, i: Inst, x: { a: Ability; attached: boolean }, vs?: Inst): boolean {
   const a = x.a;
   if (a.level != null && i.level < a.level) return false;
+  if (a.whileDigging && !i.digging) return false;
   if (a.as === "body" && x.attached) return false;
   if (a.as === "attached" && !x.attached) return false;
   if (a.inSynergy != null && (!s || sectorSynergy(s, i) !== a.inSynergy)) return false;

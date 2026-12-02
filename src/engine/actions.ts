@@ -8,7 +8,7 @@ import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState,
 import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
+import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
 import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
@@ -203,8 +203,12 @@ export function run(s: GameState, a: GameAction) {
       // Rulebook p.11: the form goes on top and replaces the card; damage and Rest stay.
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
-      p.xp -= c.callingCost ?? 0;
       const t = mustInst(s, a.targetId);
+      if (t.loc === "nomster") {
+        // A Nomster's Transformation: the Nomster action, and DP up to the form's.
+        p.dpFree -= transformDp(t, c);
+        s.nomsterCalled = true;
+      } else p.xp -= c.callingCost ?? 0;
       const was = card(t.cardId).name;
       t.under = [...(t.under ?? []), t.cardId];
       t.cardId = a.cardId;
