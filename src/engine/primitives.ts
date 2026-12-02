@@ -5,7 +5,7 @@ import { local, sameSector, sectorOf, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
-import { carried, hasKeyword, inReach, isType, printsKeyword } from "./stats.ts";
+import { carried, hasKeyword, ignoresRegional, inReach, isType, printsKeyword } from "./stats.ts";
 import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
@@ -110,7 +110,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         if (!target || !s.inst.includes(target)) return;
         // A Sector's own line is Regional Effects (p.27): Immune cards take none of it, and its K.O. gives no XP Prize.
         const fromSector = card(j.cardId).type === "sector";
-        if (fromSector && hasKeyword(s, target, "immune-regional")) {
+        if (fromSector && ignoresRegional(s, target)) {
           log(s, `${card(target.cardId).name} is Immune to Regional Effects.`);
           return;
         }
@@ -304,7 +304,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       if (!t || !s.inst.includes(t)) return;
       // A Sector's text is its Regional Effects (p.27): a card Immune to them is not K.O.'d by it.
       const fromSector = card(j.cardId).type === "sector";
-      if (fromSector && hasKeyword(s, t, "immune-regional")) {
+      if (fromSector && ignoresRegional(s, t)) {
         log(s, `${card(t.cardId).name} is Immune to Regional Effects.`);
         return;
       }

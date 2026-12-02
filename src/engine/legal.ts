@@ -8,7 +8,7 @@ import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
 import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformOnto } from "./gear.ts";
-import { ON_BOARD, canStart, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
+import { ON_BOARD, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
 import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
 import { responses } from "./respond.ts";
 
@@ -165,6 +165,12 @@ export function turnActions(s: GameState): GameAction[] {
     }
   }
 
+  // Digger (p.23; owner rulings 2026-12-02): a card may Dig before its first Action of the turn. It is free and
+  // not an Action, so another Ally being active does not stop it.
+  for (const a of allies) {
+    if (!a.resting && !a.digging && !a.actedThisTurn && genesOf(s, a).includes("digger")) acts.push({ type: "dig", instId: a.id });
+  }
+
   for (const a of allies) {
     if (s.activeAlly && s.activeAlly !== a.id && !a.resting) continue;
     if (a.resting) continue;
@@ -194,7 +200,8 @@ export function turnActions(s: GameState): GameAction[] {
       }
     }
     if (cardActions && a.ap > 0) {
-      if (!hasFlag(s, a, "no-attack")) {
+      // Digger (p.23): a Digging card cannot declare Attacks.
+      if (!hasFlag(s, a, "no-attack") && !a.digging) {
         for (const t of targets(s, a)) acts.push({ type: "attack", instId: a.id, targetId: t.id });
       }
       for (const space of warpSpaces(s, a)) {

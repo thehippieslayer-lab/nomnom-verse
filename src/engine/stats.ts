@@ -99,7 +99,14 @@ function selfAbilities(i: Inst, s: GameState | null = null, vs?: Inst): Carried[
 }
 
 export function immuneRegional(i: Inst): boolean {
+  // Digger (p.23): "Ignore Regional Effects while Digging."
+  if (i.digging) return true;
   return selfAbilities(i).some(({ a }) => a.kind === "keyword" && a.keyword === "immune-regional");
+}
+
+/** Untouched by a Sector's text: Immune to Regional Effects, or Digging. */
+export function ignoresRegional(s: GameState, i: Inst): boolean {
+  return !!i.digging || hasKeyword(s, i, "immune-regional");
 }
 
 /** The Regional Effects that reach this card where it stands. */

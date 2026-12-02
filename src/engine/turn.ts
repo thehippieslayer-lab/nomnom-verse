@@ -47,6 +47,7 @@ export function wake(s: GameState, who: 0 | 1) {
     i.enteredThisTurn = false;
     i.attackedThisTurn = false;
     i.attacksDeclared = 0;
+    i.actedThisTurn = false;
     if (defOf(i).baseAP != null) i.ap = stat(s, i, "ap");
   }
   s.activeAlly = null;
@@ -119,6 +120,8 @@ export function checkWin(s: GameState) {
  * (owner ruling 2026-12-02: a Sector's START is its owner's). A Sector's line speaks for that explorer's Boss.
  */
 export function startOfTurn(s: GameState, who: 0 | 1): void {
+  // Digger (p.23): Digging lasts "until their controller's next turn".
+  for (const i of s.inst) if (i.owner === who && i.digging) i.digging = false;
   const jobs: Job[] = [];
   for (const i of s.inst.filter((x) => x.owner === who && (x.loc === "party" || x.loc === "nomster" || x.loc === "boss"))) jobs.push(...collect(s, "START", i));
   // The card the Sector's line speaks for: the explorer's Boss, else any card of theirs in play.

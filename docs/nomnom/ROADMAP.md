@@ -18,8 +18,8 @@ Written 2026-11-25, rewritten 2026-12-02. This is the plan for the whole project
 |---|---|
 | **Card data** | All 167 faces read twice, every symbol included, into `faces.jsonl`. `cards.ts` matches it; `npm run faces` (part of `npm run check`) fails if a record drifts. |
 | **Rulings** | 60+ owner rulings recorded. No owner question is open. 18 engine readings (judgement calls) wait for the owner to confirm or overrule (`kg.mjs readings`). |
-| **Engine** | Deterministic kernel, K1–K10 done, one module per concern. 254 tests, each naming the face line or ruling it proves. 151 of 167 cards run their printed text. Speed: about 660 actions a second. |
-| **What is not right yet** | Two genes are not built though starter cards carry them (Digger on Bugadon, Imposing on Asterex). 16 cards, about 20 Sector lines on 15 non-starter Sectors, and 2 Relic lines have no text in the engine. No hidden information: the kernel has no per-player view. |
+| **Engine** | Deterministic kernel, K1–K10 done, one module per concern. 263 tests, each naming the face line or ruling it proves. 151 of 167 cards run their printed text. Speed: about 660 actions a second. |
+| **What is not right yet** | 16 cards, about 20 Sector lines on 15 non-starter Sectors, and 2 Relic lines have no text in the engine. No hidden information: the kernel has no per-player view. (Digger and Imposing, the last starter gaps, were built on 2026-12-02: 3g.) |
 | **AI** | Picks the first legal action from a fixed preference list. Games finish; it does not play well. |
 | **App** | React 19 / TanStack Start. `/play`: one human against the AI on the playmat board; the card inspector draws printed text with symbols. Choices are lists of buttons, not card clicks. |
 | **Repo** | Everything is on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (45 commits), mergeable. GitHub runs no checks on it. |
@@ -62,7 +62,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 
 ## Reflection: what is left, honestly
 
-1. **"Every starter card works" is not yet true.** Their printed text runs, but Digger (Bugadon, 8 cards in all) and Imposing (Asterex, 4 cards in all) are genes the engine ignores. These come first.
+1. **"Every starter card works" was not true until 3g.** Their printed text ran, but Digger (Bugadon) and Imposing (Asterex) were genes the engine ignored. Built on 2026-12-02 with four owner rulings on Digger; every gene in the rulebook now runs.
 2. **The rest of the set.** 16 cards need new hooks (listed in Phase 3 below). 15 non-starter Sectors miss about 20 lines between them; the "not encoded" count never showed them because a Sector with any encoded line looks done. Golden Fish's ENTER line and Sword Head's Arena's KO line are missing too.
 3. **No one has checked that every card gets played.** Phase 3's own "done when" asks that every card be Called in at least one simulated game; nothing measures it yet.
 4. **Phase 2's "done when" is not met.** The invariants in ENGINE_BLUEPRINT §11 run by hand on 20–40 random games (`kernel-fuzz.ts`), not as part of every check, and not on 1,000 games.
@@ -81,7 +81,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 
 | # | Work | Cards | Done when |
 |---|---|---|---|
-| 3g | **Starter genes.** Digger (may Dig before acting: untargetable, cannot Attack, ignores Regional Effects, until it surfaces; the DIG trigger) and Imposing (1 AOE damage to other Locals each time it resolves an Action). Will raise owner questions on Digger's timing. | Bugadon, Asterex; also Molediga, Sand Turtle, KuKu Goblin, Rocksnout, The Dawn Tree, Lily, Tsunomigator | Both genes have tests from the rulebook p.23–24 text, and the starter decks play with them in fuzz games. |
+| 3g | **Starter genes. Done 2026-12-02.** Imposing: 1 AOE damage to other Locals after each Move, Attack, Activate, Swap or Warp resolves. Digger: a free Dig before the card's first Action; while Digging it cannot Attack or be Attacked, Passes and is Passed, ignores Regional Effects (effects still reach it), until its controller's next turn; stopped by a stun or "Disable Digger" Sectors; the DIG trigger. Tests in `genes3g.test.ts`. | Bugadon, Asterex; also Molediga, Sand Turtle, KuKu Goblin, Rocksnout, The Dawn Tree, Lily, Tsunomigator | Both genes have tests from the rulebook p.23–24 text, and the starter decks play with them in fuzz games. |
 | 3h | **Sector lines.** Sector REST and MOVE triggers, End of Turn lines, once-per-turn Sector Activates, Sector disables, "cannot be targeted by Long Range", Passing without Combat. | Belmonti's Arcanum, Zoe's Garage, Hush Street Alley, Street Top Marketplace, Restful Bonfire, Whispering Swamplands, Tangleroot Ravine, Grove of Silence, Dock City Market, Slippery Caverns, Northstar Barrier, Rockslide Pass, Drakkenspear Peak, Gemstone Oasis, Spiny Gardens | `kg.mjs` flags a Sector line by line, and every Sector line runs. |
 | 3i | **Hooks for the last 16**, one at a time, each with its owner questions: before-KO (Smandergeist's respawn, Sword Head's Arena), Reflect (Smandergeist), Heartlink (Dragon and Egg of Aeons), Call restrictions and a Response Attack (Sword Head), Sector rewrites (Tsunomigator, Golden Fish), an attach-on-KO hex (Scorpion Cactus), per-target damage bonuses (Horned Fly), timed Item disables (Light Marin, Cathulhu, Amplicat's ATTACK), granted Activates with Warps (Belmonti's Scepter, Cathulhu), Nomster Transformations (Alpha Bugadon), Döka's Companions, the loss hook (The Last 3 Acorns), tokens (The Poji King). | the 16 | `kg.mjs open encoded` is empty. |
 | 3j | **Coverage report.** A script plays random games over the whole set and lists any card never Called, any line never triggered. | all | Every card Called and every line triggered at least once across the report's games. |
@@ -140,7 +140,7 @@ A notation for every printed mark (`FACE_NOTATION.md`) and a region map per card
 ```
 Done:  Phase 0 ─ Phase 1 (ongoing) ─ K1…K10 ─ Phase F ─ Phase 3 (151/167)
 
-Next:  3g starter genes ─► K11 invariants ─► K12 view ─► 4.1 heuristic AI ─► 5.1–5.3 table
+Next:  3g starter genes ✔ ─► K11 invariants ─► K12 view ─► 4.1 heuristic AI ─► 5.1–5.3 table
                      │                    └► K13 structured log ─► 5.4 feedback
                      └► 3h Sector lines ─► 3i hooks for the last 16 ─► 3j coverage ─► 4.4 balance
        K14 speed before 4.2 look-ahead

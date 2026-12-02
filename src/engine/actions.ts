@@ -10,7 +10,7 @@ import { advanceCombat } from "./combat.ts";
 import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
-import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
+import { clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
 import { advance, checkWin, ko, koMany, startOfTurn } from "./turn.ts";
@@ -22,6 +22,7 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   run(n, a);
   shrinkKO(n);
   syncMaxDp(n);
+  stopDigging(n);
   checkWin(n);
   return n;
 }
@@ -213,6 +214,7 @@ export function run(s: GameState, a: GameAction) {
     }
     case "move": {
       const i = mustInst(s, a.instId);
+      i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
       declare(s, a, i.owner);
@@ -220,6 +222,7 @@ export function run(s: GameState, a: GameAction) {
     }
     case "warp": {
       const i = mustInst(s, a.instId);
+      i.actedThisTurn = true;
       i.ap -= warpLine(s, i)?.cost.ap ?? 1;
       i.space = a.space;
       s.activeAlly = i.id;
@@ -230,6 +233,7 @@ export function run(s: GameState, a: GameAction) {
     }
     case "attack": {
       const i = mustInst(s, a.instId);
+      i.actedThisTurn = true;
       const t = mustInst(s, a.targetId);
       i.ap -= 1;
       s.activeAlly = i.id;
@@ -270,11 +274,19 @@ export function run(s: GameState, a: GameAction) {
     }
     case "activate": {
       const i = mustInst(s, a.instId);
+      i.actedThisTurn = true;
       const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
       if (!line) return;
       i.ap -= line.a.cost.ap;
       s.activeAlly = i.id;
       declare(s, a, i.owner);
+      return;
+    }
+    case "dig": {
+      const i = mustInst(s, a.instId);
+      i.digging = true;
+      log(s, `${card(i.cardId).name} Digs.`);
+      emit(s, "DIG", i);
       return;
     }
     case "sector_activate": {
@@ -319,6 +331,7 @@ export function run(s: GameState, a: GameAction) {
     }
     case "swap": {
       const i = mustInst(s, a.instId);
+      i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
       const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
@@ -351,4 +364,18 @@ export function run(s: GameState, a: GameAction) {
 /** The counter behind a Sector's "Once per game" line, for one explorer. */
 export function sectorOnceKey(owner: 0 | 1, index: number, who: 0 | 1): string {
   return `game:sector:${owner}:${index}:${who}`;
+}
+
+
+/**
+ * "Disabling Digger stops Digging" (p.23): a stun, Disable Genetics, or a Sector that says "Disable Digger while
+ * Local" (owner ruling 2026-12-02: that line wins over "Ignore Regional Effects while Digging").
+ */
+export function stopDigging(s: GameState): void {
+  for (const i of s.inst.filter((x) => x.digging)) {
+    i.digging = false;
+    const still = genesOf(s, i).includes("digger");
+    i.digging = still;
+    if (!still) log(s, `${card(i.cardId).name} stops Digging.`);
+  }
 }

@@ -18,6 +18,8 @@ export function nomsterOn(s: GameState, owner: 0 | 1, space: number, ignoreId?: 
 }
 
 export function mayPass(s: GameState, mover: Inst, blocker: Inst): boolean {
+  // Digger (p.23): while Digging it "may Pass Enemies and be Passed by Enemies".
+  if (mover.digging || blocker.digging) return true;
   if (hasKeyword(s, blocker, "cannot-be-passed")) return false;
   if (blocker.attackedThisTurn) return true;
   // "Out of range": the mover could not Attack it even as a Local (Flying, without a way to reach it).
@@ -67,6 +69,8 @@ export function targets(s: GameState, a: Inst): Inst[] {
     // Owner ruling 2026-11-29: Nomsters cannot Attack the enemy Boss.
     if (a.loc === "nomster" && t.loc === "boss") return false;
     if (currentHearts(s, t) <= 0) return false;
+    // Digger (p.23): a Digging card cannot be Attacked.
+    if (t.digging) return false;
     const apart = sectorsApart(s, a, t);
     if (apart == null) return false;
     return apart === 0 || longRange(mine, apart);

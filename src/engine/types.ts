@@ -104,7 +104,9 @@ export type TriggerOn =
    */
   | "DECLARE"
   /** The start of its explorer's turn (rulebook p.08). On a Sector, its owner's (owner ruling 2026-12-02). */
-  | "START";
+  | "START"
+  /** "Whenever this card Digs" (p.19). */
+  | "DIG";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -454,6 +456,10 @@ export type Inst = {
   attackedThisTurn: boolean;
   /** Attacks this body has resolved this turn. Demolishing Strike reads 0. */
   attacksDeclared: number;
+  /** It took a card Action this turn (Move, Attack, Activate, Swap Items, Warp): too late to Dig. */
+  actedThisTurn?: boolean;
+  /** Digging (Digger, p.23): cannot be Attacked or declare Attacks, Passes and is Passed, ignores Regional Effects. */
+  digging?: boolean;
   /** Called champion still on Entrance (-1). Must Move into play this turn. */
   enteredThisTurn: boolean;
 };
@@ -606,6 +612,8 @@ export type GameAction =
   /** A Sector's "Active Explorer may …" line, used by the explorer whose turn it is. */
   | { type: "sector_activate"; sectorOwner: 0 | 1; index: number }
   | { type: "rest"; instId: string }
+  /** Digger (p.23): Dig, before the card's first Action of the turn; free, not an Action (owner rulings 2026-12-02). */
+  | { type: "dig"; instId: string }
   | { type: "level_up"; instId: string }
   | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }
   | { type: "release"; instId: string; cardId?: string }
