@@ -7,7 +7,7 @@ import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
-import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand } from "./gear.ts";
 import { getLegalActions } from "./legal.ts";
 import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
@@ -225,6 +225,7 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       log(s, `${card(i.cardId).name} warps to ${describeSpace(s, laneOf(i), a.space)}.`);
       noticeEnter(s, i);
+      pushJobs(s, imposingJobs(s, i));
       return;
     }
     case "attack": {
@@ -323,6 +324,7 @@ export function run(s: GameState, a: GameAction) {
       const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
       if (g) g.role = a.to;
       log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} to ${a.to}.`);
+      pushJobs(s, imposingJobs(s, i));
       return;
     }
     case "release": {

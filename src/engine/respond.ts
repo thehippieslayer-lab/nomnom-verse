@@ -4,7 +4,7 @@ import { card } from "../data/cards.ts";
 import { describeSpace, laneOf, local, sectorOf } from "./board.ts";
 import { fits, hasKeyword, printsKeyword } from "./stats.ts";
 import type { GameAction, GameState, Inst, Job, Respond } from "./types.ts";
-import { job, noticeEnter, pushJobs } from "./events.ts";
+import { imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { releasable } from "./gear.ts";
 import { ON_BOARD, currentHearts, lines, log, rival, roll, warpLine } from "./query.ts";
 
@@ -101,12 +101,13 @@ export function resolveDeclared(s: GameState, a: Respond["action"]): void {
     i.space = a.space;
     log(s, `${card(i.cardId).name} moves to ${describeSpace(s, laneOf(i), a.space)}.`);
     if (sectorOf(s, i)?.k !== from) noticeEnter(s, i);
+    pushJobs(s, imposingJobs(s, i));
     return;
   }
   const line = lines(s, i, "activate").find((x) => x.cardId === a.cardId);
   if (!line) return;
   log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
-  pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do)]);
+  pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do), ...imposingJobs(s, i)]);
 }
 
 /**

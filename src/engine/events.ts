@@ -6,7 +6,7 @@ import { gateOpen } from "./stats.ts";
 import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
 import { ask } from "./choices.ts";
 import { runEffect } from "./primitives.ts";
-import { ON_BOARD, clone, currentHearts, lines } from "./query.ts";
+import { ON_BOARD, clone, currentHearts, genesOf, lines } from "./query.ts";
 
 /** A card arrived in a different Sector: its own ENTER lines, and the lines of Local Enemies that watch for it. */
 export function noticeEnter(s: GameState, i: Inst) {
@@ -150,4 +150,14 @@ export function describe(j: Job, t: Inst | undefined): string {
   const name = card(j.cardId).name;
   if (e?.do === "attach-self" && t) return `Attach ${name} to ${card(t.cardId).name}`;
   return `Use ${name}`;
+}
+
+/**
+ * Imposing (p.24): "This card deals 1 AOE Damage to other Locals each time they resolve an Action." Called after
+ * each card Action (Move, Attack, Activate, Swap Items, and a Warp, which has a cost) resolves; nothing when it
+ * was cancelled. AOE, so nobody gains an XP Prize from it.
+ */
+export function imposingJobs(s: GameState, i: Inst): Job[] {
+  if (!s.inst.includes(i) || currentHearts(s, i) <= 0 || !genesOf(s, i).includes("imposing")) return [];
+  return [job(s, i.owner, i.cardId, "ACTIVATE", i, [{ do: "damage", who: "other-locals", amount: 1, aoe: true }])];
 }
