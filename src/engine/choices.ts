@@ -92,6 +92,20 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       else cbt.order.push(...left);
       return;
     }
+    case "discard-who": {
+      askDiscard(s, Number(value) as 0 | 1, String(ctx.name), Number(ctx.n));
+      return;
+    }
+    case "discard-pick": {
+      const who = Number(ctx.who) as 0 | 1;
+      const pl = s.players[who]!;
+      if (value === null || !pl.hand.includes(value)) return;
+      takeFromHand(pl, value);
+      pl.discard.push(value);
+      log(s, `${pl.name} discards ${card(value).name}.`);
+      askDiscard(s, who, String(ctx.name), Number(ctx.left) - 1);
+      return;
+    }
     case "reveal-take": {
       const pl = s.players[Number(ctx.who) as 0 | 1]!;
       const cards = String(ctx.cards).split(",");
@@ -256,5 +270,15 @@ export function askReturnOrder(s: GameState, who: 0 | 1, name: string, rest: str
   ask(s, who, `${name}: which card goes ${placed.length ? "next" : "on top of your deck"}?`, unique(rest).map((id) => ({ label: card(id).name, value: id })), {
     do: "reveal-order",
     ctx: { who, name, rest: rest.join(","), placed: placed.join(",") },
+  });
+}
+
+/** "Discards N": the explorer picks the cards, one at a time, from their own hand (all of it if it holds fewer). */
+export function askDiscard(s: GameState, who: 0 | 1, name: string, left: number): void {
+  const pl = s.players[who]!;
+  if (left <= 0 || !pl.hand.length) return;
+  ask(s, who, `${name}: discard which card? (${left} to go)`, unique(pl.hand).map((id) => ({ label: `Discard ${card(id).name}`, value: id })), {
+    do: "discard-pick",
+    ctx: { who, name, left },
   });
 }

@@ -118,3 +118,132 @@ test("Tamer T — Cards with the \"Companion\" Ability will Attach to this card 
   const after = act(s, { type: "attach", cardId: "ks-bs-15", targetId: "t" });
   assert.equal(after.players[0]!.xp, 0);
 });
+
+test("Raise Shields (Mugi Lvl.2, Kaya Lvl.1, Roland-1) — (1 AP) Nullify the next Damage dealt to this card", () => {
+  const s0 = fight(inst({ id: "k", cardId: "ks-bs-7", owner: 0, hearts: 8, ap: 0, space: 3 }), inst({ id: "n", cardId: "ks-bs-42", owner: 1, loc: "nomster", space: 3, hearts: 10, ap: 2 }));
+  s0.players[0]!.deck = [];
+  let s = levelTo(s0, "k", 1);
+  by(s, "k")!.ap = 2;
+  s = act(s, { type: "activate", instId: "k", cardId: "ks-bs-7" });
+  assert.ok(s.effects.some((e) => e.target === "k" && e.flag === "shield" && e.until === "used"));
+  // Hand the turn to the Nomster's explorer.
+  s.active = 1;
+  s.phase = "nomster";
+  s.activeAlly = null;
+  s = settle(act(s, { type: "attack", instId: "n", targetId: "k" }));
+  assert.equal(by(s, "k")!.damage, 0, "the shield takes the hit");
+  assert.equal(s.effects.some((e) => e.flag === "shield"), false, "and is used up");
+});
+
+test("Kaya — Lvl.3: Target Explorer Discards 2 (that explorer picks)", () => {
+  const s0 = fight(inst({ id: "k", cardId: "ks-bs-7", owner: 0, hearts: 8, ap: 0 }), far());
+  s0.players[0]!.deck = [];
+  let s = levelTo(s0, "k", 2);
+  s.players[1]!.hand = ["ks-bs-80", "ks-bs-82", "ks-bs-90"];
+  s = levelTo(s, "k", 1);
+  assert.deepEqual(labels(s), ["Amos", "Ralph"], "either explorer");
+  s = act(s, { type: "choose", index: 0 });
+  assert.equal(s.queue[0]!.who, 1, "the target explorer picks");
+  s = act(s, { type: "choose", index: 2 });
+  s = act(s, { type: "choose", index: 0 });
+  assert.deepEqual(s.players[1]!.hand, ["ks-bs-82"]);
+  assert.deepEqual(s.players[1]!.discard.slice(-2), ["ks-bs-90", "ks-bs-80"]);
+});
+
+test("Udoni — Lvl.1: Chef's Kiss · Lvl.2: I Need Backup: Search your deck for a Champion", () => {
+  const s0 = fight(inst({ id: "u", cardId: "ks-bs-11", owner: 0, ap: 0 }), far());
+  s0.players[0]!.hand = [];
+  s0.players[0]!.deck = ["ks-bs-80", "ks-bs-3"];
+  let s = levelTo(s0, "u", 1);
+  by(s, "u")!.ap = 2;
+  assert.ok(Kernel.legal(s).some((x) => x.type === "activate" && x.cardId === "ks-bs-11"));
+  s = levelTo(s, "u", 1);
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-3"]);
+});
+
+test("Lily — REST: Roll a d6; Heal all Local and Adjacent Allies by the result", () => {
+  const s0 = fight(inst({ id: "l", cardId: "ks-bs-16", owner: 1, loc: "boss", space: 9, hearts: 20, damage: 2, ap: 2 }), inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 5 }));
+  s0.phase = "nomster";
+  s0.inst.push(
+    inst({ id: "a", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, damage: 3 }),
+    inst({ id: "b", cardId: "ks-bs-45", owner: 1, loc: "nomster", slot: 1, space: 8, hearts: 4, damage: 3 }),
+    inst({ id: "c", cardId: "ks-bs-45", owner: 1, loc: "nomster", slot: 2, space: 6, hearts: 4, damage: 3 }),
+  );
+  const rest = Kernel.legal(s0).find((x) => x.type === "rest" && x.instId === "l");
+  assert.ok(rest, "the Boss may Rest");
+  pinDice(s0, 2);
+  const s = act(s0, rest!);
+  assert.equal(by(s, "l")!.damage, 0, "Lily herself is one of her Allies");
+  assert.equal(by(s, "a")!.damage, 1, "Local");
+  assert.equal(by(s, "b")!.damage, 1, "Adjacent");
+  assert.equal(by(s, "c")!.damage, 3, "two Sectors away");
+});
+
+test("King Regulos — (1 AP) Primal Roar: +1 Attack Power to Kaiju Allies until the end of turn", () => {
+  const s0 = fight(inst({ id: "k", cardId: "ks-bs-19", owner: 0, loc: "boss", space: 9, hearts: 15, ap: 2 }), inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 5 }));
+  s0.phase = "nomster";
+  s0.inst.push(inst({ id: "b", cardId: "ks-bs-33", owner: 0, loc: "nomster", space: 8, hearts: 6 }), inst({ id: "v", cardId: "ks-bs-37", owner: 0, loc: "nomster", slot: 1, space: 8, hearts: 6 }));
+  const before = (s: GameState, id: string) => stat(s, by(s, id)!, "power");
+  const s = act(s0, { type: "activate", instId: "k", cardId: "ks-bs-19" });
+  assert.equal(before(s, "b"), before(s0, "b") + 1, "Gamma Bat is a Kaiju");
+  assert.equal(before(s, "v"), before(s0, "v"), "Voltaraptor is not");
+});
+
+test("The Dawn Tree — (1 AP) Rejuvenate: Heal 1 heart on any Ally", () => {
+  const s0 = fight(inst({ id: "t", cardId: "ks-bs-20", owner: 0, loc: "boss", space: 9, hearts: 15, ap: 2 }), inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 5 }));
+  s0.phase = "nomster";
+  s0.inst.push(inst({ id: "n", cardId: "ks-bs-45", owner: 0, loc: "nomster", space: 2, hearts: 4, damage: 2 }));
+  let s = act(s0, { type: "activate", instId: "t", cardId: "ks-bs-20" });
+  assert.deepEqual(labels(s), ["Heal Ralph Branch by 1", "Heal Nomkey by 1"], "the explorer picks the Ally");
+  s = act(s, { type: "choose", index: 1 });
+  assert.equal(by(s, "n")!.damage, 1);
+});
+
+test("Bell Dragon — +1 heart / +1 power / +1 move to Local and Adjacent Allies", () => {
+  const mk = (bell: boolean) => {
+    const s = fight(inst({ id: "a", cardId: "ks-bs-45", owner: 0, loc: "nomster", space: 4, hearts: 4 }), inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 9 }));
+    s.inst.push(inst({ id: "b", cardId: "ks-bs-45", owner: 0, loc: "nomster", slot: 1, space: 2, hearts: 4 }));
+    if (bell) s.inst.push(inst({ id: "d", cardId: "ks-bs-25", owner: 0, loc: "nomster", slot: 2, space: 5, hearts: 8 }));
+    return s;
+  };
+  const off = mk(false), on = mk(true);
+  for (const k of ["hearts", "power", "move"] as const) assert.equal(stat(on, by(on, "a")!, k), stat(off, by(off, "a")!, k) + 1, `Adjacent Ally ${k}`);
+  assert.equal(stat(on, by(on, "b")!, "power"), stat(off, by(off, "b")!, "power"), "three Sectors away");
+});
+
+test("Roland-1 — Gain +1 heart for each Item equipped to this card", () => {
+  const bare = fight(inst({ id: "r", cardId: "ks-bs-136", owner: 0, hearts: 9 }), far());
+  const two = fight(inst({ id: "r", cardId: "ks-bs-136", owner: 0, hearts: 9, attached: ["ks-bs-88", "ks-bs-100"] }), far());
+  assert.equal(stat(two, by(two, "r")!, "hearts"), stat(bare, by(bare, "r")!, "hearts") + 2);
+});
+
+test("Mako — Lvl.1: I Need Backup! (Search your Deck for a Champion or Pathfinder) · Lvl.3: Draw 2 to Discard 1", () => {
+  const s0 = fight(inst({ id: "m", cardId: "ks-bs-137", owner: 0, ap: 0 }), far());
+  s0.players[0]!.hand = [];
+  s0.players[0]!.deck = ["ks-bs-80", "ks-bs-135", "ks-bs-45"];
+  let s = levelTo(s0, "m", 1);
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-135"], "Rio, a Pathfinder printed as a Nomster");
+  s = levelTo(s, "m", 1);
+  s.players[0]!.deck = ["ks-bs-82", "ks-bs-84"];
+  s = levelTo(s, "m", 1);
+  assert.deepEqual(labels(s), ["Discard Rio", "Discard Howler Bar", "Discard Shroom Burger"]);
+  s = act(s, { type: "choose", index: 0 });
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-82", "ks-bs-84"]);
+});
+
+test("Game Ghost (148) — SLAYER: Gain +1 move / +1 power / +1 heart (lasting)", () => {
+  const s0 = fight(inst({ id: "g", cardId: "ks-bs-148", owner: 0, hearts: 8, space: 7 }), inst({ id: "n", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 7, hearts: 4, damage: 3 }));
+  s0.inst.push(inst({ id: "w", cardId: "ks-bs-14", owner: 1, slot: 1, space: 9 }));
+  const before = ["move", "power", "hearts"].map((k) => stat(s0, by(s0, "g")!, k as "move"));
+  const s = settle(act(s0, { type: "attack", instId: "g", targetId: "n" }));
+  assert.deepEqual(["move", "power", "hearts"].map((k) => stat(s, by(s, "g")!, k as "move")), before.map((v) => v + 1));
+  assert.ok(s.effects.some((e) => e.target === "g" && e.until === "permanent"), "not only until the end of turn");
+});
+
+test("Leroy — Lvl.1: Fire with Fire (+X Attack Power, where X is the amount of Damage on this card)", () => {
+  const s0 = fight(inst({ id: "l", cardId: "ks-bs-5", owner: 0, hearts: 10, damage: 4, ap: 0 }), far());
+  s0.players[0]!.deck = [];
+  const before = stat(s0, by(s0, "l")!, "power");
+  const s = levelTo(s0, "l", 1);
+  assert.equal(stat(s, by(s, "l")!, "power"), before + 4);
+});

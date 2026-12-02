@@ -110,13 +110,24 @@ export type Effect =
   /**
    * `full`: "Full Heal", all damage. `party`: every card in the controller's Party ("Heal your Party by 5").
    * `local-allies`: every card the controller has in play in this card's Sector ("Local Allies Heal 3").
+   * `near-allies`: the same, in this card's Sector or an Adjacent one ("all Local and Adjacent Allies"). One roll for all.
    */
-  | { do: "heal"; who: EffectWho | "any-ally" | "party" | "local-allies"; amount: number | "roll" | "full" }
+  | { do: "heal"; who: EffectWho | "any-ally" | "party" | "local-allies" | "near-allies"; amount: number | "roll" | "full" }
   /**
    * "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn".
    * `allies`: every card the controller has in play, this one included, of class `type` ("to Kaiju Hunter Allies").
    */
-  | { do: "boost"; who: EffectWho | "allies"; type?: string; /** "Local Allies": only those in this card's Sector. */ where?: "local"; mod?: Partial<Record<StatKey, number>>; synergy?: string }
+  | {
+      do: "boost";
+      who: EffectWho | "allies";
+      type?: string;
+      /** "Local Allies": only those in this card's Sector. */
+      where?: "local";
+      mod?: Partial<Record<StatKey, number>>;
+      synergy?: string;
+      /** "SLAYER: Gain +1 power" with no end given: it lasts while the card stays in play. */
+      lasting?: true;
+    }
   /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
   | { do: "gain-ap"; n: number; who?: EffectWho }
   | { do: "draw"; n: number }
@@ -124,7 +135,9 @@ export type Effect =
    * "Search your deck for …": a card by name, of a class type ("a Food"), or of a card type ("a Champion"),
    * into the hand. When more than one different card fits, the controller picks.
    */
-  | { do: "search"; named?: string; type?: string; cardType?: CardType }
+  | { do: "search"; named?: string; type?: string; cardType?: CardType; /** "a Champion or Pathfinder": any Pathfinder too. */ orPathfinder?: true }
+  /** "Discards N": `self` the controller, `explorer` an explorer the controller picks. That explorer picks the cards. */
+  | { do: "discard"; n: number; who: "self" | "explorer" }
   /**
    * "Target …": the controller picks a card, then `then` runs on it as `target`.
    * `local`: any card in this card's Sector. `ally`: any card they control in play. `own-body`: one of their
@@ -223,6 +236,8 @@ export type Ability = AbilityGate &
       mod: Partial<Record<StatKey, number>>;
       /** "(minimum 1)": this modifier never takes the stat below `min`. */
       min?: number;
+      /** `mod` counts once per point of damage on this card ("+X, where X is the Damage on this card"), or per Item equipped to it. */
+      per?: "damage" | "item";
     }
   | { kind: "genes"; scope: Scope; grant?: GeneticId[]; disable?: GeneticId[] | "all" }
   | { kind: "keyword"; scope: Scope; keyword: Keyword }

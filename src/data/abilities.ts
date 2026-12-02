@@ -48,6 +48,14 @@ const chefsKiss = (level: number): Ability => ({
 });
 /** "(1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order." */
 const newDiscovery = (level: number): Ability => ({ level, kind: "activate", cost: { ap: 1 }, name: "New Discovery", do: [{ do: "reveal-take", n: 3, cardType: "item" }] });
+/** "(1 AP) Raise Shields: Nullify the next Damage dealt to this card." Mugi Lvl.2, Kaya Lvl.1, Roland-1. */
+const raiseShields = (level?: number): Ability => ({
+  ...(level == null ? {} : { level }),
+  kind: "activate",
+  cost: { ap: 1 },
+  name: "Raise Shields",
+  do: [{ do: "restrict", who: "self", flag: "shield", until: "used" }],
+});
 /** "Lvl.N: Draw 1": once, on reaching the level. */
 const levelDraw = (level: number, n: number): Ability => ({ level, kind: "trigger", on: "LEVEL", do: [{ do: "draw", n }] });
 const ghost: Ability = { kind: "limit", named: "Game Ghost" };
@@ -214,6 +222,8 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Attachments (K7)
   // Leroy: Lvl.2 Gain +1 move. Lvl.3 Search and Call "Lenny" from your deck and Attach.
   5: [
+    // Lvl.1 Fire with Fire (+X Attack Power this turn, where X is the amount of Damage on this card).
+    { level: 1, kind: "static", scope: SELF, mod: { power: 1 }, per: "damage", label: "Fire with Fire" },
     { level: 2, kind: "static", scope: SELF, mod: { move: 1 } },
     { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search-call", named: "Lenny", from: "deck" }] },
   ],
@@ -311,17 +321,22 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Red: CALL: Reveal target Explorer's hand, that Explorer must Discard 1. Champion Allies have +1 power.
   146: [ghost, { kind: "trigger", on: "CALL", do: [{ do: "reveal-discard" }] }, { kind: "static", scope: { who: "allies", loc: "party" }, mod: { power: 1 } }],
   147: [ghost], // Game Ghost Volta (its ATTACK roll waits for the trigger wave)
-  148: [ghost], // Game Ghost BDB (its SLAYER line waits for the trigger wave)
+  // Game Ghost (BDB): only 1 "Game Ghost" under your control. SLAYER: Gain +1 move / +1 power / +1 heart.
+  148: [ghost, { kind: "trigger", on: "SLAYER", do: [{ do: "boost", who: "self", mod: { move: 1, power: 1, hearts: 1 }, lasting: true }] }],
 
   // ---- Evasive Maneuvers and other replacements (K5)
   // Mugi: Lvl.1 Evasive Maneuvers. Lvl.3 Search your deck for "Big Red".
-  2: [evasive(1), { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search", named: "Big Red" }] }],
+  // Mugi: Lvl.1 Evasive Maneuvers. Lvl.2 (1 AP) Raise Shields. Lvl.3 Search your deck for "Big Red".
+  2: [evasive(1), raiseShields(2), { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search", named: "Big Red" }] }],
   4: [levelDraw(1, 1), levelDraw(2, 1), evasive(3)], // Vincen: Lvl.1 Draw 1. Lvl.2 Draw 1. Lvl.3 Evasive Maneuvers.
-  7: [evasive(2)], // Kaya Lvl.2
-  11: [evasive(3)], // Udoni Lvl.3
+  // Kaya: Lvl.1 (1 AP) Raise Shields. Lvl.2 Evasive Maneuvers. Lvl.3 Target Explorer Discards 2.
+  7: [raiseShields(1), evasive(2), { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "discard", n: 2, who: "explorer" }] }],
+  // Udoni: Lvl.1 Chef's Kiss. Lvl.2 I Need Backup: Search your deck for a Champion. Lvl.3 Evasive Maneuvers.
+  11: [chefsKiss(1), { level: 2, kind: "trigger", on: "LEVEL", do: [{ do: "search", cardType: "champion" }] }, evasive(3)],
   // Ziegler: Lvl.1 Evasive Maneuvers. Lvl.2 Gain +4 hearts. Lvl.3 Trained to the Bone.
   12: [evasive(1), { level: 2, kind: "static", scope: SELF, mod: { hearts: 4 } }, trainedToTheBone],
-  25: [evasive()], // Bell Dragon
+  // Bell Dragon: Pathfinder. Evasive Maneuvers. +1 heart / +1 power / +1 move to Local and Adjacent Allies.
+  25: [evasive(), { kind: "static", scope: { who: "allies", where: "local-or-adjacent" }, mod: { hearts: 1, power: 1, move: 1 }, label: "Bell Dragon" }],
   26: [key("truth-seeker")], // Truth Seeker
   36: [key("cannot-be-healed")], // Kangoroh: "Cannot be Healed."
   50: [key("immune-aoe")], // Kuku Goblin: "Immune to AOE damage."
@@ -330,19 +345,36 @@ export const ABILITIES: Record<number, Ability[]> = {
   55: [piercing, { ...evasive(), inSynergy: "City" }],
   60: [evasive()], // Misthowler
   65: [evasive()], // Blitzen
-  136: [key("cannot-be-stunned")], // Roland 1: "Cannot be Stunned."
+  // Roland-1: Cannot be Stunned. (1 AP) Raise Shields (the next damage dealt to this card is reduced to 0).
+  // Gain +1 heart for each Item equipped to this card.
+  136: [key("cannot-be-stunned"), raiseShields(), { kind: "static", scope: SELF, mod: { hearts: 1 }, per: "item", label: "Roland-1 (per Item)" }],
   // Voltaraptor Amos: "This card will not trigger Evasive Maneuvers with Attacks."
   142: [key("no-evasive")],
 
   // Bosses: "Immune to Regional Effects."
-  16: [immune],
+  // Lily: Immune to Regional Effects. REST: Roll a d6; Heal all Local and Adjacent Allies by the result.
+  16: [immune, { kind: "trigger", on: "REST", do: [{ do: "heal", who: "near-allies", amount: "roll" }] }],
   // Asterex: Immune to Regional Effects. Other Dino Allies have +1 power. (Its START line waits for START triggers.)
   17: [immune, { kind: "static", scope: { who: "allies", where: "anywhere", type: "dino" }, mod: { power: 1 }, label: "Asterex" }],
   // King Regulos: "[Quick Reflex] will trigger on Long Range Attacks targeting this card."
-  19: [immune, key("reflex-any-range")],
-  20: [immune],
+  19: [
+    immune,
+    // (1 AP) Primal Roar: +1 Attack Power to Kaiju Allies until the end of turn.
+    { kind: "activate", cost: { ap: 1 }, name: "Primal Roar", do: [{ do: "boost", who: "allies", type: "kaiju", mod: { power: 1 } }] },
+    key("reflex-any-range"),
+  ],
+  // The Dawn Tree: Immune to Regional Effects. (1 AP) Rejuvenate: Heal 1 heart on any Ally.
+  // (Its "1st time damaged each turn" line waits for a damaged trigger.)
+  20: [immune, { kind: "activate", cost: { ap: 1 }, name: "Rejuvenate", do: [{ do: "heal", who: "any-ally", amount: 1 }] }],
   // Mako: "Immune to Regional Effects." Lvl.2: Evasive Maneuvers.
-  137: [immune, evasive(2)],
+  // Mako: Immune to Regional Effects. Lvl.1 I Need Backup! (Search your Deck for a Champion or Pathfinder).
+  // Lvl.2 Evasive Maneuvers. Lvl.3 Draw 2 to Discard 1.
+  137: [
+    immune,
+    { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "search", cardType: "champion", orPathfinder: true }] },
+    evasive(2),
+    { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "draw", n: 2 }, { do: "discard", n: 1, who: "self" }] },
+  ],
   // Strong Heart: Gain "Ignore Regional Effects" while this card is equipped.
   93: [immune, { kind: "static", scope: SELF, mod: { hearts: 1, move: 1 } }],
 

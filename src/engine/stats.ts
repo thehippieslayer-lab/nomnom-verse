@@ -183,7 +183,11 @@ export function explain(s: GameState, i: Inst, key: StatKey, vs?: Inst, withAura
     if (amount) parts.push(min === undefined ? { source, amount } : { source, amount, min });
   };
   const line = ({ from, a }: Carried) => {
-    if (a.kind === "static") add(a.label ?? from.name, a.mod[key], a.min);
+    if (a.kind !== "static") return;
+    // "+X, where X is …": the line counts once per point of damage, or per Item equipped, on this card.
+    const n = a.per === "damage" ? i.damage : a.per === "item" ? i.gear.filter((g) => g.role === "equipped" && card(g.cardId).type === "item").length : 1;
+    const v = a.mod[key];
+    add(a.label ?? from.name, v === undefined ? undefined : v * n, a.min);
   };
 
   const x = key === "hearts" || key === "power" || key === "move" ? c.xStats?.includes(key) : false;

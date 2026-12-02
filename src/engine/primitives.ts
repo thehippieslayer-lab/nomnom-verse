@@ -1,13 +1,13 @@
 // Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local } from "./board.ts";
+import { local, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
 import { carried, hasKeyword, inReach, isType, printsKeyword } from "./stats.ts";
 import { MAX_XP, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
-import { ask, askResearch, askReturnOrder } from "./choices.ts";
+import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
 import { collectGear, job, pushJobs } from "./events.ts";
 import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip } from "./gear.ts";
@@ -62,10 +62,15 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
   const pl = s.players[j.owner]!;
   switch (e.do) {
     case "heal": {
-      if (e.who === "party" || e.who === "local-allies") {
+      if (e.who === "party" || e.who === "local-allies" || e.who === "near-allies") {
         const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
+        if (e.amount === "roll") log(s, `${name} rolls ${n}.`);
+        const near = (x: Inst) => {
+          if (local(s, x, j.at)) return true;
+          return e.who === "near-allies" && sectorsApart(s, x, j.at) === 1;
+        };
         const group = s.inst.filter(
-          (x) => x.owner === j.owner && currentHearts(s, x) > 0 && (e.who === "party" ? x.loc === "party" : ON_BOARD.has(x.loc) && local(s, x, j.at)),
+          (x) => x.owner === j.owner && currentHearts(s, x) > 0 && (e.who === "party" ? x.loc === "party" : ON_BOARD.has(x.loc) && near(x)),
         );
         for (const i of group) heal(s, i, n);
         return;
@@ -145,7 +150,11 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
     }
     case "search": {
       const fitsSearch = (id: string) =>
-        e.named ? card(id).name === e.named : e.cardType ? card(id).type === e.cardType : !!e.type && isType(card(id), e.type);
+        e.named
+          ? card(id).name === e.named
+          : e.cardType
+            ? card(id).type === e.cardType || (!!e.orPathfinder && isPathfinder(card(id)))
+            : !!e.type && isType(card(id), e.type);
       const found = unique(pl.deck.filter(fitsSearch));
       if (!found.length) {
         log(s, `${name}: nothing found.`);
@@ -155,6 +164,17 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       ask(s, j.owner, `${name}: take which card from your deck?`, found.map((id) => ({ label: `Take ${card(id).name}`, value: id })), {
         do: "search-take",
         ctx: { who: j.owner },
+      });
+      return;
+    }
+    case "discard": {
+      if (e.who === "self") {
+        askDiscard(s, j.owner, name, e.n);
+        return;
+      }
+      ask(s, j.owner, `${name}: which Explorer Discards ${e.n}?`, ([rival(j.owner), j.owner] as const).map((w) => ({ label: s.players[w]!.name, value: String(w) })), {
+        do: "discard-who",
+        ctx: { name, n: e.n },
       });
       return;
     }
@@ -192,7 +212,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         const group = s.inst.filter(
           (i) => i.owner === j.owner && ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && (!e.type || isType(defOf(i), e.type)) && (e.where !== "local" || local(s, i, j.at)),
         );
-        for (const t of group) addEffect(s, { source: j.self, target: t.id, label: name, ...(e.mod ? { mod: e.mod } : {}), until: "end-of-turn" });
+        for (const t of group) addEffect(s, { source: j.self, target: t.id, label: name, ...(e.mod ? { mod: e.mod } : {}), until: e.lasting ? "permanent" : "end-of-turn" });
         log(s, `${name}: ${group.map((t) => card(t.cardId).name).join(", ") || "no Ally"} gain${group.length === 1 ? "s" : ""} it until the end of turn.`);
         return;
       }
@@ -204,7 +224,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         label: name,
         ...(e.mod ? { mod: e.mod } : {}),
         ...(e.synergy ? { synergy: e.synergy } : {}),
-        until: "end-of-turn",
+        until: e.lasting ? "permanent" : "end-of-turn",
       });
       const what = [
         ...Object.entries(e.mod ?? {}).map(([k, v]) => `+${v} ${k}`),
