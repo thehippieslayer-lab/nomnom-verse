@@ -666,6 +666,8 @@ export type GameState = {
   rewrites?: { owner: 0 | 1; index: number; cardId: string; source: string }[];
   /** Set for a moment by a MOVE line that cancels the Move being declared. */
   cancelMove?: boolean;
+  /** A card that has declared a Move (and paid for it) and now chooses where it goes. */
+  moving?: string;
 };
 
 /** Flags a timed effect can put on a card. */
@@ -767,6 +769,11 @@ export type GameAction =
   | { type: "pass_response" }
   /** `name`: which Activate, where one card prints two (Cathulhu's Mastermind and Null Field). */
   | { type: "activate"; instId: string; cardId: string; name?: string }
+  /**
+   * Declare a Move without its spaces yet (owner ruling 2026-12-02: "you must declare a Move, then decide how to spend
+   * your movement"). Offered where a Sector's MOVE line applies: it resolves on the declaration, then a `move` follows.
+   */
+  | { type: "declare_move"; instId: string }
   /** Döka the Wild takes a Dino in its Sector as a Companion. */
   | { type: "tame"; instId: string; targetId: string }
   /** A Sector's "Active Explorer may …" line, used by the explorer whose turn it is. */

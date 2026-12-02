@@ -32,6 +32,12 @@ function rest(s: GameState, id: string): GameState {
 /** Move the card to the space `n` steps along its walk (negative: back toward its Entrance). */
 function step(s: GameState, id: string, n: number): GameState {
   const i = get(s, id);
+  // In a Sector with a MOVE line the Move is declared first, then its spaces chosen (owner ruling 2026-12-02).
+  const declare = Kernel.legal(s).find((x) => x.type === "declare_move" && x.instId === id);
+  if (declare) {
+    s = Kernel.apply(s, declare);
+    if (!s.moving) return s;
+  }
   const a = Kernel.legal(s).find((x) => x.type === "move" && x.instId === id && x.space === i.space + n);
   if (!a) throw new Error(`${id} cannot move ${n}`);
   return passResponses(Kernel.apply(s, a));
@@ -214,4 +220,23 @@ test("Serpent's Ruins (130): Defense Mechanism deals 2 Damage when triggered, wh
   pinDice(s, [1, 1, 1]);
   s = passCombat(choose(s, /^Attack Light Marin with Zoe/));
   assert.ok(s.log.some((l) => l === "Zoe Branch takes 2 damage."), "Defense Mechanism: 2 in Serpent's Ruins");
+});
+
+test("A Move is declared first, then its movement spent (owner ruling 2026-12-02): in Tangleroot Ravine the spaces are chosen after its roll", () => {
+  let s = at("Tangleroot Ravine", { dice: [2] });
+  assert.ok(!Kernel.legal(s).some((a) => a.type === "move" && a.instId === "zoe"), "no destination at declaration");
+  s = Kernel.apply(s, Kernel.legal(s).find((a) => a.type === "declare_move" && a.instId === "zoe")!);
+  assert.ok(s.log.some((l) => /Tangleroot Ravine rolls 2/.test(l)), "the MOVE line resolved on the declaration");
+  assert.equal(get(s, "zoe").ap, 2, "the Move's AP is spent");
+  const legal = Kernel.legal(s);
+  assert.ok(legal.length > 1 && legal.every((a) => a.type === "move" && a.instId === "zoe"), "now only where it goes");
+  s = passResponses(Kernel.apply(s, legal[0]!));
+  assert.equal(get(s, "zoe").ap, 2, "no second AP");
+  assert.equal(s.moving, undefined);
+});
+
+test("Where no Sector's MOVE line applies, a Move is one action, as before", () => {
+  const s = at("Cliffview Labs");
+  assert.ok(Kernel.legal(s).some((a) => a.type === "move" && a.instId === "zoe"));
+  assert.ok(!Kernel.legal(s).some((a) => a.type === "declare_move"));
 });

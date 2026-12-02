@@ -13,6 +13,7 @@ export function pickAi(s: GameState): GameAction | null {
     "ack_reveal",
     "attack",
     "move",
+    "declare_move",
     "rest",
     "call",
     "attach",

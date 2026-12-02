@@ -20,6 +20,11 @@ export function getLegalActions(s: GameState): GameAction[] {
     const open = s.combat.step === "response" && !s.combat.closed;
     return [{ type: "pass_combat" }, ...(open ? responses(s, s.active) : [])];
   }
+  // A Move was declared: now where it goes (owner ruling 2026-12-02).
+  if (s.moving) {
+    const m = s.inst.find((x) => x.id === s.moving);
+    return m ? moveSpaces(s, m).map((space) => ({ type: "move" as const, instId: m.id, space })) : [];
+  }
   const p = s.players[s.active]!;
   switch (s.phase) {
     case "roll_order":
@@ -185,27 +190,11 @@ export function turnActions(s: GameState): GameAction[] {
     const cardActions = !a.stunned;
     // Rulebook p.8: a Boss remains in its Final Sector.
     if (cardActions && a.ap > 0 && moveOf(s, a) > 0 && a.loc !== "boss" && !hasFlag(s, a, "no-move")) {
-      const maxStep = moveOf(s, a);
-      const from = a.space < 0 ? -1 : a.space;
-      // Both walk the whole Lane: a Nomster may cross onto the enemy side to Attack their Party
-      // (owner ruling 2026-11-29). Nothing walks into the Entrance.
-      const lo = 0;
-      const hi = laneLength(s, laneOf(a)) - 1;
-      for (let step = 1; step <= maxStep; step++) {
-        const space = from + step;
-        if (space > hi) break;
-        if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
-        if (pathBlocked(s, a, space)) continue;
-        acts.push({ type: "move", instId: a.id, space });
-      }
-      // Rulebook p.10: a Move goes forward or backward. Nothing moves back to the Entrance.
-      for (let step = 1; step <= maxStep && from >= 0; step++) {
-        const space = from - step;
-        if (space < lo) break;
-        if (a.loc === "nomster" && nomsterOn(s, me, space, a.id)) continue;
-        if (pathBlocked(s, a, space)) continue;
-        acts.push({ type: "move", instId: a.id, space });
-      }
+      const spaces = moveSpaces(s, a);
+      // Where a Sector's MOVE line applies, the Move is declared first and its spaces chosen after the line resolves.
+      // Elsewhere nothing happens in between, so one action does both.
+      if (spaces.length && moveLineHere(s, a)) acts.push({ type: "declare_move", instId: a.id });
+      else for (const space of spaces) acts.push({ type: "move", instId: a.id, space });
     }
     if (cardActions && a.ap > 0) {
       // Digger (p.23): a Digging card cannot declare Attacks.
@@ -347,4 +336,37 @@ function sectorActivateUseful(s: GameState, me: 0 | 1, es: Effect[]): boolean {
     if (e.do === "call-from-discard" && !p.discard.some((id) => card(id).type === "item" && e.types.some((t) => isType(card(id), t)))) return false;
   }
   return true;
+}
+
+/** Where a card's Move may take it this step: forward or back along its Lane, up to its move. */
+export function moveSpaces(s: GameState, a: Inst): number[] {
+  const out: number[] = [];
+  const maxStep = moveOf(s, a);
+  const from = a.space < 0 ? -1 : a.space;
+  // Both walk the whole Lane: a Nomster may cross onto the enemy side to Attack their Party
+  // (owner ruling 2026-11-29). Nothing walks into the Entrance.
+  const hi = laneLength(s, laneOf(a)) - 1;
+  for (let step = 1; step <= maxStep; step++) {
+    const space = from + step;
+    if (space > hi) break;
+    if (a.loc === "nomster" && nomsterOn(s, a.owner, space, a.id)) continue;
+    if (pathBlocked(s, a, space)) continue;
+    out.push(space);
+  }
+  // Rulebook p.10: a Move goes forward or backward. Nothing moves back to the Entrance.
+  for (let step = 1; step <= maxStep && from >= 0; step++) {
+    const space = from - step;
+    if (space < 0) break;
+    if (a.loc === "nomster" && nomsterOn(s, a.owner, space, a.id)) continue;
+    if (pathBlocked(s, a, space)) continue;
+    out.push(space);
+  }
+  return out;
+}
+
+/** Does a Sector's MOVE line reach this card where it stands (not while Digging: Regional Effects miss it)? */
+export function moveLineHere(s: GameState, a: Inst): boolean {
+  const sec = sectorOf(s, a);
+  if (!sec || a.digging) return false;
+  return (card(sectorRules(s, sec.owner, sec.index)).abilities ?? []).some((x) => x.kind === "trigger" && x.on === "MOVE");
 }

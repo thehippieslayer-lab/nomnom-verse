@@ -34,6 +34,9 @@ function stable(s: GameState): string {
     nomsterCalled: s.nomsterCalled,
     effects: s.effects,
     counters: s.counters,
+    // Unset in most states, so these leave older hashes as they were.
+    rewrites: s.rewrites,
+    moving: s.moving,
   });
 }
 

@@ -9,7 +9,7 @@ import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
-import { getLegalActions } from "./legal.ts";
+import { getLegalActions, moveSpaces } from "./legal.ts";
 import { hasKeyword } from "./stats.ts";
 import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
@@ -256,13 +256,34 @@ export function run(s: GameState, a: GameAction) {
       }
       return;
     }
-    case "move": {
+    case "declare_move": {
+      // Owner ruling 2026-12-02: declare the Move (its AP is spent and the Sector's MOVE line resolves), then decide how
+      // to spend the movement.
       const i = mustInst(s, a.instId);
       i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
-      // MOVE (p.19): a Sector's MOVE line triggers as a Local declares a Move, before it resolves (reading).
+      log(s, `${card(i.cardId).name} declares a Move.`);
       pushJobs(s, collect(s, "MOVE", i));
+      if (s.cancelMove) {
+        delete s.cancelMove;
+        log(s, "The Move does not happen.");
+        return;
+      }
+      if (s.inst.includes(i) && currentHearts(s, i) > 0 && moveSpaces(s, i).length) s.moving = i.id;
+      return;
+    }
+    case "move": {
+      const i = mustInst(s, a.instId);
+      const declared = s.moving === i.id;
+      delete s.moving;
+      if (!declared) {
+        i.actedThisTurn = true;
+        i.ap -= 1;
+        s.activeAlly = i.id;
+        // MOVE (p.19): a Sector's MOVE line triggers as a Local declares a Move, before it resolves.
+        pushJobs(s, collect(s, "MOVE", i));
+      }
       // Nomkey Lord: "Whenever an Enemy declares a Move into this Sector, Roll a d6; if 5-6, Cancel that Move."
       const into = sectorAt(s, laneOf(i), a.space);
       const from = sectorOf(s, i);
