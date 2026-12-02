@@ -4,7 +4,7 @@ import { card } from "../data/cards.ts";
 import type { ChoiceOption, Effect, GameState, Inst, Pending } from "./types.ts";
 import { describeSpace, laneLength, sectorOf, sectorRules } from "./board.ts";
 import { heal } from "./combat.ts";
-import { collectGear, drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { calledInto, collectGear, drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, discardGear, mayEquip, releaseBody, roomToEquip, roomToPack } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
@@ -186,7 +186,8 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       while (used.has(slot)) slot++;
       const body = spawn(s, id!, who, "party", slot, { resting: false, ap: c.baseAP ?? 0, space: Number(sp), level: 0 });
       log(s, `The Last 3 Acorns: ${pl.name} Searches and Calls ${c.name}.`);
-      emit(s, "CALL", body);
+      // A Search and Call triggers no CALL line of the card it brings (owner ruling 2026-12-02); it does enter.
+      calledInto(s, body);
       return;
     }
     case "release-over-dp": {
@@ -345,6 +346,7 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const body = spawn(s, value, pl.id, "party", Number(ctx.slot), { resting: false, ap: c.baseAP ?? 0, space: Number(ctx.space), level: 0 });
       log(s, `${pl.name} calls ${c.name} for free.`);
       emit(s, "CALL", body);
+      calledInto(s, body);
       return;
     }
     case "bottom": {

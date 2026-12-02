@@ -8,6 +8,15 @@ import { ask } from "./choices.ts";
 import { runEffect } from "./primitives.ts";
 import { ON_BOARD, clone, currentHearts, genesOf, lines } from "./query.ts";
 
+/**
+ * A card was Called into play (owner ruling 2026-12-02: "calling counts as entering the Sector"). On a space of the
+ * Lane it enters that Sector; a Relic enters the Sector it lies under. A Champion on the Entrance enters nothing yet.
+ */
+export function calledInto(s: GameState, i: Inst) {
+  if (i.loc === "relic") pushJobs(s, collect(s, "ENTER", i));
+  else if (i.space >= 0) noticeEnter(s, i);
+}
+
 /** A card arrived in a different Sector: its own ENTER lines, and the lines of Local Enemies that watch for it. */
 export function noticeEnter(s: GameState, i: Inst) {
   pushJobs(s, [...collect(s, "ENTER", i), ...collect(s, "ENEMY_ENTERS", i)]);

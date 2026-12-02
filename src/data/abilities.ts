@@ -408,11 +408,11 @@ export const ABILITIES: Record<number, Ability[]> = {
 
   // ---- Relics (K9): Called under a Sector; "Local" is every card in that Sector, on both Lanes
   // Golden Fish: Water Type Allies have +1 power while Local or Adjacent. "ENTER: Local Sector loses all effects and is
-  // now a Water Sector with Regional Effect, '-1 move (minimum 1) to Non-Water Locals'." (A Relic enters its Sector when
-  // it is Called under it: reading.)
+  // now a Water Sector with Regional Effect, '-1 move (minimum 1) to Non-Water Locals'." (Calling counts as entering:
+  // owner ruling 2026-12-02.)
   71: [
     { kind: "static", scope: { who: "allies", where: "local-or-adjacent", synergy: "Water" }, mod: { power: 1 } },
-    { kind: "trigger", on: "CALL", do: [{ do: "rewrite-sector", cardId: "rewrite-water-1" }] },
+    { kind: "trigger", on: "ENTER", do: [{ do: "rewrite-sector", cardId: "rewrite-water-1" }] },
   ],
   // Golden Eagle: Party Allies have [Flying] while Local or Adjacent.
   72: [{ kind: "genes", scope: { who: "allies", where: "local-or-adjacent", loc: "party" }, grant: ["flying"] }],

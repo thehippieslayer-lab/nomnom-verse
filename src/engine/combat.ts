@@ -144,6 +144,11 @@ export function advanceCombat(s: GameState) {
       } else if (tr === "defense-mechanism") {
         // Serpent's Ruins: "Defense Mechanism will deal 2 Damage when triggered, while Local."
         applyDamage(s, atk, hasKeyword(s, def, "dm-two") ? 2 : defenseMechanismDamage(genesOf(s, def)), false, def);
+        // Owner ruling 2026-12-02: a Defense Mechanism kill gives its XP Prize but triggers no SLAYER.
+        if (currentHearts(s, atk) <= 0) {
+          ko(s, atk, def.owner);
+          return;
+        }
       } else if (tr === "quick-reflexes") {
         // Voltaraptor Amos: "If this card would roll for Quick Reflex, the roll is automatically evens."
         const evens = hasKeyword(s, def, "reflex-evens");
@@ -198,8 +203,9 @@ export function advanceCombat(s: GameState) {
       if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
       ko(s, def, atk.owner, atk);
     }
-    // The others K.O.'d by the Volley: AOE, so nobody gains their XP Prize (owner ruling 2026-11-27); SLAYER still counts.
-    if (splash.length) koMany(s, splash.filter((x) => s.inst.includes(x) && currentHearts(s, x) <= 0), null, atk);
+    // The others K.O.'d by the Volley: an AOE Attack, so their XP Prizes are the Attacker's and SLAYER counts them
+    // (owner ruling 2026-12-02; plain AOE Damage gives none).
+    if (splash.length) koMany(s, splash.filter((x) => s.inst.includes(x) && currentHearts(s, x) <= 0), atk.owner, atk);
     if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner, def);
     return;
   }

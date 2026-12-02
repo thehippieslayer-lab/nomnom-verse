@@ -9,7 +9,7 @@ import { carried, fits, hasKeyword, ignoresRegional, inReach, isType, printsKeyw
 import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
-import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
+import { calledInto, collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip, roomToPack } from "./gear.ts";
 import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
@@ -51,7 +51,8 @@ export function searchCall(s: GameState, p: Player, bearer: Inst, named: string,
     const role: GearRole = printsKeyword(cardId!, "companion") ? "companion" : "equipped";
     const g = addGear(s, bearer, cardId!, p.id, role);
     log(s, `${card(bearer.cardId).name} searches ${card(cardId!).name}.`);
-    pushJobs(s, collectGear(s, "CALL", bearer, g));
+    // A Search and Call: no CALL line of the card it brings (owner ruling 2026-12-02).
+    void g;
     return;
   }
 }
@@ -131,14 +132,15 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         return;
       }
       if (e.who === "sector-all") {
-        // "Deal 2 AOE Damage to all Locals": every card in this Sector, either Lane, the mover too.
+        // "Deal 2 AOE Damage to all Locals": every card in this Sector on the Lane of the card the line speaks for, the
+        // mover too (owner ruling 2026-12-02: AOE damage hits only the Lane it is in), and a Relic under it.
         const sec = j.sector ?? (sectorOf(s, j.at) && { owner: sectorOf(s, j.at)!.owner, index: sectorOf(s, j.at)!.index });
         if (!sec) return;
         const hit = s.inst.filter((x) => {
           if (!(x.loc === "party" || x.loc === "nomster" || x.loc === "boss" || x.loc === "relic") || currentHearts(s, x) <= 0) return false;
           if (x.loc === "relic") return x.sector?.owner === sec.owner && x.sector.index === sec.index;
           const at = sectorOf(s, x);
-          return !!at && at.owner === sec.owner && at.index === sec.index && !ignoresRegional(s, x);
+          return !!at && at.owner === sec.owner && at.index === sec.index && laneOf(x) === laneOf(j.at) && !ignoresRegional(s, x);
         });
         for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
         koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), null);
@@ -673,5 +675,7 @@ export function callBody(s: GameState, who: 0 | 1, id: string, from: "deck" | "d
   while (used.has(slot)) slot++;
   const body = spawn(s, id, who, "nomster", slot, { resting: false, ap: c.baseAP ?? 0, space: callSpaces(s, who, id)[0]! });
   log(s, `${pl.name} Searches and Calls ${c.name}.`);
-  emit(s, "CALL", body);
+  // Owner ruling 2026-12-02: a card a Search and Call brings does not trigger its own CALL line (Bugadon does not
+  // chain); it does enter its Sector.
+  calledInto(s, body);
 }

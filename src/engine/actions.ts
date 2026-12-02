@@ -7,7 +7,7 @@ import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
-import { collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
+import { calledInto, collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
 import { getLegalActions, moveSpaces } from "./legal.ts";
 import { hasKeyword } from "./stats.ts";
@@ -178,6 +178,7 @@ export function run(s: GameState, a: GameAction) {
         });
         log(s, `${p.name} calls ${c.name}.`);
         emit(s, "CALL", body);
+        calledInto(s, body);
         return;
       } else {
         const cost = c.dp ?? c.callingCost ?? 0;
@@ -192,6 +193,7 @@ export function run(s: GameState, a: GameAction) {
         });
         log(s, `${p.name} calls ${c.name}.`);
         emit(s, "CALL", body);
+        calledInto(s, body);
       }
       return;
     }
@@ -202,6 +204,7 @@ export function run(s: GameState, a: GameAction) {
       const body = spawn(s, a.cardId, p.id, "relic", a.index, { resting: false, sector: { owner: a.sectorOwner, index: a.index } });
       log(s, `${p.name} calls ${c.name} under ${s.players[a.sectorOwner]!.name} S${a.index + 1}.`);
       emit(s, "CALL", body);
+      calledInto(s, body);
       return;
     }
     case "attach": {

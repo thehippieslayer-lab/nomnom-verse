@@ -27,14 +27,15 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
     const c = defOf(t);
     log(s, `${c.name} is KO'd.`);
     jobs.push(...collect(s, "KO", t));
-    if (by && by !== t && s.inst.includes(by)) jobs.push(...collect(s, "SLAYER", by, t));
+    // Owner ruling 2026-12-02: SLAYER is only for KOs of Enemies (not an Ally, not a Relic, which is neither).
+    if (by && by !== t && s.inst.includes(by) && t.owner !== by.owner && t.loc !== "relic") jobs.push(...collect(s, "SLAYER", by, t));
     if (t.loc === "boss") {
       s.winner = (t.owner ^ 1) as 0 | 1;
       s.phase = "game_over";
       return;
     }
     // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
-    if (c.xpWhenKilled && t.loc === "nomster" && killer !== null) {
+    if (c.xpWhenKilled && t.loc === "nomster" && killer !== null && killer !== t.owner) {
       const k = s.players[killer]!;
       k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
     }
