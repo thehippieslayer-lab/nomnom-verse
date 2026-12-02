@@ -1,7 +1,7 @@
 // The list of legal actions (ENGINE_BLUEPRINT §10 legal.ts): every decision a player can make right now.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { laneLength, laneOf, local } from "./board.ts";
+import { laneLength, laneOf, local, sectorsApart } from "./board.ts";
 import { hasFlag } from "./effects.ts";
 import { printsKeyword } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
@@ -257,6 +257,10 @@ export function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pic
         return !!at && i.owner !== who && local(s, i, at);
       case "local-other":
         return !!at && i.id !== at.id && local(s, i, at);
+      case "local-ally":
+        return !!at && i.owner === who && local(s, i, at);
+      case "adjacent-enemy-party":
+        return !!at && i.owner !== who && i.loc === "party" && sectorsApart(s, i, at) === 1;
       case "ally":
         return i.owner === who;
       case "own-body":

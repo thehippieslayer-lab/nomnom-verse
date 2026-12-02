@@ -40,7 +40,7 @@ export function consume(s: GameState, i: Inst, flag: EffectFlag): boolean {
 }
 
 export function endOfTurn(s: GameState): void {
-  s.effects = s.effects.filter((e) => e.until !== "end-of-turn");
+  s.effects = s.effects.filter((e) => e.until !== "end-of-turn" && e.until !== "this-attack");
   for (const k of Object.keys(s.counters)) if (k.startsWith("turn:")) delete s.counters[k];
 }
 
@@ -67,4 +67,9 @@ export function once(s: GameState, key: string): boolean {
   if (count(s, key) > 0) return false;
   bump(s, key);
   return true;
+}
+
+/** The Attack being made has dealt its damage (or a new one is declared): its "this Attack" bonuses end. */
+export function endAttack(s: GameState): void {
+  s.effects = s.effects.filter((e) => e.until !== "this-attack");
 }

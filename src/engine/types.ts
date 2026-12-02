@@ -97,7 +97,14 @@ export type TriggerOn =
   /** "Whenever this card K.O.'s another card" (p.19); `target` is the card K.O.'d. Once per card. */
   | "SLAYER"
   /** "If this card Attacks the same target 2X on your turn": it declares its second Attack on one target this turn. */
-  | "REPEAT_ATTACK";
+  | "REPEAT_ATTACK"
+  /**
+   * This card declares an Attack; `target` is the defender. Owner ruling 2026-12-02: the ATTACK lines that add
+   * Attack Power (Beta 3, Dino Wolf) trigger here, so the bonus counts for that Attack.
+   */
+  | "DECLARE"
+  /** The start of its explorer's turn (rulebook p.08). On a Sector, its owner's (owner ruling 2026-12-02). */
+  | "START";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";
@@ -127,6 +134,10 @@ export type Effect =
       synergy?: string;
       /** "SLAYER: Gain +1 power" with no end given: it lasts while the card stays in play. */
       lasting?: true;
+      /** For the Attack being declared only ("+1 Attack Power" on a DECLARE line). */
+      thisAttack?: true;
+      /** "+1 for each other Local [type] under your control": `mod` counts once per such card. */
+      perOtherLocal?: string;
     }
   /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
   | { do: "gain-ap"; n: number; who?: EffectWho }
@@ -146,8 +157,12 @@ export type Effect =
    */
   | {
       do: "pick";
-      /** `local-enemy`: an Enemy in this card's Sector. `local-other`: any other card in this card's Sector. */
-      who: "local" | "local-enemy" | "local-other" | "ally" | "own-body" | "party-ally" | "nomster";
+      /**
+       * `local-enemy`: an Enemy in this card's Sector. `local-other`: any other card in this card's Sector.
+       * `local-ally`: one of the controller's cards in this card's Sector. `adjacent-enemy-party`: an Enemy Party
+       * Member one Sector away on this card's Lane.
+       */
+      who: "local" | "local-enemy" | "local-other" | "local-ally" | "adjacent-enemy-party" | "ally" | "own-body" | "party-ally" | "nomster";
       minCost?: number;
       /** "Up to N": pick one at a time, a different card each time, or stop ("Done" ends the line). */
       upTo?: number;
@@ -212,6 +227,16 @@ export type Effect =
       /** Where the rest go, in the order the explorer picks: back on top (default) or on the bottom. */
       rest?: "top" | "bottom";
     }
+  /**
+   * "Search and Call a '[name]' from your deck / Discard", or the top card of the deck: into play as a Nomster
+   * (owner ruling 2026-12-02: it pays its DP, goes into the next available Nomster slot, and cannot take its explorer
+   * over Maximum DP). `may`: the explorer is asked first.
+   */
+  | { do: "call-body"; named: string; from: "deck" | "discard" | "top"; may?: true }
+  /** "Warp [the target] into this Sector" (Asterex's START): to the space of this card's Sector nearest the target. */
+  | { do: "pull-here"; who: "target" }
+  /** "Reveal the top card of your deck. If a [type] is revealed this way, Draw 1." */
+  | { do: "reveal-top"; type: string; /** Or a card with this exact name. */ named?: string; then: Effect[] }
   /** "Target … cannot declare Attacks until their next Rest": a flag on the target for that long. */
   | { do: "restrict"; who: EffectWho; flag: EffectFlag; until: TimedEffect["until"] }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
@@ -317,7 +342,12 @@ export type Keyword =
   /** "Cards with the 'Companion' Ability will Attach to this card for 1XP less" (Tamer T). */
   | "companion-discount"
   /** "Artifacts and Mods equipped to your Allies cannot be Destroyed while [this card] is in the same Sector" (Hammerdactyl). */
-  | "guards-artifacts-mods";
+  | "guards-artifacts-mods"
+  /**
+   * "Volley from Above (Attack Damage is now AOE Damage to other Locals)": the target and every other card in its
+   * Sector, Allies too, take the Attack's damage as AOE Damage (owner ruling 2026-12-02).
+   */
+  | "volley";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
@@ -483,7 +513,8 @@ export type TimedEffect = {
   /** "Gain Water Synergy": the card has this synergy as well as its printed one. */
   synergy?: string;
   flag?: EffectFlag;
-  until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent";
+  /** `this-attack`: only for the Attack being made (swept when its damage is dealt, and at End of Turn). */
+  until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent" | "this-attack";
 };
 
 /** One option of a decision. `value` is what the handler gets: an instance id, a card id, "yes", or null. */

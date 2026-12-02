@@ -55,7 +55,7 @@ export function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst
   // "Triggers which appear on Sector Cards will activate when any Local card fulfills the condition" (p.19).
   // The line speaks for that Local (`self`); the Sector's owner makes any choice in it.
   const sec = ON_BOARD.has(subject.loc) ? sectorOf(s, subject) : undefined;
-  if (sec && on !== "ENEMY_ENTERS" && on !== "LEVEL") {
+  if (sec && on !== "ENEMY_ENTERS" && on !== "LEVEL" && on !== "START") {
     for (const a of card(sec.cardId).abilities ?? []) {
       if (a.kind !== "trigger" || a.on !== on) continue;
       out.push(job(s, sec.owner, sec.cardId, on, subject, a.do, other));

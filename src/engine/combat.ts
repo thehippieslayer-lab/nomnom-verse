@@ -1,5 +1,6 @@
 // Combat (rulebook p.16-17; ENGINE_BLUEPRINT §6.4): the steps of an Attack, damage and healing.
 // Split out of engine.ts in K10 with no change in behaviour.
+import { endAttack } from "./effects.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
@@ -7,9 +8,10 @@ import { hasKeyword } from "./stats.ts";
 import { MAX_XP, type GameState, type Inst } from "./types.ts";
 import { askDefenseOrder } from "./choices.ts";
 import { collect, emit, pushJobs } from "./events.ts";
-import { currentHearts, genesOf, log, powerOf, roll } from "./query.ts";
+import { ON_BOARD, currentHearts, genesOf, log, powerOf, roll } from "./query.ts";
 import { reflexInRange } from "./reach.ts";
-import { ko } from "./turn.ts";
+import { ko, koMany } from "./turn.ts";
+import { local } from "./board.ts";
 
 export function heal(s: GameState, t: Inst, n: number): void {
   const before = t.damage;
@@ -106,7 +108,12 @@ export function advanceCombat(s: GameState) {
     atk.attacksDeclared += 1;
     if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
     const piercing = hasKeyword(s, atk, "piercing");
-    applyDamage(s, def, pow, piercing, atk, "attack");
+    // Volley from Above: the Attack Damage lands as AOE Damage on the target and the other cards in its Sector.
+    const volley = hasKeyword(s, atk, "volley");
+    const splash = volley ? s.inst.filter((x) => x !== atk && x !== def && ON_BOARD.has(x.loc) && currentHearts(s, x) > 0 && local(s, x, def)) : [];
+    applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
+    for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
+    endAttack(s);
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {
       applyDamage(s, atk, powerOf(s, def), false, def);
     }
@@ -122,6 +129,8 @@ export function advanceCombat(s: GameState) {
       if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
       ko(s, def, atk.owner, atk);
     }
+    // The others K.O.'d by the Volley: AOE, so nobody gains their XP Prize (owner ruling 2026-11-27); SLAYER still counts.
+    if (splash.length) koMany(s, splash.filter((x) => s.inst.includes(x) && currentHearts(s, x) <= 0), null, atk);
     if (currentHearts(s, atk) <= 0) ko(s, atk, def.owner, def);
     return;
   }

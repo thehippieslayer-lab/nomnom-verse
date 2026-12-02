@@ -7,6 +7,7 @@ import { drain, emit, job, pushJobs } from "./events.ts";
 import { discardGear } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
+import { callBody } from "./primitives.ts";
 import { draw, spawn } from "./setup.ts";
 
 /**
@@ -98,6 +99,10 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       const left = String(ctx.all).split(",").filter((x) => !cbt.order!.includes(x));
       if (left.length > 1) askDefenseOrder(s, Number(ctx.who) as 0 | 1, left, String(ctx.all));
       else cbt.order.push(...left);
+      return;
+    }
+    case "call-body": {
+      if (value !== null) callBody(s, Number(ctx.who) as 0 | 1, value, ctx.from as "deck" | "discard" | "top");
       return;
     }
     case "discard-who": {

@@ -3,7 +3,8 @@
 import { endOfTurn } from "./effects.ts";
 import { stat } from "./stats.ts";
 import { MAX_XP, type GameState, type Inst, type Job, type Phase } from "./types.ts";
-import { collect, pushJobs } from "./events.ts";
+import { collect, job, pushJobs } from "./events.ts";
+import { card } from "../data/cards.ts";
 import { leaveBoard } from "./gear.ts";
 import { bossOf, currentHearts, defOf, log, partyOf } from "./query.ts";
 import { draw } from "./setup.ts";
@@ -83,6 +84,7 @@ export function advance(s: GameState) {
     s.nomsterCalled = false;
     s.phase = "start";
     log(s, `${s.players[next]!.name} — START OF TURN.`);
+    startOfTurn(s, next);
     return;
   }
   const order: Phase[] = ["party", "nomster", "last_call", "end"];
@@ -110,4 +112,21 @@ export function checkWin(s: GameState) {
       log(s, `${s.players[other]!.name} wipes the enemy party.`);
     }
   }
+}
+
+/**
+ * The start of `who`'s turn (rulebook p.08): the START lines of their cards in play, then of the Sectors they own
+ * (owner ruling 2026-12-02: a Sector's START is its owner's). A Sector's line speaks for that explorer's Boss.
+ */
+export function startOfTurn(s: GameState, who: 0 | 1): void {
+  const jobs: Job[] = [];
+  for (const i of s.inst.filter((x) => x.owner === who && (x.loc === "party" || x.loc === "nomster" || x.loc === "boss"))) jobs.push(...collect(s, "START", i));
+  // The card the Sector's line speaks for: the explorer's Boss, else any card of theirs in play.
+  const boss = bossOf(s, who) ?? s.inst.find((x) => x.owner === who && (x.loc === "party" || x.loc === "nomster"));
+  if (boss) {
+    for (const id of s.players[who]!.sectors) {
+      for (const a of card(id).abilities ?? []) if (a.kind === "trigger" && a.on === "START") jobs.push(job(s, who, id, "START", boss, a.do));
+    }
+  }
+  pushJobs(s, jobs);
 }

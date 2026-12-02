@@ -1,20 +1,20 @@
 // Effect primitives (ENGINE_BLUEPRINT §5.3): what each line of card text does when it resolves.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local, sameSector, sectorsApart } from "./board.ts";
+import { local, sameSector, sectorOf, sectorsApart } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { addEffect } from "./effects.ts";
 import { canBeStunned } from "./replace.ts";
 import { carried, hasKeyword, inReach, isType, printsKeyword } from "./stats.ts";
-import { MAX_XP, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
+import { MAX_XP, NOMSTER_SLOTS, type ChoiceOption, type Effect, type GearRole, type GameState, type Inst, type Job, type Player } from "./types.ts";
 import { ask, askDiscard, askResearch, askReturnOrder } from "./choices.ts";
 import { applyDamage, heal } from "./combat.ts";
-import { collectGear, job, pushJobs } from "./events.ts";
+import { collectGear, emit, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, mayEquip, releaseBody, releaseGear, returnToHand, roomForCompanion, roomToEquip } from "./gear.ts";
 import { pickPool } from "./legal.ts";
-import { ON_BOARD, clone, currentHearts, defOf, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, unique } from "./query.ts";
+import { ON_BOARD, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
-import { draw } from "./setup.ts";
+import { draw, spawn } from "./setup.ts";
 import { ko, koMany } from "./turn.ts";
 
 /**
@@ -187,6 +187,41 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       });
       return;
     }
+    case "call-body": {
+      const id = findToCall(s, j.owner, e.named, e.from);
+      if (!id) {
+        log(s, `${name}: no "${e.named}" to Call.`);
+        return;
+      }
+      if (!canCallBody(s, j.owner, id)) return;
+      if (e.may) {
+        ask(s, j.owner, `${name}: Call ${card(id).name}?`, [{ label: `Call ${card(id).name}`, value: id }, { label: "Decline", value: null }], {
+          do: "call-body",
+          ctx: { who: j.owner, from: e.from },
+        });
+        return;
+      }
+      callBody(s, j.owner, id, e.from);
+      return;
+    }
+    case "pull-here": {
+      if (!self || !target || !s.inst.includes(target)) return;
+      const sec = sectorOf(s, self);
+      if (!sec) return;
+      const spaces = Array.from({ length: sec.spaces }, (_, k) => sec.first + k);
+      const to = spaces.reduce((a, b) => (Math.abs(b - target.space) < Math.abs(a - target.space) ? b : a));
+      target.space = to;
+      log(s, `${name}: ${card(target.cardId).name} is Warped into ${card(sec.cardId).name}.`);
+      noticeEnter(s, target);
+      return;
+    }
+    case "reveal-top": {
+      const top = pl.deck[0];
+      if (!top) return;
+      log(s, `${pl.name} reveals ${card(top).name}.`);
+      if (e.named ? card(top).name === e.named : isType(card(top), e.type)) j.effects.unshift(...clone(e.then));
+      return;
+    }
     case "restrict": {
       const t = e.who === "self" ? self : target;
       if (!t || !s.inst.includes(t)) return;
@@ -228,13 +263,19 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       }
       const t = e.who === "self" ? self : target;
       if (!t) return;
+      // "+1 for each other Local Dino under your control": the bonus counts once per such card.
+      const times = e.perOtherLocal
+        ? s.inst.filter((x) => x.owner === j.owner && x.id !== t.id && ON_BOARD.has(x.loc) && currentHearts(s, x) > 0 && local(s, x, t) && isType(defOf(x), e.perOtherLocal!)).length
+        : 1;
+      const mod = e.mod && times !== 1 ? Object.fromEntries(Object.entries(e.mod).map(([k, v]) => [k, (v ?? 0) * times])) : e.mod;
+      if (e.perOtherLocal && !times) return;
       addEffect(s, {
         source: j.self,
         target: t.id,
         label: name,
-        ...(e.mod ? { mod: e.mod } : {}),
+        ...(mod ? { mod } : {}),
         ...(e.synergy ? { synergy: e.synergy } : {}),
-        until: e.lasting ? "permanent" : "end-of-turn",
+        until: e.lasting ? "permanent" : e.thisAttack ? "this-attack" : "end-of-turn",
       });
       const what = [
         ...Object.entries(e.mod ?? {}).map(([k, v]) => `+${v} ${k}`),
@@ -365,4 +406,46 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
   }
+}
+
+/** The card a "Search and Call" would take: by name from the deck or the Discard, or the top card of the deck. */
+function findToCall(s: GameState, who: 0 | 1, named: string, from: "deck" | "discard" | "top"): string | undefined {
+  const pl = s.players[who]!;
+  if (from === "top") return pl.deck[0] && card(pl.deck[0]).name === named ? pl.deck[0] : undefined;
+  return (from === "deck" ? pl.deck : pl.discard).find((id) => card(id).name === named);
+}
+
+/** Room to Call a Nomster: DP to pay within Maximum DP, a free slot and a free space (owner ruling 2026-12-02). */
+export function canCallBody(s: GameState, who: 0 | 1, id: string): boolean {
+  const c = card(id);
+  const cost = c.dp ?? c.callingCost ?? 0;
+  if (cost > s.players[who]!.dpFree) {
+    log(s, `${c.name} cannot be Called: it would take ${s.players[who]!.name} over their Maximum DP.`);
+    return false;
+  }
+  const used = s.inst.filter((x) => x.owner === who && x.loc === "nomster").map((x) => x.slot);
+  if (used.length >= NOMSTER_SLOTS || !freeNomsterSpaces(s, who).length || keyTaken(s, who, c)) {
+    log(s, `${c.name} cannot be Called: no Nomster slot is free.`);
+    return false;
+  }
+  return true;
+}
+
+/** Search and Call `id` into play: it pays its DP and takes the next available Nomster slot and the first free space. */
+export function callBody(s: GameState, who: 0 | 1, id: string, from: "deck" | "discard" | "top"): void {
+  if (!canCallBody(s, who, id)) return;
+  const pl = s.players[who]!;
+  const zone = from === "discard" ? pl.discard : pl.deck;
+  const ix = from === "top" ? 0 : zone.indexOf(id);
+  if (ix < 0 || zone[ix] !== id) return;
+  zone.splice(ix, 1);
+  if (from === "deck") pl.deck = shuffle(pl.deck, s.seed + 700 + s.dice);
+  const c = card(id);
+  pl.dpFree -= c.dp ?? c.callingCost ?? 0;
+  const used = new Set(s.inst.filter((x) => x.owner === who && x.loc === "nomster").map((x) => x.slot));
+  let slot = 0;
+  while (used.has(slot)) slot++;
+  const body = spawn(s, id, who, "nomster", slot, { resting: false, ap: c.baseAP ?? 0, space: freeNomsterSpaces(s, who)[0]! });
+  log(s, `${pl.name} Searches and Calls ${c.name}.`);
+  emit(s, "CALL", body);
 }

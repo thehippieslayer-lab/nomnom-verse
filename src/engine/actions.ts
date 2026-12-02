@@ -3,7 +3,7 @@
 import { card } from "../data/cards.ts";
 import { describeSpace, laneOf } from "./board.ts";
 import { shuffle } from "./rng.ts";
-import { bump, rested } from "./effects.ts";
+import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
 import { answer, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
@@ -13,7 +13,7 @@ import { getLegalActions } from "./legal.ts";
 import { clone, currentHearts, defOf, freeNomsterSpaces, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
-import { advance, checkWin, ko, koMany } from "./turn.ts";
+import { advance, checkWin, ko, koMany, startOfTurn } from "./turn.ts";
 
 export function applyAction(s: GameState, a: GameAction): GameState {
   const legal = getLegalActions(s);
@@ -109,6 +109,7 @@ export function run(s: GameState, a: GameAction) {
       s.active = s.first ?? 0;
       s.phase = "start";
       log(s, "Sectors and bosses revealed. START OF TURN.");
+      startOfTurn(s, s.active);
       return;
     }
     case "pass_phase": {
@@ -232,6 +233,9 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       t.attackedThisTurn = true;
+      endAttack(s);
+      // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
+      emit(s, "DECLARE", i, t);
       // "If this card Attacks the same target 2X on your turn": counted as each Attack is declared.
       if (bump(s, `turn:attacks:${i.id}:${t.id}`) === 2) emit(s, "REPEAT_ATTACK", i, t);
       // Rulebook p.13: the Response Window starts with the Defender.

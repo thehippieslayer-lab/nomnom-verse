@@ -66,6 +66,35 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Wave 3c: the other Nomsters (Phase 3), and Items that need no new hook, from docs/nomnom/faces.jsonl
   // Grand Azura: Local Enemies have -1AP (minimum 1). (Its REST Warp to the nearest Tundra Sector waits for a Warp rule.)
   29: [{ kind: "static", scope: { who: "enemies", where: "local" }, mod: { ap: -1 }, min: 1, label: "Grand Azura" }],
+  // Beta 3: ATTACK: Roll a d6... if 3-4, +1 Attack Power; if 5-6, +2 Attack Power. (Owner ruling 2026-12-02: rolled
+  // when the Attack is declared; the bonus counts for that Attack.)
+  31: [
+    {
+      kind: "trigger",
+      on: "DECLARE",
+      do: [
+        {
+          do: "roll",
+          then: [],
+          cases: [
+            { faces: [3, 4], then: [{ do: "boost", who: "self", mod: { power: 1 }, thisAttack: true }] },
+            { faces: [5, 6], then: [{ do: "boost", who: "self", mod: { power: 2 }, thisAttack: true }] },
+          ],
+        },
+      ],
+    },
+  ],
+  // Dino Wolf: ATTACK: Gain +1 Attack Power for each other Local Dino under your control. (Owner ruling 2026-12-02:
+  // counted when the Attack is declared, for that Attack.)
+  43: [{ kind: "trigger", on: "DECLARE", do: [{ do: "boost", who: "self", mod: { power: 1 }, thisAttack: true, perOtherLocal: "dino" }] }],
+  // Tankylosaurus: Volley from Above (Attack Damage is now AOE Damage to other Locals).
+  38: [key("volley")],
+  // Rio: Pathfinder. START: Choose 1 Local Ally; that card has +1 power until the end of turn.
+  135: [{ kind: "trigger", on: "START", do: [{ do: "pick", who: "local-ally", then: [{ do: "boost", who: "target", mod: { power: 1 } }] }] }],
+  // Agobo: CALL: Reveal the top card of your deck, if an "Agobo" is revealed, you may Call it into Play.
+  51: [{ kind: "trigger", on: "CALL", do: [{ do: "reveal-top", type: "", named: "Agobo", then: [{ do: "call-body", named: "Agobo", from: "top", may: true }] }] }],
+  // Crocopossum: CALL: Search and Call a "Crocopossum" from your deck.
+  59: [{ kind: "trigger", on: "CALL", do: [{ do: "call-body", named: "Crocopossum", from: "deck" }] }],
   // Molediga: CALL: Search your Deck for a "Molediga".
   32: [{ kind: "trigger", on: "CALL", do: [{ do: "search", named: "Molediga" }] }],
   // Scytheratops: Gain +2 move while in Jungle Sectors.
@@ -146,11 +175,9 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Amos Saurus: Lvl.1 Draw 1. Lvl.2 Gain +1AP. Lvl.3 Trained to the Bone.
   3: [levelDraw(1, 1), { level: 2, kind: "static", scope: SELF, mod: { ap: 1 } }, trainedToTheBone],
   // Zoe Branch: Lvl.1 Gain +1 power. Lvl.2 (1 AP) New Discovery: Reveal the top 3 cards of your deck, place up to
-  // 1 Item into your hand and the rest back in any order. (Lvl.3 Volley from Above waits on an owner ruling.)
-  6: [
-    { level: 1, kind: "static", scope: SELF, mod: { power: 1 } },
-    newDiscovery(2),
-  ],
+  // 1 Item into your hand and the rest back in any order. Lvl.3 Volley from Above (Attack Damage is now AOE Damage
+  // to other Locals).
+  6: [{ level: 1, kind: "static", scope: SELF, mod: { power: 1 } }, newDiscovery(2), { level: 3, ...key("volley") }],
   // Chikinhead: Lvl.1 Search your deck for a Food. Lvl.2 Chef's Kiss. Lvl.3 Heal your Party by 5 hearts.
   9: [
     { level: 1, kind: "trigger", on: "LEVEL", do: [{ do: "search", type: "food" }] },
@@ -196,6 +223,8 @@ export const ABILITIES: Record<number, Ability[]> = {
     immune,
     { kind: "static", scope: { who: "allies", where: "anywhere", named: "Horned Fly" }, mod: { power: 1 } },
     { kind: "warp", to: { who: "allies", where: "adjacent", named: "Horned Fly" }, cost: { ap: 1 } },
+    // ATTACK: Search and Call a "Horned Fly" from your Discard.
+    { kind: "trigger", on: "ATTACK", do: [{ do: "call-body", named: "Horned Fly", from: "discard" }] },
   ],
   // Peanut the Runt: Cannot equip Mutations. +1 Attack Power (vs) Kaiju.
   // ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target.
@@ -231,7 +260,11 @@ export const ABILITIES: Record<number, Ability[]> = {
   33: [{ kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] }],
   35: [piercing], // Power Porpoise
   // Bugadon, KO'd: Deal 2 AOE Damage to all Locals.
-  40: [{ kind: "trigger", on: "KO", do: [{ do: "damage", who: "other-locals", amount: 2, aoe: true }] }],
+  // Bugadon: CALL: You may Search and Call a "Bugadon" from your deck. KO'd: Deal 2 AOE Damage to all Locals.
+  40: [
+    { kind: "trigger", on: "CALL", do: [{ do: "call-body", named: "Bugadon", from: "deck", may: true }] },
+    { kind: "trigger", on: "KO", do: [{ do: "damage", who: "other-locals", amount: 2, aoe: true }] },
+  ],
   42: wall, // Cactuarnasaur
   // Bubble Crab, KO'd or Released: Heal 2 hearts on any Ally.
   47: [
@@ -408,8 +441,13 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Bosses: "Immune to Regional Effects."
   // Lily: Immune to Regional Effects. REST: Roll a d6; Heal all Local and Adjacent Allies by the result.
   16: [immune, { kind: "trigger", on: "REST", do: [{ do: "heal", who: "near-allies", amount: "roll" }] }],
-  // Asterex: Immune to Regional Effects. Other Dino Allies have +1 power. (Its START line waits for START triggers.)
-  17: [immune, { kind: "static", scope: { who: "allies", where: "anywhere", type: "dino" }, mod: { power: 1 }, label: "Asterex" }],
+  // Asterex: Immune to Regional Effects. Other Dino Allies have +1 power. START: You may Warp 1 Adjacent Party Member
+  // into this Sector (owner ruling 2026-12-02: an Enemy Party Member, pulled in).
+  17: [
+    immune,
+    { kind: "static", scope: { who: "allies", where: "anywhere", type: "dino" }, mod: { power: 1 }, label: "Asterex" },
+    { kind: "trigger", on: "START", may: true, prompt: "Warp an Adjacent Enemy Party Member into Asterex's Sector", do: [{ do: "pick", who: "adjacent-enemy-party", then: [{ do: "pull-here", who: "target" }] }] },
+  ],
   // King Regulos: "[Quick Reflex] will trigger on Long Range Attacks targeting this card."
   19: [
     immune,
@@ -433,7 +471,12 @@ export const ABILITIES: Record<number, Ability[]> = {
   93: [immune, { kind: "static", scope: SELF, mod: { hearts: 1, move: 1 } }],
 
   // Dino Mart: "Dinos have +1 heart while Local."
-  110: [{ kind: "static", scope: { who: "all", where: "local", type: "dino" }, mod: { hearts: 1 } }],
+  // Dino Mart: Dinos have +1 heart while Local. START: Reveal the top card of your deck. If a Dino is revealed this
+  // way, Draw 1. (Owner ruling 2026-12-02: at its owner's start of turn, from the owner's deck.)
+  110: [
+    { kind: "static", scope: { who: "all", where: "local", type: "dino" }, mod: { hearts: 1 } },
+    { kind: "trigger", on: "START", do: [{ do: "reveal-top", type: "dino", then: [{ do: "draw", n: 1 }] }] },
+  ],
   115: [jungle],
   116: [jungle],
   117: [jungle],
