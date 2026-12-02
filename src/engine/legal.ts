@@ -253,6 +253,10 @@ export function pickPool(s: GameState, who: 0 | 1, e: Extract<Effect, { do: "pic
     switch (e.who) {
       case "local":
         return !!at && local(s, i, at);
+      case "local-enemy":
+        return !!at && i.owner !== who && local(s, i, at);
+      case "local-other":
+        return !!at && i.id !== at.id && local(s, i, at);
       case "ally":
         return i.owner === who;
       case "own-body":

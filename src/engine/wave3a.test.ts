@@ -210,3 +210,126 @@ test("Zoe Branch — Lvl.2: (1 AP) New Discovery: Reveal the top 3 cards, place 
   assert.deepEqual(s.players[0]!.deck, ["ks-bs-3", "ks-bs-80", "ks-bs-45"], "Amos on top, then Kaiju Cookies, then the untouched card");
   assert.equal(by(s, "a")!.ap, 2);
 });
+
+test("Vincen — Lvl.1: Draw 1 · Lvl.2: Draw 1", () => {
+  const s0 = fight(inst({ id: "a", cardId: "ks-bs-4", owner: 0, ap: 0 }), far());
+  s0.players[0]!.hand = [];
+  s0.players[0]!.deck = ["ks-bs-80", "ks-bs-82", "ks-bs-90"];
+  let s = levelTo(s0, "a", 1);
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-80"]);
+  s = levelTo(s, "a", 1);
+  assert.deepEqual(s.players[0]!.hand, ["ks-bs-80", "ks-bs-82"]);
+});
+
+test("Asterex — Other Dino Allies have +1 power", () => {
+  const mk = (boss: boolean) => {
+    const s = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 9 }), inst({ id: "n", cardId: "ks-bs-42", owner: 1, loc: "nomster", space: 3, hearts: 10 }));
+    if (boss) s.inst.push(inst({ id: "x", cardId: "ks-bs-17", owner: 1, loc: "boss", space: 0, hearts: 15 }));
+    return s;
+  };
+  const without = mk(false), with_ = mk(true);
+  assert.equal(stat(with_, by(with_, "n")!, "power"), stat(without, by(without, "n")!, "power") + 1, "Cactuarnasaur is a Dino Ally");
+  assert.equal(stat(with_, by(with_, "r")!, "power"), stat(without, by(without, "r")!, "power"), "an Enemy gets nothing");
+  const x = by(with_, "x")!;
+  assert.equal(stat(with_, x, "power"), 6, "not Asterex itself, though it is a Dino: 'Other'");
+});
+
+test("Sabregryph — +2 Attack Power (vs) Jungle and Water Types", () => {
+  const s = fight(inst({ id: "g", cardId: "ks-bs-24", owner: 0, hearts: 8 }), inst({ id: "w", cardId: "ks-bs-44", owner: 1, loc: "nomster", space: 7, hearts: 6 }));
+  s.inst.push(inst({ id: "c", cardId: "ks-bs-52", owner: 1, loc: "nomster", slot: 1, space: 7, hearts: 4 }));
+  const g = by(s, "g")!;
+  const base = stat(s, g, "power");
+  assert.equal(stat(s, g, "power", by(s, "w")!), base + 2, "Meowdew is Water");
+  assert.equal(stat(s, g, "power", by(s, "c")!), base, "Traccoon is City");
+});
+
+test("Big Daddy Battleship — (2 AP) Inspiring Words: +1 power / +1 move to Kaiju Hunter Allies until the end of the turn", () => {
+  const s0 = fight(inst({ id: "b", cardId: "ks-bs-18", owner: 0, loc: "boss", space: 0, hearts: 20, ap: 2 }), far());
+  s0.inst.push(inst({ id: "a", cardId: "ks-bs-3", owner: 0, space: 5 }), inst({ id: "z", cardId: "ks-bs-14", owner: 0, slot: 1, space: 5 }));
+  s0.phase = "nomster";
+  const before = (id: string) => [stat(s0, by(s0, id)!, "power"), stat(s0, by(s0, id)!, "move")];
+  const act0 = Kernel.legal(s0).find((x) => x.type === "activate" && x.cardId === "ks-bs-18");
+  assert.ok(act0, "the Boss may use it");
+  const s = act(s0, act0!);
+  const after = (id: string) => [stat(s, by(s, id)!, "power"), stat(s, by(s, id)!, "move")];
+  assert.deepEqual(after("a"), before("a").map((v) => v + 1), "Amos Saurus is a Kaiju Hunter");
+  assert.deepEqual(after("b"), before("b").map((v) => v + 1), "so is Big Daddy Battleship itself (Boss Kaiju Hunter)");
+  assert.deepEqual(after("z"), before("z"), "Waggz is not");
+  assert.equal(by(s, "b")!.ap, 0);
+});
+
+test("Rain Master — (2 AP) Rainsong: Roll a d6... If 1-5: Deal 3 Damage to any Enemy in this Sector. If 6: Deal 7 Piercing Damage", () => {
+  const board = () => {
+    // Rain Master is a Nomster; Chikinhead (Tough Skin) is the Enemy in its Sector, Traccoon an Ally there.
+    const s = fight(
+      inst({ id: "m", cardId: "ks-bs-28", owner: 0, loc: "nomster", space: 3, hearts: 8, ap: 3 }),
+      inst({ id: "c", cardId: "ks-bs-9", owner: 1, space: 3, hearts: 10 }),
+    );
+    s.inst.push(inst({ id: "w", cardId: "ks-bs-52", owner: 0, loc: "nomster", slot: 1, space: 3, hearts: 4 }), inst({ id: "f", cardId: "ks-bs-14", owner: 1, slot: 1, space: 9 }));
+    return s;
+  };
+  let s = board();
+  pinDice(s, 3);
+  s = act(s, { type: "activate", instId: "m", cardId: "ks-bs-28" });
+  assert.equal(s.queue.length, 0, "one Enemy in this Sector: no choice to make");
+  assert.equal(by(s, "c")!.damage, 2, "3 Damage, less 1 for Tough Skin");
+  assert.equal(by(s, "w")!.damage, 0, "not an Ally");
+  assert.equal(by(s, "m")!.ap, 1);
+  s = board();
+  pinDice(s, 6);
+  s = act(s, { type: "activate", instId: "m", cardId: "ks-bs-28" });
+  assert.equal(by(s, "c")!.damage, 7, "7 Piercing Damage ignores Tough Skin");
+});
+
+test("Vox — ATTACK: Deal 1 Damage to up to 2 other Locals (different cards, or fewer)", () => {
+  const s0 = fight(
+    inst({ id: "v", cardId: "ks-bs-63", owner: 0, loc: "nomster", space: 3, hearts: 6, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 3, hearts: 20 }),
+  );
+  s0.inst.push(
+    inst({ id: "z", cardId: "ks-bs-14", owner: 1, slot: 1, space: 3, hearts: 20 }),
+    inst({ id: "t", cardId: "ks-bs-52", owner: 0, loc: "nomster", slot: 1, space: 3, hearts: 4 }),
+  );
+  let s = act(s0, { type: "attack", instId: "v", targetId: "r" });
+  while (s.combat && !s.queue.length) s = act(s, { type: "pass_combat" });
+  assert.deepEqual(labels(s), ["Ralph Branch (Enemy)", "Waggz (Enemy)", "Traccoon", "Done"], "any other Local, either side");
+  const before = by(s, "r")!.damage;
+  s = act(s, { type: "choose", index: 1 });
+  assert.equal(by(s, "z")!.damage, 1);
+  assert.deepEqual(labels(s), ["Ralph Branch (Enemy)", "Traccoon", "Done"], "a different card the second time");
+  s = act(s, { type: "choose", index: 0 });
+  assert.equal(by(s, "r")!.damage, before + 1);
+  assert.equal(s.queue.length, 0, "two at most");
+});
+
+test("Lightning Jaw Chasm — ATTACK: Roll a d6... if 1, KO the Attacker; if 6, KO the Attack Target (a Sector trigger: any Local)", () => {
+  const board = (face: number) => {
+    const s = fight(
+      inst({ id: "a", cardId: "ks-bs-1", owner: 0, space: 3, hearts: 8, ap: 3 }),
+      inst({ id: "n", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 3, hearts: 10 }),
+      "ks-bs-126",
+    );
+    s.inst.push(inst({ id: "b", cardId: "ks-bs-14", owner: 0, slot: 1, space: 9 }));
+    s.players[0]!.xp = 0;
+    pinDice(s, face);
+    return settle(act(s, { type: "attack", instId: "a", targetId: "n" }));
+  };
+  let s = board(1);
+  assert.equal(by(s, "a"), undefined, "1: the Attacker is K.O.'d");
+  assert.ok(by(s, "n"));
+  s = board(6);
+  assert.equal(by(s, "n"), undefined, "6: the Attack Target is K.O.'d");
+  assert.equal(s.players[0]!.xp, 0, "a Sector's K.O. gives nobody the XP Prize");
+  s = board(3);
+  assert.ok(by(s, "a") && by(s, "n"), "2-5: nothing");
+  // A card Immune to Regional Effects is not touched by it.
+  const b = fight(
+    inst({ id: "x", cardId: "ks-bs-17", owner: 0, loc: "boss", space: 3, hearts: 15, ap: 2 }),
+    inst({ id: "r", cardId: "ks-bs-3", owner: 1, space: 3, hearts: 20 }),
+    "ks-bs-126",
+  );
+  b.phase = "nomster";
+  pinDice(b, 1);
+  const after = settle(act(b, { type: "attack", instId: "x", targetId: "r" }));
+  assert.ok(by(after, "x"), "Asterex is Immune to Regional Effects");
+});

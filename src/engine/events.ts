@@ -1,7 +1,7 @@
 // Triggers (ENGINE_BLUEPRINT §6.1-6.2): collecting them, ordering them, and resolving the stack.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
-import { local } from "./board.ts";
+import { local, sectorOf } from "./board.ts";
 import { gateOpen } from "./stats.ts";
 import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
 import { ask } from "./choices.ts";
@@ -52,6 +52,15 @@ export function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst
       if (local(s, l, subject)) take(l, subject);
     }
   } else take(subject, other);
+  // "Triggers which appear on Sector Cards will activate when any Local card fulfills the condition" (p.19).
+  // The line speaks for that Local (`self`); the Sector's owner makes any choice in it.
+  const sec = ON_BOARD.has(subject.loc) ? sectorOf(s, subject) : undefined;
+  if (sec && on !== "ENEMY_ENTERS" && on !== "LEVEL") {
+    for (const a of card(sec.cardId).abilities ?? []) {
+      if (a.kind !== "trigger" || a.on !== on) continue;
+      out.push(job(s, sec.owner, sec.cardId, on, subject, a.do, other));
+    }
+  }
   return out;
 }
 

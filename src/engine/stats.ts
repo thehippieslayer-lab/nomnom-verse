@@ -82,6 +82,7 @@ export function gateOpen(s: GameState | null, i: Inst, x: { a: Ability; attached
     if (!vs) return false;
     if (a.attack.first && i.attacksDeclared !== 0) return false;
     if (a.attack.vsType && !isType(defOf(vs), a.attack.vsType)) return false;
+    if (a.attack.vsSynergy && !a.attack.vsSynergy.some((x) => synergies(s, vs).includes(x))) return false;
   }
   return true;
 }

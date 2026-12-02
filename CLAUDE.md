@@ -57,12 +57,12 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 ## State on 2026-12-01
 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
-- **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done. **Next:** Phase 3, encoding the cards from the sheet, starter decks first (wave 3a).
+- **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done. **Now:** Phase 3, wave 3a (starter decks) is nearly done; the rest waits on the owner questions below. Then wave 3b.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 
 ## Waiting on the owner
 
-The owner has ruled on every reading so far (`node scripts/kg.mjs rulings`), and the engine follows them. None is open.
+The engine follows every owner ruling (`node scripts/kg.mjs rulings`). Open questions from wave 3a (`node scripts/kg.mjs open`), each blocking only its own lines: Beta 3's ATTACK roll (does the bonus add to that Attack?), Zoe Branch Lvl.3 (Volley from Above), Asterex's START Warp (enemy or own Party Member?), Dino Mart's START (whose turn and deck?), Bugadon's CALL (cost and place), and Cliffview Labs / Hunger's Edge / Rain Master's Canopy. Wave 3a readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
 
 Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.

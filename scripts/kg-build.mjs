@@ -14,6 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const p = (f) => join(ROOT, f);
 export const SOURCES = [
   "src/data/cards.ts",
+  "src/data/abilities.ts",
   "docs/nomnom/faces.jsonl",
   "scripts/face-sheet.mjs",
   "docs/nomnom/RULEBOOK_SEEN.md",

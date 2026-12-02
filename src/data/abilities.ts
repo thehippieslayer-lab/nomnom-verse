@@ -92,7 +92,13 @@ export const ABILITIES: Record<number, Ability[]> = {
     { level: 2, kind: "static", scope: SELF, mod: { hearts: 4 } },
     ifTheresAWill(3),
   ],
-  18: [immune, demolishing], // Big Daddy Battleship
+  // Big Daddy Battleship: Immune to Regional Effects. (2 AP) Inspiring Words: +1 power / +1 move to Kaiju Hunter
+  // Allies until the end of the turn. Demolishing Strike.
+  18: [
+    immune,
+    { kind: "activate", cost: { ap: 2 }, name: "Inspiring Words", do: [{ do: "boost", who: "allies", type: "kaiju hunter", mod: { power: 1, move: 1 } }] },
+    demolishing,
+  ],
   21: [
     // Alpha Horned Fly: "Horned Fly" have +1 power. If a Horned Fly Ally is located in an Adjacent Sector,
     // this card may Warp to that Sector for 1AP.
@@ -107,7 +113,29 @@ export const ABILITIES: Record<number, Ability[]> = {
     { kind: "static", scope: SELF, mod: { power: 1 }, attack: { vsType: "kaiju" }, label: "Peanut (vs Kaiju)" },
     { kind: "trigger", on: "ATTACK", do: [{ do: "roll", parity: "even", then: [{ do: "destroy-item", who: "target" }] }] },
   ],
-  24: [key("quiet-attack")], // Sabregryph
+  // Sabregryph: This card will not trigger Evasive Maneuvers or Quick Reflex with Attacks. +2 Attack Power (vs) Jungle
+  // and Water Types (owner ruling 2026-12-01: a "Water Type" is Water Synergy).
+  24: [key("quiet-attack"), { kind: "static", scope: SELF, mod: { power: 2 }, attack: { vsSynergy: ["Jungle", "Water"] }, label: "Sabregryph (vs Jungle, Water)" }],
+  // Rain Master: Evasive Maneuvers. (2 AP) Rainsong: Roll a d6... If 1-5: Deal 3 Damage to any Enemy in this Sector.
+  // If 6: Deal 7 Piercing Damage to any Enemy in this Sector.
+  28: [
+    evasive(),
+    {
+      kind: "activate",
+      cost: { ap: 2 },
+      name: "Rainsong",
+      do: [
+        {
+          do: "roll",
+          atLeast: 6,
+          then: [{ do: "pick", who: "local-enemy", then: [{ do: "damage", who: "target", amount: 7, piercing: true }] }],
+          else: [{ do: "pick", who: "local-enemy", then: [{ do: "damage", who: "target", amount: 3 }] }],
+        },
+      ],
+    },
+  ],
+  // Vox: Evasive Maneuvers. Piercing. ATTACK: Deal 1 Damage to up to 2 other Locals.
+  63: [evasive(), piercing, { kind: "trigger", on: "ATTACK", do: [{ do: "pick", who: "local-other", upTo: 2, then: [{ do: "damage", who: "target", amount: 1 }] }] }],
   // Gamma Bat, ATTACK: Roll a d6; on 5-6 the target is Stunned.
   33: [{ kind: "trigger", on: "ATTACK", do: [{ do: "roll", atLeast: 5, then: [{ do: "stun", who: "target" }], label: "stun roll" }] }],
   35: [piercing], // Power Porpoise
@@ -259,21 +287,19 @@ export const ABILITIES: Record<number, Ability[]> = {
   // ---- Evasive Maneuvers and other replacements (K5)
   // Mugi: Lvl.1 Evasive Maneuvers. Lvl.3 Search your deck for "Big Red".
   2: [evasive(1), { level: 3, kind: "trigger", on: "LEVEL", do: [{ do: "search", named: "Big Red" }] }],
-  4: [evasive(3)], // Vincen Lvl.3
+  4: [levelDraw(1, 1), levelDraw(2, 1), evasive(3)], // Vincen: Lvl.1 Draw 1. Lvl.2 Draw 1. Lvl.3 Evasive Maneuvers.
   7: [evasive(2)], // Kaya Lvl.2
   11: [evasive(3)], // Udoni Lvl.3
   // Ziegler: Lvl.1 Evasive Maneuvers. Lvl.2 Gain +4 hearts. Lvl.3 Trained to the Bone.
   12: [evasive(1), { level: 2, kind: "static", scope: SELF, mod: { hearts: 4 } }, trainedToTheBone],
   25: [evasive()], // Bell Dragon
   26: [key("truth-seeker")], // Truth Seeker
-  28: [evasive()], // Rain Master
   36: [key("cannot-be-healed")], // Kangoroh: "Cannot be Healed."
   50: [key("immune-aoe")], // Kuku Goblin: "Immune to AOE damage."
   53: [key("nullify-attack-damage")], // Pohm: "Nullify Attack Damage dealt to this card."
   // Prowlumbra: Piercing; "While in City Sectors, this card has Evasive Maneuvers."
   55: [piercing, { ...evasive(), inSynergy: "City" }],
   60: [evasive()], // Misthowler
-  63: [evasive(), piercing], // Vox
   65: [evasive()], // Blitzen
   136: [key("cannot-be-stunned")], // Roland 1: "Cannot be Stunned."
   // Voltaraptor Amos: "This card will not trigger Evasive Maneuvers with Attacks."
@@ -281,7 +307,8 @@ export const ABILITIES: Record<number, Ability[]> = {
 
   // Bosses: "Immune to Regional Effects."
   16: [immune],
-  17: [immune],
+  // Asterex: Immune to Regional Effects. Other Dino Allies have +1 power. (Its START line waits for START triggers.)
+  17: [immune, { kind: "static", scope: { who: "allies", where: "anywhere", type: "dino" }, mod: { power: 1 }, label: "Asterex" }],
   // King Regulos: "[Quick Reflex] will trigger on Long Range Attacks targeting this card."
   19: [immune, key("reflex-any-range")],
   20: [immune],
@@ -305,7 +332,16 @@ export const ABILITIES: Record<number, Ability[]> = {
   // Northstar Barrier: "Disable [Digger] while Local."
   124: [{ kind: "genes", scope: { who: "all", where: "local" }, disable: ["digger"] }],
   125: [mountain],
-  126: [mountain],
+  // Lightning Jaw Chasm: [Mountain]: -1 power to all Non-Mountain Locals. ATTACK: Roll a d6... if 1, KO the
+  // Attacker; if 6, KO the Attack Target. (A Sector's trigger: any Local resolving an Attack here sets it off.)
+  126: [
+    mountain,
+    {
+      kind: "trigger",
+      on: "ATTACK",
+      do: [{ do: "roll", then: [], cases: [{ faces: [1], then: [{ do: "ko", who: "self" }] }, { faces: [6], then: [{ do: "ko", who: "target" }] }], label: "rolls" }],
+    },
+  ],
   // Drakkenspear Peak: "Disable Genetics while Local."
   127: [mountain, { kind: "genes", scope: { who: "all", where: "local" }, disable: "all" }],
   128: [desert],

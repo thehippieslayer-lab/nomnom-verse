@@ -186,7 +186,11 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
     case "pick": {
       // "Target Local …": the rest of the line runs on the card picked.
       const j = s.stack.find((x) => x.id === ctx.job);
-      if (j && value !== null) j.target = value;
+      if (!j) return;
+      if (value !== null) {
+        j.target = value;
+        (j.picked ??= []).push(value);
+      } else j.effects = []; // "Done": an "up to N" pick stops, and the rest of its line with it.
       return;
     }
     default:

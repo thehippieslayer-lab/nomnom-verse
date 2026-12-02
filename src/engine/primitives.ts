@@ -98,6 +98,12 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "damage": {
+      if (e.who === "target") {
+        if (!target || !s.inst.includes(target)) return;
+        applyDamage(s, target, e.amount, !!e.piercing, self ?? null, e.aoe ? "aoe" : "effect");
+        if (currentHearts(s, target) <= 0) ko(s, target, e.aoe ? null : j.owner, self);
+        return;
+      }
       if (e.who === "self") {
         if (!self) return;
         applyDamage(s, self, e.amount, false, null, e.aoe ? "aoe" : "effect");
@@ -172,6 +178,12 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "boost": {
+      if (e.who === "allies") {
+        const group = s.inst.filter((i) => i.owner === j.owner && ON_BOARD.has(i.loc) && currentHearts(s, i) > 0 && (!e.type || isType(defOf(i), e.type)));
+        for (const t of group) addEffect(s, { source: j.self, target: t.id, label: name, ...(e.mod ? { mod: e.mod } : {}), until: "end-of-turn" });
+        log(s, `${name}: ${group.map((t) => card(t.cardId).name).join(", ") || "no Ally"} gain${group.length === 1 ? "s" : ""} it until the end of turn.`);
+        return;
+      }
       const t = e.who === "self" ? self : target;
       if (!t) return;
       addEffect(s, {
@@ -199,7 +211,15 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "ko": {
-      if (target) ko(s, target, e.noPrize ? null : j.owner);
+      const t = e.who === "self" ? self : target;
+      if (!t || !s.inst.includes(t)) return;
+      // A Sector's text is its Regional Effects (p.27): a card Immune to them is not K.O.'d by it.
+      const fromSector = card(j.cardId).type === "sector";
+      if (fromSector && hasKeyword(s, t, "immune-regional")) {
+        log(s, `${card(t.cardId).name} is Immune to Regional Effects.`);
+        return;
+      }
+      ko(s, t, e.noPrize || fromSector ? null : j.owner);
       return;
     }
     case "recover": {
@@ -243,16 +263,15 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "pick": {
-      const pool = pickPool(s, j.owner, e, j.at);
+      const pool = pickPool(s, j.owner, e, j.at).filter((i) => e.upTo == null || !(j.picked ?? []).includes(i.id));
       if (!pool.length) return;
-      j.effects.unshift(...clone(e.then));
-      ask(
-        s,
-        j.owner,
-        `${name}: target which ${e.who === "local" ? "Local" : e.who === "nomster" ? "Nomster" : "Ally"}?`,
-        pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id })),
-        { do: "pick", ctx: { job: j.id } },
-      );
+      // "Up to N": after this pick and its line, the next pick (one fewer), until N or "Done".
+      const more = e.upTo != null && e.upTo > 1 ? [{ ...clone(e), upTo: e.upTo - 1 }] : [];
+      j.effects.unshift(...clone(e.then), ...more);
+      const what = e.who === "local-enemy" ? "Enemy in this Sector" : e.who.startsWith("local") ? "Local" : e.who === "nomster" ? "Nomster" : "Ally";
+      const options: ChoiceOption[] = pool.map((i) => ({ label: `${card(i.cardId).name}${i.owner !== j.owner ? " (Enemy)" : ""}`, value: i.id }));
+      if (e.upTo != null) options.push({ label: "Done", value: null });
+      ask(s, j.owner, `${name}: target which ${what}?`, options, { do: "pick", ctx: { job: j.id } });
       return;
     }
     case "release-gear": {
@@ -292,8 +311,14 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
     case "roll": {
       const r = roll(s);
       log(s, `${name} ${e.label ?? "rolls"} ${r}.`);
+      if (e.cases) {
+        const hit = e.cases.find((c) => c.faces.includes(r));
+        if (hit) j.effects.unshift(...clone(hit.then));
+        return;
+      }
       const pass = (e.atLeast == null || r >= e.atLeast) && (e.parity == null || (r % 2 === 0) === (e.parity === "even"));
       if (pass) j.effects.unshift(...clone(e.then));
+      else if (e.else) j.effects.unshift(...clone(e.else));
       return;
     }
   }

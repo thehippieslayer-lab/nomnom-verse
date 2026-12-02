@@ -71,7 +71,7 @@ export type AbilityGate = {
    */
   as?: "body" | "attached";
   /** Attack Power only: counts when the stat is asked for an Attack. */
-  attack?: { first?: boolean; vsType?: string };
+  attack?: { first?: boolean; vsType?: string; /** "(vs) Jungle and Water Types": the target has one of these Synergies. */ vsSynergy?: string[] };
   /** The name the explain view and the log give this line. Defaults to the card's name. */
   label?: string;
 };
@@ -109,8 +109,11 @@ export type EffectWho = "self" | "target";
 export type Effect =
   /** `full`: "Full Heal", all damage. `party`: every card in the controller's Party ("Heal your Party by 5"). */
   | { do: "heal"; who: EffectWho | "any-ally" | "party"; amount: number | "roll" | "full" }
-  /** "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn". */
-  | { do: "boost"; who: EffectWho; mod?: Partial<Record<StatKey, number>>; synergy?: string }
+  /**
+   * "Gain +2 power until the end of turn"; `synergy`: "gain Water Synergy until the end of turn".
+   * `allies`: every card the controller has in play, this one included, of class `type` ("to Kaiju Hunter Allies").
+   */
+  | { do: "boost"; who: EffectWho | "allies"; type?: string; mod?: Partial<Record<StatKey, number>>; synergy?: string }
   /** "+1AP until the end of turn", "recovers 1AP": AP to spend now. On the card itself unless `who` says the target. */
   | { do: "gain-ap"; n: number; who?: EffectWho }
   | { do: "draw"; n: number }
@@ -125,11 +128,22 @@ export type Effect =
    * Party members or Nomsters. `party-ally`: one of their Party members. `nomster`: any Nomster in a Nomster
    * Lane, either side, with Calling Cost at least `minCost`.
    */
-  | { do: "pick"; who: "local" | "ally" | "own-body" | "party-ally" | "nomster"; minCost?: number; then: Effect[] }
+  | {
+      do: "pick";
+      /** `local-enemy`: an Enemy in this card's Sector. `local-other`: any other card in this card's Sector. */
+      who: "local" | "local-enemy" | "local-other" | "ally" | "own-body" | "party-ally" | "nomster";
+      minCost?: number;
+      /** "Up to N": pick one at a time, a different card each time, or stop ("Done" ends the line). */
+      upTo?: number;
+      then: Effect[];
+    }
   /** Release the target (a card the controller controls). */
   | { do: "release-target" }
-  /** K.O. the target. The explorer whose effect it is counts as the killer. */
-  | { do: "ko"; who: "target"; /** Nobody gains the XP Prize. */ noPrize?: true }
+  /**
+   * K.O. the target, or `self` (the card the line speaks for: on a Sector's trigger, the Local that met it).
+   * The explorer whose effect it is counts as the killer; a Sector's K.O. gives nobody the XP Prize.
+   */
+  | { do: "ko"; who: "target" | "self"; /** Nobody gains the XP Prize. */ noPrize?: true }
   /** "Return 1 card from Discard to your Hand": the controller picks it. */
   | { do: "recover" }
   /** "Reveal target Explorer's hand, that Explorer must Discard 1": the controller picks the explorer, who picks the card. */
@@ -140,8 +154,8 @@ export type Effect =
   | { do: "tag-team" }
   /** "Release all Items and other attachments from the target" (Big Red's CALL, on what it lands on). */
   | { do: "release-gear" }
-  /** `other-locals`: every other card in play in this card's Sector, either side. */
-  | { do: "damage"; who: "self" | "other-locals"; amount: number; aoe?: boolean }
+  /** `other-locals`: every other card in play in this card's Sector, either side. `target`: the card picked. */
+  | { do: "damage"; who: "self" | "other-locals" | "target"; amount: number; aoe?: boolean; piercing?: boolean }
   | { do: "stun"; who: "target" }
   /** Destroy one Item equipped to the target; the card's controller picks which. */
   | { do: "destroy-item"; who: "target" }
@@ -162,7 +176,17 @@ export type Effect =
    */
   | { do: "reveal-take"; n: number; cardType: CardType }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
-  | { do: "roll"; atLeast?: number; parity?: "even" | "odd"; then: Effect[]; label?: string };
+  | {
+      do: "roll";
+      atLeast?: number;
+      parity?: "even" | "odd";
+      then: Effect[];
+      /** Otherwise ("If 1-5: …"). */
+      else?: Effect[];
+      /** One roll, several outcomes ("if 1, …; if 6, …"): the first case whose faces show runs, instead of `then`. */
+      cases?: { faces: number[]; then: Effect[] }[];
+      label?: string;
+    };
 
 /**
  * A trigger or activate waiting to resolve (ENGINE_BLUEPRINT §6.2). `self` is the instance the text
@@ -181,6 +205,8 @@ export type Job = {
   prompt?: string;
   /** Triggers of one event share a batch; one explorer with two from different cards picks the order. */
   batch: number;
+  /** Cards already picked by an "up to N" pick in this line. */
+  picked?: string[];
   ordered?: boolean;
 };
 
