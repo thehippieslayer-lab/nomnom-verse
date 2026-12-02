@@ -32,7 +32,7 @@ export function lines<K extends Ability["kind"]>(
   i: Inst,
   kind: K,
 ): { cardId: string; a: Ab<K>; attached: boolean; gear?: Gear }[] {
-  return carried(i)
+  return carried(i, s)
     .filter((x) => x.a.kind === kind && gateOpen(s, i, x))
     .map((x) => ({ cardId: x.from.id, a: x.a as Ab<K>, attached: x.attached, ...(x.gear ? { gear: x.gear } : {}) }));
 }

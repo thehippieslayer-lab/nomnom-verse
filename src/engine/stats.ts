@@ -32,11 +32,24 @@ export function inUse(i: Inst): Gear[] {
   return i.gear.filter((g) => g.role !== "packed");
 }
 
-/** Abilities printed on the card and on what is attached to it (packed Items give nothing). */
-export function carried(i: Inst): Carried[] {
+/**
+ * Is this attached card Disabled ("Disable Artifacts and Mods on the target until their next Rest", "Disable Local
+ * Mutations")? It stays attached and still counts as an Item; its text does nothing.
+ */
+export function gearDisabled(s: GameState | null, i: Inst, g: Gear): boolean {
+  if (!s) return false;
+  const c = card(g.cardId);
+  return s.effects.some((e) => e.target === i.id && e.flag === "disabled-items" && c.type === "item" && (!e.types || e.types.some((t) => isType(c, t))));
+}
+
+/** Abilities printed on the card and on what is attached to it (packed Items give nothing, Disabled ones neither). */
+export function carried(i: Inst, s: GameState | null = null): Carried[] {
   const out: Carried[] = [];
   for (const a of defOf(i).abilities ?? []) out.push({ from: defOf(i), a, attached: false });
-  for (const g of inUse(i)) for (const a of card(g.cardId).abilities ?? []) out.push({ from: card(g.cardId), a, attached: true, gear: g });
+  for (const g of inUse(i)) {
+    if (gearDisabled(s, i, g)) continue;
+    for (const a of card(g.cardId).abilities ?? []) out.push({ from: card(g.cardId), a, attached: true, gear: g });
+  }
   return out;
 }
 
@@ -92,7 +105,7 @@ function scoped(a: Ability): Scope | null {
 }
 
 function selfAbilities(i: Inst, s: GameState | null = null, vs?: Inst): Carried[] {
-  return carried(i).filter((x) => {
+  return carried(i, s).filter((x) => {
     const sc = scoped(x.a);
     return sc?.who === "self" && fits({ ...sc, who: "self" }, i, s) && gateOpen(s, i, x, vs);
   });
@@ -164,7 +177,7 @@ function auras(s: GameState, i: Inst, kind: "static" | "genes" = "static"): Carr
   for (const other of s.inst) {
     // Alive without counting auras, so two aura cards never ask each other forever.
     if (other.id === i.id || !IN_PLAY.has(other.loc) || total(explain(s, other, "hearts", undefined, false)) <= other.damage) continue;
-    for (const x of carried(other)) {
+    for (const x of carried(other, s)) {
       const sc = scoped(x.a);
       if (!sc || sc.who === "self" || x.a.kind !== kind) continue;
       if (sc.who === "allies" && other.owner !== i.owner) continue;

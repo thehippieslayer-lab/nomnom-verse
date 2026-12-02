@@ -364,7 +364,7 @@ test("Cactuarnasaur cannot be Passed even after Attack", () => {
 });
 
 test("cards whose text is not written yet carry no abilities", () => {
-  assert.deepEqual(CARD_BY_ID["ks-bs-62"]?.abilities, []);
+  assert.deepEqual(CARD_BY_ID["ks-bs-166"]?.abilities, []);
 });
 
 test("Peanut ATTACK: Roll a d6; if evens, Destroy an Item equipped to the target", () => {

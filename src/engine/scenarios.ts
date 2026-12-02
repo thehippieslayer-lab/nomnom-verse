@@ -54,6 +54,30 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S1", gear: ["Smoke Shell"] }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Peanut the Runt", id: "peanut", at: "B S1" }] },
   },
+  // ---- Phase 3i: the last cards ----
+  {
+    name: "Two Horned Flies on one target",
+    about: "Horned Fly (62) ATTACK: Other 'Horned Fly' deal +1 Damage to the target until the end of turn.",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Horned Fly", id: "fly1", at: "B S1.1" }, { card: "Horned Fly", id: "fly2", at: "B S1.2" }] },
+  },
+  {
+    name: "Light Marin rolls a 6 on a geared Champion",
+    about: "Light Marin (131) ATTACK: evens Disable Artifacts and Mods on the target until their next Rest; a 6 may also Destroy 1 Item.",
+    turn: "B",
+    phase: "nomster",
+    dice: [6],
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1", gear: ["Ralph's Arm", "Chef's Knife", "Med-kit"] }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Light Marin", id: "marin", at: "B S1" }] },
+  },
+  {
+    name: "Smandergeist Reflects and Respawns",
+    about: "Smandergeist (64, 163) DEFENSE: evens Reflect Attack Damage back to the Attacker. KO'd: Respawn at the same location, Resting, with 4 hearts, once per game.",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Smandergeist", id: "smander", at: "B S1", damage: 7 }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

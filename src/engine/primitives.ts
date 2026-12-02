@@ -26,7 +26,7 @@ export function foodMultiple(s: GameState, at: Inst): number {
     (o) =>
       o.loc === "relic" &&
       currentHearts(s, o) > 0 &&
-      carried(o).some((x) => x.a.kind === "keyword" && x.a.keyword === "foods-heal-double" && inReach(s, o, at, x.a.scope.where)),
+      carried(o, s).some((x) => x.a.kind === "keyword" && x.a.keyword === "foods-heal-double" && inReach(s, o, at, x.a.scope.where)),
   ).length;
   return 2 ** (relics + (hasKeyword(s, at, "foods-heal-double") ? 1 : 0));
 }
@@ -151,7 +151,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         s,
         j.owner,
         `${name}: destroy which Item on ${card(target.cardId).name}?`,
-        items.map((g) => ({ label: `Destroy ${card(g.cardId).name}`, value: g.id })),
+        [...items.map((g): ChoiceOption => ({ label: `Destroy ${card(g.cardId).name}`, value: g.id })), ...(e.may ? [{ label: "Destroy none", value: null }] : [])],
         {
           do: "destroy-item",
           ctx: { targetId: target.id, by: j.cardId, job: j.id, self: j.self, then: e.then ? JSON.stringify(e.then) : null, release: e.resolveRelease ? 1 : 0 },
@@ -229,10 +229,37 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       return;
     }
     case "restrict": {
-      const t = e.who === "self" ? self : target;
-      if (!t || !s.inst.includes(t)) return;
-      addEffect(s, { source: j.self, target: t.id, label: name, flag: e.flag, until: e.until });
-      log(s, `${card(t.cardId).name}: ${e.flag === "no-attack" ? "cannot declare Attacks" : e.flag} (${name}).`);
+      const group = e.who === "local" ? s.inst.filter((x) => ON_BOARD.has(x.loc) && currentHearts(s, x) > 0 && local(s, x, j.at)) : [e.who === "self" ? self : target];
+      const what = e.flag === "no-attack" ? "cannot declare Attacks" : e.flag === "disabled-items" ? `${e.types ? e.types.join(" and ") : "Item"}s Disabled` : e.flag;
+      for (const t of group) {
+        if (!t || !s.inst.includes(t)) continue;
+        addEffect(s, { source: j.self, target: t.id, label: name, flag: e.flag, until: e.until, ...(e.types ? { types: e.types } : {}) });
+        log(s, `${card(t.cardId).name}: ${what} (${name}).`);
+      }
+      return;
+    }
+    case "mark-target": {
+      if (!target || !s.inst.includes(target)) return;
+      // One card's mark does not stack with itself: a second Attack by the same Fly leaves it at +1 (reading).
+      if (s.effects.some((x) => x.source === j.self && x.target === target.id && x.bonusFrom)) return;
+      addEffect(s, { source: j.self, target: target.id, label: name, bonusFrom: { named: e.named, except: j.self, amount: e.amount }, until: "end-of-turn" });
+      log(s, `${name}: other "${e.named}" deal +${e.amount} Damage to ${card(target.cardId).name} until the end of turn.`);
+      return;
+    }
+    case "respawn": {
+      // Once per game: a card that has Respawned does not do it again.
+      const was = j.at;
+      if (was.respawned || s.inst.some((x) => x.id === was.id)) return;
+      const owner = s.players[was.owner]!;
+      const ix = owner.discard.lastIndexOf(was.cardId);
+      if (ix < 0 || was.loc !== "nomster") return;
+      if (s.inst.some((x) => x.owner === was.owner && x.loc === "nomster" && x.space === was.space)) return;
+      owner.discard.splice(ix, 1);
+      const c = card(was.cardId);
+      owner.dpFree -= c.dp ?? c.callingCost ?? 0;
+      const body = spawn(s, was.cardId, was.owner, "nomster", was.slot, { space: was.space, resting: true, ap: 0, respawned: true });
+      body.damage = Math.max(0, (c.hearts ?? 0) - e.hearts);
+      log(s, `${c.name} Respawns, Resting, with ${e.hearts} hearts.`);
       return;
     }
     case "reveal-take": {

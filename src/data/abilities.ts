@@ -519,6 +519,37 @@ export const ABILITIES: Record<number, Ability[]> = {
   129: [desert],
   // Serpent's Ruins: "Locals have [Defense Mechanism]." (its 2 damage comes with the trigger work)
   130: [desert, { kind: "genes", scope: { who: "all", where: "local" }, grant: ["defense-mechanism"] }],
+
+  // ---- Phase 3i: the last cards (each line from its face) ----
+  // Horned Fly: "ATTACK: Other 'Horned Fly' deal +1 Damage to the target until the end of turn."
+  62: [{ kind: "trigger", on: "ATTACK", do: [{ do: "mark-target", named: "Horned Fly", amount: 1 }] }],
+  // Light Marin: "ATTACK: Roll a d6; if evens, Disable Artifacts and Mods on the target until their next Rest;
+  // if the result is a 6, you may additionally Destroy 1 Item on the target."
+  131: [
+    {
+      kind: "trigger",
+      on: "ATTACK",
+      do: [
+        {
+          do: "roll",
+          then: [],
+          cases: [
+            { faces: [2, 4], then: [{ do: "restrict", who: "target", flag: "disabled-items", types: ["artifact", "mod"], until: "target-next-rest" }] },
+            {
+              faces: [6],
+              then: [
+                { do: "restrict", who: "target", flag: "disabled-items", types: ["artifact", "mod"], until: "target-next-rest" },
+                { do: "destroy-item", who: "target", may: true },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  // Smandergeist (and 163): "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
+  // "KO'd: Respawn at the same location, Resting, with 4 hearts; this may only be done once per game."
+  64: [key("reflect"), { kind: "trigger", on: "KO", do: [{ do: "respawn", hearts: 4 }] }],
 };
 
 /** Alt art → base card number, where the face says "Same text as N". */

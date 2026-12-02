@@ -203,6 +203,8 @@ export type Effect =
       then?: Effect[];
       /** "…and resolve its RELEASE effects on this card": the Destroyed Item's RELEASE lines, for this card. */
       resolveRelease?: true;
+      /** "You may additionally Destroy": the controller may pick none. */
+      may?: true;
     }
   /**
    * Search and Call a card by name, attached to self (an Item equipped, a Companion as one). Not an action (p.27).
@@ -242,7 +244,22 @@ export type Effect =
   /** "Reveal the top card of your deck. If a [type] is revealed this way, Draw 1." */
   | { do: "reveal-top"; type: string; /** Or a card with this exact name. */ named?: string; then: Effect[] }
   /** "Target … cannot declare Attacks until their next Rest": a flag on the target for that long. */
-  | { do: "restrict"; who: EffectWho; flag: EffectFlag; until: TimedEffect["until"] }
+  | {
+      do: "restrict";
+      /** `local`: every card in this card's Sector, either side ("Disable Local Mutations"). */
+      who: EffectWho | "local";
+      flag: EffectFlag;
+      until: TimedEffect["until"];
+      /** With `disabled-items`: only Items of these classes. */
+      types?: string[];
+    }
+  /** "Other '[named]' deal +N Damage to the target until the end of turn" (Horned Fly). */
+  | { do: "mark-target"; named: string; amount: number }
+  /**
+   * "KO'd: Respawn at the same location, Resting, with N hearts; this may only be done once per game." The KO happens
+   * (its XP Prize too); the card then comes back from the Discard onto the space it left, holding its DP again.
+   */
+  | { do: "respawn"; hearts: number }
   /** Roll a d6; run `then` when it shows at least `atLeast`, or the named parity. */
   | {
       do: "roll";
@@ -362,7 +379,9 @@ export type Keyword =
   /** "Artifacts and Mods cost 1 less to Call into this Sector" (Cliffview Labs): for the cards standing in it. */
   | "artifacts-mods-cost-less"
   /** "Your Max DP is now 6" (Zara Deena Lvl.3): while this card is in play (owner ruling 2026-12-02). */
-  | "max-dp-six";
+  | "max-dp-six"
+  /** "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker" (Smandergeist). */
+  | "reflect";
 
 /**
  * How a card sits on another (ENGINE_BLUEPRINT §4.2). `equipped`: an Item in use. `packed`: an Item
@@ -458,6 +477,8 @@ export type Inst = {
   attacksDeclared: number;
   /** It took a card Action this turn (Move, Attack, Activate, Swap Items, Warp): too late to Dig. */
   actedThisTurn?: boolean;
+  /** It has Respawned once ("this may only be done once per game"). */
+  respawned?: boolean;
   /** Digging (Digger, p.23): cannot be Attacked or declare Attacks, Passes and is Passed, ignores Regional Effects. */
   digging?: boolean;
   /** Called champion still on Entrance (-1). Must Move into play this turn. */
@@ -534,6 +555,10 @@ export type TimedEffect = {
   /** "Gain Water Synergy": the card has this synergy as well as its printed one. */
   synergy?: string;
   flag?: EffectFlag;
+  /** With flag `disabled-items`: only Items of these classes are Disabled ("Disable Artifacts and Mods"). Unset: every Item. */
+  types?: string[];
+  /** "Other 'Horned Fly' deal +1 Damage to the target": damage dealt to this card by a card of that name, other than `except`, is raised. */
+  bonusFrom?: { named: string; except?: string; amount: number };
   /** `this-attack`: only for the Attack being made (swept when its damage is dealt, and at End of Turn). */
   until: "end-of-turn" | "target-next-rest" | "source-leaves" | "used" | "permanent" | "this-attack";
 };
@@ -561,6 +586,8 @@ export type Combat = {
   /** Response window (p.16): who has the chance to respond now, and whether it has closed. */
   priority?: 0 | 1;
   closed?: boolean;
+  /** Reflect came up: the Attack's damage goes to the Attacker instead (Smandergeist). */
+  reflect?: boolean;
   /** Responses made in this window, oldest first. They resolve last in, first out, all in one go (owner rulings 2026-12-01). */
   pending?: Job[][];
 };

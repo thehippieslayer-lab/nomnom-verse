@@ -27,6 +27,11 @@ export function applyDamage(
   source: Inst | null,
   kind: DamageKind = "effect",
 ): number {
+  // "Other 'Horned Fly' deal +1 Damage to the target until the end of turn": raised before anything reduces it.
+  if (source && raw > 0) {
+    const named = card(source.cardId).name;
+    for (const e of s.effects) if (e.target === t.id && e.bonusFrom?.named === named && e.bonusFrom.except !== source.id) raw += e.bonusFrom.amount;
+  }
   const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
   t.damage += n;
   if (source && siphonHeal(genesOf(s, source), n) > 0) {
@@ -60,6 +65,7 @@ export function advanceCombat(s: GameState) {
         evasiveApplies(s, atk, def) ? "evasive" : null,
         genesOf(s, def).includes("defense-mechanism") ? "defense-mechanism" : null,
         !quiet && genesOf(s, def).includes("quick-reflexes") && reflexInRange(s, atk, def) ? "quick-reflexes" : null,
+        hasKeyword(s, def, "reflect") ? "reflect" : null,
       ].filter((x): x is string => x !== null);
       // Owner ruling 2026-11-29: with more than one DEFENSE trigger, the defending explorer orders them.
       if (trig.length > 1) {
@@ -81,6 +87,11 @@ export function advanceCombat(s: GameState) {
           s.combat = null;
           return;
         }
+      } else if (tr === "reflect") {
+        // Smandergeist: "DEFENSE: Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
+        const r = roll(s);
+        log(s, `${card(def.cardId).name}: Reflect rolls ${r}.`);
+        if (r % 2 === 0) cbt.reflect = true;
       } else if (tr === "defense-mechanism") {
         applyDamage(s, atk, defenseMechanismDamage(genesOf(s, def)), false, def);
       } else if (tr === "quick-reflexes") {
@@ -111,8 +122,14 @@ export function advanceCombat(s: GameState) {
     // Volley from Above: the Attack Damage lands as AOE Damage on the target and the other cards in its Sector.
     const volley = hasKeyword(s, atk, "volley");
     const splash = volley ? s.inst.filter((x) => x !== atk && x !== def && ON_BOARD.has(x.loc) && currentHearts(s, x) > 0 && local(s, x, def)) : [];
-    applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
-    for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
+    if (cbt.reflect) {
+      // Reflect: the Attack Damage goes back to the Attacker instead of the target.
+      log(s, `${card(def.cardId).name} Reflects the Attack Damage.`);
+      applyDamage(s, atk, pow, piercing, def, "attack");
+    } else {
+      applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
+      for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
+    }
     endAttack(s);
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {
       applyDamage(s, atk, powerOf(s, def), false, def);

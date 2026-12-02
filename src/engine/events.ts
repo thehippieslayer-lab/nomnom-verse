@@ -2,7 +2,7 @@
 // Split out of engine.ts in K10 with no change in behaviour.
 import { card } from "../data/cards.ts";
 import { local, sectorOf } from "./board.ts";
-import { gateOpen } from "./stats.ts";
+import { gateOpen, gearDisabled } from "./stats.ts";
 import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
 import { ask } from "./choices.ts";
 import { runEffect } from "./primitives.ts";
@@ -68,6 +68,7 @@ export function collect(s: GameState, on: TriggerOn, subject: Inst, other?: Inst
 /** The triggers of one attached card on its own CALL or RELEASE ("Food resolves on Release", p.11). */
 export function collectGear(s: GameState, on: TriggerOn, body: Inst, g: Gear): Job[] {
   const out: Job[] = [];
+  if (gearDisabled(s, body, g)) return out;
   for (const a of card(g.cardId).abilities ?? []) {
     if (a.kind !== "trigger" || a.on !== on || !gateOpen(s, body, { a, attached: true })) continue;
     const j = job(s, g.owner, g.cardId, on, body, a.do);
