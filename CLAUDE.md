@@ -54,11 +54,12 @@ node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-se
 
 Kernel conventions: every decision a player makes is an action (`legal()` lists it, the kernel never picks); card behaviour comes from `abilities.ts`, never from a card name in the rules code; each test names the face line or ruling it proves.
 
-## State on 2026-12-01
+## State on 2026-12-02
 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
-- **Phase 3** (encoding the cards): 151 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts` and `rulings1202.test.ts`. The 16 left each need a new hook; `ROADMAP.md` lists which.
+- **Phase 3** (encoding the cards): 151 of 167 cards run their text, a test per face line in `src/engine/wave3a|b|c.test.ts` and `rulings1202.test.ts`. Not done: the Digger and Imposing genes (on starter cards Bugadon and Asterex), 16 cards, about 20 lines on non-starter Sectors.
+- **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): 3g starter genes, then K11 invariants as a test, K12 per-player view, K13 structured log; then the heuristic AI and the table.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - About half the cards have no text in the engine yet. An Item, Event or Relic with no encoded text is deliberately not offered to play.
 
