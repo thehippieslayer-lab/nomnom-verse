@@ -2,7 +2,7 @@
  * One match at the table: the whole state lives here, the screen reads the human's view (K12) and each action's
  * events (K13). The other seat is the AI (A1), which plays at a pace a person can follow.
  */
-import { decider, pickAi } from "@/engine/ai";
+import { decider, pickFor, type Level } from "@/engine/ai";
 import { describeAction } from "@/engine/debug";
 import type { GameEvent } from "@/engine/journal";
 import { Kernel } from "@/engine/kernel";
@@ -21,7 +21,7 @@ const SLOW: GameAction["type"][] = ["attack", "move", "call", "attach", "transfo
  * `ai`: the other seat is the AI (A1). Without it both seats are people at one screen (P1, hot-seat): the human is
  * whoever decides, and nothing plays itself but a pass with nothing else to choose.
  */
-export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false, ai = true) {
+export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false, ai = true, level: Level = "normal") {
   const [state, setState] = useState(initial);
   // P2: the match as it began, so it can be saved as its start and its actions and replayed.
   const [start] = useState(() => state);
@@ -31,6 +31,17 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
   const seq = useRef(0);
+  // A3: the AI thinks in a worker (Hard looks ahead for about a second); on the page if no worker can start.
+  const worker = useRef<Worker | null>(null);
+  const asked = useRef(0);
+  useEffect(() => {
+    try {
+      worker.current = new Worker(new URL("./aiWorker.ts", import.meta.url), { type: "module" });
+    } catch {
+      worker.current = null;
+    }
+    return () => worker.current?.terminate();
+  }, []);
 
   const legal = useMemo(() => Kernel.legal(state), [state]);
   const view = useMemo(() => Kernel.view(state, human), [state, human]);
@@ -91,14 +102,47 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
       }
       return;
     }
-    const a = pickAi(state);
-    if (!a) return;
-    const quick = !SLOW.includes(a.type);
-    // While a chain is open, slower: a person should see each Response and pass go by.
-    const busy = state.combat || state.window || state.stack.length;
-    const t = setTimeout(() => act(a), (busy ? 650 : quick ? 220 : 750) / speed);
-    return () => clearTimeout(t);
-  }, [state, legal, human, act, paused, speed, ai]);
+    // Ask the AI (in its worker when there is one), then play its answer at a readable pace.
+    const id = ++asked.current;
+    const started = Date.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const play = (a: GameAction | null) => {
+      if (!a || id !== asked.current) return;
+      const quick = !SLOW.includes(a.type);
+      const busy = state.combat || state.window || state.stack.length;
+      const wait = Math.max(0, (busy ? 650 : quick ? 220 : 750) / speed - (Date.now() - started));
+      timer = setTimeout(() => {
+        if (id === asked.current) act(a);
+      }, wait);
+    };
+    const w = worker.current;
+    if (w) {
+      // A worker that never answers must not stall the match: after 6 s the page plays a Normal move itself.
+      const fallback = setTimeout(() => {
+        w.removeEventListener("message", onMsg);
+        play(pickFor("normal", state));
+      }, 6000);
+      const onMsg = (e: MessageEvent<{ id: number; action: GameAction | null }>) => {
+        if (e.data.id !== id) return;
+        clearTimeout(fallback);
+        w.removeEventListener("message", onMsg);
+        play(e.data.action ?? pickFor("normal", state));
+      };
+      w.addEventListener("message", onMsg);
+      w.postMessage({ id, level, state, budgetMs: 900 });
+      return () => {
+        clearTimeout(fallback);
+        w.removeEventListener("message", onMsg);
+        if (timer) clearTimeout(timer);
+        asked.current++;
+      };
+    }
+    play(pickFor(level === "hard" ? "normal" : level, state));
+    return () => {
+      if (timer) clearTimeout(timer);
+      asked.current++;
+    };
+  }, [state, legal, human, act, paused, speed, ai, level]);
 
   return { state, start, view, legal, act, history, fx, beats, turnOf, paused, setPaused, speed, setSpeed };
 }

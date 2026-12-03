@@ -194,6 +194,82 @@ export function scoreActions(s: GameState, legal = Kernel.legal(s)): { action: G
   return scored(v, legal, me, 1, rng).sort((a, b) => b.score - a.score);
 }
 
+// ---- A2: look-ahead ----
+
+const MAIN = new Set(["party", "nomster", "last_call"]);
+const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+/** One fast move in a play-forward: A1's score at one level, one roll each. */
+function quick(s: GameState): GameAction | null {
+  let legal: GameAction[];
+  try {
+    legal = Kernel.legal(s);
+  } catch {
+    return null;
+  }
+  if (!legal.length) return null;
+  if (legal.length === 1) return legal[0]!;
+  const pass = legal.find((a) => a.type === "pass_combat" || a.type === "pass_response");
+  if (pass && !s.queue.length) return pass;
+  return best(s, legal, decider(s), 0, null).action;
+}
+
+/** Play on from `s` with quick moves for both sides, to the end of the other explorer's next turn, then score it. */
+function playout(s: GameState, me: 0 | 1, cap = 120): number {
+  const startTurn = s.turn;
+  for (let n = 0; n < cap && s.winner === null; n++) {
+    // Done once the other explorer's turn after this one is over and play is back with `me`.
+    if (s.turn >= startTurn + 2 && s.active === me && quiet(s)) break;
+    if (s.queue.length && s.queue[0]!.then.do === "hidden") break;
+    const a = quick(s);
+    if (!a) break;
+    const next = tryApply(s, a);
+    if (!next || next === s) break;
+    s = next;
+  }
+  return evaluate(s, me);
+}
+
+/**
+ * A2, the Hard AI. At a decision of its own turn's main phases it takes A1's best few actions and, for each, plays the
+ * match forward (quick moves for both sides, its own dice) to the end of the other explorer's next turn, as many times
+ * as the time budget allows, and picks the best average. Elsewhere (a Response, a pick, setup) it plays as A1. Like A1
+ * it reads only its view: the other hand stays unknown in the play-forward, so the other side plays from the board.
+ */
+export function pickHard(s: GameState, budgetMs = 900, width = 4): GameAction | null {
+  const legal = Kernel.legal(s);
+  if (!legal.length) return null;
+  if (legal.length === 1) return legal[0]!;
+  const me = decider(s);
+  if (!quiet(s) || s.active !== me || !MAIN.has(s.phase)) return pickAi(s);
+  const ranked = scoreActions(s, legal);
+  const top = ranked.slice(0, width).map((r) => ({ ...r, sum: 0, n: 0 }));
+  if (top.length < 2) return ranked[0]?.action ?? null;
+  const v = Kernel.view(s, me);
+  const rng = rngFrom((s.turn * 31337) ^ (s.log.length * 7919) ^ 0x2a);
+  const t0 = now();
+  for (let round = 0; round < 64 && (round === 0 || now() - t0 < budgetMs); round++) {
+    for (const r of top) {
+      const from = { ...v, seed: Math.floor(rng() * 2 ** 31) };
+      const next = tryApply(from, r.action);
+      if (!next) continue;
+      r.sum += playout(settle(next, me, 0), me);
+      r.n++;
+    }
+  }
+  // The best average; A1's order breaks ties (and stands where a play-forward failed).
+  let pick = top[0]!;
+  for (const r of top) if (r.n && (!pick.n || r.sum / r.n > pick.sum / pick.n + 1e-9)) pick = r;
+  return pick.action;
+}
+
+/** A3: the three levels. Easy is the first AI, Normal is A1, Hard is A2. */
+export type Level = "easy" | "normal" | "hard";
+
+export function pickFor(level: Level, s: GameState, budgetMs?: number): GameAction | null {
+  return level === "easy" ? pickBasic(s) : level === "hard" ? pickHard(s, budgetMs) : pickAi(s);
+}
+
 /** The first AI (before A1): the first legal action that makes progress. Kept as the yardstick A1 is measured against. */
 export function pickBasic(s: GameState): GameAction | null {
   const legal = Kernel.legal(s);

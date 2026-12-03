@@ -11,7 +11,7 @@ import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
 import { Button } from "@/components/ui/button";
 import { CARD_BY_ID, card } from "@/data/cards";
-import { decider } from "@/engine/ai";
+import { decider, type Level } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
@@ -83,7 +83,24 @@ export function Table({
   // The seat the person at the screen plays (the AI the other). Hot-seat: the seat being shown now.
   const [viewer, setViewer] = useState<0 | 1>(seat);
   const HUMAN = hotseat ? viewer : seat;
-  const m = useMatch(initial, HUMAN, paused, !hotseat);
+  // A3: how well the AI plays (Easy: the first AI; Normal: A1; Hard: A2, looking ahead), kept on this device.
+  const [level, setLevel] = useState<Level>(() => {
+    try {
+      const v = typeof localStorage === "undefined" ? null : localStorage.getItem("nn-level");
+      return v === "easy" || v === "hard" ? v : "normal";
+    } catch {
+      return "normal";
+    }
+  });
+  const chooseLevel = (v: Level) => {
+    setLevel(v);
+    try {
+      localStorage.setItem("nn-level", v);
+    } catch {
+      /* kept for this visit */
+    }
+  };
+  const m = useMatch(initial, HUMAN, paused, !hotseat, level);
   const { state, view, legal, act } = m;
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);
@@ -287,6 +304,19 @@ export function Table({
           ))}
         </div>
         <div className="flex items-center gap-1">
+          {!hotseat && (
+            <select
+              value={level}
+              onChange={(e) => chooseLevel(e.target.value as Level)}
+              title="How well the AI plays"
+              className="nn-pixel border-2 border-[#f3973a] bg-[#17203a] px-1 py-2 !text-[8px] text-[#f4ead2]"
+              aria-label="AI level"
+            >
+              <option value="easy">EASY</option>
+              <option value="normal">NORMAL</option>
+              <option value="hard">HARD</option>
+            </select>
+          )}
           <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
             {m.paused ? "Resume" : "Pause"}
           </Button>
