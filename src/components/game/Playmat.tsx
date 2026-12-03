@@ -105,7 +105,7 @@ function Pips({ left, max }: { left: number; max: number }) {
   return (
     <span className="flex items-center gap-[2px]" title={`${left} of ${max} AP left`}>
       {Array.from({ length: Math.min(n, 5) }, (_, k) => (
-        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] border border-black ${k < left ? "bg-[#ffe14d] shadow-[0_0_4px_rgba(255,225,77,0.9)]" : "bg-white/15"}`} />
+        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] border border-black ${k < left ? "bg-[#8bd448] shadow-[0_0_4px_rgba(139,212,72,0.9)]" : "bg-white/15"}`} />
       ))}
     </span>
   );
@@ -165,7 +165,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
             <Pips left={inst.ap} max={apMax} />
           </span>
           {inst.level > 0 && (
-            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center border-2 border-black bg-[#ffe14d] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
+            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center border-2 border-black bg-[#f3973a] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
               {inst.level}
             </span>
           )}
@@ -180,7 +180,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         </>
       )}
       {status && (
-        <span className="absolute inset-x-[-4%] top-1/2 -translate-y-1/2 -rotate-12 border-y-2 border-[#ff2bd6] bg-black/85 py-[2px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.6vw,8px)] uppercase text-[#ffe14d] shadow">
+        <span className="absolute inset-x-[-4%] top-1/2 -translate-y-1/2 -rotate-12 border-y-2 border-[#f3973a] bg-[#0f1730]/90 py-[2px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.6vw,8px)] uppercase text-[#ffe14d] shadow">
           {status}
         </span>
       )}

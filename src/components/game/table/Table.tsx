@@ -27,6 +27,7 @@ import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
 import "./retro.css";
+import { WorldBackdrop } from "./WorldBackdrop";
 
 const HUMAN = 0 as const;
 
@@ -193,9 +194,10 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   return (
     <HoverCard.Provider value={setHover}>
     <div className="nn-retro flex h-dvh flex-col overflow-hidden">
+      <WorldBackdrop />
       <div className="nn-crt" aria-hidden />
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="flex items-center gap-3 border-b-2 border-[#ff2bd6]/60 bg-black/50 px-3 py-1.5 shadow-[0_2px_0_#000,0_0_18px_rgba(255,43,214,0.25)]">
+      <header className="flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
         <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
           NOMNOM
@@ -327,7 +329,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
               {PHASES.map((p) => (
                 <span
                   key={p.id}
-                  className={`nn-pixel flex-1 px-0.5 py-1 text-center !text-[7px] ${state.phase === p.id ? "bg-[#ffe14d] text-black shadow-[0_0_10px_rgba(255,225,77,0.8)]" : "bg-[#2a1050] text-[#a99bc9]"}`}
+                  className={`nn-pixel flex-1 px-0.5 py-1 text-center !text-[7px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
                 >
                   {p.label}
                 </span>
@@ -370,7 +372,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       </div>
 
       {/* The human: counts, hand, and moving on. */}
-      <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-2 border-[#22e5ff]/60 bg-black/50 px-3 pb-2 shadow-[0_-2px_0_#000,0_0_18px_rgba(34,229,255,0.2)]">
+      <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
         <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         <div className="h-full min-w-0 flex-1">
           <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
@@ -464,10 +466,10 @@ function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp:
         {name.toUpperCase()}
       </p>
       <p className="flex gap-2 text-xs tabular-nums text-muted">
-        <span className="text-[#39ff8f]" title="XP (maximum 5)">
+        <span className="text-[#8bd448]" title="XP (maximum 5)">
           {xp}/5 XP
         </span>
-        <span className="text-[#ff6a1a]" title="Free DP">
+        <span className="text-[#ff5a1f]" title="Free DP">
           {dp} DP
         </span>
         {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}
