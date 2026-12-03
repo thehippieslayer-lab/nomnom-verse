@@ -121,7 +121,9 @@ export type TriggerOn =
   /** A Sector's "MOVE: …": a Local there declares a Move (it triggers before the Move resolves). */
   | "MOVE"
   /** "The 1st time this card is damaged each turn" (The Dawn Tree): it takes damage for the first time this turn. */
-  | "DAMAGED";
+  | "DAMAGED"
+  /** This card is Returned from play to its owner's hand (part of "when this card leaves Play"). */
+  | "RETURN";
 
 /** Who a heal or a timed boost lands on. `target`: the card a `pick` chose, or the event's other card. */
 export type EffectWho = "self" | "target";

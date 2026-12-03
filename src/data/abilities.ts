@@ -298,8 +298,11 @@ export const ABILITIES: Record<number, Ability[]> = {
     { as: "attached", ...key("cannot-unattach") },
     { as: "attached", ...key("attaches-to-enemy") },
   ],
-  // Ralph's Arm: +1 power, +1 more against Kaiju.
+  // Ralph's Arm: "May be Called into Play for 1XP if the target is a card named 'Ralph'" ('Ralph' is Ralph Branch:
+  // owner ruling 2026-12-02; an alternate cost nothing reduces). "Gain +1 power and +1 Attack Power <vs> Kaiju while
+  // this card is equipped."
   87: [
+    { kind: "call-cost", onto: { who: "self", named: "Ralph Branch" }, cost: 1 },
     { kind: "static", scope: SELF, mod: { power: 1 } },
     { kind: "static", scope: SELF, mod: { power: 1 }, attack: { vsType: "kaiju" }, label: "Ralph's Arm (vs Kaiju)" },
   ],
@@ -319,7 +322,9 @@ export const ABILITIES: Record<number, Ability[]> = {
   ],
   138: wall, // Rocksnout
   // Shrompy, Released or KO'd: you may Heal 3 hearts on any Ally and gain 1 XP.
+  // "When this card leaves Play": Released, KO'd, or Returned to the hand (Tag Team, Sir Nameless).
   139: [
+    { kind: "trigger", on: "RETURN", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
     { kind: "trigger", on: "RELEASE", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
     { kind: "trigger", on: "KO", may: true, do: [{ do: "heal", who: "any-ally", amount: 3 }, { do: "gain-xp", n: 1 }] },
   ],

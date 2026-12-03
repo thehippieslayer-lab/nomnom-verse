@@ -203,3 +203,25 @@ test("every printed line has an encoding: no face prints more lines than its car
   }
   assert.deepEqual(short, []);
 });
+
+test("Ralph's Arm (87): May be Called into Play for 1XP if the target is a card named 'Ralph' (Ralph Branch); it cannot be reduced (owner rulings 2026-12-02)", () => {
+  let s = scenario({ name: "x", A: { party: [{ card: "Ralph Branch", id: "ralph" }, { card: "Zoe Branch", id: "zoe" }], hand: ["Ralph's Arm", "Ralph's Arm"], xp: 5 }, B: { party: [{ card: "Amos Saurus" }] } });
+  const onRalph = Kernel.apply(s, Kernel.legal(s).find((a) => a.type === "attach" && a.targetId === "ralph")!);
+  assert.equal(5 - onRalph.players[0].xp, 1, "1 XP on Ralph Branch");
+  const onZoe = Kernel.apply(s, Kernel.legal(s).find((a) => a.type === "attach" && a.targetId === "zoe")!);
+  assert.equal(5 - onZoe.players[0].xp, 3 - 1, "its printed 3 on anyone else (less Zoe's Genius)");
+});
+
+test("Shrompy (139): 'When this card leaves Play': Returned to the hand by Tag Team, it may Heal any Ally 3 and Generate 1 XP", () => {
+  let s = scenario({
+    name: "x",
+    A: { party: [{ card: "Shrompy", id: "shrompy" }, { card: "Zoe Branch", id: "zoe", damage: 4 }], hand: ["Tag Team", "Mugi"], xp: 1 },
+    B: { party: [{ card: "Amos Saurus" }] },
+  });
+  s = choose(s, /Tag Team/);
+  s = choose(s, /^Shrompy/); // the Ally Tag Team Returns; Mugi, the only Champion in hand, is Called
+  assert.match(s.queue[0]?.prompt ?? "", /Shrompy: heal any Ally by 3/, "Shrompy's leave-play line, with Decline as its 'may'");
+  s = choose(s, /^Heal Zoe Branch by 3/);
+  assert.equal(s.players[0].xp, 1 + 1, "and 1 XP");
+  assert.equal(get(s, "zoe").damage, 1, "Zoe heals 3");
+});

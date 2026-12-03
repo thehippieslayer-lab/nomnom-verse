@@ -23,6 +23,8 @@ for (const f of faces) {
   if (!c) { add("record", "missing", f.name); continue; }
   // Names keep straight apostrophes (owner ruling 2026-12-01 on names; quote style is a convention).
   if (c.name !== f.name.replace(/[‘’]/g, "'")) add("name", c.name, f.name);
+  // The type circle as printed; a Pathfinder keeps its printed type (owner ruling 2026-12-02).
+  if (c.type !== f.type) add("type", c.type, f.type);
   if (f.type !== "sector") {
     const pd = f.perDeck ? Number(String(f.perDeck).match(/\d+/)?.[0]) : undefined;
     // Bosses are 1 per deck whether or not the face says so (owner ruling 2026-11-20).

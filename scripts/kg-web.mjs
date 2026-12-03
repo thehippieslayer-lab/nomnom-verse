@@ -76,7 +76,8 @@ const norm = (s) => String(s ?? "").toLowerCase().normalize("NFKD").replace(/[̀
 function nameOf(n) {
   if (n.name) return n.name;
   if (n.kind === "ruling") return n.msg ? `Owner ruling (Grok chat #${n.msg})` : `Owner ruling ${n.date ?? ""}`.trim();
-  if (n.kind === "reading") return `Engine reading${n.from ? ` (${n.from})` : ""}${n.status === "settled" ? ", settled" : ", not ruled"}`;
+  // A settled reading is history: the owner's ruling that settled it is what holds, and may say the opposite.
+  if (n.kind === "reading") return n.status === "settled" ? `Old engine reading${n.from ? ` (${n.from})` : ""}, REPLACED by the owner's ruling (follow the ruling, not this text); it read` : `Engine reading${n.from ? ` (${n.from})` : ""}, not ruled`;
   if (n.kind === "question") return `Open question${n.msg ? ` (Grok chat #${n.msg})` : ""}${n.status === "settled" ? ", settled" : ""}`;
   if (n.kind === "community") return "Community note (NomNomicon, not a rule)";
   if (n.kind === "note") return `Note${n.date ? ` ${n.date}` : ""}`;

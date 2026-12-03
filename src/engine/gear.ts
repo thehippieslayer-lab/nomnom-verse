@@ -70,12 +70,15 @@ export function mayEquip(s: GameState, t: Inst, c: CardDef): boolean {
 /** A Party member goes back to its owner's hand; what it carried is Discarded. Returns where it stood. */
 export function returnToHand(s: GameState, ally: Inst): { slot: number; space: number } {
   const owner = s.players[ally.owner]!;
+  // "When this card leaves Play" (Shrompy): a Return to the hand is leaving play too.
+  const jobs = collect(s, "RETURN", ally);
   owner.hand.push(ally.cardId);
   discardGear(s, ally.gear);
   owner.discard.push(...(ally.under ?? []));
   s.inst = s.inst.filter((x) => x.id !== ally.id);
   leftPlay(s, ally.id);
   if (s.activeAlly === ally.id) s.activeAlly = null;
+  pushJobs(s, jobs);
   return { slot: ally.slot, space: ally.space };
 }
 
