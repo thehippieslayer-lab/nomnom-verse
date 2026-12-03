@@ -189,13 +189,13 @@ test("King Regulos — (1 AP) Primal Roar: +1 Attack Power to Kaiju Allies until
   assert.equal(before(s, "v"), before(s0, "v"), "Voltaraptor is not");
 });
 
-test("The Dawn Tree — (1 AP) Rejuvenate: Heal 1 heart on any Ally", () => {
+test("The Dawn Tree — (1 AP) Rejuvenate: Heal 1 heart on any Ally, itself included (owner ruling 2026-12-03)", () => {
   const s0 = fight(inst({ id: "t", cardId: "ks-bs-20", owner: 0, loc: "boss", space: 9, hearts: 15, ap: 2 }), inst({ id: "r", cardId: "ks-bs-1", owner: 1, space: 5 }));
   s0.phase = "nomster";
   s0.inst.push(inst({ id: "n", cardId: "ks-bs-45", owner: 0, loc: "nomster", space: 2, hearts: 4, damage: 2 }));
   let s = act(s0, { type: "activate", instId: "t", cardId: "ks-bs-20" });
-  assert.deepEqual(labels(s), ["Heal Ralph Branch by 1", "Heal Nomkey by 1"], "the explorer picks the Ally");
-  s = act(s, { type: "choose", index: 1 });
+  assert.deepEqual(labels(s), ["Heal The Dawn Tree by 1", "Heal Ralph Branch by 1", "Heal Nomkey by 1"], "the explorer picks the Ally, The Dawn Tree too");
+  s = act(s, { type: "choose", index: 2 });
   assert.equal(by(s, "n")!.damage, 1);
 });
 

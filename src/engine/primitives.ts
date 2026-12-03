@@ -15,7 +15,7 @@ import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
 import { targets } from "./reach.ts";
-import { bump, hasFlag } from "./effects.ts";
+import { bump, count, hasFlag } from "./effects.ts";
 import { draw, spawn } from "./setup.ts";
 import { ko, koMany } from "./turn.ts";
 
@@ -95,9 +95,8 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         return;
       }
       // "Heal N hearts on any Ally": the controller picks one of their other cards in play.
-      const allies = s.inst.filter(
-        (i) => i.owner === j.owner && i.id !== j.self && currentHearts(s, i) > 0 && ON_BOARD.has(i.loc),
-      );
+      // "Any Ally" includes the card itself (owner ruling 2026-12-03); a card that has left play is not there to pick.
+      const allies = s.inst.filter((i) => i.owner === j.owner && currentHearts(s, i) > 0 && ON_BOARD.has(i.loc));
       const n = e.amount === "roll" ? roll(s) : e.amount === "full" ? 99 : e.amount;
       if (!allies.length) {
         if (j.may) s.stack = s.stack.filter((x) => x !== j);
@@ -444,6 +443,14 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const was = j.at;
       if (was.respawned || s.inst.some((x) => x.id === was.id)) return;
       const owner = s.players[was.owner]!;
+      // Owner ruling 2026-12-03: once per game per card. Copies cannot be told apart once in a pile, so the explorer has
+      // as many Respawns of this card as copies of it they own.
+      const copies =
+        [...owner.deck, ...owner.hand, ...owner.discard].filter((id) => id === was.cardId).length +
+        s.inst.filter((x) => x.owner === was.owner && (x.cardId === was.cardId || (x.under ?? []).includes(was.cardId))).length;
+      const key = `game:respawn:${was.owner}:${was.cardId}`;
+      if (count(s, key) >= copies) return;
+      bump(s, key);
       const ix = owner.discard.lastIndexOf(was.cardId);
       if (ix < 0 || was.loc !== "nomster") return;
       if (s.inst.some((x) => x.owner === was.owner && x.loc === "nomster" && x.space === was.space)) return;

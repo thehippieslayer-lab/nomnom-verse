@@ -425,6 +425,8 @@ export type Ability = AbilityGate &
   | { kind: "call-into"; contains: string }
   /** "Heartlink: 'Egg of Aeons' (Healing or Damage that affects one will affect both instead)." */
   | { kind: "heartlink"; named: string }
+  /** "Counts as a '[named]'" for lines that look for that name (owner ruling 2026-12-03: Alpha Horned Fly is a Horned Fly for the Horned Fly's mark). */
+  | { kind: "alias"; named: string }
   );
 
 export type Keyword =

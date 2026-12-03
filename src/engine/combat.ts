@@ -55,8 +55,8 @@ export function applyDamage(
 ): number {
   // "Other 'Horned Fly' deal +1 Damage to the target until the end of turn": raised before anything reduces it.
   if (source && raw > 0) {
-    const named = card(source.cardId).name;
-    for (const e of s.effects) if (e.target === t.id && e.bonusFrom?.named === named && e.bonusFrom.except !== source.id) raw += e.bonusFrom.amount;
+    const names = [card(source.cardId).name, ...lines(s, source, "alias").map((l) => l.a.named)];
+    for (const e of s.effects) if (e.target === t.id && e.bonusFrom && names.some((n) => sameName(n, e.bonusFrom!.named)) && e.bonusFrom.except !== source.id) raw += e.bonusFrom.amount;
   }
   const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
   t.damage += n;

@@ -236,6 +236,8 @@ export const ABILITIES: Record<number, Ability[]> = {
     demolishing,
   ],
   21: [
+    // Owner ruling 2026-12-03: it counts as a "Horned Fly" for the Horned Fly's ATTACK mark.
+    { kind: "alias", named: "Horned Fly" },
     // Alpha Horned Fly: "Horned Fly" have +1 power. If a Horned Fly Ally is located in an Adjacent Sector,
     // this card may Warp to that Sector for 1AP.
     immune,

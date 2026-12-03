@@ -7,6 +7,7 @@ import { Kernel } from "./kernel.ts";
 import { attackWith, choose, passCombat, passResponses } from "./playkit.ts";
 import { pinDice } from "./sandbox.ts";
 import { get, scenario, type Scenario } from "./scenario.ts";
+import { scenarioNamed } from "./scenarios.ts";
 import { sectorSynergy, stat } from "./stats.ts";
 import { sectorOf } from "./board.ts";
 import { applyDamage } from "./combat.ts";
@@ -224,4 +225,32 @@ test("Shrompy (139): 'When this card leaves Play': Returned to the hand by Tag T
   s = choose(s, /^Heal Zoe Branch by 3/);
   assert.equal(s.players[0].xp, 1 + 1, "and 1 XP");
   assert.equal(get(s, "zoe").damage, 1, "Zoe heals 3");
+});
+
+test("Alpha Horned Fly (21) counts as a Horned Fly for the Horned Fly's ATTACK mark (owner ruling 2026-12-03)", () => {
+  let s = scenario({
+    name: "x",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S5" }] },
+    B: { party: [{ card: "Amos Saurus" }], boss: "Alpha Horned Fly", nomsters: [{ card: "Horned Fly", id: "fly", at: "B S5" }] },
+  });
+  const alpha = s.inst.find((i) => i.cardId === "ks-bs-21")!;
+  s = passCombat(attackWith(s, "fly", "zoe"));
+  get(s, "zoe").damage = 0; // so Alpha's hit does not KO her
+  const before = 0;
+  s.activeAlly = null;
+  const pow = stat(s, alpha, "power", get(s, "zoe"));
+  s = passCombat(attackWith(s, alpha.id, "zoe"));
+  assert.equal(get(s, "zoe").damage - before, pow + 1, "the Horned Fly's mark: +1 Damage from Alpha Horned Fly too");
+});
+
+test("Smandergeist (64/163): once per game per card: two copies, one Respawn each (owner ruling 2026-12-03)", () => {
+  let s = scenario(scenarioNamed("Smandergeist Reflects and Respawns"));
+  s.players[1].discard.push("ks-bs-64"); // a second copy the explorer owns
+  pinDice(s, [1]);
+  s = passCombat(attackWith(s, "zoe", "smander"));
+  const back = s.inst.find((i) => i.cardId === "ks-bs-64" && i.loc === "nomster")!;
+  assert.ok(back, "the first Respawn");
+  assert.equal(s.counters["game:respawn:1:ks-bs-64"], 1);
 });
