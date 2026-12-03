@@ -49,8 +49,8 @@ go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu**
 
 ## For the table
 
-- Short, spoken, a little cheeky; never stiff. Prefer a line a character could shout ("Nice work hunter, I'll take it
-  from here...") to a system message, where the meaning stays exact. Rules text stays as the rules say it.
+- The table's own words: short and plain, never stiff. Rules text stays as the rules say it. Character lines (the
+  flavor's voices) are for later, when the owner asks for them.
 - 8-bit and arcade in form (pixel type, chunky buttons, stage banners), 80s airbrushed sci-fi-fantasy in colour, the
   Sectors' palette and frame throughout.
 - No character voice lines yet (owner, 2026-12-03). The flavor sets the tone; the table's own words stay plain.
