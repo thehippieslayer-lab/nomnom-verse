@@ -1,3 +1,4 @@
+import { logFor } from "./view.ts";
 import { card } from "../data/cards.ts";
 import { describeSpace, laneOf } from "./board.ts";
 import { heartsLeft } from "./engine.ts";
@@ -124,7 +125,7 @@ export function snapshot(s: GameState): string {
   }
   if (s.inst.length === 0) lines.push("(no bodies)");
   for (const i of s.inst) lines.push(describeInst(s, i));
-  const tail = s.log.slice(-8);
+  const tail = logFor(s, null).slice(-8);
   if (tail.length) {
     lines.push("---");
     lines.push(...tail);

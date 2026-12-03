@@ -3,7 +3,9 @@ import type { GameAction, GameState } from "./types.ts";
 
 /** First legal that progresses. Not a rules player. */
 export function pickAi(s: GameState): GameAction | null {
+  // The legal actions are the acting explorer's own; everything it weighs comes from its view (K12).
   const legal = Kernel.legal(s);
+  s = Kernel.view(s, s.active);
   if (!legal.length) return null;
   const prefer: GameAction["type"][] = [
     "roll_order",

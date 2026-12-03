@@ -3734,6 +3734,8 @@ export const CARD_BY_ID: Record<string, CardDef> = Object.fromEntries(
 const virtualCard = (c: Partial<CardDef> & Pick<CardDef, "id" | "name" | "type" | "virtual">): CardDef => ({
   setCode: "", classLine: "", classTypes: [], unique: false, pathfinder: false, art: "", genetics: [], text: "", ask: [], source: "face", abilities: [], ...c,
 });
+// A card the viewer may not see (a hand, a deck, a face-down starter): what a per-player view puts in its place (K12).
+CARD_BY_ID["hidden"] = virtualCard({ id: "hidden", name: "Face-down card", type: "item", virtual: "hidden" });
 // The Poji King: "Create a Poji Token Nomster with 1 heart/0 AP." Nothing else is printed for it: no power, no move.
 CARD_BY_ID["poji-token"] = virtualCard({ id: "poji-token", name: "Poji Token", type: "nomster", virtual: "token", hearts: 1, baseAP: 0, power: 0, move: 0, classTypes: ["token"] });
 // Tsunomigator: "… is now a Water Sector with Regional Effect, '-2 move (minimum 1) to Non-Water Locals'."

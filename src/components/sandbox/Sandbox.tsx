@@ -5,6 +5,7 @@ import { describeSpace, laneSectors, type LaneSector } from "@/engine/board";
 import { describeAction } from "@/engine/debug";
 import { heartsLeft } from "@/engine/engine";
 import { Kernel } from "@/engine/kernel";
+import { logFor } from "@/engine/view";
 import {
   attach,
   bodiesAt,
@@ -514,7 +515,7 @@ export function Sandbox() {
           </ol>
           {note && <p className="mt-2 font-mono text-xs text-[#d7b56d]">{note}</p>}
           <ul className="mt-2 max-h-36 overflow-auto border-t border-line pt-2 font-mono text-[11px] text-muted">
-            {s.log.slice(-14).map((l, k) => (
+            {logFor(s, null).slice(-14).map((l, k) => (
               <li key={k}>{l}</li>
             ))}
           </ul>

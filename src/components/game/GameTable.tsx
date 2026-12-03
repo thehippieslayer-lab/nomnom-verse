@@ -6,6 +6,7 @@ import { FaceText } from "@/components/game/FaceText";
 import { describeAction } from "@/engine/debug";
 import { pickAi } from "@/engine/ai";
 import { Kernel } from "@/engine/kernel";
+import { logFor } from "@/engine/view";
 import type { GameAction, GameState } from "@/engine/types";
 import { useMemo, useState } from "react";
 
@@ -107,7 +108,7 @@ export function GameTable({ initial }: { initial: GameState }) {
             <p className="text-lg font-medium">{state.players[state.winner]!.name} wins.</p>
           )}
           <ul className="mt-auto max-h-40 overflow-auto text-xs text-muted">
-            {state.log.slice(-12).map((l, i) => (
+            {logFor(state, human).slice(-12).map((l, i) => (
               <li key={i}>{l}</li>
             ))}
           </ul>

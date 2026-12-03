@@ -129,8 +129,23 @@ export function currentHearts(s: GameState, i: Inst): number {
   return statHearts(s, i);
 }
 
-export function log(s: GameState, msg: string) {
-  s.log = [...s.log, msg].slice(-80);
+/** A log line only one explorer may read in full; the other reads `others` (K12). */
+export const PRIVATE = "\u0001";
+
+/**
+ * Add a line to the log. `secret`: the line names something only `who` may see (a card searched into their hand);
+ * every other reader gets `others` instead. `logLine` decodes it for a reader.
+ */
+export function log(s: GameState, msg: string, secret?: { who: 0 | 1; others: string }) {
+  const line = secret ? `${PRIVATE}${secret.who}${PRIVATE}${msg}${PRIVATE}${secret.others}` : msg;
+  s.log = [...s.log, line].slice(-80);
+}
+
+/** A log line as `reader` may read it; `null` reads everything (a developer's view). */
+export function logLine(line: string, reader: 0 | 1 | null): string {
+  if (!line.startsWith(PRIVATE)) return line;
+  const [, who, full, others] = line.split(PRIVATE);
+  return reader === null || Number(who) === reader ? full! : others!;
 }
 
 export function unique(ids: string[]): string[] {

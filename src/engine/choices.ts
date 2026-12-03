@@ -293,7 +293,10 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
         pl.discard.splice(d, 1);
       }
       pl.hand.push(value);
-      log(s, `${pl.name} searches ${card(value!).name} into their hand.`);
+      // The card taken is seen by its explorer only; the other reads that a card was taken (and from the Discard, which
+      // is public, which one).
+      if (ix >= 0) log(s, `${pl.name} searches ${card(value).name} into their hand.`, { who: pl.id, others: `${pl.name} searches a card from their deck into their hand.` });
+      else log(s, `${pl.name} takes ${card(value).name} from their Discard into their hand.`);
       return;
     }
     case "recover": {

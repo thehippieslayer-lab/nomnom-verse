@@ -1,4 +1,5 @@
 import { applyAction, createGame, getLegalActions } from "./engine.ts";
+import { view } from "./view.ts";
 import type { GameAction, GameState, MatchSetup } from "./types.ts";
 
 function stable(s: GameState): string {
@@ -52,6 +53,8 @@ function hash32(str: string): string {
 export const Kernel = {
   create: createGame,
   legal: getLegalActions,
+  /** What one explorer may see (K12): the table and the AI read this, never the whole state. */
+  view,
   apply: applyAction,
   hash(s: GameState): string {
     return hash32(stable(s));

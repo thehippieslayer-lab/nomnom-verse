@@ -565,7 +565,7 @@ export type CardDef = {
   ask: string[];
   source: "owner" | "face" | "ask";
   /** Not one of the 167 cards: a Token (it leaves play to nowhere) or a Sector's rewritten rules. */
-  virtual?: "token" | "rewrite";
+  virtual?: "token" | "rewrite" | "hidden";
 };
 
 
