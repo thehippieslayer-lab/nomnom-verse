@@ -70,7 +70,9 @@ export function checkState(s: GameState, total: number, a?: GameAction): Violati
     // A Dino Döka the Wild takes as a Companion is its own text's, not a Utility slot.
     const tames = (card(i.cardId).abilities ?? []).some((a) => a.kind === "tame");
     const used = i.gear.filter((g) => g.role !== "packed" && !(tames && g.role === "companion")).length;
-    if (used > (card(i.cardId).utility ?? 0)) bad("attached within Utility", `${name} holds ${used}`);
+    // Owner ruling 2026-12-03: over Utility after a Transformation, its explorer is choosing which Items to Release.
+    const releasing = s.queue.some((q) => q.then.do === "release-over-utility" && q.then.ctx.body === i.id);
+    if (used > (card(i.cardId).utility ?? 0) && !releasing) bad("attached within Utility", `${name} holds ${used}`);
     if (i.loc === "nomster" && i.gear.some((g) => g.role === "equipped" && card(g.cardId).type === "item")) bad("Nomsters equip no Items", name);
     if (card(i.cardId).unique && i.loc !== "boss" && s.inst.filter((o) => o.owner === i.owner && o.cardId === i.cardId && o.loc !== "boss").length > 1) bad("one Key card of a name in play", name);
     if (i.loc === "nomster" && s.inst.filter((o) => o.loc === "nomster" && o.owner === i.owner && o.space === i.space).length > 1) bad("Nomsters never share a space", name);

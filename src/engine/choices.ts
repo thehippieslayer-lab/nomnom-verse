@@ -5,12 +5,12 @@ import type { ChoiceOption, Effect, GameState, Inst, Pending } from "./types.ts"
 import { describeSpace, laneLength, sectorOf, sectorRules } from "./board.ts";
 import { heal } from "./combat.ts";
 import { calledInto, collectGear, drain, emit, job, noticeEnter, pushJobs } from "./events.ts";
-import { addGear, attachCost, discardGear, mayEquip, releaseBody, roomToEquip, roomToPack } from "./gear.ts";
+import { addGear, attachCost, discardGear, mayEquip, releaseBody, releaseGear, roomToEquip, roomToPack, utilityOf } from "./gear.ts";
 import { log, takeFromHand, unique } from "./query.ts";
 import { shuffle } from "./rng.ts";
 import { callBody } from "./primitives.ts";
 import { draw, spawn } from "./setup.ts";
-import { isType } from "./stats.ts";
+import { isType, printsKeyword } from "./stats.ts";
 
 /**
  * Put a decision to an explorer (ENGINE_BLUEPRINT §6.2). Play passes to them until it is answered.
@@ -26,6 +26,30 @@ export function ask(s: GameState, who: 0 | 1, prompt: string, options: ChoiceOpt
   if (!s.queue.length && s.queueResume === null) s.queueResume = s.active;
   s.queue.push({ who, prompt, options, then });
   s.active = s.queue[0]!.who;
+}
+
+/**
+ * A card holding more than its Utility allows (a Transformation printing less Utility than the card under it): its
+ * explorer Releases the extra Items, choosing which (owner ruling 2026-12-03). Equipped (with a Companion or hex) and
+ * Packed each cap at Utility. A card that "cannot be unattached" (Yokey) stays, and so does another explorer's card.
+ */
+export function askOverUtility(s: GameState, body: Inst): void {
+  const u = utilityOf(body);
+  if (u == null || !s.inst.includes(body)) return;
+  const name = card(body.cardId).name;
+  for (const packed of [false, true]) {
+    const held = body.gear.filter((g) => (g.role === "packed") === packed);
+    if (held.length <= u) continue;
+    const free = held.filter((g) => g.owner === body.owner && !printsKeyword(g.cardId, "cannot-unattach"));
+    ask(
+      s,
+      body.owner,
+      `${name} holds ${held.length} ${packed ? "Packed" : "Equipped"}, over its Utility of ${u}: Release one`,
+      free.map((g) => ({ label: `Release ${card(g.cardId).name}`, value: `${g.cardId}|${g.role}` })),
+      { do: "release-over-utility", ctx: { body: body.id } },
+    );
+    return;
+  }
 }
 
 export function answer(s: GameState, index: number): void {
@@ -188,6 +212,16 @@ export function resolveChoice(s: GameState, then: Pending["then"], value: string
       log(s, `The Last 3 Acorns: ${pl.name} Searches and Calls ${c.name}.`);
       // A Search and Call triggers no CALL line of the card it brings (owner ruling 2026-12-02); it does enter.
       calledInto(s, body);
+      return;
+    }
+    case "release-over-utility": {
+      // Owner ruling 2026-12-03: the picked Item is Released, then the card is checked again.
+      const body = s.inst.find((x) => x.id === ctx.body);
+      if (!body) return;
+      const [cardId, role] = String(value).split("|");
+      const g = body.gear.find((x) => x.cardId === cardId && x.role === role);
+      if (g) releaseGear(s, body, g);
+      askOverUtility(s, body);
       return;
     }
     case "release-over-dp": {

@@ -5,7 +5,7 @@ import { describeSpace, laneOf, sectorAt, sectorOf, sectorRules } from "./board.
 import { shuffle } from "./rng.ts";
 import { bump, endAttack, rested } from "./effects.ts";
 import { MAX_DP_IN_PLAY, MAX_XP, STARTING_HAND, type GameAction, type GameState, type Inst } from "./types.ts";
-import { answer, ask, askBottom } from "./choices.ts";
+import { answer, ask, askBottom, askOverUtility } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { calledInto, collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
@@ -246,6 +246,8 @@ export function run(s: GameState, a: GameAction) {
         return;
       }
       emit(s, "CALL", t);
+      // Owner ruling 2026-12-03: a form printing less Utility than the card under it: Release the extra Items.
+      askOverUtility(s, t);
       return;
     }
     case "call_event": {
