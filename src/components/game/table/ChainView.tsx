@@ -46,9 +46,9 @@ export function ChainView({
 }) {
   const top = [...chain.responses].reverse();
   return (
-    <div className={`w-[min(260px,40vw)] rounded-[12px] border border-line bg-surface/95 p-2 shadow-2xl transition-opacity ${resolved ? "opacity-60" : ""}`} aria-label="The chain">
+    <div className={`nn-panel w-[min(260px,40vw)] p-3 transition-opacity ${resolved ? "opacity-60" : ""}`} aria-label="The chain">
       <div className="mb-1 flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-wide">{resolved ? "Resolved" : "The chain"}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide nn-neon-pink">{resolved ? "Resolved" : "The chain"}</p>
         {chain.root && <p className="text-[10px] text-muted">{chain.root.step}</p>}
       </div>
       {top.length > 0 && <p className="mb-1 text-[10px] text-muted">Resolves top first ↓</p>}

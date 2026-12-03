@@ -41,7 +41,7 @@ function Marks({ id, fx, upright }: { id: string; fx?: Fx[]; upright: boolean })
       {mine.map((f) => (
         <span
           key={f.key}
-          className={`animate-[nn-float_1.5s_ease-out_forwards] rounded-[4px] px-1 text-[clamp(10px,1.8vw,20px)] font-bold tabular-nums shadow-lg ${
+          className={`animate-[nn-float_1.5s_ease-out_forwards] border-2 border-black px-1 font-['Press_Start_2P',monospace] text-[clamp(8px,1.3vw,15px)] tabular-nums shadow-[3px_3px_0_#000] ${
             f.kind === "damage" ? "bg-red-600 text-white" : f.kind === "heal" ? "bg-emerald-600 text-white" : "bg-black text-red-300"
           }`}
         >
@@ -85,6 +85,19 @@ function slotName(i: Inst): string {
   return i.loc === "boss" ? "B" : i.loc === "party" ? `P${i.slot + 1}` : `N${i.slot + 1}`;
 }
 
+/** A pixel-art heart (a 9×8 grid, like an 8-bit life meter), with the hearts left inside it. */
+const HEART = ["011000110", "111101111", "111111111", "111111111", "011111110", "001111100", "000111000", "000010000"];
+function PixelHeart({ hurt }: { hurt: boolean }) {
+  return (
+    <svg viewBox="0 0 9 8" className="absolute inset-0 h-full w-full" shapeRendering="crispEdges" aria-hidden>
+      <rect x="-0.6" y="-0.6" width="10.2" height="9.2" fill="none" />
+      {HEART.flatMap((row, y) =>
+        [...row].map((on, x) => (on === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1.02" height="1.02" fill={y < 2 && x % 4 === 1 ? "#ffb3c1" : hurt ? "#b0102a" : "#ff2b4f"} /> : null)),
+      )}
+    </svg>
+  );
+}
+
 /** AP as pips: lit for AP left, dark for AP spent (up to the card's AP this turn). */
 function Pips({ left, max }: { left: number; max: number }) {
   const n = Math.max(left, max);
@@ -92,7 +105,7 @@ function Pips({ left, max }: { left: number; max: number }) {
   return (
     <span className="flex items-center gap-[2px]" title={`${left} of ${max} AP left`}>
       {Array.from({ length: Math.min(n, 5) }, (_, k) => (
-        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] rounded-full border border-black/70 ${k < left ? "bg-amber-300 shadow-[0_0_4px_rgba(252,211,77,0.9)]" : "bg-white/15"}`} />
+        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] border border-black ${k < left ? "bg-[#ffe14d] shadow-[0_0_4px_rgba(255,225,77,0.9)]" : "bg-white/15"}`} />
       ))}
     </span>
   );
@@ -134,20 +147,25 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         <>
           {/* Hearts: what is left, and the maximum when it is hurt. */}
           <span
-            className={`absolute -bottom-[6%] -left-[8%] flex aspect-square w-[46%] items-center justify-center rounded-full border-2 border-black bg-gradient-to-b font-bold leading-none tabular-nums text-white shadow-md ${
-              hurt ? "from-red-500 to-red-800" : "from-rose-500 to-rose-700"
-            }`}
+            className="absolute -bottom-[7%] -left-[9%] flex aspect-[9/8] w-[50%] items-center justify-center font-['Press_Start_2P',monospace] leading-none text-white [filter:drop-shadow(1px_1px_0_#000)_drop-shadow(-1px_-1px_0_#000)]"
             title={`${left} of ${max} hearts`}
           >
-            <span className="text-[clamp(8px,1.25vw,15px)]">{left}</span>
-            {hurt && <span className="text-[clamp(5px,0.7vw,8px)] opacity-80">/{max}</span>}
+            <PixelHeart hurt={hurt} />
+            <span className="relative -mt-[12%] flex items-baseline">
+              <span className="text-[clamp(6px,0.85vw,11px)] [text-shadow:1px_1px_0_#000]">{left}</span>
+            </span>
           </span>
+          {hurt && (
+            <span className="absolute -bottom-[3%] left-[38%] bg-black/85 px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.5vw,7px)] text-[#ffb3c1]" title={`of ${max}`}>
+              /{max}
+            </span>
+          )}
           {/* AP pips. */}
           <span className="absolute -bottom-[3%] right-[3%] rounded-full bg-black/85 px-[4px] py-[2px] shadow">
             <Pips left={inst.ap} max={apMax} />
           </span>
           {inst.level > 0 && (
-            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center rounded-full border-2 border-black bg-amber-300 text-[clamp(7px,1vw,12px)] font-bold text-black shadow" title={`Level ${inst.level}`}>
+            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center border-2 border-black bg-[#ffe14d] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
               {inst.level}
             </span>
           )}
@@ -162,7 +180,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         </>
       )}
       {status && (
-        <span className="absolute inset-x-[-4%] top-1/2 -translate-y-1/2 -rotate-12 bg-black/80 py-[2px] text-center text-[clamp(6px,0.9vw,10px)] font-bold uppercase tracking-widest text-amber-200 shadow">
+        <span className="absolute inset-x-[-4%] top-1/2 -translate-y-1/2 -rotate-12 border-y-2 border-[#ff2bd6] bg-black/85 py-[2px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.6vw,8px)] uppercase text-[#ffe14d] shadow">
           {status}
         </span>
       )}

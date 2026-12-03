@@ -26,6 +26,7 @@ import { ChainView } from "./ChainView";
 import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
+import "./retro.css";
 
 const HUMAN = 0 as const;
 
@@ -191,10 +192,16 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
 
   return (
     <HoverCard.Provider value={setHover}>
-    <div className="flex h-dvh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_center,#2a2418_0%,#12110e_70%)] text-fg">
+    <div className="nn-retro flex h-dvh flex-col overflow-hidden">
+      <div className="nn-crt" aria-hidden />
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="flex items-center gap-3 border-b border-line bg-black/30 px-3 py-1.5">
+      <header className="flex items-center gap-3 border-b-2 border-[#ff2bd6]/60 bg-black/50 px-3 py-1.5 shadow-[0_2px_0_#000,0_0_18px_rgba(255,43,214,0.25)]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
+        <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
+          NOMNOM
+          <br />
+          VERSE
+        </p>
         <div className="flex h-12 flex-1 items-center justify-center" aria-label="The other hand, face down">
           {foe.hand.map((_, k) => (
             <span key={k} className="-ml-2 aspect-[5/7] h-11 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0">
@@ -221,7 +228,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
-          <div className="flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
+          <div className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
@@ -258,9 +265,9 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           {/* A decision: over the board, with the cards it names. It can be set aside to look at the board. */}
           {(front || generals.length > 0) && state.winner === null && !peek && (
             <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-4">
-              <div className="flex max-h-full w-[min(640px,100%)] flex-col gap-2 overflow-hidden rounded-[16px] border border-sky-300/60 bg-surface p-4 shadow-2xl" role="dialog" aria-label="Decision">
+              <div className="nn-panel nn-hot flex max-h-full w-[min(640px,100%)] flex-col gap-2 overflow-hidden p-5" role="dialog" aria-label="Decision">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-base font-medium">{front ? front.prompt : generalPrompt(state)}</p>
+                  <p className="text-base font-medium nn-neon-acid">{front ? front.prompt : generalPrompt(state)}</p>
                   <button type="button" onClick={() => setPeek(true)} className="shrink-0 text-xs text-muted underline">
                     Look at the board
                   </button>
@@ -303,15 +310,15 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           )}
           {banner && (
             <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
-              <span className="animate-[nn-float_1.3s_ease-out_forwards] rounded-[14px] bg-black/80 px-8 py-3 text-2xl font-semibold tracking-wide text-amber-200 shadow-2xl">
-                {banner}
+              <span className="nn-banner animate-[nn-float_1.3s_ease-out_forwards] px-16 py-4">
+                {banner.toUpperCase()}
               </span>
             </div>
           )}
         </div>
 
         {/* The side panel: phase, what the selected card can do, decisions, the play. */}
-        <aside className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-[16px] border border-line bg-surface/90 p-3">
+        <aside className="nn-panel flex min-h-0 flex-col gap-2 overflow-hidden p-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
@@ -320,7 +327,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
               {PHASES.map((p) => (
                 <span
                   key={p.id}
-                  className={`flex-1 rounded-[6px] px-1 py-0.5 text-center text-[11px] ${state.phase === p.id ? "bg-amber-300 font-semibold text-black" : "bg-raised text-muted"}`}
+                  className={`nn-pixel flex-1 px-0.5 py-1 text-center !text-[7px] ${state.phase === p.id ? "bg-[#ffe14d] text-black shadow-[0_0_10px_rgba(255,225,77,0.8)]" : "bg-[#2a1050] text-[#a99bc9]"}`}
                 >
                   {p.label}
                 </span>
@@ -330,8 +337,9 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           </div>
 
           {state.winner !== null && (
-            <div className="rounded-[12px] border border-amber-300/50 bg-amber-300/10 p-3 text-center">
-              <p className="text-xl font-semibold">{state.winner === HUMAN ? "You win!" : `${state.players[state.winner]!.name} wins.`}</p>
+            <div className="nn-panel nn-hot p-3 text-center">
+              <p className="nn-pixel nn-neon-acid nn-blink !text-[14px]">{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
+              {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
               <Button className="mt-2 w-full" onClick={onNewGame}>
                 Play again
@@ -362,7 +370,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       </div>
 
       {/* The human: counts, hand, and moving on. */}
-      <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t border-line bg-black/30 px-3 pb-2">
+      <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-2 border-[#22e5ff]/60 bg-black/50 px-3 pb-2 shadow-[0_-2px_0_#000,0_0_18px_rgba(34,229,255,0.2)]">
         <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         <div className="h-full min-w-0 flex-1">
           <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
@@ -373,7 +381,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
               {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
             </Button>
           )}
-          {!mine && state.winner === null && <p className="text-center text-xs text-muted">{state.players[decider(state)]!.name} is playing…</p>}
+          {!mine && state.winner === null && <p className="nn-blink nn-neon-pink text-center text-xs">{state.players[decider(state)]!.name.toUpperCase()} IS PLAYING…</p>}
           {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
           {mine && !pass && restIt && (
             <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
@@ -450,13 +458,16 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
 /** One explorer's counts: XP, free DP, deck, Discard, and their Boss's hearts. */
 function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp: number; dp: number; deck: number; discard: number; boss: number | null; active: boolean }) {
   return (
-    <div className={`flex shrink-0 flex-col rounded-[10px] px-2 py-1 ${active ? "bg-amber-300/15 ring-1 ring-amber-300/60" : ""}`}>
-      <p className="text-sm font-semibold">{name}</p>
+    <div className={`flex shrink-0 flex-col px-2 py-1 ${active ? "nn-panel nn-hot" : ""}`}>
+      <p className="nn-pixel nn-neon-cyan !text-[10px]">
+        {active ? "▶ " : ""}
+        {name.toUpperCase()}
+      </p>
       <p className="flex gap-2 text-xs tabular-nums text-muted">
-        <span className="text-emerald-300" title="XP (maximum 5)">
+        <span className="text-[#39ff8f]" title="XP (maximum 5)">
           {xp}/5 XP
         </span>
-        <span className="text-red-300" title="Free DP">
+        <span className="text-[#ff6a1a]" title="Free DP">
           {dp} DP
         </span>
         {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}

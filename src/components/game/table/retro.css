@@ -1,0 +1,149 @@
+/*
+ * The table's look: 8-bit arcade meets the 80s airbrushed sci-fi-fantasy poster (NomNom's own vibe). Scoped to
+ * .nn-retro, so the sandbox and the rules pages keep their plain look. Pixel fonts: Press Start 2P for titles, buttons
+ * and labels; VT323 for reading.
+ */
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/vt323/400.css";
+
+.nn-retro {
+  --nn-ink: #0a0514;
+  --nn-night: #140a26;
+  --nn-violet: #2a1050;
+  --nn-magenta: #ff2bd6;
+  --nn-cyan: #22e5ff;
+  --nn-acid: #ffe14d;
+  --nn-lava: #ff6a1a;
+  --nn-blood: #e8213b;
+  --nn-mint: #39ff8f;
+  --nn-bone: #f4ead2;
+  font-family: "VT323", ui-monospace, monospace;
+  color: var(--nn-bone);
+  /* A deep-space backdrop: stars, a neon horizon, an airbrushed sky. */
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 42% 32%, #ffd 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 62%, #dff 50%, transparent 51%),
+    radial-gradient(2px 2px at 58% 74%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 84%, #fff 50%, transparent 51%),
+    radial-gradient(ellipse 80% 35% at 50% 108%, rgba(255, 43, 214, 0.45), transparent 70%),
+    radial-gradient(ellipse 60% 30% at 50% 100%, rgba(255, 106, 26, 0.35), transparent 70%),
+    linear-gradient(180deg, #07030f 0%, #140a26 45%, #2a1050 85%, #3d0f45 100%);
+  image-rendering: pixelated;
+}
+
+/* Readable sizes for the terminal face (VT323 runs small). */
+.nn-retro .text-\[10px\] { font-size: 15px; line-height: 1.05; }
+.nn-retro .text-\[11px\] { font-size: 16px; line-height: 1.1; }
+.nn-retro .text-xs { font-size: 17px; line-height: 1.1; }
+.nn-retro .text-sm { font-size: 19px; line-height: 1.15; }
+.nn-retro .text-base { font-size: 21px; line-height: 1.15; }
+
+/* Titles and labels in the arcade face. */
+.nn-retro .nn-pixel,
+.nn-retro .uppercase {
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: 0.04em;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* Chrome lettering, like a metal album cover. */
+.nn-retro .nn-chrome {
+  font-family: "Press Start 2P", monospace;
+  background: linear-gradient(180deg, #ffffff 0%, #c9f3ff 30%, #5d7bd6 48%, #1b0f3a 52%, #ff9ff0 70%, #ffffff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px rgba(255, 43, 214, 0.6));
+}
+
+/* Panels: stepped pixel borders like an NES dialog box; no rounded corners anywhere. */
+.nn-retro .nn-panel {
+  border-radius: 0 !important;
+  border: 0 !important;
+  background: linear-gradient(180deg, rgba(26, 12, 52, 0.96), rgba(12, 6, 26, 0.96)) !important;
+  box-shadow:
+    0 -3px 0 0 var(--nn-ink),
+    0 3px 0 0 var(--nn-ink),
+    -3px 0 0 0 var(--nn-ink),
+    3px 0 0 0 var(--nn-ink),
+    inset 0 0 0 2px var(--nn-cyan),
+    inset 0 0 0 4px var(--nn-ink),
+    inset 0 0 0 5px rgba(255, 43, 214, 0.6),
+    0 0 24px rgba(34, 229, 255, 0.18) !important;
+}
+.nn-retro .nn-panel.nn-hot {
+  box-shadow:
+    0 -3px 0 0 var(--nn-ink),
+    0 3px 0 0 var(--nn-ink),
+    -3px 0 0 0 var(--nn-ink),
+    3px 0 0 0 var(--nn-ink),
+    inset 0 0 0 2px var(--nn-acid),
+    inset 0 0 0 4px var(--nn-ink),
+    inset 0 0 0 5px rgba(255, 106, 26, 0.7),
+    0 0 28px rgba(255, 225, 77, 0.3) !important;
+}
+.nn-retro [class*="rounded"] { border-radius: 0 !important; }
+/* Cards keep a hair of rounding, like the printed cards. */
+.nn-retro img[class*="aspect-[5/7]"],
+.nn-retro [data-kind="card"],
+.nn-retro [data-kind="card"] img { border-radius: 3px !important; }
+
+/* Buttons: chunky, a hard drop shadow, and they press down. */
+.nn-retro .nn-btn {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 0 !important;
+  border: 2px solid var(--nn-ink) !important;
+  min-height: 36px;
+  padding: 6px 10px;
+  box-shadow: 3px 3px 0 0 var(--nn-ink), inset -2px -2px 0 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 0 rgba(255, 255, 255, 0.45);
+  transition: transform 60ms, box-shadow 60ms;
+  text-shadow: none;
+}
+.nn-retro .nn-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--nn-ink), inset 2px 2px 0 0 rgba(0, 0, 0, 0.35); }
+.nn-retro .nn-btn[data-variant="primary"] { background: linear-gradient(180deg, #fff27a, var(--nn-acid) 45%, #e0a800) !important; color: var(--nn-ink) !important; }
+.nn-retro .nn-btn[data-variant="ghost"] { background: linear-gradient(180deg, #5a2a9a, #34146a) !important; color: var(--nn-bone) !important; }
+.nn-retro .nn-btn[data-variant="danger"] { background: linear-gradient(180deg, #ff6a7d, var(--nn-blood)) !important; color: #fff !important; }
+.nn-retro .nn-btn:hover { filter: brightness(1.12); }
+
+/* The CRT: scanlines and a soft vignette over everything, never in the way of a tap. */
+.nn-retro .nn-crt {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0px, rgba(0, 0, 0, 0.18) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.45) 100%);
+  mix-blend-mode: multiply;
+}
+
+/* Neon text accents. */
+.nn-retro .nn-neon-cyan { color: var(--nn-cyan); text-shadow: 0 0 6px rgba(34, 229, 255, 0.7); }
+.nn-retro .nn-neon-pink { color: var(--nn-magenta); text-shadow: 0 0 6px rgba(255, 43, 214, 0.7); }
+.nn-retro .nn-neon-acid { color: var(--nn-acid); text-shadow: 0 0 6px rgba(255, 225, 77, 0.7); }
+
+/* "PRESS START": arcade blink. */
+@keyframes nn-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+.nn-retro .nn-blink { animation: nn-blink 0.9s steps(1) infinite; }
+
+/* The turn banner: an arcade stage card. */
+.nn-retro .nn-banner {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(16px, 2.4vw, 30px);
+  color: var(--nn-acid);
+  text-shadow: 3px 3px 0 var(--nn-ink), 0 0 18px rgba(255, 106, 26, 0.9), 0 0 4px #fff;
+  background: linear-gradient(90deg, transparent, rgba(42, 16, 80, 0.92) 15%, rgba(42, 16, 80, 0.92) 85%, transparent);
+  border-top: 3px solid var(--nn-magenta);
+  border-bottom: 3px solid var(--nn-cyan);
+  border-radius: 0 !important;
+}
+
+/* The playmats sit on the table like a glowing screen. */
+.nn-retro .nn-mats { filter: drop-shadow(0 0 18px rgba(255, 43, 214, 0.35)) drop-shadow(0 0 2px #000); }

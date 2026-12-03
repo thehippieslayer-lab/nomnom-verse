@@ -102,7 +102,7 @@ export function CardPopover({
 
   return (
     <div
-      className="fixed z-[35] flex gap-3 rounded-[16px] border border-sky-300/70 bg-surface/97 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+      className="nn-panel fixed z-[35] flex gap-3 p-4"
       style={{ left, top, width: W }}
       role="dialog"
       aria-label={`${c.name}: card`}
@@ -114,7 +114,7 @@ export function CardPopover({
       <div className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ width: INFO }}>
         <div className="flex items-start gap-1">
           <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold leading-tight">{c.label ?? c.name}</p>
+            <p className="nn-pixel nn-neon-acid !text-[11px] leading-snug">{(c.label ?? c.name).toUpperCase()}</p>
             <p className="text-[11px] text-muted">
               <span className="capitalize">{c.type}</span>
               {c.classLine ? ` · ${c.classLine}` : ""}

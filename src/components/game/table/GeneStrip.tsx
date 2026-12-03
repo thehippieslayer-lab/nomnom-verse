@@ -11,9 +11,9 @@ export function GeneStrip({ inPlay, lit }: { inPlay: Set<string>; lit: Set<strin
   const [open, setOpen] = useState(true);
   const list = GENE_RULES.filter((g) => all || inPlay.has(g.id));
   return (
-    <div className="flex max-h-full w-[min(230px,30vw)] flex-col rounded-[12px] border border-line bg-surface/92 shadow-2xl" aria-label="Genetics">
+    <div className="nn-panel flex max-h-full w-[min(230px,30vw)] flex-col p-1" aria-label="Genetics">
       <div className="flex items-center justify-between gap-1 px-2 pt-1.5">
-        <button type="button" className="text-xs font-semibold uppercase tracking-wide" onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="nn-neon-cyan text-xs font-semibold uppercase tracking-wide" onClick={() => setOpen((v) => !v)}>
           Genetics {open ? "▾" : "▸"}
         </button>
         {open && (
