@@ -1,9 +1,7 @@
 import { faceOf, iconId, iconName, type FaceLine } from "@/data/faces";
 import type { ReactNode } from "react";
 
-// The legend crops (docs/nomnom/graph/icons, cut by scripts/kg-icons.mjs), served as assets.
-const ICONS = import.meta.glob<string>("../../../docs/nomnom/graph/icons/*.png", { eager: true, query: "?url", import: "default" });
-const iconUrl = (id: string) => ICONS[`../../../docs/nomnom/graph/icons/${id}.png`];
+import { iconUrl } from "./icons";
 
 function Symbol({ token }: { token: string }) {
   const id = iconId(token);

@@ -16,7 +16,9 @@ import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActionPopover } from "./ActionPopover";
+import { CardPopover } from "./CardPopover";
+import { GeneStrip } from "./GeneStrip";
+import { genes as genesOf } from "@/engine/stats";
 import { Arrows, placeOf } from "./Arrows";
 import { CardBack } from "./CardBack";
 import { chainOf, emptyChain, turnOwner, type Chain } from "./chain";
@@ -55,10 +57,15 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   const [peek, setPeek] = useState(false);
   // The place the player last pressed: the selected card's pop-up and arrow start there.
   const pressed = useRef<Element | null>(null);
+  /** A card being looked at (tapped, not acting): its pop-up shows it large. */
+  const [look, setLook] = useState<{ cardId: string; anchor: Element | null; instId?: string } | null>(null);
   useEffect(() => {
     const down = (e: PointerEvent) => {
-      const el = (e.target as Element | null)?.closest?.("[data-key]");
-      if (el) pressed.current = el;
+      const t = e.target as Element | null;
+      const el = t?.closest?.("[data-key], button");
+      if (el && !el.closest("[data-popover]")) pressed.current = el;
+      // A tap on empty table closes the card pop-up.
+      if (!t?.closest?.("[data-popover], button, [data-key]")) setLook(null);
     };
     window.addEventListener("pointerdown", down, true);
     return () => window.removeEventListener("pointerdown", down, true);
@@ -79,7 +86,15 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
     setPeek(false);
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  function onLook(cardId: string) {
+    const el = pressed.current;
+    const key = el?.getAttribute("data-key") ?? "";
+    setLook({ cardId, anchor: el, instId: key.startsWith("inst:") ? key.slice(5) : undefined });
+    setSelected(null);
+  }
+
   function onKey(key: string) {
+    setLook(null);
     if (sel && targets.has(key)) {
       const list = targets.get(key)!;
       if (list.length === 1) {
@@ -124,6 +139,13 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   }, [m.fx]);
   const rolls = m.fx.filter((x) => x.kind === "roll");
 
+  // Genetics on the board, and the ones to light: the card pointed at, else the one selected or looked at.
+  const genesInPlay = useMemo(() => {
+    const out = new Set<string>();
+    for (const i of view.inst) if ((i.loc === "party" || i.loc === "nomster" || i.loc === "boss") && card(i.cardId).virtual !== "hidden") for (const g of genesOf(view, i)) out.add(g);
+    return out;
+  }, [view]);
+
   // "Your turn" / "Amos's turn", shown as a turn begins.
   const [banner, setBanner] = useState<string | null>(null);
   const lastTurn = useRef(state.turn);
@@ -137,6 +159,8 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   }, [state.turn, state.active, state.players]);
 
   const owner = turnOwner(state);
+  const litInst = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : look?.instId ? view.inst.find((i) => i.id === look.instId) : undefined;
+  const lit = new Set<string>(hover ? card(hover).genetics : litInst ? genesOf(view, litInst) : look ? card(look.cardId).genetics : []);
   const me = view.players[HUMAN]!;
   const foe = view.players[HUMAN ^ 1]!;
   const myBoss = view.inst.find((i) => i.loc === "boss" && i.owner === HUMAN);
@@ -144,7 +168,16 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   const pass = all.general.find((i) => i.action.type === "pass_phase");
   // Why the phase cannot end yet: a Champion Called this turn still waits on the Entrance.
   const waiting = view.inst.find((i) => i.owner === HUMAN && i.loc === "party" && i.space === -1 && i.enteredThisTurn);
-  const blocker = waiting ? `Move ${card(waiting.cardId).name} off the Entrance first.` : state.moving ? "Finish the Move first." : null;
+  // Or the Ally acting this turn has spent its AP: it must Rest before play moves on.
+  const tired = view.activeAlly ? view.inst.find((i) => i.id === view.activeAlly && !i.resting && (i.ap <= 0 || i.loc === "boss")) : undefined;
+  const restIt = tired ? all.bySource.get(`inst:${tired.id}`)?.find((i) => i.action.type === "rest") : undefined;
+  const blocker = waiting
+    ? `Move ${card(waiting.cardId).name} off the Entrance first.`
+    : tired
+      ? `${card(tired.cardId).name} has used its AP: Rest it before moving on.`
+      : state.moving
+        ? "Finish the Move first."
+        : null;
   // Setup steps and other moments with no card to start from (Response passes live on the chain).
   const generals = all.general.filter((i) => i.action.type !== "pass_phase" && i !== respondPass);
   const front = view.queue[0]?.who === HUMAN ? view.queue[0] : null;
@@ -189,11 +222,11 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
           <div className="flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
-            <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={setInspect} pick={pick} fx={m.fx} focus={focus} />
-            <Playmat state={view} owner={HUMAN} flipped={false} onInspect={setInspect} pick={pick} fx={m.fx} focus={focus} />
+            <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
+            <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
           {rolls.length > 0 && (
-            <div className="pointer-events-none absolute right-4 top-1/2 flex -translate-y-1/2 flex-col gap-2">
+            <div className="pointer-events-none absolute right-[250px] top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
               {rolls.map((r) => (
                 <span key={r.key} className="flex h-14 w-14 animate-[nn-roll_0.5s_ease-out] items-center justify-center rounded-[10px] border-2 border-black bg-white text-3xl font-bold text-black shadow-2xl">
                   {r.amount}
@@ -201,9 +234,13 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
               ))}
             </div>
           )}
-          {hover && CARD_BY_ID[hover]?.art && (
+          {hover && !sel && !look && CARD_BY_ID[hover]?.art && (
             <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
           )}
+          {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
+          <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
+            <GeneStrip inPlay={genesInPlay} lit={lit} />
+          </div>
           {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
           {(!emptyChain(chain) || kept) && (
             <div className="absolute left-2 top-2 z-20">
@@ -328,7 +365,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t border-line bg-black/30 px-3 pb-2">
         <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         <div className="h-full min-w-0 flex-1">
-          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={setInspect} />
+          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
         </div>
         <div className="flex w-36 flex-col gap-1 pb-2">
           {pass && (
@@ -338,21 +375,38 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           )}
           {!mine && state.winner === null && <p className="text-center text-xs text-muted">{state.players[decider(state)]!.name} is playing…</p>}
           {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
+          {mine && !pass && restIt && (
+            <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
+          )}
         </div>
       </footer>
 
       {sel && selCard && (
-        <ActionPopover
+        <CardPopover
           anchor={anchor}
           cardId={selCard}
+          inst={sel.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined}
+          state={view}
           intents={menu ?? selIntents}
           full={!!menu}
+          avoid={menu ? [] : [...targets.keys()]}
           onAct={(i) => {
             act(i.action);
             setSelected(null);
           }}
-          onInspect={() => setInspect(selCard)}
-          onCancel={() => (setSelected(null), setMenu(null))}
+          onRead={() => setInspect(selCard)}
+          onClose={() => (setSelected(null), setMenu(null))}
+        />
+      )}
+      {!sel && look && (
+        <CardPopover
+          anchor={look.anchor}
+          cardId={look.cardId}
+          inst={look.instId ? view.inst.find((i) => i.id === look.instId) : undefined}
+          state={view}
+          onAct={() => undefined}
+          onRead={() => setInspect(look.cardId)}
+          onClose={() => setLook(null)}
         />
       )}
       <Arrows

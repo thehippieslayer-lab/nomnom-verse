@@ -3,6 +3,9 @@ import type { Fx } from "@/components/game/table/useMatch";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { heartsLeft } from "@/engine/engine";
+import { genes, stat } from "@/engine/stats";
+import { GENE_RULE } from "@/data/geneRules";
+import { geneIcon } from "@/components/game/icons";
 import type { GameState, Inst } from "@/engine/types";
 import { createContext, useContext } from "react";
 
@@ -82,13 +85,32 @@ function slotName(i: Inst): string {
   return i.loc === "boss" ? "B" : i.loc === "party" ? `P${i.slot + 1}` : `N${i.slot + 1}`;
 }
 
-/** A card standing in its slot: face, hearts left, AP, and its state. */
+/** AP as pips: lit for AP left, dark for AP spent (up to the card's AP this turn). */
+function Pips({ left, max }: { left: number; max: number }) {
+  const n = Math.max(left, max);
+  if (n <= 0) return <span className="text-[clamp(6px,0.8vw,9px)] font-semibold text-white/60">0 AP</span>;
+  return (
+    <span className="flex items-center gap-[2px]" title={`${left} of ${max} AP left`}>
+      {Array.from({ length: Math.min(n, 5) }, (_, k) => (
+        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] rounded-full border border-black/70 ${k < left ? "bg-amber-300 shadow-[0_0_4px_rgba(252,211,77,0.9)]" : "bg-white/15"}`} />
+      ))}
+    </span>
+  );
+}
+
+/** A card standing in its slot: its face, with hearts, AP, level, genes and its state marked cleanly over it. */
 function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: Inst; state: GameState; upright: boolean; onInspect: (id: string) => void; pick?: Pick; fx?: Fx[]; focus?: Set<string> }) {
   const c = card(inst.cardId);
   const key = `inst:${inst.id}`;
   const live = pick && (pick.sources.has(key) || pick.targets.has(key));
   const hidden = c.virtual === "hidden";
   const hover = useContext(HoverCard);
+  const left = heartsLeft(state, inst);
+  const max = hidden ? 0 : stat(state, inst, "hearts");
+  const apMax = hidden ? 0 : stat(state, inst, "ap");
+  const hurt = left < max;
+  const gs = hidden ? [] : genes(state, inst);
+  const status = [inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ");
   return (
     <button
       type="button"
@@ -103,21 +125,45 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       data-inst={inst.id}
       data-key={key}
       data-kind="card"
-      className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-accent" : "border-danger"} ${upright ? "rotate-180" : ""} ${inst.resting ? "brightness-75" : ""} ${ring(key, pick, focus)}`}
+      className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-sky-200/80" : "border-red-300/80"} ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      <span className="absolute inset-0 overflow-hidden rounded-[4px]">
-        {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className={`h-full w-full object-cover ${inst.resting ? "" : ""}`} />}
+      <span className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}>
+        {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />}
       </span>
       {!hidden && (
-        <span className="absolute inset-x-0 bottom-0 flex justify-between gap-0.5 rounded-b-[4px] bg-black/80 px-0.5 text-[clamp(7px,1.1vw,11px)] font-semibold leading-tight tabular-nums text-white">
-          <span className="text-red-300">{heartsLeft(state, inst)}♥</span>
-          <span>{inst.ap}AP</span>
-          {inst.level > 0 && <span className="text-amber-300">L{inst.level}</span>}
-        </span>
+        <>
+          {/* Hearts: what is left, and the maximum when it is hurt. */}
+          <span
+            className={`absolute -bottom-[6%] -left-[8%] flex aspect-square w-[46%] items-center justify-center rounded-full border-2 border-black bg-gradient-to-b font-bold leading-none tabular-nums text-white shadow-md ${
+              hurt ? "from-red-500 to-red-800" : "from-rose-500 to-rose-700"
+            }`}
+            title={`${left} of ${max} hearts`}
+          >
+            <span className="text-[clamp(8px,1.25vw,15px)]">{left}</span>
+            {hurt && <span className="text-[clamp(5px,0.7vw,8px)] opacity-80">/{max}</span>}
+          </span>
+          {/* AP pips. */}
+          <span className="absolute -bottom-[3%] right-[3%] rounded-full bg-black/85 px-[4px] py-[2px] shadow">
+            <Pips left={inst.ap} max={apMax} />
+          </span>
+          {inst.level > 0 && (
+            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center rounded-full border-2 border-black bg-amber-300 text-[clamp(7px,1vw,12px)] font-bold text-black shadow" title={`Level ${inst.level}`}>
+              {inst.level}
+            </span>
+          )}
+          {gs.length > 0 && (
+            <span className="absolute left-[3%] top-[3%] flex flex-col gap-[2px]">
+              {gs.slice(0, 4).map((g) => {
+                const url = geneIcon(g);
+                return url ? <img key={g} src={url} alt={g} title={GENE_RULE.get(g)?.name ?? g} className="aspect-square w-[clamp(8px,1.1vw,14px)] rounded-full bg-white/90 p-[1px] shadow" draggable={false} /> : null;
+              })}
+            </span>
+          )}
+        </>
       )}
-      {(inst.resting || inst.stunned || inst.digging) && (
-        <span className="absolute inset-x-0 top-0 rounded-t-[4px] bg-black/75 text-center text-[clamp(6px,0.9vw,10px)] font-semibold uppercase tracking-wide text-amber-200">
-          {[inst.resting && "rest", inst.stunned && "stun", inst.digging && "dig"].filter(Boolean).join(" · ")}
+      {status && (
+        <span className="absolute inset-x-[-4%] top-1/2 -translate-y-1/2 -rotate-12 bg-black/80 py-[2px] text-center text-[clamp(6px,0.9vw,10px)] font-bold uppercase tracking-widest text-amber-200 shadow">
+          {status}
         </span>
       )}
       <Marks id={inst.id} fx={fx} upright={false} />

@@ -1,0 +1,184 @@
+/**
+ * The card pop-up: tap any card and it opens beside it. A picture large enough to read the card, its live numbers
+ * (hearts left of its maximum, AP left, Power, Move, Utility, level), its Genetics explained, the Items it carries,
+ * and, when it can act, its actions: the ones that land nowhere as buttons, the rest by tapping a gold target.
+ */
+import { Button } from "@/components/ui/button";
+import { geneIcon } from "@/components/game/icons";
+import { GENE_RULE } from "@/data/geneRules";
+import { CARD_BY_ID, card } from "@/data/cards";
+import { heartsLeft } from "@/engine/engine";
+import { genes, stat } from "@/engine/stats";
+import type { GameState, Inst } from "@/engine/types";
+import { useEffect, useState } from "react";
+import type { Intent } from "./intents";
+
+const IMG = 250;
+const INFO = 240;
+const W = IMG + INFO + 24;
+
+function buttonText(i: Intent): string {
+  if (i.verb === "Pack item" || i.verb === "Equip item" || i.verb === "Release item") return i.label.replace(/ on .*| from .*/, "");
+  return i.verb;
+}
+
+function Stat({ label, value, tone = "" }: { label: string; value: string | number; tone?: string }) {
+  return (
+    <span className="flex flex-col items-center rounded-[6px] bg-black/40 px-1 py-0.5">
+      <span className={`text-sm font-bold tabular-nums ${tone}`}>{value}</span>
+      <span className="text-[9px] uppercase tracking-wide text-muted">{label}</span>
+    </span>
+  );
+}
+
+export function CardPopover({
+  anchor,
+  cardId,
+  inst,
+  state,
+  intents = [],
+  full = false,
+  avoid = [],
+  onAct,
+  onRead,
+  onClose,
+}: {
+  /** Places it must not cover: the gold targets of the selected card. */
+  avoid?: string[];
+  anchor: Element | null;
+  cardId: string;
+  /** The card in play it is, for live numbers. */
+  inst?: Inst;
+  state: GameState;
+  intents?: Intent[];
+  /** Two actions land on one target: list them all by name ("Which one?"). */
+  full?: boolean;
+  onAct: (i: Intent) => void;
+  onRead: () => void;
+  onClose: () => void;
+}) {
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const again = () => redraw((n) => n + 1);
+    window.addEventListener("resize", again);
+    window.addEventListener("scroll", again, true);
+    const t = setInterval(again, 400);
+    return () => {
+      window.removeEventListener("resize", again);
+      window.removeEventListener("scroll", again, true);
+      clearInterval(t);
+    };
+  }, []);
+  const c = card(cardId);
+  if (!anchor || !anchor.isConnected || c.virtual === "hidden") return null;
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const height = IMG * 1.4 + 24;
+  const clampX = (x: number) => Math.min(Math.max(8, x), vw - W - 8);
+  const clampY = (y: number) => Math.min(Math.max(8, y), vh - height - 8);
+  const mid = clampY(r.top + r.height / 2 - height / 2);
+  // Places to try, best first: beside the card, above it (a card in hand), then the far edges of the screen.
+  const tries: { left: number; top: number }[] = [
+    { left: r.right + 12, top: mid },
+    { left: r.left - W - 12, top: mid },
+    { left: clampX(r.left + r.width / 2 - W / 2), top: clampY(r.top - height - 12) },
+    { left: 8, top: mid },
+    { left: vw - W - 8, top: mid },
+    { left: 8, top: 8 },
+    { left: vw - W - 8, top: 8 },
+  ].filter((t) => t.left >= 8 && t.left + W <= vw - 8);
+  // The gold targets it must leave free to tap.
+  const blocked = avoid.flatMap((k) => [...document.querySelectorAll(`[data-key="${CSS.escape(k)}"]`)].map((e) => e.getBoundingClientRect()));
+  const covers = (t: { left: number; top: number }) =>
+    blocked.filter((b) => b.left < t.left + W && b.right > t.left && b.top < t.top + height && b.bottom > t.top).length;
+  const best = tries.reduce<{ left: number; top: number } | null>((acc, t) => (acc === null || covers(t) < covers(acc) ? t : acc), null) ?? { left: clampX(r.right + 12), top: mid };
+  const { left, top } = best;
+
+  const free = full ? intents : intents.filter((i) => !i.target);
+  const aimed = full ? [] : [...new Set(intents.filter((i) => i.target).map((i) => i.verb))];
+  const gs = inst ? genes(state, inst) : c.genetics;
+  const owner = inst ? state.players[inst.owner]!.name : null;
+
+  return (
+    <div
+      className="fixed z-[35] flex gap-3 rounded-[16px] border border-sky-300/70 bg-surface/97 p-3 shadow-[0_20px_60px_rgba(0,0,0,0.7)]"
+      style={{ left, top, width: W }}
+      role="dialog"
+      aria-label={`${c.name}: card`}
+      data-popover
+    >
+      <button type="button" onClick={onRead} title="Read the card's text" className="shrink-0">
+        {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: IMG }} draggable={false} /> : null}
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ width: INFO }}>
+        <div className="flex items-start gap-1">
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold leading-tight">{c.label ?? c.name}</p>
+            <p className="text-[11px] text-muted">
+              <span className="capitalize">{c.type}</span>
+              {c.classLine ? ` · ${c.classLine}` : ""}
+              {owner ? ` · ${owner}'s` : ""}
+              {inst && ((inst.loc === "nomster" && c.type !== "nomster") || (inst.loc === "party" && c.type !== "champion")) ? ` · in the ${inst.loc === "party" ? "Party" : inst.loc === "nomster" ? "Nomster Lane" : inst.loc === "boss" ? "Boss slot" : "Sector"}` : ""}
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="px-1 text-xl leading-none text-muted" aria-label="Close">
+            ×
+          </button>
+        </div>
+        {inst && (inst.loc === "party" || inst.loc === "nomster" || inst.loc === "boss" || inst.loc === "relic") && (
+          <div className="grid grid-cols-3 gap-1">
+            <Stat label="Hearts" value={`${heartsLeft(state, inst)}/${stat(state, inst, "hearts")}`} tone="text-rose-300" />
+            <Stat label="AP left" value={`${inst.ap}/${stat(state, inst, "ap")}`} tone="text-amber-300" />
+            <Stat label="Power" value={stat(state, inst, "power")} />
+            <Stat label="Move" value={stat(state, inst, "move")} />
+            {inst.loc === "party" && <Stat label="Utility" value={stat(state, inst, "utility")} />}
+            {inst.level > 0 && <Stat label="Level" value={inst.level} tone="text-amber-200" />}
+          </div>
+        )}
+        {inst && (inst.resting || inst.stunned || inst.digging) && (
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">{[inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ")}</p>
+        )}
+        {gs.length > 0 && (
+          <ul className="flex flex-col gap-1">
+            {gs.map((g) => {
+              const rule = GENE_RULE.get(g);
+              const url = geneIcon(g);
+              return (
+                <li key={g} className="flex gap-1.5 text-[11px] leading-snug">
+                  {url ? <img src={url} alt="" className="mt-[1px] h-4 w-4 shrink-0 rounded-full bg-white/90 p-[1px]" /> : null}
+                  <span>
+                    <b className="font-semibold">{rule?.name ?? g}:</b> <span className="text-muted">{rule?.text}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {inst && inst.gear.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {inst.gear.map((g, k) => (
+              <span key={k} className={`flex items-center gap-1 rounded-[6px] bg-black/40 px-1 py-0.5 text-[10px] ${g.role === "packed" ? "opacity-60" : ""}`} title={g.role}>
+                {CARD_BY_ID[g.cardId]?.art ? <img src={CARD_BY_ID[g.cardId]!.art} alt="" className="aspect-[5/7] w-5 rounded-[2px] object-cover" /> : null}
+                {card(g.cardId).name}
+                {g.role === "packed" ? " (packed)" : ""}
+              </span>
+            ))}
+          </div>
+        )}
+        <div className="mt-auto flex flex-col gap-1">
+          {full && <p className="text-xs text-muted">Which one?</p>}
+          {free.map((i, k) => (
+            <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} className="min-h-9" title={i.label} onClick={() => onAct(i)}>
+              {full ? i.label : buttonText(i)}
+            </Button>
+          ))}
+          {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
+          <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
+            Read the card's text
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
