@@ -53,4 +53,8 @@ go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu**
   from here...") to a system message, where the meaning stays exact. Rules text stays as the rules say it.
 - 8-bit and arcade in form (pixel type, chunky buttons, stage banners), 80s airbrushed sci-fi-fantasy in colour, the
   Sectors' palette and frame throughout.
-- Big moments can borrow the cards' own lines: Bugadon's KO, a Kangoroh entering, a Game Ghost's extra life.
+- No character voice lines yet (owner, 2026-12-03). The flavor sets the tone; the table's own words stay plain.
+- Arcade nods from the flavor's game references: a STAGE label naming the region and Sector where the fighting is, Boss
+  life bars, "FIGHT!" to open, "CONTINUE?" at the end.
+- Each region has its own backdrop (`src/components/game/table/RegionBackdrop.tsx`); the table shows the region of
+  the Sector the active Party leads in, through any rewrite. `/play?stage=<region>` pins one.

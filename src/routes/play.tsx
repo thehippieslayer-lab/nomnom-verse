@@ -3,13 +3,20 @@ import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTO
 import { Kernel } from "@/engine/kernel";
 import { scenario } from "@/engine/scenario";
 import { SCENARIOS } from "@/engine/scenarios";
+import { REGION, type RegionId } from "@/data/regions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-/** `/play?scenario=<name>` starts from a board in the scenario library instead of a new match. */
+/**
+ * `/play?scenario=<name>` starts from a board in the scenario library instead of a new match; `stage=<region>` keeps
+ * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting.
+ */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string } => (typeof search.scenario === "string" ? { scenario: search.scenario } : {}),
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId } => ({
+    ...(typeof search.scenario === "string" ? { scenario: search.scenario } : {}),
+    ...(typeof search.stage === "string" && REGION.has(search.stage as RegionId) ? { stage: search.stage as RegionId } : {}),
+  }),
 });
 
 /** A starter match: you play Ralph, the AI plays Amos. Each new game shuffles with a new seed. */
@@ -24,7 +31,7 @@ function newMatch(seed: number) {
 }
 
 function Play() {
-  const { scenario: named } = Route.useSearch();
+  const { scenario: named, stage } = Route.useSearch();
   const [seed, setSeed] = useState<number | null>(named ? null : 20260917);
   const sc = seed === null && named ? SCENARIOS.find((x) => x.name === named) : undefined;
   return (
@@ -32,6 +39,7 @@ function Play() {
       key={seed ?? `scenario:${named}`}
       initial={() => (sc ? scenario(sc) : newMatch(seed ?? 20260917))}
       onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
+      stage={stage}
     />
   );
 }

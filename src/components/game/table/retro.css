@@ -29,7 +29,8 @@
   background: #0a1f14;
   image-rendering: pixelated;
 }
-.nn-retro > :not(.nn-crt):not(.nn-world) { position: relative; z-index: 1; }
+/* The three bands of the table (top bar, board, hand) sit above the backdrop; floating layers keep their own place. */
+.nn-retro > .nn-layer { position: relative; z-index: 1; }
 
 /* Readable sizes for the terminal face (VT323 runs small). */
 .nn-retro .text-\[10px\] { font-size: 15px; line-height: 1.05; }

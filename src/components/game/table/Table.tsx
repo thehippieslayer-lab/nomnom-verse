@@ -18,7 +18,7 @@ import type { GameState } from "@/engine/types";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CardPopover } from "./CardPopover";
 import { GeneStrip } from "./GeneStrip";
-import { genes as genesOf } from "@/engine/stats";
+import { genes as genesOf, stat } from "@/engine/stats";
 import { Arrows, placeOf } from "./Arrows";
 import { CardBack } from "./CardBack";
 import { chainOf, emptyChain, turnOwner, type Chain } from "./chain";
@@ -27,7 +27,9 @@ import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
 import "./retro.css";
-import { WorldBackdrop } from "./WorldBackdrop";
+import { RegionBackdrop } from "./RegionBackdrop";
+import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
+import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
 
 const HUMAN = 0 as const;
 
@@ -46,7 +48,22 @@ const HINT: Partial<Record<GameState["phase"], string>> = {
   last_call: "Last chance to Call cards this turn.",
 };
 
-export function Table({ initial, onNewGame }: { initial: () => GameState; onNewGame: () => void }) {
+/**
+ * Where the fighting is: the Sector the explorer whose turn it is has pushed furthest into (their lead Party member),
+ * read through any rewrite (a Sector Tsunomigator made Water shows the harbor). Before anyone stands in the Dungeon,
+ * their first Sector.
+ */
+function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string } | null {
+  const lead = s.inst.filter((i) => i.owner === who && i.loc === "party" && i.space >= 0).sort((a, b) => b.space - a.space)[0];
+  const at = lead ? sectorOf(s, lead) : laneSectors(s, who)[0];
+  if (!at) return null;
+  const rules = card(sectorRules(s, at.owner, at.index));
+  if (rules.virtual === "hidden") return null;
+  const region = regionOfSynergy(rules.synergy);
+  return region ? { region, sector: card(at.cardId).name } : null;
+}
+
+export function Table({ initial, onNewGame, stage }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId }) {
   const m = useMatch(initial, HUMAN);
   const { state, view, legal, act } = m;
   const [selected, setSelected] = useState<string | null>(null);
@@ -154,13 +171,18 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   useEffect(() => {
     if (state.turn !== lastTurn.current && state.turn > 0) {
       lastTurn.current = state.turn;
-      setBanner(state.active === HUMAN ? "Your turn" : `${state.players[state.active]!.name}'s turn`);
+      setBanner(state.turn === 1 ? "Fight!" : state.active === HUMAN ? "Your turn" : `${state.players[state.active]!.name}'s turn`);
       const t = setTimeout(() => setBanner(null), 1300);
       return () => clearTimeout(t);
     }
   }, [state.turn, state.active, state.players]);
 
   const owner = turnOwner(state);
+  // The stage: the region where the fighting is (or the one asked for), kept while the board says nothing new.
+  const fighting = useMemo(() => frontline(view, turnOwner(state)), [view, state]);
+  const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
+  if (fighting) lastPlace.current = fighting;
+  const place = stage ? { region: stage, sector: null } : lastPlace.current;
   const litInst = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : look?.instId ? view.inst.find((i) => i.id === look.instId) : undefined;
   const lit = new Set<string>(hover ? card(hover).genetics : litInst ? genesOf(view, litInst) : look ? card(look.cardId).genetics : []);
   const me = view.players[HUMAN]!;
@@ -193,12 +215,13 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
 
   return (
     <HoverCard.Provider value={setHover}>
-    <div className="nn-retro flex h-dvh flex-col overflow-hidden">
-      <WorldBackdrop />
+    <div className="nn-retro flex h-dvh flex-col overflow-clip">
+      <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
+      <header className="nn-layer flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
+        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
         <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
           NOMNOM
           <br />
@@ -227,7 +250,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
           <div className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
@@ -246,6 +269,11 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           {hover && !sel && !look && CARD_BY_ID[hover]?.art && (
             <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
           )}
+          {/* The stage: the region where the fighting is, named like an arcade level. */}
+          <div className="nn-panel pointer-events-none absolute left-1/2 top-1 z-10 -translate-x-1/2 px-3 py-1 text-center">
+            <p className="nn-pixel nn-neon-acid !text-[8px]">STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}</p>
+            {place.sector && <p className="text-[11px] leading-none text-muted">{place.sector}</p>}
+          </div>
           {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
           <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
             <GeneStrip inPlay={genesInPlay} lit={lit} />
@@ -343,8 +371,9 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
               <p className="nn-pixel nn-neon-acid nn-blink !text-[14px]">{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
               {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
-              <Button className="mt-2 w-full" onClick={onNewGame}>
-                Play again
+              <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
+              <Button className="mt-1 w-full" onClick={onNewGame}>
+                New game
               </Button>
             </div>
           )}
@@ -372,12 +401,15 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       </div>
 
       {/* The human: counts, hand, and moving on. */}
-      <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
-        <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
-        <div className="h-full min-w-0 flex-1">
+      <footer className="nn-layer flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
+        <div className="relative z-20 flex shrink-0 flex-col gap-1">
+          {myBoss && <BossBar name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
+          <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
+        </div>
+        <div className="h-full min-w-0 flex-1 overflow-x-clip">
           <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
         </div>
-        <div className="flex w-36 flex-col gap-1 pb-2">
+        <div className="relative z-20 flex w-36 shrink-0 flex-col gap-1 pb-2">
           {pass && (
             <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
               {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
@@ -454,6 +486,22 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
       )}
     </div>
     </HoverCard.Provider>
+  );
+}
+
+/** A Boss's hearts as an arcade boss life bar: one block a heart, emptied as damage lands. */
+function BossBar({ name, left, max }: { name: string; left: number; max: number }) {
+  const n = Math.min(Math.max(max, 1), 24);
+  const lit = Math.round((left / Math.max(1, max)) * n);
+  return (
+    <div className="flex shrink-0 flex-col gap-0.5" title={`${name}: ${left} of ${max} hearts`}>
+      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
+      <div className="flex gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+        {Array.from({ length: n }, (_, k) => (
+          <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />
+        ))}
+      </div>
+    </div>
   );
 }
 
