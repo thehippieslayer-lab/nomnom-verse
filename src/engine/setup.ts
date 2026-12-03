@@ -5,6 +5,7 @@ import { bossSpace } from "./board.ts";
 import { shuffle } from "./rng.ts";
 import { MAX_DP_IN_PLAY, type GameState, type Inst, type MatchSetup, type Player } from "./types.ts";
 import { hasBody, log, needsBody } from "./query.ts";
+import { boardEvents } from "./journal.ts";
 
 export function spawn(
   s: GameState,
@@ -73,6 +74,7 @@ export function createGame(setup: MatchSetup): GameState {
   };
   spawnBoss(s, setup.bosses[0], 0);
   spawnBoss(s, setup.bosses[1], 1);
+  s.events = boardEvents(null, s);
   return s;
 }
 

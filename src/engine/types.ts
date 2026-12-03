@@ -681,6 +681,8 @@ export type GameState = {
   cancelMove?: boolean;
   /** A card that has declared a Move (and paid for it) and now chooses where it goes. */
   moving?: string;
+  /** K13: what the last action did, as data (journal.ts). Replaced by each action. */
+  events?: import("./journal.ts").GameEvent[];
 };
 
 /** Flags a timed effect can put on a card. */

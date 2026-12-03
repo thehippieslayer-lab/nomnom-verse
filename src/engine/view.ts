@@ -43,6 +43,10 @@ export function view(s: GameState, who: 0 | 1): GameState {
       : { who: q.who, prompt: `${s.players[q.who]!.name} is deciding.`, options: q.options.map(() => ({ label: "(hidden)", value: null })), then: { do: "hidden", ctx: {} } },
   );
   v.log = s.log.map((l) => logLine(l, who));
+  // K13's events: a card face down to this viewer shows face down there too.
+  if (!s.revealed && v.events) {
+    v.events = v.events.map((e) => (e.type === "card" && e.card.owner !== who ? { ...e, card: { ...e.card, cardId: HIDDEN, gear: [] } } : e));
+  }
   return v;
 }
 

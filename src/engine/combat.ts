@@ -1,6 +1,7 @@
 // Combat (rulebook p.16-17; ENGINE_BLUEPRINT §6.4): the steps of an Attack, damage and healing.
 // Split out of engine.ts in K10 with no change in behaviour.
 import { bump, count, endAttack } from "./effects.ts";
+import { note } from "./journal.ts";
 import { card } from "../data/cards.ts";
 import { boostAp, defenseMechanismDamage, focusPower, hunterXp, quickReflexTiming, siphonHeal } from "./genes.ts";
 import { damageTaken, evasiveApplies, healTaken, type DamageKind } from "./replace.ts";
@@ -28,6 +29,7 @@ export function heal(s: GameState, t: Inst, n: number, linked = false): void {
   const before = t.damage;
   t.damage -= healTaken(s, t, n);
   log(s, `${card(t.cardId).name} heals ${before - t.damage}.`);
+  if (before > t.damage) note(s, { type: "heal", target: t.id, amount: before - t.damage });
   // Scorpion Cactus: "if that Enemy Heals, send this card to Discard."
   if (before > t.damage) {
     const off = t.gear.filter((g) => printsKeyword(g.cardId, "leaves-on-heal"));
@@ -60,6 +62,7 @@ export function applyDamage(
   }
   const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
   t.damage += n;
+  note(s, { type: "damage", target: t.id, amount: n, kind, ...(source ? { source: source.id } : {}) });
   if (source && siphonHeal(genesOf(s, source), n) > 0) {
     source.damage -= healTaken(s, source, 1);
   }

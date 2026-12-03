@@ -2,6 +2,7 @@
 // Split out of engine.ts in K10 with no change in behaviour.
 import { endOfTurn } from "./effects.ts";
 import { sectorRules } from "./board.ts";
+import { note } from "./journal.ts";
 import { IN_PLAY, carried, fits, inReach, stat } from "./stats.ts";
 import { MAX_XP, type GameState, type Inst, type Job, type Phase } from "./types.ts";
 import { collect, job, pushJobs } from "./events.ts";
@@ -29,6 +30,7 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
     if (!s.inst.includes(t)) continue;
     const c = defOf(t);
     log(s, `${c.name} is KO'd.`);
+    note(s, { type: "ko", target: t.id, cardId: t.cardId, killer });
     jobs.push(...collect(s, "KO", t));
     // Owner ruling 2026-12-02: SLAYER is only for KOs of Enemies (not an Ally, not a Relic, which is neither).
     if (by && by !== t && s.inst.includes(by) && t.owner !== by.owner && t.loc !== "relic") jobs.push(...collect(s, "SLAYER", by, t));

@@ -10,6 +10,7 @@ import { advanceCombat } from "./combat.ts";
 import { calledInto, collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
 import { getLegalActions, moveSpaces } from "./legal.ts";
+import { boardEvents, note } from "./journal.ts";
 import { hasKeyword } from "./stats.ts";
 import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
@@ -20,6 +21,7 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   const legal = getLegalActions(s);
   if (!legal.some((x) => sameAction(x, a))) return s;
   const n = clone(s);
+  n.events = [];
   // An Attack made off turn by a trigger (Sword Head): when it is over, play goes back to whoever's turn it is.
   const resume = n.combat?.resume;
   run(n, a);
@@ -30,6 +32,7 @@ export function applyAction(s: GameState, a: GameAction): GameState {
   releaseOverDp(n);
   stopDigging(n);
   checkWin(n);
+  n.events.push(...boardEvents(s, n));
   return n;
 }
 
@@ -327,6 +330,7 @@ export function run(s: GameState, a: GameAction) {
       i.ap -= 1;
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
+      note(s, { type: "attack", attacker: i.id, target: t.id });
       t.attackedThisTurn = true;
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).

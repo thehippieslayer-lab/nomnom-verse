@@ -14,6 +14,7 @@ import { addGear, attachCost, mayEquip, releaseBody, releaseGear, returnToHand, 
 import { pickPool } from "./legal.ts";
 import { ON_BOARD, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, hasBody, isPathfinder, keyTaken, log, otherLocals, rival, roll, sameName, unique } from "./query.ts";
 import { handTo } from "./respond.ts";
+import { note } from "./journal.ts";
 import { targets } from "./reach.ts";
 import { bump, count, hasFlag } from "./effects.ts";
 import { draw, spawn } from "./setup.ts";
@@ -424,6 +425,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       if (!targets(s, self).includes(target)) return;
       const resume = s.queueResume ?? s.active;
       s.combat = { attackerId: self.id, targetId: target.id, step: "response", qrAfter: false, priority: target.owner, resume };
+      note(s, { type: "attack", attacker: self.id, target: target.id });
       target.attackedThisTurn = true;
       emit(s, "DECLARE", self, target);
       s.active = target.owner;

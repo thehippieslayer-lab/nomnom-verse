@@ -3,6 +3,7 @@
 import { card } from "../data/cards.ts";
 import { homeSpaces, local, sectorAt, sectorOf } from "./board.ts";
 import { d6 } from "./rng.ts";
+import { note } from "./journal.ts";
 import { carried, fits, gateOpen, genes as statGenes, hearts as statHearts, inReach, stat } from "./stats.ts";
 import type { Ability, CardDef, Gear, GameState, Inst, Player } from "./types.ts";
 import { nomsterOn } from "./reach.ts";
@@ -118,6 +119,7 @@ export function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
 export function roll(s: GameState): number {
   const r = d6(s.seed, s.dice);
   s.dice += 1;
+  note(s, { type: "roll", value: r });
   return r;
 }
 
