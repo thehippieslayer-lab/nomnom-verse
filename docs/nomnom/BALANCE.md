@@ -46,6 +46,7 @@ Played in a game by the winner much more often than by the loser (each card coun
 
 ## Reading it
 
+- NomNom is mostly skill, knowing how to use your cards, with some chance and luck (owner, 2026-12-03). So these numbers say more about how well the AI plays each deck than about the decks.
 - A large gap between the decks may be the decks, or the AI playing one deck worse than the other. The first AI (`pickBasic`) gave Amos 179 of 200 against Ralph; compare.
 - "Never played" may mean a card the AI does not value, not a weak card.
 - Run it again with more games for steadier numbers: `node --experimental-strip-types scripts/balance-report.ts 200 > docs/nomnom/BALANCE.md`.
