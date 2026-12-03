@@ -1,0 +1,49 @@
+{
+ "n": 165,
+ "file": "KS-BS-165-Sir-Nameless_.png",
+ "type": "champion",
+ "name": "Sir Nameless",
+ "perDeck": "1 per deck",
+ "class": "Local Legend",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "flying",
+  "focus"
+ ],
+ "hearts": "10",
+ "ap": 2,
+ "move": "5",
+ "power": "5",
+ "utility": "0",
+ "xp": null,
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "You may Return a Party Ally to your hand to Warp this card to their location."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Release this card."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Who am I to decide the fate of NomNom? That is for the future to decide...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- AR",
+  "number": "#165/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "unsure": []
+}

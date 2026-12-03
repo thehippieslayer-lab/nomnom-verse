@@ -1,0 +1,53 @@
+{
+ "n": 4,
+ "file": "KS-BS-4-Vincen.png",
+ "type": "champion",
+ "name": "Vincen",
+ "perDeck": "3 per deck",
+ "class": "Justicar",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "defense-mechanism",
+  "siphon"
+ ],
+ "hearts": "7",
+ "ap": 3,
+ "move": "3",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Draw 1."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Draw 1."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“That one makes more enemies than friends.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- U",
+  "number": "#04/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

@@ -1,0 +1,43 @@
+{
+ "n": 78,
+ "file": "KS-BS-78-Glaring-Obelisk.png",
+ "type": "relic",
+ "name": "Glaring Obelisk",
+ "perDeck": "3 per deck",
+ "class": "Structure",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "6",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable {gene:long-range} Genetics while Local or Adjacent"
+  }
+ ],
+ "badges": [],
+ "flavor": "“I can’t see anything to shoot at!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- R",
+  "number": "#78/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": [
+  "text: a faint black rounded patch sits behind the word “Disable”, shaped like a trigger label, but the word has no colon and the patch stops short of the last letters; read as plain text, not a trigger label.",
+  "text: the sentence ends with no full stop, written as printed."
+ ]
+}

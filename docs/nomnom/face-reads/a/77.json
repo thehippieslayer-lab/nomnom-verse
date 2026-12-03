@@ -1,0 +1,45 @@
+{
+ "n": 77,
+ "file": "KS-BS-77-Egg-of-Aeons.png",
+ "type": "relic",
+ "name": "Egg of Aeons",
+ "perDeck": "3 per deck",
+ "class": "Ancient Egg",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "12",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Search and Call a card named, “Dragon of Aeons” from any zone."
+  },
+  {
+   "label": "Heartlink:",
+   "kind": "trigger",
+   "text": "“Dragon of Aeons” (Healing or Damage that affects one will affect both instead)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Every great power has a hidden weakness...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & E. Nancy",
+  "set": "-BS 1E- R",
+  "number": "#77/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

@@ -1,0 +1,47 @@
+{
+ "n": 123,
+ "file": "KS-BS-123-Slippery-Caverns.png",
+ "type": "sector",
+ "name": "Slippery Caverns",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "tundra",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:tundra}:",
+   "kind": "synergy",
+   "text": "ENTER: Take 1 Damage if Non-Tundra Local."
+  },
+  {
+   "label": "MOVE:",
+   "kind": "trigger",
+   "text": "Roll a d6, if 1, Warp backwards 4 spaces; if 6, Warp forwards 4 spaces."
+  }
+ ],
+ "badges": null,
+ "flavor": "“Slippery when frozen; frozen 90% of the year.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#123/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Northern Frost",
+ "spaces": 3,
+ "pin": "light blue",
+ "unsure": [
+  "text[0]: the line starts with the tundra synergy symbol and a colon, then a black trigger label \"ENTER:\", then the sentence. Written as one synergy entry with \"ENTER:\" kept at the start of its text; the black label is printed, not plain text."
+ ]
+}

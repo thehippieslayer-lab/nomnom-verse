@@ -1,0 +1,47 @@
+{
+ "n": 70,
+ "file": "KS-BS-70-Yokey.png",
+ "type": "nomster",
+ "name": "Yokey",
+ "perDeck": "4 per deck",
+ "class": "Egg Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [],
+ "hearts": "2",
+ "ap": 1,
+ "move": "0",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If an Enemy enters this Sector, you may Release this card and Attach it to that Enemy; deal 1 Damage to that Enemy at each Rest."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be unattached."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Ew, what did I just step in?!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- U",
+  "number": "#70/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [
+  "genes: only the orange helix cap is printed at top right, with no dark strip or icon under it; written as []."
+ ]
+}

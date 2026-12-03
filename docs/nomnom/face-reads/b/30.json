@@ -1,0 +1,48 @@
+{
+ "n": 30,
+ "file": "KS-BS-30-Sword-Head.png",
+ "type": "nomster",
+ "name": "Sword Head",
+ "perDeck": "1 per deck",
+ "class": "Mountain God",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "reach",
+  "tough-skin"
+ ],
+ "hearts": "14",
+ "ap": 2,
+ "move": "0",
+ "power": "2",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May only be Called into Sectors that contain “Sword Head’s Arena”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "When a Local Enemy enters, this card may Attack them as a Response for 0 AP, even while resting."
+  }
+ ],
+ "badges": [],
+ "flavor": "“A restless warrior, forever seeking a worthy opponent.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#30/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

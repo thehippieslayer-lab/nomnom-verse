@@ -1,0 +1,45 @@
+{
+ "n": 52,
+ "file": "KS-BS-52-Traccoon.png",
+ "type": "nomster",
+ "name": "Traccoon",
+ "perDeck": "4 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "nimble",
+  "tough-skin"
+ ],
+ "hearts": "4",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "ENTER:",
+   "kind": "trigger",
+   "text": "Deal 1 AOE Damage to other Locals."
+  }
+ ],
+ "badges": [],
+ "flavor": "“By rolling into a ball, Traccoons achieve high speeds while remaining protected by their armor pads.",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- C",
+  "number": "#52/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "flavor: no closing quote mark is printed; the line ends at 'pads.'"
+ ]
+}

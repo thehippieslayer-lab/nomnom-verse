@@ -1,0 +1,50 @@
+{
+ "n": 127,
+ "file": "KS-BS-127-Drakkenspear-Peak.png",
+ "type": "sector",
+ "name": "Drakkenspear Peak",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "mountain",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:mountain}:",
+   "kind": "synergy",
+   "text": "-1{power} to all Non-Mountain Locals."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Take 1 Damage."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable Genetics while Local."
+  }
+ ],
+ "badges": [],
+ "flavor": "“One part Mountain, one part ancient skeleton.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#127/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [],
+ "region": "The Spine",
+ "spaces": 3,
+ "pin": "orange"
+}

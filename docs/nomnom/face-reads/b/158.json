@@ -1,0 +1,47 @@
+{
+ "n": 158,
+ "file": "KS-BS-158-Truth-Seeker-ALT.png",
+ "type": "nomster",
+ "name": "Truth Seeker",
+ "perDeck": "1 per deck",
+ "class": "Jungle God",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "focus",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "12",
+ "ap": 1,
+ "move": "3",
+ "power": "5",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Local Enemies must roll a d6 whenever they declare an Action; if odds, Cancel that Action."
+  }
+ ],
+ "badges": [],
+ "flavor": "“I could do nothing in its gaze. Those eyes know everything. They know me better than I know myself.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Wafalo",
+  "set": "-BS 1E- PR",
+  "number": "#158/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "region": null,
+ "spaces": null,
+ "pin": null,
+ "unsure": []
+}

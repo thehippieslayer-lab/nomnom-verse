@@ -1,0 +1,47 @@
+{
+ "n": 122,
+ "file": "KS-BS-122-Dockside-Kraken.png",
+ "type": "sector",
+ "name": "The Dockside Kraken",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "water",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:water}:",
+   "kind": "synergy",
+   "text": "-2{move} (minimum 1) to Non-Water Locals."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Local Foods will heal 2X {hearts} on their targets."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The chef’s special tonight is ‘Fried Bubblecrab’!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#122/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Sunken Harbor",
+ "spaces": 1,
+ "pin": "blue",
+ "unsure": [
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

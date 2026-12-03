@@ -1,0 +1,42 @@
+{
+ "n": 54,
+ "file": "KS-BS-54-Pitterpat.png",
+ "type": "nomster",
+ "name": "Pitterpat",
+ "perDeck": "6 per deck",
+ "class": "Pawling Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble"
+ ],
+ "hearts": "X",
+ "ap": 2,
+ "move": "X",
+ "power": "X",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card’s {hearts}/{power}/{move} stats are equal to the number of cards named “Pitterpat” under your control."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Deadly by the dozen.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Kyle Culp",
+  "set": "-BS 1E- C",
+  "number": "#54/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

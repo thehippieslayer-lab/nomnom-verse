@@ -1,0 +1,53 @@
+{
+ "n": 19,
+ "file": "KS-BS-19-King-Regulos-Boss.png",
+ "type": "boss",
+ "name": "King Regulos",
+ "perDeck": "1 per deck",
+ "class": "Boss King Kaiju",
+ "key": false,
+ "classMark": "boss",
+ "cost": null,
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "15",
+ "ap": 1,
+ "move": null,
+ "power": "7",
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to Regional Effects."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Primal Roar",
+   "text": "+1 Attack Power to Kaiju Allies until the end of turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "{gene:quick-reflexes} will trigger on Long Range Attacks targeting this card."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- AR",
+  "number": "#19/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "unsure": []
+}

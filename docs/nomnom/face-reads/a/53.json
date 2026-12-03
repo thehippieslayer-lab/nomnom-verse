@@ -1,0 +1,53 @@
+{
+ "n": 53,
+ "file": "KS-BS-53-Pohm.png",
+ "type": "nomster",
+ "name": "Pöhm",
+ "perDeck": "4 per deck",
+ "class": "Ghost Sprite",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [],
+ "hearts": "1",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "-2{move} (minimum 1) on Local Enemies."
+  },
+  {
+   "label": "DEFENSE:",
+   "kind": "trigger",
+   "text": "Roll a d6, if odds, Re-lease this card."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Nullify Attack Damage dealt to this card."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Spoopy.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#53/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "text[1]: the word is printed broken across two lines as \"Re-\" / \"lease\"; written \"Re-lease\" with the printed hyphen (the word is Release).",
+  "genes: only the orange helix cap is printed, with no strip or icons under it; written []."
+ ]
+}

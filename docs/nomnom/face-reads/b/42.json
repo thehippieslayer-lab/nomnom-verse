@@ -1,0 +1,43 @@
+{
+ "n": 42,
+ "file": "KS-BS-42-Cactuarnasaur.png",
+ "type": "nomster",
+ "name": "Cactuarnasaur",
+ "perDeck": "1 per deck",
+ "class": "Predator Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "desert",
+ "genes": [
+  "defense-mechanism",
+  "tough-skin"
+ ],
+ "hearts": "10",
+ "ap": 2,
+ "move": "2",
+ "power": "5",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be Passed and must be the target of Local Enemy Attacks."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Welp, there goes any hope of escaping to safety...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- SR",
+  "number": "#42/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

@@ -1,0 +1,50 @@
+{
+ "n": 98,
+ "file": "KS-BS-98-Dino-Gauntlets.png",
+ "type": "item",
+ "name": "Dino Gauntlets",
+ "perDeck": "1 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{power} and Demolishing Strike (+2 Attack Power to this card’s 1st Attack each turn), while this card is equipped."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If Equipped to a card named “Leroy”, their “Fire with Fire” is always active, while equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "power"
+  }
+ ],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#98/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

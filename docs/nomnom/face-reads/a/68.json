@@ -1,0 +1,43 @@
+{
+ "n": 68,
+ "file": "KS-BS-68-Elecko.png",
+ "type": "nomster",
+ "name": "Elecko",
+ "perDeck": "4 per deck",
+ "class": "Lizard Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "defense-mechanism"
+ ],
+ "hearts": "4",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Destroy an Artifact or Mod on the target after this Attack resolves."
+  }
+ ],
+ "badges": [],
+ "flavor": "“They have a strange effect on devices of all kinds, and seem to genuinely enjoy shorting wires.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- U",
+  "number": "#68/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

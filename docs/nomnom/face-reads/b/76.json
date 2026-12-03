@@ -1,0 +1,45 @@
+{
+ "n": 76,
+ "file": "KS-BS-76-Swordhead_s-Arena.png",
+ "type": "relic",
+ "name": "Swordhead’s Arena",
+ "perDeck": "1 per deck",
+ "class": "Structure",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "15",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Search your deck for a card named “Swordhead”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If a card named “Swordhead” is KO’d while here, Return it to their owner’s hand."
+  }
+ ],
+ "badges": [],
+ "flavor": "“A new challenger has appeared!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- R",
+  "number": "#76/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

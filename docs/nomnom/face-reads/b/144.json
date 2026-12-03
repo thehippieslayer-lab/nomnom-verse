@@ -1,0 +1,55 @@
+{
+ "n": 144,
+ "file": "KS-BS-144-Game-Ghost-Blue.png",
+ "type": "relic",
+ "name": "Game Ghost",
+ "perDeck": "1 per deck",
+ "class": "Ancient Database",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "2",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "You may only have 1 card named “Game Ghost” under your control."
+  },
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Draw 2."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Champion Allies gain +1{move} while this card is in Play."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "move"
+  }
+ ],
+ "flavor": "“Let’s make this game a speed-run!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#144/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

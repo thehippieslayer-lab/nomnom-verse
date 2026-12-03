@@ -1,0 +1,53 @@
+{
+ "n": 20,
+ "file": "KS-BS-20-Dawn-Tree.png",
+ "type": "boss",
+ "name": "The Dawn Tree",
+ "perDeck": null,
+ "class": "Boss Ancient Plant",
+ "key": false,
+ "classMark": "boss",
+ "cost": null,
+ "synergy": "jungle",
+ "genes": [
+  "imposing",
+  "reach",
+  "siphon"
+ ],
+ "hearts": "20",
+ "ap": 2,
+ "move": null,
+ "power": "0",
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to Regional Effects."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Rejuvenate",
+   "text": "Heal 1{hearts} on any Ally."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "The 1st time this card is damaged each turn, you may Search any Zone for “Dawntree Guardian”."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The Hunger is her child and she will protect it.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- PR",
+  "number": "#20/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

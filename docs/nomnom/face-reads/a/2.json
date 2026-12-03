@@ -1,0 +1,57 @@
+{
+ "n": 2,
+ "file": "KS-BS-2-Mugi.png",
+ "type": "champion",
+ "name": "Mugi",
+ "perDeck": "2 per deck",
+ "class": "Kaiju Hunter",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Evasive Maneuvers (DEFENSE: Roll d6; if evens, cancel the Attack)."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "ap": 1,
+   "name": "Raise Shields",
+   "text": "Nullify the next Damage dealt to this card."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Search your deck for ”Big Red”."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Don’t let his squishy appearance fool you...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#02/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": [
+  "text[2]: the mark before Big Red looks like a closing quote (”Big Red”); written as seen."
+ ]
+}

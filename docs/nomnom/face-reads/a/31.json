@@ -1,0 +1,45 @@
+{
+ "n": 31,
+ "file": "KS-BS-31-Beta-3.png",
+ "type": "nomster",
+ "name": "Beta 3",
+ "perDeck": "1 per deck",
+ "class": "Mecha Kaiju",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost",
+  "long-range"
+ ],
+ "hearts": "10",
+ "ap": 2,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6... if 3-4, +1 Attack Power; if 5-6, +2 Attack Power."
+  }
+ ],
+ "badges": [],
+ "flavor": "“One of Magicorp’s top secret Mecha projects, Beta 3 went rogue after activation and escaped the lab.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#31/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": [
+  "text[0]: printed on three lines ('Roll a d6...' / 'if 3-4, +1 Attack Power;' / 'if 5-6, +2 Attack Power.'); joined with spaces."
+ ]
+}

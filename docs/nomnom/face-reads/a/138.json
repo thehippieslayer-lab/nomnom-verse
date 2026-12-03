@@ -1,0 +1,43 @@
+{
+ "n": 138,
+ "file": "KS-BS-138-Rocksnout.png",
+ "type": "nomster",
+ "name": "Rocksnout",
+ "perDeck": "3 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "digger",
+  "tough-skin"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be Passed and must be the target of Local Enemy Attacks."
+  }
+ ],
+ "badges": [],
+ "flavor": "“One is a hindrance... two is a blockade.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & A. Boersma",
+  "set": "-BS 1E- SR",
+  "number": "#138/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

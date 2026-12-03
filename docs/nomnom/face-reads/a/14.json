@@ -1,0 +1,54 @@
+{
+ "n": 14,
+ "file": "KS-BS-14-Waggz.png",
+ "type": "champion",
+ "name": "Waggz",
+ "perDeck": "3 per deck",
+ "class": "Companion Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "nimble",
+  "quick-reflexes"
+ ],
+ "hearts": "4",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Piercing (Damage dealt by this card ignores {gene:tough-skin})."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "name": "Companion",
+   "text": "Draw 1, Gain +1{power} and Piercing. (You may Call this card into play Attached to a Party Ally)."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“Waggz!! Come ‘ere boy!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#14/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

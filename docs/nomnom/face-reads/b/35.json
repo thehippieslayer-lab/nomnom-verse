@@ -1,0 +1,48 @@
+{
+ "n": 35,
+ "file": "KS-BS-35-Power-Porpoise.png",
+ "type": "nomster",
+ "name": "Power Porpoise",
+ "perDeck": "1 per deck",
+ "class": "Kaiju Athlete",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "boost",
+  "reach"
+ ],
+ "hearts": "14",
+ "ap": 2,
+ "move": "3",
+ "power": "3",
+ "utility": null,
+ "xp": "5",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Piercing (Damage dealt by this card ignores {gene:tough-skin})."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +3{power} while at 7{hearts} or less."
+  }
+ ],
+ "badges": [],
+ "flavor": "“F-L-E-X *hmph*, F-L-E-X *hah*...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#35/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

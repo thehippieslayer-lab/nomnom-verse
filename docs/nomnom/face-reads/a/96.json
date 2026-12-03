@@ -1,0 +1,51 @@
+{
+ "n": 96,
+ "file": "KS-BS-96-Rocket-Pack.png",
+ "type": "item",
+ "name": "Rocket Pack",
+ "perDeck": "2 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +1{move} and {gene:flying} while this Item is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "move"
+  },
+  {
+   "value": "+",
+   "symbol": "gene:flying"
+  }
+ ],
+ "flavor": "“Works great as long as you can dodge incoming walls!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#96/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "badges: the second badge prints a bare \"+\" (no number) with the Flying gene wing as its symbol; written as value \"+\", symbol \"gene:flying\" (the notation only shows stat symbols for badges)."
+ ]
+}

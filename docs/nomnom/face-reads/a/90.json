@@ -1,0 +1,53 @@
+{
+ "n": 90,
+ "file": "KS-BS-90-Dino-Blood.png",
+ "type": "item",
+ "name": "Dino Blood",
+ "perDeck": "3 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{hearts}/+2{move}/+2{power} while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "power"
+  },
+  {
+   "value": "+2",
+   "symbol": "move"
+  },
+  {
+   "value": "+2",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“A powerful mutation, made famous by Mt. City’s very own Saurus Family and their formidable talents.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- SR",
+  "number": "#90/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

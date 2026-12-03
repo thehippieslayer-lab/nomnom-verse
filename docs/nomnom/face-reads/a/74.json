@@ -1,0 +1,45 @@
+{
+ "n": 74,
+ "file": "KS-BS-74-Golden-Wolf.png",
+ "type": "relic",
+ "name": "The Golden Wolf",
+ "perDeck": "1 per deck",
+ "class": "Golden Idol",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "3",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Party Allies have +2{power} while Local."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“There is a wolf inside all of you...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- PR",
+  "number": "#74/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

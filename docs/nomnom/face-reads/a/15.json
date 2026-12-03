@@ -1,0 +1,62 @@
+{
+ "n": 15,
+ "file": "KS-BS-15-Lenny.png",
+ "type": "champion",
+ "name": "Lenny",
+ "perDeck": "2 per deck",
+ "class": "Companion Snake",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "quick-reflexes",
+  "tough-skin"
+ ],
+ "hearts": "9",
+ "ap": 2,
+ "move": "2",
+ "power": "3",
+ "utility": "0",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Demolishing Strike (+2 Attack Power to this card’s 1st Attack each turn)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "name": "Companion",
+   "text": "+1{move}/+2{power}/+{gene:tough-skin} (You may Call this card into play Attached to a Party Ally)."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "power"
+  },
+  {
+   "value": "+1",
+   "symbol": "move"
+  },
+  {
+   "value": "+",
+   "symbol": "gene:tough-skin"
+  }
+ ],
+ "flavor": "“He’s not a good snake, he’s the BEST snake.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- R",
+  "number": "#15/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

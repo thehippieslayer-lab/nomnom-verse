@@ -1,0 +1,51 @@
+{
+ "n": 91,
+ "file": "KS-BS-91-Dragon-Scale.png",
+ "type": "item",
+ "name": "Dragon Scale",
+ "perDeck": "3 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain {gene:tough-skin} and +2{hearts} while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "hearts"
+  },
+  {
+   "value": "+",
+   "symbol": "gene:tough-skin"
+  }
+ ],
+ "flavor": "“Splinter-proof, pinch-proof and arrow-resistant!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- R",
+  "number": "#91/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": [
+  "badges[1]: the badge prints a bare \"+\" with no number, and its symbol is the three-shield Tough Skin gene icon (in orange), not a stat symbol."
+ ]
+}

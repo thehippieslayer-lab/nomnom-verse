@@ -1,0 +1,50 @@
+{
+ "n": 80,
+ "file": "KS-BS-80-Kaiju-Cookies.png",
+ "type": "item",
+ "name": "Kaiju Cookies",
+ "perDeck": "4 per deck",
+ "class": "Food: Sweet",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 5{hearts}."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May be Released as a Response."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+5",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“The perfect snack for even the biggest appetite.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#80/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

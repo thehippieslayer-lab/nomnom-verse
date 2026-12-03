@@ -1,0 +1,43 @@
+{
+ "n": 159,
+ "file": "KS-BS-159-Nomkey-ALT.png",
+ "type": "nomster",
+ "name": "Nomkey",
+ "perDeck": "6 per deck",
+ "class": "Ape Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "reach"
+ ],
+ "hearts": "4",
+ "ap": 3,
+ "move": "4",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "-1{move} (minimum 1) to Local Enemies."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Good luck keeping that one caged...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Kris Kampmann",
+  "set": "-BS 1E- SDR",
+  "number": "#159/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

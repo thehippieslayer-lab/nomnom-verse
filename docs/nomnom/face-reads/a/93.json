@@ -1,0 +1,49 @@
+{
+ "n": 93,
+ "file": "KS-BS-93-Strong-Heart.png",
+ "type": "item",
+ "name": "Strong Heart",
+ "perDeck": "4 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain, “Ignore Regional Effects” and +1{hearts}/+1{move} while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "move"
+  },
+  {
+   "value": "+1",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“With each breath, she adapted further...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- C",
+  "number": "#93/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

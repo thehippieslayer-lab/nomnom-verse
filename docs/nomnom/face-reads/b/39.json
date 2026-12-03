@@ -1,0 +1,42 @@
+{
+ "n": 39,
+ "file": "KS-BS-39-Scytheratops.png",
+ "type": "nomster",
+ "name": "Scytheratops",
+ "perDeck": "4 per deck",
+ "class": "Worker Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "tough-skin"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{move} while in Jungle Sectors."
+  }
+ ],
+ "badges": [],
+ "flavor": "“A crucial workmate in Mt. City’s lumberyards.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- U",
+  "number": "#39/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

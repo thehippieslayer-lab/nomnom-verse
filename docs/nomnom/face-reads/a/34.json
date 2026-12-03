@@ -1,0 +1,43 @@
+{
+ "n": 34,
+ "file": "KS-BS-34-Tsunomigator.png",
+ "type": "nomster",
+ "name": "Tsunomigator",
+ "perDeck": "1 per deck",
+ "class": "Water Kaiju",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "boost",
+  "imposing"
+ ],
+ "hearts": "14",
+ "ap": 2,
+ "move": "3",
+ "power": "5",
+ "utility": null,
+ "xp": "5",
+ "text": [
+  {
+   "label": "ENTER:",
+   "kind": "trigger",
+   "text": "Local Sector loses all effects and is now a Water Sector with Regional Effect, “-2{move} (minimum 1) to Non-Water Locals”, until this card leaves."
+  }
+ ],
+ "badges": [],
+ "flavor": "“That’s no wave... RUN!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#34/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

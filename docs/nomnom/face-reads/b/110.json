@@ -1,0 +1,47 @@
+{
+ "n": 110,
+ "file": "KS-BS-110-Dino-Mart.png",
+ "type": "sector",
+ "name": "Dino Mart",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Dinos have +1{hearts} while Local."
+  },
+  {
+   "label": "START:",
+   "kind": "trigger",
+   "text": "Reveal the top card of your deck. If a Dino is revealed this way, Draw 1."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Mt. City’s one-stop-shop for all things DINO!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#110/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "region": "Mt. City",
+ "spaces": 3,
+ "pin": "yellow",
+ "unsure": [
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "n": 36,
+ "file": "KS-BS-36-Kangoroh.png",
+ "type": "nomster",
+ "name": "Kangoroh",
+ "perDeck": "1 per deck",
+ "class": "Kaiju Athlete",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "desert",
+ "genes": [
+  "focus",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "11",
+ "ap": 2,
+ "move": "3",
+ "power": "4",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If this card Attacks the same Enemy 2X on your turn, you may Destroy an Artifact, Mod, or Food equipped to the target."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Cannot be Healed."
+  }
+ ],
+ "badges": [],
+ "flavor": "“LLL-LET’S GET READY TO CRUMBBB-LE!!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#36/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

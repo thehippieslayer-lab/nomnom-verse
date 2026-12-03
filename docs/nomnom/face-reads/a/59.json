@@ -1,0 +1,42 @@
+{
+ "n": 59,
+ "file": "KS-BS-59-Crocopossum.png",
+ "type": "nomster",
+ "name": "Crocopossum",
+ "perDeck": "5 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "tough-skin"
+ ],
+ "hearts": "5",
+ "ap": 2,
+ "move": "2",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Search and Call a “Crocopossum” from your deck."
+  }
+ ],
+ "badges": [],
+ "flavor": "“A marsupial nomster who rarely travels alone. If you’ve seen one, more are surely on the way...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Emily Nancy",
+  "set": "-BS 1E- C",
+  "number": "#59/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

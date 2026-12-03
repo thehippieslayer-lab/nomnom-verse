@@ -1,0 +1,47 @@
+{
+ "n": 72,
+ "file": "KS-BS-72-Golden-Eagle.png",
+ "type": "relic",
+ "name": "The Golden Eagle",
+ "perDeck": "1 per deck",
+ "class": "Golden Idol",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 5,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": [
+  "flying"
+ ],
+ "hearts": "4",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Party Allies have {gene:flying} while Local or Adjacent."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+",
+   "symbol": "gene:flying"
+  }
+ ],
+ "flavor": "“All things are within reach.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SDR",
+  "number": "#72/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

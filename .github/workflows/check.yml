@@ -1,0 +1,20 @@
+# H1: every push and pull request runs the whole check (typecheck, the face sheet, the engine tests, the build).
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # The engine tests run TypeScript directly (--experimental-strip-types): Node 22.6 or later.
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check

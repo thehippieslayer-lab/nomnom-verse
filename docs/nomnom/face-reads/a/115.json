@@ -1,0 +1,48 @@
+{
+ "n": 115,
+ "file": "KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+ "type": "sector",
+ "name": "Hunger’s Edge Lumber Co.",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power} ."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Equipped Locals generate 1 additional XP at each Rest."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The jungle consumes all in its path... ‘til it meets me saw!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#115/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [
+  "text: \"XP\" in the second line is printed as letters in the text font, not the XP plate symbol, so it is written as a word.",
+  "name: the apostrophe is in the pixel name font (a short slanted tick); written as ’ but it could equally be read as a straight '."
+ ],
+ "region": "The Hunger",
+ "spaces": 2,
+ "pin": "green"
+}

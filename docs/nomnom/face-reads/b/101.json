@@ -1,0 +1,56 @@
+{
+ "n": 101,
+ "file": "KS-BS-101-Belmonti_s-Scepter.png",
+ "type": "item",
+ "name": "Belmonti’s Scepter",
+ "perDeck": "1 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "While this card is Equipped, Gain:"
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Tool-a-Port",
+   "text": "Warp 1 Item from one Party Ally to another and Equip it, if able."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Teleport",
+   "text": "Warp a Local 5 Spaces backward."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & D. Diaz",
+  "set": "-BS 1E- SR",
+  "number": "#101/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "text: a black rounded shape (like an empty trigger-label plate) sits behind the words \"if able.\" at the left of the text box; nothing is printed in it but those words, so it is read as a print artefact, not a trigger label."
+ ]
+}

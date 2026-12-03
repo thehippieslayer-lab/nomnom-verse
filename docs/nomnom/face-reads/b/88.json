@@ -1,0 +1,42 @@
+{
+ "n": 88,
+ "file": "KS-BS-88-Medkit.png",
+ "type": "item",
+ "name": "Med-kit",
+ "perDeck": "6 per deck",
+ "class": "Medical Mod",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain,“{ap} If There's a Will: Roll a d6 heal on self”, while this card is equipped."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Healing when you’re ON-THE-MOVE!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#88/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": [
+  "text: the small blue pill is printed inside the quoted ability, straight after the opening quote mark, so it is written as a token in the text and not as an ap count on the entry; no space is printed between \"Gain,\" and the quote mark. Rules text is in a pixel font: its double quotes are written as curly (“ ”) and its apostrophes as straight ('); the glyph shapes do not settle which."
+ ]
+}

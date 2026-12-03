@@ -1,0 +1,46 @@
+{
+ "n": 16,
+ "file": "KS-BS-16-Lily-Boss.png",
+ "type": "boss",
+ "name": "Lily",
+ "perDeck": "1 per deck",
+ "class": "Boss Plant Kaiju",
+ "key": false,
+ "classMark": "boss",
+ "cost": null,
+ "synergy": "jungle",
+ "genes": [
+  "defense-mechanism",
+  "imposing",
+  "reach"
+ ],
+ "hearts": "18",
+ "ap": 2,
+ "move": null,
+ "power": "5",
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Immune to Regional Effects."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Roll a d6; Heal all Local and Adjacent Allies by the result."
+  }
+ ],
+ "badges": [],
+ "flavor": "“With a whip of her vines and the rustle of leaves, I found myself unarmed, confused and airborne.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#16/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

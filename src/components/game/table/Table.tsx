@@ -1,0 +1,545 @@
+/**
+ * The table (phase T): two playmats facing each other, the human's hand along the bottom, the other explorer's hand
+ * face down along the top, and a side panel with the phase, the selected card's actions, decisions and the play.
+ *
+ * A turn is played by touch: tap a card that glows (it can act), then a place that pulses (where the action lands),
+ * or one of its buttons. Decisions the kernel asks come up as prompts with the cards shown. The table reads the
+ * human's view (K12) and each action's events (K13); the other seat is the AI (A1).
+ */
+import { FaceText } from "@/components/game/FaceText";
+import { DebugConsole } from "@/components/game/DebugConsole";
+import { HoverCard, Playmat } from "@/components/game/Playmat";
+import { Button } from "@/components/ui/button";
+import { CARD_BY_ID, card } from "@/data/cards";
+import { decider } from "@/engine/ai";
+import { heartsLeft } from "@/engine/engine";
+import { logFor } from "@/engine/view";
+import type { GameState } from "@/engine/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CardPopover } from "./CardPopover";
+import { GeneStrip } from "./GeneStrip";
+import { genes as genesOf, stat } from "@/engine/stats";
+import { Arrows, placeOf } from "./Arrows";
+import { CardBack } from "./CardBack";
+import { chainOf, emptyChain, turnOwner, type Chain } from "./chain";
+import { ChainView } from "./ChainView";
+import { Hand } from "./Hand";
+import { intents, targetsOf, type Intent } from "./intents";
+import { useMatch } from "./useMatch";
+import "./retro.css";
+import { RegionBackdrop } from "./RegionBackdrop";
+import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
+import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
+
+const HUMAN = 0 as const;
+
+const PHASES: { id: GameState["phase"]; label: string }[] = [
+  { id: "start", label: "Start" },
+  { id: "waking", label: "Waking" },
+  { id: "party", label: "Party" },
+  { id: "nomster", label: "Nomster" },
+  { id: "last_call", label: "Last Call" },
+  { id: "end", label: "End" },
+];
+
+const HINT: Partial<Record<GameState["phase"], string>> = {
+  party: "Act with your Party: Move, Attack, Call Champions and Items. Rest a Champion to gain XP.",
+  nomster: "Call one Nomster and act with your Nomsters.",
+  last_call: "Last chance to Call cards this turn.",
+};
+
+/**
+ * Where the fighting is: the Sector the explorer whose turn it is has pushed furthest into (their lead Party member),
+ * read through any rewrite (a Sector Tsunomigator made Water shows the harbor). Before anyone stands in the Dungeon,
+ * their first Sector.
+ */
+function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string } | null {
+  const lead = s.inst.filter((i) => i.owner === who && i.loc === "party" && i.space >= 0).sort((a, b) => b.space - a.space)[0];
+  const at = lead ? sectorOf(s, lead) : laneSectors(s, who)[0];
+  if (!at) return null;
+  const rules = card(sectorRules(s, at.owner, at.index));
+  if (rules.virtual === "hidden") return null;
+  const region = regionOfSynergy(rules.synergy);
+  return region ? { region, sector: card(at.cardId).name } : null;
+}
+
+export function Table({ initial, onNewGame, stage }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId }) {
+  const m = useMatch(initial, HUMAN);
+  const { state, view, legal, act } = m;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [menu, setMenu] = useState<Intent[] | null>(null);
+  const [inspect, setInspect] = useState<string | null>(null);
+  const [debug, setDebug] = useState(false);
+  const [showLog, setShowLog] = useState(false);
+  const [hover, setHover] = useState<string | null>(null);
+  /** The decision pop-up set aside to look at the board. */
+  const [peek, setPeek] = useState(false);
+  // The place the player last pressed: the selected card's pop-up and arrow start there.
+  const pressed = useRef<Element | null>(null);
+  /** A card being looked at (tapped, not acting): its pop-up shows it large. */
+  const [look, setLook] = useState<{ cardId: string; anchor: Element | null; instId?: string } | null>(null);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      const el = t?.closest?.("[data-key], button");
+      if (el && !el.closest("[data-popover]")) pressed.current = el;
+      // A tap on empty table closes the card pop-up.
+      if (!t?.closest?.("[data-popover], button, [data-key]")) setLook(null);
+    };
+    window.addEventListener("pointerdown", down, true);
+    return () => window.removeEventListener("pointerdown", down, true);
+  }, []);
+
+  const mine = m.turnOf === HUMAN;
+  const all = useMemo(() => intents(state, mine ? legal : []), [state, legal, mine]);
+
+  // A Move declared: its spaces are the only choice, so the card is selected for the player.
+  const forced = all.general.length === 0 && all.sources.size === 1 ? [...all.sources][0]! : null;
+  const sel = selected && all.sources.has(selected) ? selected : forced;
+  const selIntents = sel ? (all.bySource.get(sel) ?? []) : [];
+  const targets = useMemo(() => targetsOf(selIntents), [selIntents]);
+
+  useEffect(() => {
+    if (selected && !all.sources.has(selected)) setSelected(null);
+    setMenu(null);
+    setPeek(false);
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function onLook(cardId: string) {
+    const el = pressed.current;
+    const key = el?.getAttribute("data-key") ?? "";
+    setLook({ cardId, anchor: el, instId: key.startsWith("inst:") ? key.slice(5) : undefined });
+    setSelected(null);
+  }
+
+  function onKey(key: string) {
+    setLook(null);
+    if (sel && targets.has(key)) {
+      const list = targets.get(key)!;
+      if (list.length === 1) {
+        act(list[0]!.action);
+        setSelected(null);
+      } else setMenu(list);
+      return;
+    }
+    if (all.sources.has(key)) setSelected(key === selected ? null : key);
+  }
+
+  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey };
+  const anchor = sel ? (pressed.current?.getAttribute("data-key") === sel && pressed.current.isConnected ? pressed.current : placeOf(sel, "card")) : null;
+
+  // The chain: shown while anything is being responded to or waits; kept a moment after it resolves.
+  const chain = useMemo(() => chainOf(view), [view]);
+  const [kept, setKept] = useState<Chain | null>(null);
+  const lastChain = useRef<Chain | null>(null);
+  useEffect(() => {
+    if (!emptyChain(chain)) {
+      lastChain.current = chain;
+      setKept(null);
+      return;
+    }
+    if (lastChain.current) {
+      setKept(lastChain.current);
+      lastChain.current = null;
+      const t = setTimeout(() => setKept(null), 1800);
+      return () => clearTimeout(t);
+    }
+  }, [chain]);
+  const respondPass = all.general.find((i) => i.action.type === "pass_combat" || i.action.type === "pass_response");
+
+  // The last Attack's two cards wear a red ring for a moment.
+  const focus = useMemo(() => {
+    const f = new Set<string>();
+    for (const x of m.fx) if (x.kind === "attack") {
+      if (x.target) f.add(`inst:${x.target}`);
+      if (x.by) f.add(`inst:${x.by}`);
+    }
+    return f;
+  }, [m.fx]);
+  const rolls = m.fx.filter((x) => x.kind === "roll");
+
+  // Genetics on the board, and the ones to light: the card pointed at, else the one selected or looked at.
+  const genesInPlay = useMemo(() => {
+    const out = new Set<string>();
+    for (const i of view.inst) if ((i.loc === "party" || i.loc === "nomster" || i.loc === "boss") && card(i.cardId).virtual !== "hidden") for (const g of genesOf(view, i)) out.add(g);
+    return out;
+  }, [view]);
+
+  // "Your turn" / "Amos's turn", shown as a turn begins.
+  const [banner, setBanner] = useState<string | null>(null);
+  const lastTurn = useRef(state.turn);
+  useEffect(() => {
+    if (state.turn !== lastTurn.current && state.turn > 0) {
+      lastTurn.current = state.turn;
+      setBanner(state.turn === 1 ? "Fight!" : state.active === HUMAN ? "Your turn" : `${state.players[state.active]!.name}'s turn`);
+      const t = setTimeout(() => setBanner(null), 1300);
+      return () => clearTimeout(t);
+    }
+  }, [state.turn, state.active, state.players]);
+
+  const owner = turnOwner(state);
+  // The stage: the region where the fighting is (or the one asked for), kept while the board says nothing new.
+  const fighting = useMemo(() => frontline(view, turnOwner(state)), [view, state]);
+  const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
+  if (fighting) lastPlace.current = fighting;
+  const place = stage ? { region: stage, sector: null } : lastPlace.current;
+  const litInst = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : look?.instId ? view.inst.find((i) => i.id === look.instId) : undefined;
+  const lit = new Set<string>(hover ? card(hover).genetics : litInst ? genesOf(view, litInst) : look ? card(look.cardId).genetics : []);
+  const me = view.players[HUMAN]!;
+  const foe = view.players[HUMAN ^ 1]!;
+  const myBoss = view.inst.find((i) => i.loc === "boss" && i.owner === HUMAN);
+  const foeBoss = view.inst.find((i) => i.loc === "boss" && i.owner !== HUMAN);
+  const pass = all.general.find((i) => i.action.type === "pass_phase");
+  // Why the phase cannot end yet: a Champion Called this turn still waits on the Entrance.
+  const waiting = view.inst.find((i) => i.owner === HUMAN && i.loc === "party" && i.space === -1 && i.enteredThisTurn);
+  // Or the Ally acting this turn has spent its AP: it must Rest before play moves on.
+  const tired = view.activeAlly ? view.inst.find((i) => i.id === view.activeAlly && !i.resting && (i.ap <= 0 || i.loc === "boss")) : undefined;
+  const restIt = tired ? all.bySource.get(`inst:${tired.id}`)?.find((i) => i.action.type === "rest") : undefined;
+  const blocker = waiting
+    ? `Move ${card(waiting.cardId).name} off the Entrance first.`
+    : tired
+      ? `${card(tired.cardId).name} has used its AP: Rest it before moving on.`
+      : state.moving
+        ? "Finish the Move first."
+        : null;
+  // Setup steps and other moments with no card to start from (Response passes live on the chain).
+  const generals = all.general.filter((i) => i.action.type !== "pass_phase" && i !== respondPass);
+  const front = view.queue[0]?.who === HUMAN ? view.queue[0] : null;
+  const selCard = sel?.startsWith("hand:")
+    ? sel.slice(5)
+    : sel?.startsWith("inst:")
+      ? view.inst.find((i) => i.id === sel.slice(5))?.cardId
+      : sel?.startsWith("sector:")
+        ? view.players[Number(sel.split(":")[1]) as 0 | 1]!.sectors[Number(sel.split(":")[2])]
+        : undefined;
+
+  return (
+    <HoverCard.Provider value={setHover}>
+    <div className="nn-retro flex h-dvh flex-col overflow-clip">
+      <RegionBackdrop region={place.region} />
+      <div className="nn-crt" aria-hidden />
+      {/* The other explorer: name, counts, hand face down. */}
+      <header className="nn-layer flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
+        <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
+        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
+        <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
+          NOMNOM
+          <br />
+          VERSE
+        </p>
+        <div className="flex h-12 flex-1 items-center justify-center" aria-label="The other hand, face down">
+          {foe.hand.map((_, k) => (
+            <span key={k} className="-ml-2 aspect-[5/7] h-11 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0">
+              <CardBack />
+            </span>
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
+            {m.paused ? "Resume" : "Pause"}
+          </Button>
+          <Button variant="ghost" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
+            {m.speed === 0.5 ? "½×" : `${m.speed}×`}
+          </Button>
+          <Button variant="ghost" onClick={() => setDebug((v) => !v)}>
+            Debug
+          </Button>
+          <Button variant="ghost" onClick={onNewGame}>
+            New game
+          </Button>
+        </div>
+      </header>
+
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
+        {/* The board: the other explorer's mat turned to face them, then the human's. */}
+        <div className="relative flex min-h-0 items-center justify-center overflow-auto">
+          <div className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
+            <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
+            <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
+          </div>
+          {rolls.length > 0 && (
+            <div className="pointer-events-none absolute right-[250px] top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
+              {rolls.map((r) => (
+                <span key={r.key} className="flex h-14 w-14 animate-[nn-roll_0.5s_ease-out] items-center justify-center rounded-[10px] border-2 border-black bg-white text-3xl font-bold text-black shadow-2xl">
+                  {r.amount}
+                </span>
+              ))}
+            </div>
+          )}
+          {hover && !sel && !look && CARD_BY_ID[hover]?.art && (
+            <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
+          )}
+          {/* The stage: the region where the fighting is, named like an arcade level. */}
+          <div className="nn-panel pointer-events-none absolute left-1/2 top-1 z-10 -translate-x-1/2 px-3 py-1 text-center">
+            <p className="nn-pixel nn-neon-acid !text-[8px]">STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}</p>
+            {place.sector && <p className="text-[11px] leading-none text-muted">{place.sector}</p>}
+          </div>
+          {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
+          <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
+            <GeneStrip inPlay={genesInPlay} lit={lit} />
+          </div>
+          {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
+          {(!emptyChain(chain) || kept) && (
+            <div className="absolute left-2 top-2 z-20">
+              <ChainView
+                chain={emptyChain(chain) ? kept! : chain}
+                resolved={emptyChain(chain)}
+                names={[state.players[0]!.name, state.players[1]!.name]}
+                human={HUMAN}
+                myChance={mine && !!respondPass}
+                onPass={respondPass ? () => act(respondPass.action) : undefined}
+                passLabel="Pass (no Response)"
+              />
+            </div>
+          )}
+          {/* A decision: over the board, with the cards it names. It can be set aside to look at the board. */}
+          {(front || generals.length > 0) && state.winner === null && !peek && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-4">
+              <div className="nn-panel nn-hot flex max-h-full w-[min(640px,100%)] flex-col gap-2 overflow-hidden p-5" role="dialog" aria-label="Decision">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-base font-medium nn-neon-acid">{front ? front.prompt : generalPrompt(state)}</p>
+                  <button type="button" onClick={() => setPeek(true)} className="shrink-0 text-xs text-muted underline">
+                    Look at the board
+                  </button>
+                </div>
+                {front ? (
+                  <div className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 overflow-auto">
+                    {front.options.map((o, k) => {
+                      const v = typeof o.value === "string" ? o.value : null;
+                      const face = v && CARD_BY_ID[v] ? v : v ? view.inst.find((i) => i.id === v)?.cardId : undefined;
+                      const art = face ? CARD_BY_ID[face]?.art : undefined;
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => act({ type: "choose", index: k })}
+                          className="flex flex-col items-center gap-1 rounded-[10px] border border-line bg-raised p-2 text-center text-xs hover:border-sky-300 hover:bg-sky-300/10"
+                        >
+                          {art ? <img src={art} alt="" className="aspect-[5/7] w-full max-w-[110px] rounded-[6px] object-cover shadow" /> : null}
+                          <span>{o.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {generals.map((g, k) => (
+                      <Button key={k} variant={/^Pass|Mulligan/.test(g.label) ? "ghost" : "primary"} onClick={() => act(g.action)}>
+                        {g.label}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {(front || generals.length > 0) && peek && (
+            <button type="button" onClick={() => setPeek(false)} className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full bg-sky-300 px-4 py-2 text-sm font-semibold text-black shadow-2xl">
+              Back to the decision
+            </button>
+          )}
+          {banner && (
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
+              <span className="nn-banner animate-[nn-float_1.3s_ease-out_forwards] px-16 py-4">
+                {banner.toUpperCase()}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* The side panel: phase, what the selected card can do, decisions, the play. */}
+        <aside className="nn-panel flex min-h-0 flex-col gap-2 overflow-hidden p-3">
+          <div>
+            <p className="text-xs uppercase tracking-wide text-muted">
+              Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
+            </p>
+            <div className="mt-1 flex gap-1">
+              {PHASES.map((p) => (
+                <span
+                  key={p.id}
+                  className={`nn-pixel flex-1 px-0.5 py-1 text-center !text-[7px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
+                >
+                  {p.label}
+                </span>
+              ))}
+            </div>
+            {mine && owner === HUMAN && emptyChain(chain) && HINT[state.phase] && !front && <p className="mt-1 text-xs text-muted">{HINT[state.phase]}</p>}
+          </div>
+
+          {state.winner !== null && (
+            <div className="nn-panel nn-hot p-3 text-center">
+              <p className="nn-pixel nn-neon-acid nn-blink !text-[14px]">{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
+              {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
+              <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
+              <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
+              <Button className="mt-1 w-full" onClick={onNewGame}>
+                New game
+              </Button>
+            </div>
+          )}
+
+          {mine && state.phase === "starter" && <p className="text-xs text-sky-200">Tap a glowing card in your hand to start with it.</p>}
+
+          {/* The play so far, newest first. */}
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="mb-1 flex items-center justify-between">
+              <p className="text-xs uppercase tracking-wide text-muted">Play</p>
+              <button type="button" className="text-xs text-muted underline" onClick={() => setShowLog((v) => !v)}>
+                {showLog ? "Hide full log" : "Full log"}
+              </button>
+            </div>
+            <ul className="min-h-0 flex-1 overflow-auto text-xs">
+              {(showLog ? logFor(state, HUMAN).slice(-80).reverse().map((t, k) => ({ key: k, who: null as 0 | 1 | null, text: t })) : [...m.beats].reverse()).map((b) => (
+                <li key={b.key} className={`border-b border-line/50 py-0.5 ${b.who === HUMAN ? "text-sky-200" : b.who === null ? "text-muted" : "text-red-200"}`}>
+                  {b.who !== null && <span className="font-semibold">{state.players[b.who]!.name}: </span>}
+                  {b.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      {/* The human: counts, hand, and moving on. */}
+      <footer className="nn-layer flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
+        <div className="relative z-20 flex shrink-0 flex-col gap-1">
+          {myBoss && <BossBar name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
+          <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
+        </div>
+        <div className="h-full min-w-0 flex-1 overflow-x-clip">
+          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
+        </div>
+        <div className="relative z-20 flex w-36 shrink-0 flex-col gap-1 pb-2">
+          {pass && (
+            <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
+              {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
+            </Button>
+          )}
+          {!mine && state.winner === null && <p className="nn-blink nn-neon-pink text-center text-xs">{state.players[decider(state)]!.name.toUpperCase()} IS PLAYING…</p>}
+          {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
+          {mine && !pass && restIt && (
+            <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
+          )}
+        </div>
+      </footer>
+
+      {sel && selCard && (
+        <CardPopover
+          anchor={anchor}
+          cardId={selCard}
+          inst={sel.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined}
+          state={view}
+          intents={menu ?? selIntents}
+          full={!!menu}
+          avoid={menu ? [] : [...targets.keys()]}
+          onAct={(i) => {
+            act(i.action);
+            setSelected(null);
+          }}
+          onRead={() => setInspect(selCard)}
+          onClose={() => (setSelected(null), setMenu(null))}
+        />
+      )}
+      {!sel && look && (
+        <CardPopover
+          anchor={look.anchor}
+          cardId={look.cardId}
+          inst={look.instId ? view.inst.find((i) => i.id === look.instId) : undefined}
+          state={view}
+          onAct={() => undefined}
+          onRead={() => setInspect(look.cardId)}
+          onClose={() => setLook(null)}
+        />
+      )}
+      <Arrows
+        source={anchor}
+        targets={pick.targets}
+        verbOf={(k) => targets.get(k)?.[0]?.verb}
+        attacks={m.fx.filter((x) => x.kind === "attack" && x.by && x.target).map((x) => ({ key: x.key, by: x.by!, target: x.target! }))}
+      />
+
+      {debug && <DebugConsole state={state} history={m.history} onApply={act} onAi={() => undefined} />}
+
+      {inspect && CARD_BY_ID[inspect] && (
+        <div className="fixed inset-0 z-30 flex items-center justify-center bg-black/70 p-6" onClick={() => setInspect(null)}>
+          <div className="flex max-h-[90dvh] max-w-3xl flex-col gap-4 overflow-auto rounded-[20px] border border-line bg-surface p-4 sm:flex-row" onClick={(e) => e.stopPropagation()}>
+            {CARD_BY_ID[inspect]!.art ? (
+              <img src={CARD_BY_ID[inspect]!.art} alt="" className="w-full max-w-xs rounded-[12px]" />
+            ) : (
+              <span className="aspect-[5/7] w-48">
+                <CardBack />
+              </span>
+            )}
+            <div className="min-w-0 sm:w-72">
+              <p className="text-lg font-medium">{card(inspect).label ?? card(inspect).name}</p>
+              <p className="text-sm text-muted">
+                {card(inspect).type}
+                {card(inspect).pathfinder ? " · Pathfinder" : ""}
+              </p>
+              <FaceText cardId={inspect} fallback={card(inspect).text} />
+              <Button className="mt-4 w-full" variant="ghost" onClick={() => setInspect(null)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+    </HoverCard.Provider>
+  );
+}
+
+/** A Boss's hearts as an arcade boss life bar: one block a heart, emptied as damage lands. */
+function BossBar({ name, left, max }: { name: string; left: number; max: number }) {
+  const n = Math.min(Math.max(max, 1), 24);
+  const lit = Math.round((left / Math.max(1, max)) * n);
+  return (
+    <div className="flex shrink-0 flex-col gap-0.5" title={`${name}: ${left} of ${max} hearts`}>
+      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
+      <div className="flex gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+        {Array.from({ length: n }, (_, k) => (
+          <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One explorer's counts: XP, free DP, deck, Discard, and their Boss's hearts. */
+function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp: number; dp: number; deck: number; discard: number; boss: number | null; active: boolean }) {
+  return (
+    <div className={`flex shrink-0 flex-col px-2 py-1 ${active ? "nn-panel nn-hot" : ""}`}>
+      <p className="nn-pixel nn-neon-cyan !text-[10px]">
+        {active ? "▶ " : ""}
+        {name.toUpperCase()}
+      </p>
+      <p className="flex gap-2 text-xs tabular-nums text-muted">
+        <span className="text-[#8bd448]" title="XP (maximum 5)">
+          {xp}/5 XP
+        </span>
+        <span className="text-[#ff5a1f]" title="Free DP">
+          {dp} DP
+        </span>
+        {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}
+      </p>
+      <p className="text-[11px] tabular-nums text-subtle">
+        Deck {deck} · Discard {discard}
+      </p>
+    </div>
+  );
+}
+
+/** What a phase-level decision is about. */
+function generalPrompt(s: GameState): string {
+  if (s.phase === "roll_order") return "Roll to see who chooses the turn order.";
+  if (s.phase === "choose_first") return "You won the roll. Who goes first?";
+  if (s.phase === "mulligan") return "Keep this hand, or shuffle it back and draw again?";
+  if (s.phase === "reveal") return "Both sides are ready. Reveal the Dungeon.";
+  if (s.combat) {
+    const a = s.inst.find((i) => i.id === s.combat!.attackerId);
+    const t = s.inst.find((i) => i.id === s.combat!.targetId);
+    return `${a ? card(a.cardId).name : "A card"} Attacks ${t ? card(t.cardId).name : "a card"}. Respond? Tap a glowing card, or pass.`;
+  }
+  if (s.window) return "A Response window is open. Tap a glowing card to respond, or pass.";
+  return "Your move.";
+}

@@ -1,0 +1,43 @@
+{
+ "n": 45,
+ "file": "KS-BS-45-Nomkey.png",
+ "type": "nomster",
+ "name": "Nomkey",
+ "perDeck": "6 per deck",
+ "class": "Ape Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "reach"
+ ],
+ "hearts": "4",
+ "ap": 3,
+ "move": "4",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "-1{move} (minimum 1) to Local Enemies."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Good luck keeping that one caged...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#45/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

@@ -1,0 +1,42 @@
+{
+ "n": 160,
+ "file": "KS-BS-160-Last-3-Acorns.png",
+ "type": "relic",
+ "name": "The Last 3 Acorns",
+ "perDeck": "1 per deck",
+ "class": "Ancient Myth",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "9",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If your final Party Ally is KO’d while this card is in Play, you do not lose the Game. Instead, Release this card- Search and Call a Champion from your Deck into any Space in your Party Lane."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Fate is with you. All 3 of us know it.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Kris Kampmann",
+  "set": "-BS 1E- PR",
+  "number": "#160/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": [
+  "text: \"Release this card-\" ends its printed line with a hyphen/dash directly after \"card\", and the next line starts \"Search\"; written as \"card- Search\" (line break turned into one space)."
+ ]
+}

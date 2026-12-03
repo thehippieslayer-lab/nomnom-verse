@@ -1,0 +1,40 @@
+{
+ "n": 103,
+ "file": "KS-BS-103-Smoke-Shell.png",
+ "type": "item",
+ "name": "Smoke Shell",
+ "perDeck": "4 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "You may Release this card in Response to a Local Attack; if you do, Cancel that Attack."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Wh-... Where’d he go?!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- C",
+  "number": "#103/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

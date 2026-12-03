@@ -1,0 +1,53 @@
+{
+ "n": 143,
+ "file": "KS-BS-143-Molediga-Ralph.png",
+ "type": "transformation",
+ "name": "Molediga Ralph",
+ "perDeck": "2 per deck",
+ "class": "Transform: Champion",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "digger",
+  "tough-skin"
+ ],
+ "hearts": "9",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Only for cards named “Ralph”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Whenever this card passes an Enemy while Digging, Deal 2 Damage to that Enemy."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{move} while Digging."
+  }
+ ],
+ "badges": [],
+ "flavor": "“You think I can’t dig a hole too?!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- AR",
+  "number": "#143/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "unsure": []
+}

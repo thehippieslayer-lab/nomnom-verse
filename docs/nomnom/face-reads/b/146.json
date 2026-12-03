@@ -1,0 +1,55 @@
+{
+ "n": 146,
+ "file": "KS-BS-146-Game-Ghost-Red.png",
+ "type": "relic",
+ "name": "Game Ghost",
+ "perDeck": "1 per deck",
+ "class": "Ancient Database",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "2",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "You may only have 1 card named “Game Ghost” under your control."
+  },
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "Reveal target Explorer’s hand, that Explorer must Discard 1."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Champion Allies have +1{power}."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“Sweet, Power-Up!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#146/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

@@ -1,0 +1,45 @@
+{
+ "n": 129,
+ "file": "KS-BS-129-Spiny-Gardens.png",
+ "type": "sector",
+ "name": "Spiny Gardens",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "desert",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:desert}:",
+   "kind": "synergy",
+   "text": "Desert Locals have Piercing (Piercing Damage ignores {gene:tough-skin})."
+  },
+  {
+   "label": "MOVE:",
+   "kind": "trigger",
+   "text": "Take 1 Damage unless that card is a Desert Local."
+  }
+ ],
+ "badges": null,
+ "flavor": "“Today I learned that I hate cactuses.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#129/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "Lost Sands",
+ "spaces": 3,
+ "pin": "red",
+ "unsure": []
+}

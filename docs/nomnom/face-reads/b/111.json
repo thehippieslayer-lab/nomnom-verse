@@ -1,0 +1,45 @@
+{
+ "n": 111,
+ "file": "KS-BS-111-Zoe_s-Garage.png",
+ "type": "sector",
+ "name": "Zoe’s Garage",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per turn, Active Explorer may pay to Call an Artifact or Mod from Discard into play."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "When you Rest a card named “Zoe” here, you may Draw 1 and Discard 1."
+  }
+ ],
+ "badges": [],
+ "flavor": "“You break it, I remake it; for a couple Nomicrons, of course!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- R",
+  "number": "#111/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "region": "Mt. City",
+ "spaces": 3,
+ "pin": "yellow",
+ "unsure": []
+}

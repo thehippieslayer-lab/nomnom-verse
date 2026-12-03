@@ -1,0 +1,43 @@
+{
+ "n": 43,
+ "file": "KS-BS-43-Dino-Wolf.png",
+ "type": "nomster",
+ "name": "Dino Wolf",
+ "perDeck": "6 per deck",
+ "class": "Predator Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "boost",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Gain +1 Attack Power for each other Local Dino under your control."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Brilliant predators known to coordinate their hunts with other local Dino packs and species.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & E. Nancy",
+  "set": "-BS 1E- R",
+  "number": "#43/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

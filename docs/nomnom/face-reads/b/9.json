@@ -1,0 +1,54 @@
+{
+ "n": 9,
+ "file": "KS-BS-9-Chikinhead.png",
+ "type": "champion",
+ "name": "Chikinhead",
+ "perDeck": "3 per deck",
+ "class": "Chef",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "tough-skin"
+ ],
+ "hearts": "10",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Search your deck for a Food."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "ap": 1,
+   "name": "Chef’s Kiss",
+   "text": "Roll a d6 and heal a Local by the result."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "text": "Heal your Party by 5{hearts}."
+  }
+ ],
+ "badges": null,
+ "flavor": "“Is it just me or is the chikin in charge?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#09/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

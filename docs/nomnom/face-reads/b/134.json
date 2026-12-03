@@ -1,0 +1,53 @@
+{
+ "n": 134,
+ "file": "KS-BS-134-Amplicat.png",
+ "type": "nomster",
+ "name": "Amplicat",
+ "perDeck": "2 per deck",
+ "class": "Beast Kaiju",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "flying",
+  "quick-reflexes"
+ ],
+ "hearts": "7",
+ "ap": 2,
+ "move": "3",
+ "power": "3",
+ "utility": null,
+ "xp": "3",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Disable Local Items until the end of this turn."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 2,
+   "name": "Turn Up",
+   "text": "Roll a d6; if 4 or higher, Stun target Local (Disable target’s Actions and Genetics until their next Rest."
+  }
+ ],
+ "badges": [],
+ "flavor": "“*Sigh* ... someone let the cat out of the bag.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & Ayveator",
+  "set": "-BS 1E- SR",
+  "number": "#134/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "text[1]: the bracket opened before \"Disable target’s\" is never closed on the face; written as printed, ending \"Rest.\"",
+  "footer.credit: second artist name read as \"Ayveator\" in the small pixel font; the letters after \"Ay\" (v, e, a) are not certain"
+ ]
+}

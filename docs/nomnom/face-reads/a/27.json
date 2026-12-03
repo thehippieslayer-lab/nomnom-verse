@@ -1,0 +1,48 @@
+{
+ "n": 27,
+ "file": "KS-BS-27-Dragon-of-Aeons.png",
+ "type": "nomster",
+ "name": "Dragon of Aeons",
+ "perDeck": "1 per deck",
+ "class": "Mountain God",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "flying",
+  "siphon"
+ ],
+ "hearts": "12",
+ "ap": 3,
+ "move": "3",
+ "power": "4",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Can only be Called into Sectors containing “Egg of Aeons”."
+  },
+  {
+   "label": "Heartlink:",
+   "kind": "trigger",
+   "text": "“Egg of Aeons” (Healing or Damage that affects one will affect both instead)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The three heads see the Past, Present and Future..”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & E. Nancy",
+  "set": "-BS 1E- PR",
+  "number": "#27/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

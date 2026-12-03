@@ -1,0 +1,45 @@
+{
+ "n": 130,
+ "file": "KS-BS-130-Serpent_s-Ruins.png",
+ "type": "sector",
+ "name": "Serpent’s Ruins",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "desert",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:desert}:",
+   "kind": "synergy",
+   "text": "Desert Locals have Piercing (Piercing Damage ignores {gene:tough-skin})."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Locals have {gene:defense-mechanism}. {gene:defense-mechanism} will deal 2 Damage when triggered, while Local."
+  }
+ ],
+ "badges": null,
+ "flavor": "“My advice? Ditch the sandals and get some boots.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#130/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "region": "Lost Sands",
+ "spaces": 3,
+ "pin": "red",
+ "unsure": []
+}

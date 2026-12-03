@@ -1,0 +1,154 @@
+/*
+ * The table's look: 8-bit, in NomNom's own world, an untamed land of giant jungles, wild dinosaurs and kaiju, drawn
+ * from the Sector cards: their navy label plates with thick orange outlines, their green orbs, the Hunger's teal
+ * jungles, the Spine's purple peaks, lava and lightning. Scoped to .nn-retro, so the sandbox and the rules pages keep
+ * their plain look. Pixel fonts: Press Start 2P for titles, buttons and labels; VT323 for reading.
+ */
+@import "@fontsource/press-start-2p/400.css";
+@import "@fontsource/vt323/400.css";
+
+.nn-retro {
+  --nn-ink: #06120d;
+  --nn-plate: #17203a; /* a Sector card's label plate */
+  --nn-plate-2: #0f1730;
+  --nn-frame: #f3973a; /* the plate's orange outline */
+  --nn-frame-dark: #b5591a;
+  --nn-orb: #8bd448; /* the green orbs */
+  --nn-orb-dark: #3f8a2a;
+  --nn-teal: #2fb6b0; /* the Hunger's canopy */
+  --nn-sky: #5fe3ff; /* lightning */
+  --nn-peak: #8a7bd6; /* the Spine */
+  --nn-lava: #ff5a1f;
+  --nn-sand: #f2c47a;
+  --nn-bone: #f4ead2;
+  --nn-muted: #a9b8a3;
+  position: relative;
+  isolation: isolate;
+  font-family: "VT323", ui-monospace, monospace;
+  color: var(--nn-bone);
+  background: #0a1f14;
+  image-rendering: pixelated;
+}
+/* The three bands of the table (top bar, board, hand) sit above the backdrop; floating layers keep their own place. */
+.nn-retro > .nn-layer { position: relative; z-index: 1; }
+
+/* Readable sizes for the terminal face (VT323 runs small). */
+.nn-retro .text-\[10px\] { font-size: 15px; line-height: 1.05; }
+.nn-retro .text-\[11px\] { font-size: 16px; line-height: 1.1; }
+.nn-retro .text-xs { font-size: 17px; line-height: 1.1; }
+.nn-retro .text-sm { font-size: 19px; line-height: 1.15; }
+.nn-retro .text-base { font-size: 21px; line-height: 1.15; }
+.nn-retro .text-muted { color: var(--nn-muted) !important; }
+
+/* Titles and labels in the arcade face. */
+.nn-retro .nn-pixel,
+.nn-retro .uppercase {
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: 0.04em;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+/* The title, carved like a jungle-temple sign: sand, lava and a hard shadow. */
+.nn-retro .nn-chrome {
+  font-family: "Press Start 2P", monospace;
+  background: linear-gradient(180deg, #fff6c9 0%, var(--nn-sand) 35%, var(--nn-frame) 55%, var(--nn-lava) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(2px 2px 0 var(--nn-ink)) drop-shadow(-1px -1px 0 var(--nn-ink)) drop-shadow(0 0 6px rgba(255, 90, 31, 0.45));
+}
+
+/* Panels: a Sector card's label plate. Navy, a thick orange outline, a dark keyline inside. */
+.nn-retro .nn-panel {
+  border-radius: 8px !important;
+  border: 3px solid var(--nn-frame) !important;
+  background: linear-gradient(180deg, rgba(27, 37, 66, 0.97), rgba(15, 23, 48, 0.97)) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--nn-ink),
+    inset 0 0 0 3px rgba(243, 151, 58, 0.25),
+    0 3px 0 0 var(--nn-frame-dark),
+    0 6px 0 0 var(--nn-ink),
+    0 10px 24px rgba(0, 0, 0, 0.55) !important;
+}
+/* The panel that wants an answer glows like a lit orb. */
+.nn-retro .nn-panel.nn-hot {
+  border-color: var(--nn-orb) !important;
+  box-shadow:
+    inset 0 0 0 2px var(--nn-ink),
+    0 3px 0 0 var(--nn-orb-dark),
+    0 6px 0 0 var(--nn-ink),
+    0 0 26px rgba(139, 212, 72, 0.45) !important;
+}
+.nn-retro [class*="rounded"]:not(.nn-panel):not(.rounded-full) { border-radius: 2px !important; }
+/* Cards keep their printed rounding. */
+.nn-retro img[class*="aspect-[5/7]"],
+.nn-retro [data-kind="card"],
+.nn-retro [data-kind="card"] img { border-radius: 4px !important; }
+
+/* Buttons: orbs. Lime for go, plate-navy for the rest; chunky, they press down. */
+.nn-retro .nn-btn {
+  font-family: "Press Start 2P", monospace;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 6px !important;
+  border: 2px solid var(--nn-ink) !important;
+  min-height: 36px;
+  padding: 6px 10px;
+  box-shadow: 0 4px 0 0 var(--nn-ink), inset 0 -3px 0 0 rgba(0, 0, 0, 0.3), inset 0 2px 0 0 rgba(255, 255, 255, 0.45);
+  transition: transform 60ms, box-shadow 60ms;
+}
+.nn-retro .nn-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 0 var(--nn-ink), inset 0 2px 0 0 rgba(0, 0, 0, 0.3); }
+.nn-retro .nn-btn[data-variant="primary"] { background: linear-gradient(180deg, #c6ff7e, var(--nn-orb) 50%, var(--nn-orb-dark)) !important; color: var(--nn-ink) !important; }
+.nn-retro .nn-btn[data-variant="ghost"] { background: linear-gradient(180deg, #2a3866, var(--nn-plate)) !important; color: var(--nn-bone) !important; border-color: var(--nn-frame) !important; }
+.nn-retro .nn-btn[data-variant="danger"] { background: linear-gradient(180deg, #ff8a5a, var(--nn-lava)) !important; color: #fff !important; }
+.nn-retro .nn-btn:hover { filter: brightness(1.12); }
+
+/* A faint CRT: scanlines and a vignette, never in the way of a tap. */
+.nn-retro .nn-crt {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.13) 0px, rgba(0, 0, 0, 0.13) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+/* Accents in the Sectors' colours (the old names kept, so the markup stays put). */
+.nn-retro .nn-neon-cyan { color: var(--nn-sky); text-shadow: 1px 1px 0 var(--nn-ink); }
+.nn-retro .nn-neon-pink { color: var(--nn-frame); text-shadow: 1px 1px 0 var(--nn-ink); }
+.nn-retro .nn-neon-acid { color: var(--nn-orb); text-shadow: 1px 1px 0 var(--nn-ink), 0 0 8px rgba(139, 212, 72, 0.5); }
+
+@keyframes nn-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.2; } }
+.nn-retro .nn-blink { animation: nn-blink 0.9s steps(1) infinite; }
+
+/* Fireflies drift and blink over the canopy. */
+@keyframes nn-firefly {
+  0% { opacity: 0; transform: translate(0, 0); }
+  30% { opacity: 1; }
+  60% { opacity: 0.3; transform: translate(10px, -8px); }
+  100% { opacity: 0; transform: translate(-6px, -16px); }
+}
+.nn-retro .nn-firefly { animation: nn-firefly 4.5s steps(18) infinite; }
+
+/* The turn banner: a stage card on a Sector plate. */
+.nn-retro .nn-banner {
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(16px, 2.4vw, 30px);
+  color: var(--nn-sand);
+  text-shadow: 3px 3px 0 var(--nn-ink), 0 0 16px rgba(255, 90, 31, 0.9);
+  background: linear-gradient(90deg, transparent, rgba(23, 32, 58, 0.94) 12%, rgba(23, 32, 58, 0.94) 88%, transparent);
+  border-top: 4px solid var(--nn-frame);
+  border-bottom: 4px solid var(--nn-orb);
+  border-radius: 0 !important;
+}
+
+/* The playmats lie on the jungle floor in warm light. */
+.nn-retro .nn-mats { filter: drop-shadow(0 0 16px rgba(243, 151, 58, 0.35)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.6)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nn-retro .nn-firefly,
+  .nn-retro .nn-blink { animation: none; }
+}

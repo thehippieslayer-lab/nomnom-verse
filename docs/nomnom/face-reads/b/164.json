@@ -1,0 +1,46 @@
+{
+ "n": 164,
+ "file": "KS-BS-164-Cactuarnasaur-ALT.png",
+ "type": "nomster",
+ "name": "Cactuarnasaur",
+ "perDeck": "1 per deck",
+ "class": "Predator Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "desert",
+ "genes": [
+  "defense-mechanism",
+  "tough-skin"
+ ],
+ "hearts": "10",
+ "ap": 2,
+ "move": "2",
+ "power": "5",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card cannot be Passed and must be the target of Local Enemy Attacks."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Welp, there goes any hope of escaping to safety...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 AJ Uchoa",
+  "set": "-BS 1E- PR",
+  "number": "#164/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "region": null,
+ "spaces": null,
+ "pin": null,
+ "unsure": []
+}

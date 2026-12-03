@@ -1,0 +1,49 @@
+{
+ "n": 84,
+ "file": "KS-BS-84-Shroom-Burger.png",
+ "type": "item",
+ "name": "Shroom Burger",
+ "perDeck": "2 per deck",
+ "class": "Food: Delicacy",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 3{hearts} and gain +3{power} until the end of turn."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+3",
+   "symbol": "power"
+  },
+  {
+   "value": "+3",
+   "symbol": "hearts"
+  }
+ ],
+ "flavor": "“Sustainable, delicious and empowering!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#84/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

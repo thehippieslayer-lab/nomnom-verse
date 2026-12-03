@@ -1,0 +1,43 @@
+{
+ "n": 62,
+ "file": "KS-BS-62-Horned-Fly.png",
+ "type": "nomster",
+ "name": "Horned Fly",
+ "perDeck": "8 per deck",
+ "class": "Bug Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "flying",
+  "siphon"
+ ],
+ "hearts": "2",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Other “Horned Fly” deal +1 Damage to the target until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“One is cute; three are annoying; any more and you’re in some serious trouble...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#62/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

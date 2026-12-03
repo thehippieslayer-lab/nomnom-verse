@@ -1,0 +1,50 @@
+{
+ "n": 71,
+ "file": "KS-BS-71-Golden-Fish.png",
+ "type": "relic",
+ "name": "The Golden Fish",
+ "perDeck": "1 per deck",
+ "class": "Golden Idol",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": "4",
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Water Type Allies have +1{power} while Local or Adjacent."
+  },
+  {
+   "label": "ENTER:",
+   "kind": "trigger",
+   "text": "Local Sector loses all effects and is now a Water Sector with Regional Effect, “-1{move} (minimum 1) to Non-Water Locals”."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  }
+ ],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SDR",
+  "number": "#71/150",
+  "edition": true
+ },
+ "rarity": "SDR",
+ "gem": "orange",
+ "unsure": []
+}

@@ -1,0 +1,37 @@
+{
+ "n": 105,
+ "file": "KS-BS-105-Rampant-Research.png",
+ "type": "event",
+ "name": "Rampant Research",
+ "perDeck": "2 per deck",
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "You may Discard X to Draw X+1."
+  }
+ ],
+ "badges": [],
+ "flavor": "“We’re on the verge of a breakthrough!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & T. Jones",
+  "set": "-BS 1E- U",
+  "number": "#105/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

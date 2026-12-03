@@ -50,7 +50,7 @@ export function mayHitFlying(genes: string[]): boolean {
   return genes.includes("flying") || genes.includes("reach") || genes.includes("long-range");
 }
 
-/** Adjacent sector of the attacker's lane. Not Reach, and not one step on a shared strip. */
-export function longRangeSector(genes: string[], from: number, to: number, sameLane: boolean): boolean {
-  return genes.includes("long-range") && sameLane && Math.abs(from - to) === 1;
+/** An adjacent Sector of the attacker's own Lane (rulebook p.iv). `apart` is Sectors between the two, same Lane. */
+export function longRange(genes: string[], apart: number): boolean {
+  return genes.includes("long-range") && apart === 1;
 }

@@ -1,0 +1,54 @@
+{
+ "n": 22,
+ "file": "KS-BS-22-Dawntree-Guardian.png",
+ "type": "champion",
+ "name": "Dawntree Guardian",
+ "perDeck": "2 per deck",
+ "class": "God Sprite",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "yellow"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "boost",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "8",
+ "ap": 3,
+ "move": "2",
+ "power": "2",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Piercing (Damage dealt by this card ignores {gene:tough-skin}.)"
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Demolishing Strike (+2 Attack Power to this card’s 1st Attack each turn)."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- SR",
+  "number": "#22/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

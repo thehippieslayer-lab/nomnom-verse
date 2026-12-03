@@ -1,0 +1,47 @@
+{
+ "n": 163,
+ "file": "KS-BS-163-Smandergeist-ALT.png",
+ "type": "nomster",
+ "name": "Smandergeist",
+ "perDeck": "2 per deck",
+ "class": "Ghost Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "red"
+ },
+ "synergy": "tundra",
+ "genes": [
+  "siphon"
+ ],
+ "hearts": "8",
+ "ap": 2,
+ "move": "1",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": "DEFENSE:",
+   "kind": "trigger",
+   "text": "Roll a d6; if evens, Reflect Attack Damage back to the Attacker."
+  },
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Respawn at the same location, Resting, with 4{hearts}; this may only be done once per game."
+  }
+ ],
+ "badges": [],
+ "flavor": "“I thought you said ghosts are harmless!!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 AJ Uchoa",
+  "set": "-BS 1E- PR",
+  "number": "#163/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

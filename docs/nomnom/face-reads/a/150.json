@@ -1,0 +1,47 @@
+{
+ "n": 150,
+ "file": "KS-BS-150-Bugadon-ALT.png",
+ "type": "nomster",
+ "name": "Bugadon",
+ "perDeck": "8 per deck",
+ "class": "Bug Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "digger"
+ ],
+ "hearts": "2",
+ "ap": 2,
+ "move": "2",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "CALL:",
+   "kind": "trigger",
+   "text": "You may Search and Call a “Bugadon” from your deck"
+  },
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Deal 2 AOE Damage to all Locals"
+  }
+ ],
+ "badges": [],
+ "flavor": "“What happened here? Everything is... melted.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#150/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

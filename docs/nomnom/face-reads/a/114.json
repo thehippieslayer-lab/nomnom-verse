@@ -1,0 +1,45 @@
+{
+ "n": 114,
+ "file": "KS-BS-114-Restful-Bonfire.png",
+ "type": "sector",
+ "name": "Restful Bonfire",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "city",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Heal 2{hearts}."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Local Enemies may be Passed without Combat."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Everyone needs a break every now and then...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#114/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": [],
+ "region": "Mt. City",
+ "spaces": 1,
+ "pin": "yellow"
+}

@@ -1,0 +1,54 @@
+{
+ "n": 63,
+ "file": "KS-BS-63-Vox.png",
+ "type": "nomster",
+ "name": "Vox",
+ "perDeck": "3 per deck",
+ "class": "Beast Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "city",
+ "genes": [
+  "boost"
+ ],
+ "hearts": "5",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Evasive Maneuvers (DEFENSE:roll a d6, if evens, Cancel the Attack)."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Piercing (Damage dealt by this card ignores{gene:tough-skin} )."
+  },
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Deal 1 Damage to up to 2 other Locals."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & V. Larson",
+  "set": "-BS 1E- R",
+  "number": "#63/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": [
+  "text[0]: 'DEFENSE:' is printed inside the parentheses in plain white text, not as a black trigger label, so the line is recorded as plain"
+ ]
+}

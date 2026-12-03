@@ -1,0 +1,47 @@
+{
+ "n": 47,
+ "file": "KS-BS-47-Bubble-Crab.png",
+ "type": "nomster",
+ "name": "Bubble Crab",
+ "perDeck": "8 per deck",
+ "class": "Crustacean Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 1,
+  "colour": "red"
+ },
+ "synergy": "water",
+ "genes": [
+  "focus"
+ ],
+ "hearts": "3",
+ "ap": 2,
+ "move": "1",
+ "power": "1",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": "KO’d:",
+   "kind": "trigger",
+   "text": "Heal 2{hearts} on any Ally."
+  },
+  {
+   "label": "RELEASE:",
+   "kind": "trigger",
+   "text": "Heal 2{hearts} on any Ally."
+  }
+ ],
+ "badges": [],
+ "flavor": "“These tenacious, tasty little pincers have been the subject of many-a-shanty sung on the high seas!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- C",
+  "number": "#47/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "unsure": []
+}

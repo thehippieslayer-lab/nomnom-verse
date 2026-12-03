@@ -1,0 +1,60 @@
+# NomNom's vibe
+
+What the game feels like, for anything the table says or shows beyond the rules: titles, banners, prompts, the
+tutorial, sounds. Sources: the owner's words (2026-12-03), the 23 Sector cards, and the flavor line of every card
+(`docs/nomnom/faces.jsonl`, field `flavor`).
+
+## In the owner's words
+
+- "The Vibe of NomNom is 80's/90's videogames and cartoons like Heavy Metal." (2026-12-03)
+- "The setting of NomNom is a mostly untamed world full of giant jungles, wild dinosaurs and monstrous kaiju." (2026-12-03)
+
+## The world
+
+Six regions, each with its Sector cards' colours (the table's backdrop draws them in this order):
+
+| Region | Synergy | Sectors | Look |
+|---|---|---|---|
+| **Mt. City** | City | Belmonti's Arcanum, Cliffview Labs, Dino Mart, Zoe's Garage, Hush Street Alley, Street Top Marketplace, Restful Bonfire | a neon city at night: indigo towers, pink and cyan signs |
+| **The Hunger** | Jungle | Hunger's Edge Lumber Co., Rain Master's Canopy, Whispering Swamplands, Tangleroot Ravine, Grove of Silence | deep teal canopy, toxic-green swamp, red roots, a yellow-lit grove |
+| **Sunken Harbor** | Water | Dock City Market, The Dark and Deep, The Dockside Kraken | a dusk harbor, deep blue water, a red ship in a kraken's grip |
+| **Northern Frost** | Tundra | Slippery Caverns, Northstar Barrier | ice-blue caverns, crystal spires, a glowing orb |
+| **The Spine** | Mountain | Rockslide Pass, Lightning Jaw Chasm, Drakkenspear Peak | purple rock, a lightning-lit chasm, pink peaks |
+| **Lost Sands** | Desert | Gemstone Oasis, Spiny Gardens, Serpent's Ruins | pale sand and peach light, cacti, ruins |
+
+Every Sector shares one frame: navy label plates with thick orange outlines and green orbs. The table's panels and
+buttons use it.
+
+Recurring places and people the flavor text names: **Mt. City** is home (Hunter House Kitchen, Repair Shops,
+lumberyards, Dino Mart, Cliffview Labs, Zoe's Garage); **the Hunger** is a living, hungry jungle ("The jungle
+consumes all in its path", and The Dawn Tree "is her child and she will protect it"); **Magicorp** builds Mechas that
+go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu** owns The Dockside Kraken; money is
+**Nomicrons**; explorers are **Hunters** ("Luck is with us today, Hunters").
+
+## How it talks
+
+- **Saturday-morning adventure, said out loud.** Exclamations and asides from a crew on the move: "Quitting isn't in
+  my vocabulary!", "Take Cover, Rookie-- He's gonna BLOW!!", "That's no wave... RUN!", "For the last time, Ralph,
+  it's NOT A TOY!"
+- **Jokes that undercut the danger.** "Very cute but quite large.", "Today I learned that I hate cactuses.",
+  "*Note: Will not help you speak with serpents.", "Spoopy."
+- **80s/90s game and pop-culture nods.** The Game Ghosts: "Let's make this game a speed-run!", "Don't worry, I've got
+  an extra life!", "Sweet, Power-Up!", "I'm here to kick nomsters and chew bubblegum..."; "A new challenger has
+  appeared!"; a wrestling announcer's "LLL-LET'S GET READY TO CRUMBBB-LE!!"
+- **A thread of old, eerie wonder.** The Gods and the deep places speak quietly: "Those eyes know everything. They
+  know me better than I know myself.", "And then it had me; pulling me down into the dark.", "The three heads see the
+  Past, Present and Future..", "My compass is spinning, yet I feel so at peace..."
+- **Food everywhere.** Kaiju Cookies, Bubble Crab Chips, Spicy Swoodlez, Clown Shark Taiyaki; a Chef class; Catana
+  "will slice any food in sight".
+
+## For the table
+
+- The table's own words: short and plain, never stiff. Rules text stays as the rules say it. Character lines (the
+  flavor's voices) are for later, when the owner asks for them.
+- 8-bit and arcade in form (pixel type, chunky buttons, stage banners), 80s airbrushed sci-fi-fantasy in colour, the
+  Sectors' palette and frame throughout.
+- No character voice lines yet (owner, 2026-12-03). The flavor sets the tone; the table's own words stay plain.
+- Arcade nods from the flavor's game references: a STAGE label naming the region and Sector where the fighting is, Boss
+  life bars, "FIGHT!" to open, "CONTINUE?" at the end.
+- Each region has its own backdrop (`src/components/game/table/RegionBackdrop.tsx`); the table shows the region of
+  the Sector the active Party leads in, through any rewrite. `/play?stage=<region>` pins one.

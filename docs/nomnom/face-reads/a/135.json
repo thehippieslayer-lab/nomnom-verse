@@ -1,0 +1,50 @@
+{
+ "n": 135,
+ "file": "KS-BS-135-Rio.png",
+ "type": "nomster",
+ "name": "Rio",
+ "perDeck": "2 per deck",
+ "class": "Friendly Beast",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "yellow"
+ },
+ "synergy": "city",
+ "genes": [
+  "hunter",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Pathfinder (this card may be played as either a Party Member or a Nomster)."
+  },
+  {
+   "label": "START:",
+   "kind": "trigger",
+   "text": "Choose 1 Local Ally; that card has +1{power} until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Who’s a good boy??”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & N. Nuzzo",
+  "set": "-BS 1E- SR",
+  "number": "#135/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": [
+  "footer.edition: the K is printed but dull teal rather than bright green on this face; read as present."
+ ]
+}

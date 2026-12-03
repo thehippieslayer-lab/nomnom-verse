@@ -1,0 +1,52 @@
+{
+ "n": 166,
+ "file": "KS-BS-166-Poji-King.png",
+ "type": "champion",
+ "name": "The Poji King",
+ "perDeck": "1 per deck",
+ "class": "Local Legend",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "nimble",
+  "defense-mechanism"
+ ],
+ "hearts": "11",
+ "ap": 2,
+ "move": "3",
+ "power": "1",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Inspiration",
+   "text": "Create a Poji Token Nomster with 1{hearts}/0AP and place them on any space in this Sector. Roll a d6; if 1, Release this card."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Poji Tokens have {gene:defense-mechanism}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Where are we going now, my little friends?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- AR",
+  "number": "#166/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "unsure": [
+  "text: \"0AP\" is printed as the letters AP (no pill symbol); the first character is read as the digit zero, not a capital O."
+ ]
+}

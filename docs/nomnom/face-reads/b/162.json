@@ -1,0 +1,59 @@
+{
+ "n": 162,
+ "file": "KS-BS-162-Ralph-Branch-ALT.png",
+ "type": "champion",
+ "name": "Ralph Branch",
+ "perDeck": "3 per deck",
+ "class": "Kaiju Hunter",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "hunter",
+  "quick-reflexes",
+  "reach"
+ ],
+ "hearts": "8",
+ "ap": 3,
+ "move": "3",
+ "power": "2",
+ "utility": "2",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Search & Call “Ralph’s Arm” from any zone."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Gain +4{hearts}."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "ap": 1,
+   "name": "If There’s a Will",
+   "text": "Roll a d6 Heal on self."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Quitting isn’t in my vocabulary!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Levitzo",
+  "set": "-BS 1E- PR",
+  "number": "#162/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "region": null,
+ "spaces": null,
+ "pin": null,
+ "unsure": []
+}

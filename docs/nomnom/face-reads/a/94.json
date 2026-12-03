@@ -1,0 +1,49 @@
+{
+ "n": 94,
+ "file": "KS-BS-94-Feather-Wings.png",
+ "type": "item",
+ "name": "Feather Wings",
+ "perDeck": "2 per deck",
+ "class": "Mutation",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 4,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{move} and {gene:flying} while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "move"
+  },
+  {
+   "value": "+",
+   "symbol": "gene:flying"
+  }
+ ],
+ "flavor": "“How bout the power of Flight? That do anything for ya?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 D. Diaz & T. Jones",
+  "set": "-BS 1E- R",
+  "number": "#94/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

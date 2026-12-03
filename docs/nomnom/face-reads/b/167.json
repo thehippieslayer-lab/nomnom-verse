@@ -1,0 +1,55 @@
+{
+ "n": 167,
+ "file": "KS-BS-167-Tamer-T.png",
+ "type": "champion",
+ "name": "Tamer T",
+ "perDeck": "1 per deck",
+ "class": "Local Legend",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "green"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "quick-reflexes"
+ ],
+ "hearts": "7",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": "1",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Befriend",
+   "text": "Target Local Enemy cannot declare Attacks until their next Rest. Roll a d6; if 1, Release this card."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Cards with the “Companion” Ability will Attach to this card for 1XP less."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Oh, hey lil guy! What’s your name?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & V. Larson",
+  "set": "-BS 1E- AR",
+  "number": "#167/150",
+  "edition": true
+ },
+ "rarity": "AR",
+ "gem": "red",
+ "region": null,
+ "spaces": null,
+ "pin": null,
+ "unsure": [
+  "text: \"1XP\" is printed as the letters XP in the text font, not the orange XP plate; written as letters.",
+  "name: printed \"Tamer T\" with a wider gap than usual before the T; written with one space."
+ ]
+}

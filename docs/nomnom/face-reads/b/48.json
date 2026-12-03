@@ -1,0 +1,43 @@
+{
+ "n": 48,
+ "file": "KS-BS-48-Sand-Turtle.png",
+ "type": "nomster",
+ "name": "Sand Turtle",
+ "perDeck": "2 per deck",
+ "class": "Plant Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "desert",
+ "genes": [
+  "digger",
+  "tough-skin"
+ ],
+ "hearts": "10",
+ "ap": 1,
+ "move": "2",
+ "power": "3",
+ "utility": null,
+ "xp": "4",
+ "text": [
+  {
+   "label": "ATTACK:",
+   "kind": "trigger",
+   "text": "Roll a d6; if 5-6, Stun the target (Disable target’s Actions & Genetics until their next Rest)."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Very cute but quite large.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & V. Larson",
+  "set": "-BS 1E- U",
+  "number": "#48/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

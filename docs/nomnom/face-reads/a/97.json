@@ -1,0 +1,50 @@
+{
+ "n": 97,
+ "file": "KS-BS-97-Zoe_s-Holo-Ring.png",
+ "type": "item",
+ "name": "Zoe’s Holo Ring",
+ "perDeck": "1 per deck",
+ "class": "Artifact",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May be Called into Play for 1XP if the target is a card named “Zoe”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain {gene:focus} and generate +1XP at each Rest, while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+",
+   "symbol": "gene:focus"
+  }
+ ],
+ "flavor": "“For the last time, Ralph, it’s NOT A TOY!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & T. Jones",
+  "set": "-BS 1E- SR",
+  "number": "#97/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

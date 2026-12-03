@@ -1,0 +1,49 @@
+{
+ "n": 149,
+ "file": "KS-BS-149-Doka-the-Wild.png",
+ "type": "champion",
+ "name": "Döka the Wild",
+ "perDeck": "3 per deck",
+ "class": "Dino Tamer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "focus",
+  "hunter",
+  "quick-reflexes"
+ ],
+ "hearts": "5",
+ "ap": 3,
+ "move": "3",
+ "power": "1",
+ "utility": "0",
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Once per game during your Party Phase, you may pay XP equal to the Calling Cost of a Dino in this Sector to attach them to this card as a Companion."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "This card gains +X{hearts},+X{power}; where X is the Calling Cost of that Dino, while attached."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Is that a child riding a Cactuarnasaur?!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- PR",
+  "number": "#149/150",
+  "edition": true
+ },
+ "rarity": "PR",
+ "gem": "yellow",
+ "unsure": []
+}

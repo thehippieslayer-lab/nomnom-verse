@@ -1,0 +1,52 @@
+{
+ "n": 115,
+ "file": "KS-BS-115-Hunger_s-Edge-Lumber-Co_.png",
+ "type": "sector",
+ "name": "Hunger’s Edge Lumber Co.",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power} ."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Equipped Locals generate 1 additional XP at each Rest."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The jungle consumes all in its path... ‘til it meets me saw!”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- U",
+  "number": "#115/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "region": "The Hunger",
+ "spaces": 2,
+ "pin": "green",
+ "unsure": [
+  "name: the apostrophe is in the pixel font (a slanted tick); written as ’.",
+  "text[0]: a clear gap is printed between the synergy symbol and its colon; label written without the gap.",
+  "text[0]: a space is printed between the power symbol and the full stop; kept.",
+  "text[1]: \"XP\" is printed as the two letters, not as the XP plate symbol.",
+  "flavor: the mark before \"til\" is an opening single quote (‘) as printed.",
+  "footer.credit: on this Sector the copyright line (left) and the artist name (right, on a lower step of the strip) are printed apart; joined here with one space."
+ ]
+}

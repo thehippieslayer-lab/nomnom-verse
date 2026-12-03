@@ -1,0 +1,50 @@
+{
+ "n": 57,
+ "file": "KS-BS-57-Garden-Sprites.png",
+ "type": "nomster",
+ "name": "Garden Sprites",
+ "perDeck": "2 per deck",
+ "class": "Sprite Critter",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "defense-mechanism",
+  "siphon"
+ ],
+ "hearts": "4",
+ "ap": 1,
+ "move": "3",
+ "power": "1",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "ap": 1,
+   "name": "Regen",
+   "text": "Heal Local Allies by 4{hearts}."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Heal 1{hearts}."
+  }
+ ],
+ "badges": [],
+ "flavor": "“It’s been a long day everyone, so let’s all sit for a minute and pet these lil guys...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 K. Culp & T. Jones",
+  "set": "-BS 1E- SR",
+  "number": "#57/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

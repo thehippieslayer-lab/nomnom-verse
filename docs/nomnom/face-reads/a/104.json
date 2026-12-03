@@ -1,0 +1,37 @@
+{
+ "n": 104,
+ "file": "KS-BS-104-Adrenaline-Rush.png",
+ "type": "event",
+ "name": "Adrenaline Rush",
+ "perDeck": "2 per deck",
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Target Ally recovers 1AP and Gains +2{power}/+2{move} until the end of turn."
+  }
+ ],
+ "badges": [],
+ "flavor": "“You called Peanut a “runt”?! What are you, crazy?!.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- SR",
+  "number": "#104/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

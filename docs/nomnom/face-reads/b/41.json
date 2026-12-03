@@ -1,0 +1,42 @@
+{
+ "n": 41,
+ "file": "KS-BS-41-Hammerdactyl.png",
+ "type": "nomster",
+ "name": "Hammerdactyl",
+ "perDeck": "4 per deck",
+ "class": "Worker Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "mountain",
+ "genes": [
+  "flying"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "2",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Artifacts and Mods equipped to your Allies cannot be Destroyed while Hammerdactyl is in the same Sector."
+  }
+ ],
+ "badges": [],
+ "flavor": "“The prized employee at any Repair Shop.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 T. Jones & K. Campos",
+  "set": "-BS 1E- U",
+  "number": "#41/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

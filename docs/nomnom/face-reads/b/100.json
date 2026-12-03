@@ -1,0 +1,50 @@
+{
+ "n": 100,
+ "file": "KS-BS-100-Saw-Blade.png",
+ "type": "item",
+ "name": "Saw Blade",
+ "perDeck": "3 per deck",
+ "class": "Weapon Mod",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +2{power} while this Item is equipped."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +1 additional {power} while located in Jungle Sectors."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+2",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“A Hack-N-Slash classic.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Tessa Jones",
+  "set": "-BS 1E- U",
+  "number": "#100/150",
+  "edition": true
+ },
+ "rarity": "U",
+ "gem": "green",
+ "unsure": []
+}

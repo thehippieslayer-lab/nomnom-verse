@@ -1,4 +1,5 @@
 import { applyAction, createGame, getLegalActions } from "./engine.ts";
+import { view } from "./view.ts";
 import type { GameAction, GameState, MatchSetup } from "./types.ts";
 
 function stable(s: GameState): string {
@@ -18,11 +19,25 @@ function stable(s: GameState): string {
       xp: p.xp,
       dpFree: p.dpFree,
       kept: p.kept,
+      mulligans: p.mulligans,
       starter: p.starter,
     })),
     inst: s.inst,
     activeAlly: s.activeAlly,
     combat: s.combat,
+    window: s.window,
+    queue: s.queue,
+    queueResume: s.queueResume,
+    stack: s.stack,
+    nextInst: s.nextInst,
+    firstTurnDrawSkip: s.firstTurnDrawSkip,
+    dice: s.dice,
+    nomsterCalled: s.nomsterCalled,
+    effects: s.effects,
+    counters: s.counters,
+    // Unset in most states, so these leave older hashes as they were.
+    rewrites: s.rewrites,
+    moving: s.moving,
   });
 }
 
@@ -38,6 +53,8 @@ function hash32(str: string): string {
 export const Kernel = {
   create: createGame,
   legal: getLegalActions,
+  /** What one explorer may see (K12): the table and the AI read this, never the whole state. */
+  view,
   apply: applyAction,
   hash(s: GameState): string {
     return hash32(stable(s));

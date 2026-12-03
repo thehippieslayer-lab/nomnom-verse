@@ -1,0 +1,45 @@
+{
+ "n": 125,
+ "file": "KS-BS-125-Rockslide-Pass.png",
+ "type": "sector",
+ "name": "Rockslide Pass",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "mountain",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:mountain}:",
+   "kind": "synergy",
+   "text": "-1{power} to all Non-Mountain Locals."
+  },
+  {
+   "label": "MOVE:",
+   "kind": "trigger",
+   "text": "Roll a d6; if odds, Deal 2 AOE Damage to all Locals."
+  }
+ ],
+ "badges": null,
+ "flavor": "“If Luck could be saved, this would be the place to spend it.”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- C",
+  "number": "#125/150",
+  "edition": true
+ },
+ "rarity": "C",
+ "gem": "white",
+ "region": "The Spine",
+ "spaces": 3,
+ "pin": "orange",
+ "unsure": []
+}

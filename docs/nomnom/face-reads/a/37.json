@@ -1,0 +1,43 @@
+{
+ "n": 37,
+ "file": "KS-BS-37-Voltaraptor.png",
+ "type": "nomster",
+ "name": "Voltaraptor",
+ "perDeck": "6 per deck",
+ "class": "Predator Dino",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 2,
+  "colour": "red"
+ },
+ "synergy": "jungle",
+ "genes": [
+  "hunter",
+  "quick-reflexes"
+ ],
+ "hearts": "6",
+ "ap": 2,
+ "move": "3",
+ "power": "2",
+ "utility": null,
+ "xp": "1",
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "If this card Attacks the same target 2X on your turn, recover 1AP."
+  }
+ ],
+ "badges": [],
+ "flavor": "“Shockingly clever...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Victor Larson",
+  "set": "-BS 1E- R",
+  "number": "#37/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "unsure": []
+}

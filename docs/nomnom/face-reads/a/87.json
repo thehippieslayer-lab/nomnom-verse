@@ -1,0 +1,50 @@
+{
+ "n": 87,
+ "file": "KS-BS-87-Ralph_s-Arm.png",
+ "type": "item",
+ "name": "Ralph’s Arm",
+ "perDeck": "1 per deck",
+ "class": "Combat Mod",
+ "key": false,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": null,
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "May be Called into Play for 1XP if the target is a card named “Ralph”."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Gain +1{power} and +1 Attack Power <vs> Kaiju while this card is equipped."
+  }
+ ],
+ "badges": [
+  {
+   "value": "+1",
+   "symbol": "power"
+  }
+ ],
+ "flavor": "“Need a hand?”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & T. Jones",
+  "set": "-BS 1E- SR",
+  "number": "#87/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

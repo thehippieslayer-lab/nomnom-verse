@@ -1,0 +1,56 @@
+{
+ "n": 8,
+ "file": "KS-BS-8-Belmonti.png",
+ "type": "champion",
+ "name": "Belmonti",
+ "perDeck": "3 per deck",
+ "class": "Nothing Artificer",
+ "key": true,
+ "classMark": null,
+ "cost": {
+  "pills": 3,
+  "colour": "green"
+ },
+ "synergy": "city",
+ "genes": [
+  "focus",
+  "genius",
+  "long-range"
+ ],
+ "hearts": "6",
+ "ap": 3,
+ "move": "1",
+ "power": "2",
+ "utility": "3",
+ "xp": null,
+ "text": [
+  {
+   "label": "Lvl.1:",
+   "kind": "level",
+   "text": "Draw 1."
+  },
+  {
+   "label": "Lvl.2:",
+   "kind": "level",
+   "text": "Draw 2."
+  },
+  {
+   "label": "Lvl.3:",
+   "kind": "level",
+   "ap": 1,
+   "name": "New Discovery",
+   "text": "Reveal the top 3 cards of your deck, place up to 1 Item into your hand and the rest back in any order."
+  }
+ ],
+ "badges": [],
+ "flavor": null,
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 V. Larson & D. Diaz",
+  "set": "-BS 1E- SR",
+  "number": "#08/150",
+  "edition": true
+ },
+ "rarity": "SR",
+ "gem": "purple",
+ "unsure": []
+}

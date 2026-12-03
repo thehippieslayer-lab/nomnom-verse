@@ -1,0 +1,50 @@
+{
+ "n": 119,
+ "file": "KS-BS-119-Grove-of-Silence.png",
+ "type": "sector",
+ "name": "Grove of Silence",
+ "perDeck": null,
+ "class": null,
+ "key": false,
+ "classMark": null,
+ "cost": null,
+ "synergy": "jungle",
+ "genes": null,
+ "hearts": null,
+ "ap": null,
+ "move": null,
+ "power": null,
+ "utility": null,
+ "xp": null,
+ "text": [
+  {
+   "label": "{syn:jungle}:",
+   "kind": "synergy",
+   "text": "Local Critters have +1{power}."
+  },
+  {
+   "label": "REST:",
+   "kind": "trigger",
+   "text": "Heal 1{hearts}."
+  },
+  {
+   "label": null,
+   "kind": "plain",
+   "text": "Disable Artifacts and Mods while Local."
+  }
+ ],
+ "badges": null,
+ "flavor": "“My compass is spinning, yet I feel so at peace...”",
+ "footer": {
+  "credit": "© SENPAI STUDIO 2024 Donovan Diaz",
+  "set": "-BS 1E- R",
+  "number": "#119/150",
+  "edition": true
+ },
+ "rarity": "R",
+ "gem": "blue",
+ "region": "The Hunger",
+ "spaces": 3,
+ "pin": "green",
+ "unsure": []
+}
