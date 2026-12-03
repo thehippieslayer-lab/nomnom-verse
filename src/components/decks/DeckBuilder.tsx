@@ -322,9 +322,14 @@ export function DeckBuilder() {
                 Copy code
               </Button>
               {check?.ok && !dirty ? (
-                <Link to="/play" search={{ deck: deck.id }} className="nn-btn col-span-2 flex items-center justify-center" data-variant="primary">
-                  Play with this deck
-                </Link>
+                <>
+                  <Link to="/play" search={{ deck: deck.id }} className="nn-btn flex items-center justify-center" data-variant="primary">
+                    Vs the AI
+                  </Link>
+                  <Link to="/play" search={{ deck: deck.id, hotseat: true }} className="nn-btn flex items-center justify-center" data-variant="ghost" title="Two people at one screen">
+                    Hot-seat
+                  </Link>
+                </>
               ) : (
                 <p className="col-span-2 text-center text-[11px] text-muted">{dirty ? "Save the deck to play it." : "A legal deck can be played."}</p>
               )}

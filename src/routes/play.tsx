@@ -13,13 +13,15 @@ import { useState } from "react";
  * `/play?scenario=<name>` starts from a board in the scenario library instead of a new match; `stage=<region>` keeps
  * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting; `seat=B` plays
  * the second seat (Amos in a new match), the AI the first; `paused=1` starts with the AI paused; `deck=<id>` plays one
- * of your decks (from /decks) and `vs=<id>` gives the AI one (a starter by default).
+ * of your decks (from /decks) and `vs=<id>` gives the AI one (a starter by default); `hotseat=1` is two people at one
+ * screen, no AI (`vs` is then the second player's deck).
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean } => ({
     ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
     ...(typeof search.deck === "string" ? { deck: search.deck } : {}),
+    ...(search.hotseat === "1" || search.hotseat === 1 ? { hotseat: true } : {}),
     ...(typeof search.vs === "string" ? { vs: search.vs } : {}),
     ...(search.paused === "1" || search.paused === 1 ? { paused: true } : {}),
     ...(typeof search.scenario === "string" ? { scenario: search.scenario } : {}),
@@ -53,7 +55,7 @@ function newMatch(seed: number, decks?: [Deck, Deck]) {
 }
 
 function Play() {
-  const { scenario: named, stage, seat, paused, deck, vs } = Route.useSearch();
+  const { scenario: named, stage, seat, paused, deck, vs, hotseat } = Route.useSearch();
   // Decks live on this device: read them once the page is in the browser. Yours, and the AI's (a starter by default).
   const [chosen, setChosen] = useState<[Deck, Deck] | null>(null);
   useEffect(() => {
@@ -72,6 +74,7 @@ function Play() {
       stage={stage}
       seat={seat === "B" ? 1 : 0}
       paused={paused}
+      hotseat={hotseat}
     />
   );
 }

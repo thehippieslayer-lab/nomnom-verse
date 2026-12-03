@@ -13,7 +13,7 @@ import { heartsLeft } from "@/engine/engine";
 import { explain, genes, stat, type Part } from "@/engine/stats";
 import type { StatKey } from "@/engine/types";
 import type { GameState, Inst } from "@/engine/types";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Intent } from "./intents";
 
 const IMG = 250;
@@ -94,6 +94,13 @@ export function CardPopover({
   onClose: () => void;
 }) {
   const [, redraw] = useState(0);
+  // Its real height once drawn, so it is placed wholly on screen.
+  const box = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const h = box.current?.offsetHeight ?? null;
+    if (h && h !== measured) setMeasured(h);
+  });
   useEffect(() => {
     const again = () => redraw((n) => n + 1);
     window.addEventListener("resize", again);
@@ -112,7 +119,7 @@ export function CardPopover({
   const vh = window.innerHeight;
   // T6: on a phone the pop-up is a sheet along the bottom of the screen, with a smaller picture.
   const narrow = vw < 700;
-  const height = IMG * 1.4 + 24;
+  const height = measured ?? IMG * 1.4 + 24;
   const clampX = (x: number) => Math.min(Math.max(8, x), vw - W - 8);
   const clampY = (y: number) => Math.min(Math.max(8, y), vh - height - 8);
   const mid = clampY(r.top + r.height / 2 - height / 2);
@@ -145,6 +152,7 @@ export function CardPopover({
       role="dialog"
       aria-label={`${c.name}: card`}
       data-popover
+      ref={box}
     >
       <button type="button" onClick={onRead} title="Read the card's text" className="shrink-0">
         {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: narrow ? Math.round(Math.min(170, (vw - 48) * 0.4)) : IMG }} draggable={false} /> : null}
@@ -177,6 +185,19 @@ export function CardPopover({
         {inst && (inst.loc === "party" || inst.loc === "nomster" || inst.loc === "boss") && (
           <Sources state={state} inst={inst} />
         )}
+        {/* The actions first, where they are always in reach; the card's details follow. */}
+        <div className="flex flex-col gap-1">
+          {full && <p className="text-xs text-muted">Which one?</p>}
+          {free.map((i, k) => (
+            <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} className="min-h-9" title={i.label} onClick={() => onAct(i)}>
+              {full ? i.label : buttonText(i)}
+            </Button>
+          ))}
+          {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
+          <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
+            Read the card's text
+          </button>
+        </div>
         {inst && (inst.resting || inst.stunned || inst.digging) && (
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">{[inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ")}</p>
         )}
@@ -214,18 +235,6 @@ export function CardPopover({
           </div>
         ) : null}
         {faceOf(cardId)?.flavor && <p className="border-l-2 border-[#f3973a] pl-2 text-[11px] italic leading-snug text-[#f2c47a]">{faceOf(cardId)!.flavor}</p>}
-        <div className="mt-auto flex flex-col gap-1">
-          {full && <p className="text-xs text-muted">Which one?</p>}
-          {free.map((i, k) => (
-            <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} className="min-h-9" title={i.label} onClick={() => onAct(i)}>
-              {full ? i.label : buttonText(i)}
-            </Button>
-          ))}
-          {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
-          <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
-            Read the card's text
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -27,6 +27,7 @@ import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
 import { useFlip } from "./useFlip";
+import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
@@ -63,10 +64,26 @@ function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string
   return region ? { region, sector: card(at.cardId).name } : null;
 }
 
-export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId; seat?: 0 | 1; paused?: boolean }) {
-  /** The seat the person at the screen plays; the AI plays the other. */
-  const HUMAN = seat;
-  const m = useMatch(initial, HUMAN, paused);
+export function Table({
+  initial,
+  onNewGame,
+  stage,
+  seat = 0,
+  paused = false,
+  hotseat = false,
+}: {
+  initial: () => GameState;
+  onNewGame: () => void;
+  stage?: RegionId;
+  seat?: 0 | 1;
+  paused?: boolean;
+  /** P1: two people at one screen, no AI; the table shows whoever must decide, behind a curtain between them. */
+  hotseat?: boolean;
+}) {
+  // The seat the person at the screen plays (the AI the other). Hot-seat: the seat being shown now.
+  const [viewer, setViewer] = useState<0 | 1>(seat);
+  const HUMAN = hotseat ? viewer : seat;
+  const m = useMatch(initial, HUMAN, paused, !hotseat);
   const { state, view, legal, act } = m;
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);
@@ -201,6 +218,9 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
   }, [state.turn, state.active, state.players]);
 
   const owner = turnOwner(state);
+  // Hot-seat: the next decision is the other person's, and it is a real choice (a lone pass plays itself).
+  const lonePass = legal.length === 1 && (legal[0]!.type === "pass_combat" || legal[0]!.type === "pass_response");
+  const curtainFor = hotseat && m.turnOf !== null && m.turnOf !== viewer && !lonePass && state.winner === null ? m.turnOf : null;
   useFlip(matsRef, view, anim);
   // The stage: the region where the fighting is (or the one asked for), kept while the board says nothing new.
   const fighting = useMemo(() => frontline(view, turnOwner(state)), [view, state]);
@@ -242,6 +262,14 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
     <div className={`nn-retro flex h-dvh flex-col overflow-clip ${anim ? "" : "nn-still"}`}>
       <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
+      {/* P1: between two people at one screen, a curtain hides the table until the next player is looking. */}
+      {curtainFor !== null && (
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-[#0a1f14] p-6 text-center">
+          <p className="nn-pixel nn-neon-acid !text-[14px]">PASS THE DEVICE</p>
+          <p className="text-2xl">to {state.players[curtainFor]!.name}</p>
+          <Button onClick={() => setViewer(curtainFor)}>I'm {state.players[curtainFor]!.name}: show my hand</Button>
+        </div>
+      )}
       {/* The other explorer: name, counts, hand face down. */}
       <header className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
@@ -270,6 +298,18 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
           </Button>
           <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
             Debug
+          </Button>
+          <Button
+            variant="ghost"
+            className="hidden sm:inline-flex"
+            title="Save this match as a file (it replays exactly; also a bug report)"
+            onClick={() => {
+              const r = matchRecord(m.start, m.history, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`);
+              keepMatch(r);
+              downloadMatch(r);
+            }}
+          >
+            Save
           </Button>
           <a href="/decks" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
             Decks

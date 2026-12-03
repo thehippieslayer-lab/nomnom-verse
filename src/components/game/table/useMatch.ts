@@ -17,8 +17,14 @@ export type Beat = { key: number; who: 0 | 1; text: string };
 
 const SLOW: GameAction["type"][] = ["attack", "move", "call", "attach", "transform", "call_event", "call_relic", "activate", "sector_activate", "warp", "tame", "level_up"];
 
-export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false) {
+/**
+ * `ai`: the other seat is the AI (A1). Without it both seats are people at one screen (P1, hot-seat): the human is
+ * whoever decides, and nothing plays itself but a pass with nothing else to choose.
+ */
+export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false, ai = true) {
   const [state, setState] = useState(initial);
+  // P2: the match as it began, so it can be saved as its start and its actions and replayed.
+  const [start] = useState(() => state);
   const [history, setHistory] = useState<GameAction[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
   const [beats, setBeats] = useState<Beat[]>([]);
@@ -76,7 +82,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   useEffect(() => {
     if (state.winner !== null || !legal.length || paused) return;
     const who = decider(state);
-    if (who === human) {
+    if (who === human || !ai) {
       // Nothing to decide: a combat step or a Response window with no Response to make.
       const only = legal.length === 1 ? legal[0]! : null;
       if (only && (only.type === "pass_combat" || only.type === "pass_response")) {
@@ -92,7 +98,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
     const busy = state.combat || state.window || state.stack.length;
     const t = setTimeout(() => act(a), (busy ? 650 : quick ? 220 : 750) / speed);
     return () => clearTimeout(t);
-  }, [state, legal, human, act, paused, speed]);
+  }, [state, legal, human, act, paused, speed, ai]);
 
-  return { state, view, legal, act, history, fx, beats, turnOf, paused, setPaused, speed, setSpeed };
+  return { state, start, view, legal, act, history, fx, beats, turnOf, paused, setPaused, speed, setSpeed };
 }

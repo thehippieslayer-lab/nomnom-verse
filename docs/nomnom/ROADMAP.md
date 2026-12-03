@@ -105,8 +105,8 @@ The playmat image exists; everything on it is approximate. The table reads views
 
 | # | Work | Size | Done when |
 |---|---|---|---|
-| P1 | **Hot-seat** on one screen: hands and decisions hidden between turns (views, K12). | ¾ | Two people play a match on one device without seeing each other's hands. |
-| P2 | **Replays:** a match saved as its setup and actions (it replays exactly: the kernel is deterministic); the same file is the bug-report format. | ½ | A saved match replays to the same end. |
+| P1 ✔ | **Hot-seat** on one screen: hands and decisions hidden between turns (views, K12). | ¾ | Two people play a match on one device without seeing each other's hands. *Done 2026-12-03: `/play?hotseat=1` (or Hot-seat from a deck); the table shows whoever decides, behind a "Pass the device" curtain between them; a lone pass plays itself.* |
+| P2 ✔ | **Replays:** a match saved as its setup and actions (it replays exactly: the kernel is deterministic); the same file is the bug-report format. | ½ | A saved match replays to the same end. *Done 2026-12-03: Save on the table gives the match as a file (its start and actions; the last ten kept on the device); `/replay` steps through it and says where an action no longer applies; `replay.test.ts` checks every step replays to the same state.* |
 | P3 | **Online play** (optional, the owner decides): a server runs the kernel and sends each player only their view; matchmaking or invite links; reconnecting. | 3–5 | Two people on two devices finish a match. |
 
 ### Phase S: ship
