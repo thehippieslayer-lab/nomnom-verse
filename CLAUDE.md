@@ -51,6 +51,7 @@ npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
 npm run invariants   # random games checked against every §11 invariant (default 1,000; pass a number)
 npm run bench        # actions a second on random starter games (K14)
+npm run coverage     # 300 random whole-set games: cards never played, lines never run (3j)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty

@@ -16,6 +16,7 @@
     "preview:stop": "node scripts/preview.mjs stop",
     "typecheck": "tsc --noEmit",
     "check:auth": "node scripts/check-auth-invariant.mjs",
+    "coverage": "node --experimental-strip-types scripts/kernel-coverage.ts",
     "bench": "node --experimental-strip-types scripts/kernel-bench.ts",
     "invariants": "node --experimental-strip-types scripts/kernel-invariants.ts 1000",
     "faces": "node scripts/faces-check.mjs && node --experimental-strip-types scripts/faces-records.ts",

@@ -22,7 +22,11 @@ export function noticeEnter(s: GameState, i: Inst) {
   pushJobs(s, [...collect(s, "ENTER", i), ...collect(s, "ENEMY_ENTERS", i)]);
 }
 
+/** 3j: when set, counts each card line that triggers or is activated, as "cardId EVENT" (scripts/kernel-coverage.ts). */
+export const coverage: { lines: Map<string, number> | null } = { lines: null };
+
 export function job(s: GameState, owner: 0 | 1, cardId: string, event: Job["event"], self: Inst, effects: Effect[], target?: Inst): Job {
+  if (coverage.lines) coverage.lines.set(`${cardId} ${event}`, (coverage.lines.get(`${cardId} ${event}`) ?? 0) + 1);
   return {
     id: `j${s.nextInst++}`,
     owner,
