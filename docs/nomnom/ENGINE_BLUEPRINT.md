@@ -28,20 +28,19 @@ Three rules hold everywhere:
 
 ## 2. Where it stands today
 
-| Piece | State on 2026-11-25 |
-|---|---|
-| Facade | `src/engine/kernel.ts`: create, legal, apply, hash, replay. Done. |
-| Rules | `src/engine/engine.ts`, 1138 lines, one big `run()` switch: setup, mulligan, starter, the six turn phases, Call, Attach, Event (discards with no effect), Move, Warp, Attack, 5-step combat, Activate, Rest, Level-Up, Swap, Release. |
-| Board | `src/engine/board.ts`: the two Dungeon Maps end to end, one Lane per side, spaces counted from each Sector's face. Done. |
-| Genes | `src/engine/genes.ts`: Tough Skin, Siphon, Defense Mechanism, Focus, Quick Reflex, Hunter, Boost, Nimble, Flying, Reach, Long Range. Not in code: Digger (Dig), Genius, Imposing. |
-| Card effects | 8 cards have `ops`: Ralph Branch, Peanut, Gamma Bat, Bugadon, Bubble Crab, Medkit, Shrompy, Sir Nameless. Six one-off fields on `CardDef` (`aura`, `warpTo`, `sticky`, `demolishing`, `quietAttack`, `piercing`) and `mods` on 6 Items. |
-| Choices | One hard-coded `pending` for Yokey. Everything else auto-picks. |
-| Response window | `pass_combat` only. Nothing can be played into it. |
-| Not built | Regional Effects, Evasive Maneuvers, Raise Shields, Events, Food on Release, Transformations, Companions, Relics, tokens, once-per-turn/game, durations ("until end of turn", "until their next Rest"). |
-| Tests | 74 passing (`kernel.test.ts`, `debug.test.ts`). |
-| AI | `src/engine/ai.ts`: takes the first legal action from a fixed preference list. Not a rules player. |
+Updated 2026-12-03. **The kernel is finished**: every step of §12 is done, and so are K11–K14 (see [ROADMAP.md](ROADMAP.md)).
 
-The current shape runs simple fights well. It will not stretch to all 167 cards. A card like Truth Seeker ("Local Enemies must roll a d6 whenever they declare an Action; if odds, Cancel that Action") needs an action-declared event, a cancel, and a dice roll. A card like Heartlink needs a damage replacement. There is no hook for either. This blueprint adds those hooks.
+| Piece | State on 2026-12-03 |
+|---|---|
+| Facade | `kernel.ts`: `create`, `legal`, `apply`, `hash`, `replay`, and `view` (§9). |
+| Rules | One module per concern (§10). Every card's printed text runs from `src/data/abilities.ts`; no rules file names a card. |
+| Cards | All 167, every printed line, every gene, every Sector line; a test fails if a face prints a line its card does not run. A line-by-line face audit on 2026-12-03. |
+| Decisions | Every "may", pick, order, Response window and discard is an action (§6.2). |
+| Hidden information | `view(state, who)` (§9). |
+| Log | Text lines (some private to one explorer) and structured events per action (§9). |
+| Speed | About 5,200 actions a second on random starter games (`npm run bench`). |
+| Tests | 364, each naming the face line or ruling it proves; invariants (§11) on random games in every check; cards and conflicts tested from scenarios (`scenario.ts`, `/sandbox`). |
+| AI | `ai.ts`: a placeholder that picks from a fixed preference list, reading only its view. Phase A of the road map replaces it. |
 
 ## 3. What the 167 cards ask of the engine
 
@@ -271,9 +270,12 @@ Genes and keywords use the same stack (gained, then disabled by stun, Drakkenspe
 
 ## 9. Views, log and hidden information
 
-- `view(state, forPlayer)` returns what one explorer may see: their own hand, both discards, counts for decks and the other hand, everything in play. The table renders only from a view. This keeps the door open for online play without a rules change.
-- `explain(state, instId)` returns every layer that touched a stat ("power 5 = 2 printed + 2 Saw Blade + 1 Jungle"), for the card inspector and for debugging.
-- `log` entries: `{ t: "damage", from, to, amount, roll?, text }`. The table animates from them; tests assert on them.
+Built in K12 and K13 (2026-12-03).
+
+- `Kernel.view(state, who)` (`view.ts`) returns what one explorer may see: their own hand; the other hand and both decks as face-down placeholders (`HIDDEN`), so only their sizes show; before the reveal, the other explorer's starting Champion, Sectors and Boss face down; the other explorer's pending decision as "deciding", without its options; no dice seed. The table and the AI read views only. `view.test.ts` checks no view leaks, across random games.
+- **Text log.** `log(s, text, secret?)`: a line can be private to one explorer, with a public version for the other (a card searched from a deck into a hand). `logFor(s, reader)` decodes it; a view's log is already decoded.
+- **Events** (`journal.ts`). Each action leaves `s.events`: narrative events where they happen (an Attack declared, a die rolled, damage with its source and kind, a heal, a KO with its killer), then board events from comparing the state before and after (a card entering, changing or leaving play, the explorers' counts and Discards, the turn). Folding them alone rebuilds the board (`journal.test.ts`). The table animates from them.
+- `explain(state, inst, stat)` (`stats.ts`) returns every layer that touched a stat, for the card inspector.
 
 ## 10. Module layout
 
@@ -302,10 +304,17 @@ src/engine/
   board.ts        Lanes, Sectors, Local, Adjacent
   genes.ts        genes
   rng.ts          shuffle, d6
+  view.ts         per-player views (K12)
+  journal.ts      structured events (K13)
+  invariants.ts   §11 checks on random games (K11)
+  scenario.ts     boards written by card name and place, refused if play could not reach them
+  scenarios.ts    the scenario library
+  sandbox.ts      the /sandbox page's helpers
+  testkit.ts, playkit.ts   test helpers
   debug.ts, ai.ts
 ```
 
-Not yet built from the first plan: a separate `view.ts` (redaction) and `scripts/` for named card scripts (none needed so far). Card abilities may move into `src/data/abilities/<number>.ts` once there are many, so each file is short and matches its face.
+No card needed a named script: every printed line is data in `src/data/abilities.ts`, with a primitive or hook added where a card asked for a new mechanism.
 
 ## 11. Invariants the tests enforce
 
@@ -324,7 +333,7 @@ Plus one test file per card family and one test per encoded card, named for the 
 
 ## 12. Migration: from today's engine to this one
 
-Each step leaves all tests passing. No big-bang rewrite.
+**Done** (K1–K10 by 2026-12-01; K11–K14 on 2026-12-02/03, in the road map). Kept as the record of how it was built. Each step left all tests passing. No big-bang rewrite.
 
 | Step | Work | Done when |
 |---|---|---|
@@ -343,9 +352,4 @@ After K10 the engine is ready for card encoding at scale (Roadmap phase 3).
 
 ## 13. Rulings the kernel waits on
 
-These are open; the kernel marks them and does not guess. Faces are shown in the review sheets.
-
-1. **"X" stats.** Pitterpat (54) and Acorn Hydra (56): what "under your control" counts, whether a shrinking heart total can KO, and whether Pitterpat can be Called while its hearts are X.
-2. **Grok chat #312, "Does not start Resting."** Whether the starting Champion begins Resting (rulebook p.06 says yes; the engine does this now).
-3. **Engine readings not yet ruled** (`node scripts/kg.mjs readings`): range is the attacker's own Sector; "out of range" for Pass; unread Sectors count as one space per side; the starter stands on the first space of its own Final Sector; no draw on each explorer's first turn.
-4. **Timing details the book leaves open**, to ask when the card is encoded: whether "until their next Rest" ends at that explorer's Waking or at that card's Rest; how two `before-damage` replacements on the same hit stack; whether Heartlink damage counts as AOE.
+None, on 2026-12-03. The owner ruled on every open point, the 49 engine readings and the questions from the face audit; each ruling is in `node scripts/kg.mjs rulings` with its date, and each test that depends on one names it. A new judgement call is recorded as a reading (`kg.mjs add reading`) and taken to the owner with the card's face.

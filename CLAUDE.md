@@ -17,7 +17,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 | What | Where |
 |---|---|
 | Project plan and progress | `docs/nomnom/ROADMAP.md` |
-| Kernel design | `docs/nomnom/ENGINE_BLUEPRINT.md` (its §2 and §13 are out of date; the road map's progress table is current) |
+| Kernel design | `docs/nomnom/ENGINE_BLUEPRINT.md` (current on 2026-12-03) |
 | Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts`; test helpers `testkit.ts` (fixtures) and `playkit.ts` (play a scenario forward) |
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |

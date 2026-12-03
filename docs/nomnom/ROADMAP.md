@@ -1,6 +1,6 @@
 # NomNom Verse road map
 
-Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules engine was finished. This is the plan for the whole project: what is done, what is left, in what order, how big each step is, and what "done" means. The rules engine's design is in [ENGINE_BLUEPRINT.md](ENGINE_BLUEPRINT.md) (its §2 and §13 are out of date; this file is current).
+Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules engine was finished. This is the plan for the whole project: what is done, what is left, in what order, how big each step is, and what "done" means. The rules engine's design is in [ENGINE_BLUEPRINT.md](ENGINE_BLUEPRINT.md).
 
 **Goal:** a digital NomNom Verse that plays the Kickstarter Base Set by the printed rulebook. Every one of the 167 cards works as its face says. Two people, or one person against a decent AI, can play a full match in the browser, on a phone too.
 
@@ -62,10 +62,10 @@ The rules engine is the part that would have been hardest to get right, and it i
 
 | # | Work | Size | Done when |
 |---|---|---|---|
-| H1 | A GitHub workflow that runs `npm run check` on every push and pull request. | ¼ | Pull requests show pass or fail. |
+| H1 ✔ | A GitHub workflow that runs `npm run check` on every push and pull request (`.github/workflows/check.yml`, done 2026-12-03). | ¼ | Pull requests show pass or fail. |
 | H2 | **Owner:** review and merge pull request #1; later work lands in one pull request per step. | owner | #1 merged into `main`. |
 | H3 | Decide the Grok-era hosting layer (`src/lib/app-data`, `auth`, `multiplayer`, `og`, `preview-*`): keep and fix its 8 failing tests, or remove what the game does not use. | ½ | `npm run test:platform` passes, or the dead code is gone. |
-| H4 | Bring ENGINE_BLUEPRINT §2 and §13 up to date, or replace them with a pointer here; delete or archive the stale Grok-era docs. | ¼ | No doc in `docs/nomnom/` contradicts the engine. |
+| H4 | Bring ENGINE_BLUEPRINT up to date (done 2026-12-03: §2, §9, §10, §12, §13); archive the 20 stale Grok-era docs with the Grok-era scripts that read them (with H3's decision). | ¼ | No doc in `docs/nomnom/` contradicts the engine. |
 
 ### Phase A: an AI worth playing
 
