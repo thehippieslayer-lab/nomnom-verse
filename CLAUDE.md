@@ -25,6 +25,7 @@ The project began in the Grok app builder. Its platform code (sign-in, database,
 | Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): load a scenario or place any card anywhere, see the board check, pin dice, play legal actions, export the run as a test |
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
+| The game's vibe (look, voice, world) | `docs/nomnom/VIBE.md` |
 | Grok-era archive, do not follow | `docs/archive/` (old docs, data, chat logs some rulings cite as "Grok chat #n") |
 
 ## Knowledge web

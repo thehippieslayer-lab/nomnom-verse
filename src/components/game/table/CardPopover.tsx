@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { geneIcon } from "@/components/game/icons";
 import { GENE_RULE } from "@/data/geneRules";
 import { CARD_BY_ID, card } from "@/data/cards";
+import { faceOf } from "@/data/faces";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
 import type { GameState, Inst } from "@/engine/types";
@@ -166,6 +167,7 @@ export function CardPopover({
             ))}
           </div>
         )}
+        {faceOf(cardId)?.flavor && <p className="border-l-2 border-[#f3973a] pl-2 text-[11px] italic leading-snug text-[#f2c47a]">{faceOf(cardId)!.flavor}</p>}
         <div className="mt-auto flex flex-col gap-1">
           {full && <p className="text-xs text-muted">Which one?</p>}
           {free.map((i, k) => (
