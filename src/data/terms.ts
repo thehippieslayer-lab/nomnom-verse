@@ -56,6 +56,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-29",
         "text": "For Pass, \"out of range\" means the mover could not Attack that Nomster even as a Local (e.g. it has Flying and the mover lacks Flying, Reach or Long Range)."
+      },
+      {
+        "date": "2026-12-03",
+        "text": "A Digging Nomster that cannot be Attacked can be Passed: it never blocks a Move, for either explorer or the AI."
       }
     ]
   },
@@ -155,7 +159,12 @@ export const TERMS: Term[] = [
     "page": "p25",
     "match": "\\bDig\\b",
     "text": "The Digger gene's action.",
-    "rulings": []
+    "rulings": [
+      {
+        "date": "2026-12-03",
+        "text": "A Digging Nomster that cannot be Attacked can be Passed: it never blocks a Move, for either explorer or the AI."
+      }
+    ]
   },
   {
     "id": "food",

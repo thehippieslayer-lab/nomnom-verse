@@ -18,6 +18,8 @@ export type Pick = {
   targets: Set<string>;
   selected: string | null;
   onKey: (key: string) => void;
+  /** Nearby Enemies the selected card cannot Attack, and why ("Digging: can't be Attacked"). */
+  why?: Map<string, string>;
 };
 
 /** The card under the pointer, for the table's large preview. */
@@ -134,7 +136,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         e.preventDefault();
         onInspect(inst.cardId);
       }}
-      title={hidden ? "Face-down card" : (c.label ?? c.name)}
+      title={hidden ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-inst={inst.id}
       data-key={key}
       data-kind="card"
@@ -188,8 +190,22 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
           {status}
         </span>
       )}
+      {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} />}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
+  );
+}
+
+/** On a card the selected one cannot Attack: a no-entry mark and the reason, short. */
+function WhyNot({ text, small = false }: { text: string; small?: boolean }) {
+  return small ? (
+    <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[clamp(8px,1vw,12px)] text-[#ff5d8f]" title={text} aria-label={text}>
+      ⊘
+    </span>
+  ) : (
+    <span className="pointer-events-none absolute inset-x-[-6%] top-[2%] z-20 border-2 border-[#ff5d8f] bg-[#1a0d1f]/95 px-[2px] py-[2px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.55vw,7px)] leading-tight text-[#ffb3c8] shadow" aria-label={text}>
+      ⊘ {text.split(":")[0]}
+    </span>
   );
 }
 
@@ -211,7 +227,7 @@ function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst:
         else if (spaceKey && pick?.targets.has(spaceKey)) pick.onKey(spaceKey);
         else onInspect(inst.cardId);
       }}
-      title={c.virtual === "hidden" ? "Face-down card" : (c.label ?? c.name)}
+      title={c.virtual === "hidden" ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
       className={`pointer-events-auto relative flex aspect-square h-full max-h-[26px] min-h-[12px] items-center justify-center overflow-hidden rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
@@ -220,6 +236,7 @@ function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst:
     >
       {c.art && c.virtual !== "hidden" ? <img src={c.art} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
       <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
+      {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
   );

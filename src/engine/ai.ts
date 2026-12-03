@@ -140,6 +140,24 @@ function dicey(a: GameAction): boolean {
   return a.type === "attack" || a.type === "activate" || a.type === "sector_activate" || a.type === "call_event";
 }
 
+/**
+ * A card that acts can still Rest afterwards (Rest is an explorer ability, p.15): a Move or an Attack is worth at least
+ * what it is worth followed by that card's Rest. Without this the AI compared "Move" with "Rest now" and Rested in
+ * place, stopping short of an Enemy it could walk past (owner, 2026-12-03: a Digging Nomster never holds it up).
+ */
+function restAfter(s: GameState, a: GameAction, me: 0 | 1): number {
+  if (!("instId" in a) || a.type === "rest" || s.winner !== null || !quiet(s) || decider(s) !== me) return -Infinity;
+  let legal: GameAction[];
+  try {
+    legal = Kernel.legal(s);
+  } catch {
+    return -Infinity;
+  }
+  const rest = legal.find((x) => x.type === "rest" && x.instId === a.instId);
+  const next = rest && tryApply(s, rest);
+  return next ? evaluate(settle(next, me, 0), me) : -Infinity;
+}
+
 /** A small cost on doing something rather than moving on, so equal positions end the phase instead of churning. */
 const BUSY = 0.05;
 
@@ -162,7 +180,8 @@ function scored(s: GameState, legal: GameAction[], me: 0 | 1, depth: number, rng
       }
       const next = tryApply(from, a);
       if (!next) continue;
-      sum += evaluate(settle(next, me, depth), me);
+      const after = settle(next, me, depth);
+      sum += Math.max(evaluate(after, me), restAfter(after, a, me));
       ok++;
     }
     if (!ok) continue;

@@ -96,3 +96,26 @@ export function reflexInRange(s: GameState, atk: Inst, def: Inst): boolean {
   const apart = sectorsApart(s, def, atk);
   return apart === 0 || (apart != null && longRange(genesOf(s, def), apart));
 }
+
+/**
+ * Why `a` cannot Attack `t`, in a player's words, for the table to show on a card that is near but not a target; null
+ * when `t` is a target, is not an Enemy body (or a Relic), or is too far away to be worth a note (beyond the next Sector).
+ * The reasons follow `targets()` check for check.
+ */
+export function whyNotTarget(s: GameState, a: Inst, t: Inst): string | null {
+  const isRelic = t.loc === "relic";
+  if (!isRelic && (t.owner === a.owner || (t.loc !== "party" && t.loc !== "nomster" && t.loc !== "boss"))) return null;
+  if (currentHearts(s, t) <= 0) return null;
+  const apart = sectorsApart(s, a, t);
+  if (apart == null || apart > 1) return null;
+  if (targets(s, a).some((x) => x.id === t.id)) return null;
+  const mine = genesOf(s, a);
+  if (!isRelic) {
+    if (a.loc === "nomster" && t.loc === "boss") return "Nomsters can't Attack a Boss";
+    if (t.digging) return "Digging: can't be Attacked (it can be Passed)";
+    if (apart !== 0 && hasKeyword(s, t, "no-long-range-target")) return "Can't be hit from another Sector";
+  }
+  if (apart !== 0 && !longRange(mine, apart)) return "Out of range: needs Long Range";
+  if (!isRelic && !canHit(s, a, t)) return "Flying: needs Flying, Reach or Long Range";
+  return "Another Enemy here must be Attacked first";
+}

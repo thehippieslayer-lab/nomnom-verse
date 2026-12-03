@@ -34,6 +34,7 @@ import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
 import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
+import { whyNotTarget } from "@/engine/reach";
 
 
 const PHASES: { id: GameState["phase"]; label: string }[] = [
@@ -192,7 +193,19 @@ export function Table({
     if (all.sources.has(key)) setSelected(key === selected ? null : key);
   }
 
-  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey };
+  // The Enemies near the selected card that it cannot Attack, each with the reason (a Digging Bugadon, say).
+  const why = useMemo(() => {
+    const out = new Map<string, string>();
+    const a = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined;
+    if (!a || a.owner !== HUMAN || (a.loc !== "party" && a.loc !== "nomster" && a.loc !== "boss") || a.space < 0) return out;
+    for (const t of view.inst) {
+      if (targets.has(`inst:${t.id}`)) continue;
+      const r = whyNotTarget(view, a, t);
+      if (r) out.set(`inst:${t.id}`, r);
+    }
+    return out;
+  }, [sel, view, targets, HUMAN]);
+  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey, why };
   const anchor = sel ? (pressed.current?.getAttribute("data-key") === sel && pressed.current.isConnected ? pressed.current : placeOf(sel, "card")) : null;
 
   // The chain: shown while anything is being responded to or waits; kept a moment after it resolves.
@@ -584,6 +597,7 @@ export function Table({
           inst={sel.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined}
           state={view}
           intents={menu ?? selIntents}
+          notes={menu ? [] : [...why].map(([k, r]) => `${card(view.inst.find((i) => `inst:${i.id}` === k)!.cardId).name}: ${r}`)}
           full={!!menu}
           avoid={menu ? [] : [...targets.keys()]}
           onAct={(i) => {

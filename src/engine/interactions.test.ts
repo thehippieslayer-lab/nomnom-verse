@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { describeAction } from "./debug.ts";
 import { Kernel } from "./kernel.ts";
 import { heartsLeft } from "./query.ts";
+import { whyNotTarget } from "./reach.ts";
 import { checkBoard, get, scenario } from "./scenario.ts";
 import { SCENARIOS, scenarioNamed } from "./scenarios.ts";
 import { choose, passCombat } from "./playkit.ts";
@@ -82,4 +83,13 @@ test("still over the Maximum after one Release: they are asked again (ruling 202
   s = choose(s, /Release Molediga/);
   assert.equal(s.players[0].dpFree, 1);
   assert.equal(s.queue.length, 0);
+});
+
+test("A Digging Bugadon in the way: no Attack on it, a Move past it, and the reason (Digger p.23; owner ruling 2026-12-03)", () => {
+  const s = scenario(scenarioNamed("A Digging Bugadon in the way"));
+  const legal = Kernel.legal(s);
+  const bug = s.inst.find((i) => i.id === "bug")!;
+  assert.equal(legal.some((a) => a.type === "attack" && a.targetId === "bug"), false, "a Digging card cannot be Attacked");
+  assert.ok(legal.some((a) => a.type === "move" && a.instId === "ralph" && a.space > bug.space), "it can be Passed");
+  assert.match(whyNotTarget(s, s.inst.find((i) => i.id === "ralph")!, bug) ?? "", /Digging/);
 });

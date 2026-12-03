@@ -172,6 +172,14 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "The Poji King", id: "king", at: "A S2.1" }, { card: "Zoe Branch", id: "zoe" }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }] },
   },
+  {
+    name: "A Digging Bugadon in the way",
+    about: "Digger (p.23): a Digging Bugadon cannot be Attacked, and it can be Passed (owner ruling 2026-12-03). Ralph Branch stands in its Sector: no Attack on it, but he may walk past; the table says why it is not a target.",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1", digging: true }, { card: "Bugadon", id: "bug2", at: "B S2" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

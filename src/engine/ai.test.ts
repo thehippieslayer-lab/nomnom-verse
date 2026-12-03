@@ -63,3 +63,19 @@ test("A1 takes a KO in reach instead of passing (Zoe Branch on a 2-heart Bugadon
   });
   assert.deepEqual(pickAi(s), { type: "attack", instId: "zoe", targetId: "bug" });
 });
+
+test("the AI walks past a Digging Bugadon instead of stopping at it (owner ruling 2026-12-03: a Digging Nomster that cannot be Attacked can be Passed)", () => {
+  let s = scenario({
+    name: "AI past a Digging Bugadon",
+    about: "Ralph Branch on the way to Amos's Boss; a Digging Bugadon stands in his path.",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1", digging: true }] },
+  });
+  const bug = s.inst.find((i) => i.id === "bug")!.space;
+  const ralph = () => s.inst.find((i) => i.id === "ralph")!;
+  assert.ok(Kernel.legal(s).some((a) => a.type === "move" && a.instId === "ralph" && a.space > bug), "a Move past it is offered");
+  for (let n = 0; n < 60 && s.active === 0 && s.turn === 1 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
+  assert.ok(ralph().space > bug, `Ralph ended his turn at space ${ralph().space}, not past the Bugadon at ${bug}`);
+});

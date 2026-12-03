@@ -73,6 +73,7 @@ export function CardPopover({
   inst,
   state,
   intents = [],
+  notes = [],
   full = false,
   avoid = [],
   onAct,
@@ -87,6 +88,8 @@ export function CardPopover({
   inst?: Inst;
   state: GameState;
   intents?: Intent[];
+  /** Nearby Enemies it cannot Attack, and why. */
+  notes?: string[];
   /** Two actions land on one target: list them all by name ("Which one?"). */
   full?: boolean;
   onAct: (i: Intent) => void;
@@ -195,6 +198,14 @@ export function CardPopover({
             </Button>
           ))}
           {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
+          {notes.length > 0 && (
+            <div className="rounded-[6px] bg-[#ff5d8f]/10 px-1.5 py-1 text-xs text-[#ffb3c8]">
+              <p className="font-semibold">Can't Attack:</p>
+              {notes.map((n) => (
+                <p key={n}>⊘ {n}</p>
+              ))}
+            </div>
+          )}
           <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
             Read the card's text
           </button>
