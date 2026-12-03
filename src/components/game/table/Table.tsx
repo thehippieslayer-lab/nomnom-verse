@@ -271,6 +271,9 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
           <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
             Debug
           </Button>
+          <a href="/decks" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
+            Decks
+          </a>
           <Button variant="ghost" onClick={onNewGame}>
             New game
           </Button>

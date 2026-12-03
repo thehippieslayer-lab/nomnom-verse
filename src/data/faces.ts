@@ -22,6 +22,8 @@ export type Face = {
   text: FaceLine[];
   badges?: { value: string; symbol: string }[];
   flavor: string | null;
+  /** As printed in the footer: C, U, R, SR, SDR, AR, PR. */
+  rarity?: string;
 };
 
 const FACES: Record<number, Face> = Object.fromEntries(

@@ -96,10 +96,10 @@ The playmat image exists; everything on it is approximate. The table reads views
 
 | # | Work | Size | Done when |
 |---|---|---|---|
-| D1 | **Card browser:** all 167 faces, search and filters (type, synergy, cost, gene, set rarity). (`/` lists faces today.) | ½ | Any card found in a few taps. |
-| D2 | **Deck builder:** 40+ cards, 5 Sectors, 1 Boss, per-deck limits and Keys from the faces. | 1 | A legal deck can be built and saved. |
-| D3 | **Deck checks:** the rules a deck must meet, with the reason when it does not. | ¼ | An illegal deck cannot be played, and says why. |
-| D4 | **Share:** import and export a deck as a short code; the starter decks built in. | ½ | A deck code round-trips. |
+| D1 ✔ | **Card browser:** all 167 faces, search and filters (type, synergy, cost, gene, set rarity). (`/` lists faces today.) | ½ | Any card found in a few taps. |
+| D2 ✔ | **Deck builder:** 40+ cards, 5 Sectors, 1 Boss, per-deck limits and Keys from the faces. | 1 | A legal deck can be built and saved. |
+| D3 ✔ | **Deck checks:** the rules a deck must meet, with the reason when it does not. | ¼ | An illegal deck cannot be played, and says why. |
+| D4 ✔ | **Share:** import and export a deck as a short code; the starter decks built in. | ½ | A deck code round-trips. *Done 2026-12-03: `/decks` browses all 167 faces (search, type, region, cost, gene, rarity), builds and keeps decks on the device, checks them as they are built (`src/data/deckbook.ts`, `deckbook.test.ts`), shares them as `NN1.` codes, and plays one (`/play?deck=`). Three deckbuilding calls are readings waiting on the owner: alt arts share their card's limit; each Game Ghost is its own card; the five Sectors differ.* |
 
 ### Phase P: playing other people
 

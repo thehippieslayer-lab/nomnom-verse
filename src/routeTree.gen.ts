@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DebugRouteImport } from './routes/debug'
+import { Route as DecksRouteImport } from './routes/decks'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SandboxRouteImport } from './routes/sandbox'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const DebugRoute = DebugRouteImport.update({
   id: '/debug',
   path: '/debug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecksRoute = DecksRouteImport.update({
+  id: '/decks',
+  path: '/decks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlayRoute = PlayRouteImport.update({
@@ -44,6 +50,7 @@ const SandboxRoute = SandboxRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
   '/play': typeof PlayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
   '/play': typeof PlayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
@@ -59,21 +67,23 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
   '/play': typeof PlayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/debug' | '/play' | '/rules' | '/sandbox'
+  fullPaths: '/' | '/debug' | '/decks' | '/play' | '/rules' | '/sandbox'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/debug' | '/play' | '/rules' | '/sandbox'
-  id: '__root__' | '/' | '/debug' | '/play' | '/rules' | '/sandbox'
+  to: '/' | '/debug' | '/decks' | '/play' | '/rules' | '/sandbox'
+  id: '__root__' | '/' | '/debug' | '/decks' | '/play' | '/rules' | '/sandbox'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DebugRoute: typeof DebugRoute
+  DecksRoute: typeof DecksRoute
   PlayRoute: typeof PlayRoute
   RulesRoute: typeof RulesRoute
   SandboxRoute: typeof SandboxRoute
@@ -93,6 +103,13 @@ declare module '@tanstack/react-router' {
       path: '/debug'
       fullPath: '/debug'
       preLoaderRoute: typeof DebugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decks': {
+      id: '/decks'
+      path: '/decks'
+      fullPath: '/decks'
+      preLoaderRoute: typeof DecksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/play': {
@@ -122,6 +139,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DebugRoute: DebugRoute,
+  DecksRoute: DecksRoute,
   PlayRoute: PlayRoute,
   RulesRoute: RulesRoute,
   SandboxRoute: SandboxRoute,
