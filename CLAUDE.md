@@ -50,6 +50,7 @@ npm run kernel       # engine tests (about 180, a few seconds)
 npm run typecheck    # tsc; check its own exit code, do not pipe it through tail
 npm run check        # typecheck + tests + build (stop any dev server first: it locks the build output)
 npm run invariants   # random games checked against every §11 invariant (default 1,000; pass a number)
+npm run bench        # actions a second on random starter games (K14)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
@@ -70,7 +71,7 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
 - **Phase 3** (encoding the cards) is done: all 167 cards run every printed line, Sectors included (`wave3a|b|c`, `rulings1202`, `genes3g`, and from scenarios `wave3i` (the last 16), `wave3s` (Sector lines), `wave3j` (lines the card-level count missed, plus a test that no face prints a line its card does not run)). The owner ruled on every reading on 2026-12-02/03 (`node scripts/kg.mjs rulings`); a new judgement call is recorded as a reading and asked about.
-- **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 and K12 are done (invariants in `npm run check`, the card sandbox at `/sandbox`, and `Kernel.view(s, who)` with private log lines: the table and the AI read views, never the whole state), and K13 (`journal.ts`: each action leaves `s.events`, an Attack, die, damage, heal and KO as they happen, then every board change), then K14 speed; then the heuristic AI and the table.
+- **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 and K12 are done (invariants in `npm run check`, the card sandbox at `/sandbox`, and `Kernel.view(s, who)` with private log lines: the table and the AI read views, never the whole state), and K13 (`journal.ts`: each action leaves `s.events`, an Attack, die, damage, heal and KO as they happen, then every board change), and K14 (about 5,200 actions a second, `npm run bench`; the phase K steps are all done); next the heuristic AI and the table.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - Virtual cards (not among the 167, so no face check lists them): the Poji Token, the rewritten-Sector rules (`rewrite-water`, `rewrite-water-1`), and the test kit's blank Sector.
 

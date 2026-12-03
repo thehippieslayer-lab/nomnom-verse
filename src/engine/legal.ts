@@ -5,14 +5,27 @@ import { laneLength, laneOf, local, sameSector, sectorOf, sectorRules, sectorsAp
 import { count } from "./effects.ts";
 import { sectorOnceKey } from "./actions.ts";
 import { hasFlag } from "./effects.ts";
-import { isType, printsKeyword } from "./stats.ts";
+import { isType, printsKeyword, readOnly } from "./stats.ts";
 import { MAX_LEVEL, NOMSTER_SLOTS, PARTY_SLOTS, type CardDef, type Effect, type GameAction, type GameState, type Inst } from "./types.ts";
 import { attachCost, mayEquip, releasable, roomForCompanion, roomToEquip, roomToPack, transformDp, transformOnto } from "./gear.ts";
 import { ON_BOARD, callSpaces, canStart, currentHearts, defOf, freeNomsterSpaces, genesOf, hasBody, isPathfinder, keyTaken, lines, moveOf, nomsOf, partyOf, unique, warpSpaces } from "./query.ts";
 import { entranceStuck, nomsterOn, pathBlocked, targets } from "./reach.ts";
 import { responses } from "./respond.ts";
 
+/**
+ * K14: the action objects legal() last returned for a state object. `applyAction` skips re-deriving the legal list
+ * when handed one of these very objects (the caller just picked it); anything else is checked in full.
+ */
+export const offered = new WeakMap<GameState, Set<GameAction>>();
+
 export function getLegalActions(s: GameState): GameAction[] {
+  // K14: finding the legal actions only reads the state, so stats are remembered while it runs.
+  const acts = readOnly(() => legalNow(s));
+  offered.set(s, new Set(acts));
+  return acts;
+}
+
+function legalNow(s: GameState): GameAction[] {
   if (s.winner !== null || s.phase === "game_over") return [];
   if (s.queue.length) return s.queue[0]!.options.map((_, index) => ({ type: "choose" as const, index }));
   if (s.window) return [{ type: "pass_response" }, ...responses(s, s.active)];

@@ -35,7 +35,28 @@ export function laneOf(i: Pick<Inst, "owner" | "loc">): 0 | 1 {
   return i.loc === "party" ? i.owner : ((i.owner ^ 1) as 0 | 1);
 }
 
+/**
+ * K14: a Lane's layout depends only on the ten Sector cards, so it is worked out once for a pair of Sector lists (by
+ * identity, then checked by content, so a list edited in place is laid out again).
+ */
+const layouts = new WeakMap<string[], { other: string[]; seen: string[]; lanes: [LaneSector[] | null, LaneSector[] | null] }>();
+
 export function laneSectors(s: Board, lane: 0 | 1): LaneSector[] {
+  const a = s.players[0]!.sectors;
+  const b = s.players[1]!.sectors;
+  let hit = layouts.get(a);
+  const same = (x: string[], y: string[], off: number) => {
+    for (let k = 0; k < x.length; k++) if (x[k] !== y[off + k]) return false;
+    return true;
+  };
+  if (!hit || hit.other !== b || hit.seen.length !== a.length + b.length || !same(a, hit.seen, 0) || !same(b, hit.seen, a.length)) {
+    hit = { other: b, seen: [...a, ...b], lanes: [null, null] };
+    layouts.set(a, hit);
+  }
+  return (hit.lanes[lane] ??= buildLane(s, lane));
+}
+
+function buildLane(s: Board, lane: 0 | 1): LaneSector[] {
   const other = (lane ^ 1) as 0 | 1;
   const own = s.players[lane]!.sectors;
   const theirs = s.players[other]!.sectors;

@@ -3760,8 +3760,14 @@ CARD_BY_ID["rewrite-water-1"] = virtualCard({
 
 // The starter decks are in src/data/decks.ts.
 
+/** K14: lookups through a Map (a large object with added keys is slow to read); cards registered later are found on a miss. */
+const byId = new Map<string, CardDef>();
+
 export function card(id: string): CardDef {
-  const c = CARD_BY_ID[id];
+  let c = byId.get(id);
+  if (c) return c;
+  c = CARD_BY_ID[id];
   if (!c) throw new Error("unknown card " + id);
+  byId.set(id, c);
   return c;
 }

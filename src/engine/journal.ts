@@ -57,14 +57,25 @@ function shown(i: Inst): CardShown {
   return c;
 }
 
+/** K14: the fields `shown` copies, compared directly. */
+function sameShown(a: Inst, b: Inst): boolean {
+  if (
+    a.cardId !== b.cardId || a.owner !== b.owner || a.loc !== b.loc || a.slot !== b.slot || a.space !== b.space || a.damage !== b.damage ||
+    a.level !== b.level || a.resting !== b.resting || a.stunned !== b.stunned || a.ap !== b.ap || !!a.digging !== !!b.digging || a.gear.length !== b.gear.length
+  )
+    return false;
+  for (let k = 0; k < a.gear.length; k++) if (a.gear[k]!.cardId !== b.gear[k]!.cardId || a.gear[k]!.role !== b.gear[k]!.role) return false;
+  return true;
+}
+
 /** The board events between two states: what entered, changed or left, the explorers' counts, the turn. */
 export function boardEvents(before: GameState | null, after: GameState): GameEvent[] {
   const out: GameEvent[] = [];
-  const was = new Map((before?.inst ?? []).filter((i) => IN_PLAY.has(i.loc)).map((i) => [i.id, JSON.stringify(shown(i))]));
+  const was = new Map((before?.inst ?? []).filter((i) => IN_PLAY.has(i.loc)).map((i) => [i.id, i]));
   const now = after.inst.filter((i) => IN_PLAY.has(i.loc));
   for (const i of now) {
-    const s = shown(i);
-    if (was.get(i.id) !== JSON.stringify(s)) out.push({ type: "card", card: s });
+    const b = was.get(i.id);
+    if (!b || !sameShown(b, i)) out.push({ type: "card", card: shown(i) });
   }
   const ids = new Set(now.map((i) => i.id));
   for (const id of was.keys()) if (!ids.has(id)) out.push({ type: "gone", id });

@@ -9,17 +9,19 @@ import { answer, ask, askBottom } from "./choices.ts";
 import { advanceCombat } from "./combat.ts";
 import { calledInto, collect, collectGear, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
 import { addGear, attachCost, leaveBoard, syncMaxDp, releasable, releaseBody, releaseGear, returnToHand, transformDp } from "./gear.ts";
-import { getLegalActions, moveSpaces } from "./legal.ts";
+import { getLegalActions, moveSpaces, offered } from "./legal.ts";
 import { boardEvents, note } from "./journal.ts";
-import { hasKeyword } from "./stats.ts";
+import { hasKeyword, readOnly } from "./stats.ts";
 import { activateLine, callSpaces, clone, currentHearts, defOf, freeNomsterSpaces, genesOf, isChampion, isPathfinder, lines, log, mustInst, rival, roll, takeFromHand, warpLine } from "./query.ts";
 import { afterResponse, cancelledOnDeclare, declare, handTo, openWindow, passWindow, resolveDeclared, resolveResponses } from "./respond.ts";
 import { draw, spawn } from "./setup.ts";
 import { advance, checkWin, ko, koMany, startOfTurn } from "./turn.ts";
 
 export function applyAction(s: GameState, a: GameAction): GameState {
-  const legal = getLegalActions(s);
-  if (!legal.some((x) => sameAction(x, a))) return s;
+  if (!offered.get(s)?.has(a)) {
+    const legal = getLegalActions(s);
+    if (!legal.some((x) => sameAction(x, a))) return s;
+  }
   const n = clone(s);
   n.events = [];
   // An Attack made off turn by a trigger (Sword Head): when it is over, play goes back to whoever's turn it is.
@@ -76,7 +78,8 @@ export function releaseOverDp(s: GameState) {
  * A Boss at 0 hearts is the win check's.
  */
 export function shrinkKO(s: GameState) {
-  const gone = s.inst.filter((i) => (i.loc === "party" || i.loc === "nomster") && currentHearts(s, i) <= 0);
+  // Only read while looking (K14: stats remembered for the look).
+  const gone = readOnly(() => s.inst.filter((i) => (i.loc === "party" || i.loc === "nomster") && currentHearts(s, i) <= 0));
   if (gone.length) koMany(s, gone, null);
 }
 

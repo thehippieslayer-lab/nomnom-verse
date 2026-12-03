@@ -50,6 +50,18 @@ export function gearDisabled(s: GameState | null, i: Inst, g: Gear): boolean {
 
 /** Abilities printed on the card and on what is attached to it (packed Items give nothing, Disabled ones neither). */
 export function carried(i: Inst, s: GameState | null = null): Carried[] {
+  // K14: remembered while the state is only read (`readOnly`).
+  if (carriedMemo && s) {
+    const hit = carriedMemo.get(i.id);
+    if (hit) return hit;
+    const v = carriedNow(i, s);
+    carriedMemo.set(i.id, v);
+    return v;
+  }
+  return carriedNow(i, s);
+}
+
+function carriedNow(i: Inst, s: GameState | null): Carried[] {
   const out: Carried[] = [];
   for (const a of defOf(i).abilities ?? []) out.push({ from: defOf(i), a, attached: false });
   for (const g of inUse(i)) {
@@ -191,9 +203,16 @@ export function inReach(s: GameState, src: Inst, i: Inst, where: Scope["where"])
 function auras(s: GameState, i: Inst, kind: "static" | "genes" = "static"): Carried[] {
   const out: Carried[] = [];
   for (const other of s.inst) {
+    if (other.id === i.id || !IN_PLAY.has(other.loc)) continue;
+    // K14: most cards print no aura; look for one before working out whether the card is alive.
+    const lines = carried(other, s).filter((x) => {
+      const sc = scoped(x.a);
+      return !!sc && sc.who !== "self" && x.a.kind === kind;
+    });
+    if (!lines.length) continue;
     // Alive without counting auras, so two aura cards never ask each other forever.
-    if (other.id === i.id || !IN_PLAY.has(other.loc) || total(explain(s, other, "hearts", undefined, false)) <= other.damage) continue;
-    for (const x of carried(other, s)) {
+    if (total(explain(s, other, "hearts", undefined, false)) <= other.damage) continue;
+    for (const x of lines) {
       const sc = scoped(x.a);
       if (!sc || sc.who === "self" || x.a.kind !== kind) continue;
       if (sc.who === "allies" && other.owner !== i.owner) continue;
@@ -261,7 +280,39 @@ export function total(parts: Part[]): number {
   return Math.max(0, v);
 }
 
+/**
+ * K14: while the legal actions are worked out the state is only read, so a stat asked twice has one answer. Set by
+ * `readOnly`; null whenever the state may change.
+ */
+let memo: Map<string, number> | null = null;
+let carriedMemo: Map<string, Carried[]> | null = null;
+
+/** Run `fn`, which must not change the state, with stats remembered for its length. */
+export function readOnly<T>(fn: () => T): T {
+  if (memo) return fn();
+  memo = new Map();
+  carriedMemo = new Map();
+  try {
+    return fn();
+  } finally {
+    memo = null;
+    carriedMemo = null;
+  }
+}
+
 export function stat(s: GameState, i: Inst, key: StatKey, vs?: Inst): number {
+  if (memo) {
+    const k = `${i.id}|${key}|${vs?.id ?? ""}`;
+    const hit = memo.get(k);
+    if (hit !== undefined) return hit;
+    const v = statNow(s, i, key, vs);
+    memo.set(k, v);
+    return v;
+  }
+  return statNow(s, i, key, vs);
+}
+
+function statNow(s: GameState, i: Inst, key: StatKey, vs?: Inst): number {
   // Purreocelium: "reduce their move to 0 until the end of turn": no bonus raises it meanwhile.
   if (key === "move" && s.effects.some((e) => e.target === i.id && e.flag === "move-zero")) return 0;
   return total(explain(s, i, key, vs));

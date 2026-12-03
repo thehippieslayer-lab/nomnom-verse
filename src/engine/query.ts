@@ -8,8 +8,21 @@ import { carried, fits, gateOpen, genes as statGenes, hearts as statHearts, inRe
 import type { Ability, CardDef, Gear, GameState, Inst, Player } from "./types.ts";
 import { nomsterOn } from "./reach.ts";
 
+/**
+ * A deep copy of plain game data (objects, arrays, strings, numbers, booleans, null). K14: faster than
+ * structuredClone for the many small objects of a state.
+ */
 export function clone<T>(x: T): T {
-  return structuredClone(x);
+  if (x === null || typeof x !== "object") return x;
+  if (Array.isArray(x)) {
+    const n = x.length;
+    const a = new Array(n);
+    for (let k = 0; k < n; k++) a[k] = clone(x[k]);
+    return a as T;
+  }
+  const o: Record<string, unknown> = {};
+  for (const k in x) o[k] = clone((x as Record<string, unknown>)[k]);
+  return o as T;
 }
 
 export function defOf(inst: Inst): CardDef {
