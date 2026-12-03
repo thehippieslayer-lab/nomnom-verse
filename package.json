@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "coverage": "node --experimental-strip-types scripts/kernel-coverage.ts",
+    "ai-match": "node --experimental-strip-types scripts/ai-match.ts",
     "bench": "node --experimental-strip-types scripts/kernel-bench.ts",
     "invariants": "node --experimental-strip-types scripts/kernel-invariants.ts 1000",
     "faces": "node scripts/faces-check.mjs && node --experimental-strip-types scripts/faces-records.ts",
