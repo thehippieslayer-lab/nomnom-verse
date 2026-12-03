@@ -6,6 +6,7 @@ import { SCENARIOS } from "@/engine/scenarios";
 import { REGION, type RegionId } from "@/data/regions";
 import { STARTER_DECKS, checkDeck, findDeck, type Deck } from "@/data/deckbook";
 import { useEffect } from "react";
+import { TUTORIAL, tutorialState } from "@/components/game/table/tutorial";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -14,14 +15,15 @@ import { useState } from "react";
  * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting; `seat=B` plays
  * the second seat (Amos in a new match), the AI the first; `paused=1` starts with the AI paused; `deck=<id>` plays one
  * of your decks (from /decks) and `vs=<id>` gives the AI one (a starter by default); `hotseat=1` is two people at one
- * screen, no AI (`vs` is then the second player's deck).
+ * screen, no AI (`vs` is then the second player's deck); `tutorial=1` is the guided first turn (New game leaves it).
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; tutorial?: boolean } => ({
     ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
     ...(typeof search.deck === "string" ? { deck: search.deck } : {}),
     ...(search.hotseat === "1" || search.hotseat === 1 ? { hotseat: true } : {}),
+    ...(search.tutorial === "1" || search.tutorial === 1 ? { tutorial: true } : {}),
     ...(typeof search.vs === "string" ? { vs: search.vs } : {}),
     ...(search.paused === "1" || search.paused === 1 ? { paused: true } : {}),
     ...(typeof search.scenario === "string" ? { scenario: search.scenario } : {}),
@@ -55,7 +57,12 @@ function newMatch(seed: number, decks?: [Deck, Deck]) {
 }
 
 function Play() {
-  const { scenario: named, stage, seat, paused, deck, vs, hotseat } = Route.useSearch();
+  // The page is pre-built without options: the first render matches it, and the address's options apply once the page
+  // is live in the browser (otherwise React reports a hydration mismatch).
+  const search = Route.useSearch();
+  const [live, setLive] = useState(false);
+  useEffect(() => setLive(true), []);
+  const { scenario: named, stage, seat, paused, deck, vs, hotseat, tutorial } = live ? search : ({} as typeof search);
   // Decks live on this device: read them once the page is in the browser. Yours, and the AI's (a starter by default).
   const [chosen, setChosen] = useState<[Deck, Deck] | null>(null);
   useEffect(() => {
@@ -64,12 +71,17 @@ function Play() {
     const theirs = findDeck(vs) ?? (mine.id === "starter-amos" ? STARTER_DECKS[0]! : STARTER_DECKS[1]!);
     if (checkDeck(mine).ok && checkDeck(theirs).ok) setChosen([mine, theirs]);
   }, [deck, vs]);
-  const [seed, setSeed] = useState<number | null>(named ? null : 20260917);
-  const sc = seed === null && named ? SCENARIOS.find((x) => x.name === named) : undefined;
+  // The first match takes the address's scenario or tutorial; New game deals a fresh one with a new seed.
+  const FIRST = 20260917;
+  const [seed, setSeed] = useState<number>(FIRST);
+  const first = seed === FIRST;
+  const sc = first && named ? SCENARIOS.find((x) => x.name === named) : undefined;
+  const lesson = first && !!tutorial;
   return (
     <Table
-      key={`${seed ?? `scenario:${named}`}|${chosen ? chosen[0].id + chosen[1].id : ""}`}
-      initial={() => (sc ? scenario(sc) : newMatch(seed ?? 20260917, chosen ?? undefined))}
+      key={[live, seed, sc?.name ?? "", lesson, hotseat, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
+      initial={() => (lesson ? tutorialState() : sc ? scenario(sc) : newMatch(seed, chosen ?? undefined))}
+      coach={lesson ? TUTORIAL : undefined}
       onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
       stage={stage}
       seat={seat === "B" ? 1 : 0}

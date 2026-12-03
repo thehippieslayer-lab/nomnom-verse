@@ -134,7 +134,8 @@ export function CardPopover({
     { left: vw - W - 8, top: 8 },
   ].filter((t) => t.left >= 8 && t.left + W <= vw - 8);
   // The gold targets it must leave free to tap.
-  const blocked = avoid.flatMap((k) => [...document.querySelectorAll(`[data-key="${CSS.escape(k)}"]`)].map((e) => e.getBoundingClientRect()));
+  // The card it belongs to stays visible and tappable too.
+  const blocked = [r, ...avoid.flatMap((k) => [...document.querySelectorAll(`[data-key="${CSS.escape(k)}"]`)].map((e) => e.getBoundingClientRect()))];
   const covers = (t: { left: number; top: number }) =>
     blocked.filter((b) => b.left < t.left + W && b.right > t.left && b.top < t.top + height && b.bottom > t.top).length;
   const best = tries.reduce<{ left: number; top: number } | null>((acc, t) => (acc === null || covers(t) < covers(acc) ? t : acc), null) ?? { left: clampX(r.right + 12), top: mid };

@@ -1,0 +1,80 @@
+import "@/components/game/table/retro.css";
+import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
+import { allFaces } from "@/data/faces";
+import { createFileRoute, Link } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/credits")({ component: Credits });
+
+/**
+ * S4: who made NomNom Verse. The artists come from the footers printed on the 167 cards ("© SENPAI STUDIO 2024 …");
+ * a name printed with an initial ("V. Larson") joins the same artist's full name where a card prints it.
+ */
+function artists(): { name: string; cards: number }[] {
+  const credits = allFaces().map((f) => (f.footer?.credit ?? "").replace(/^©\s*SENPAI STUDIO \d{4}\s*/i, "").trim()).filter(Boolean);
+  const names = credits.flatMap((c) => c.split(/\s*&\s*/));
+  const full = names.filter((n) => !/^[A-Z]\.\s/.test(n));
+  const expand = (n: string) => {
+    const m = /^([A-Z])\.\s+(.+)$/.exec(n);
+    return (m && full.find((f) => f.startsWith(m[1]!) && f.endsWith(` ${m[2]}`))) || n;
+  };
+  const count = new Map<string, number>();
+  for (const c of credits) for (const n of new Set(c.split(/\s*&\s*/).map(expand))) count.set(n, (count.get(n) ?? 0) + 1);
+  return [...count].map(([name, cards]) => ({ name, cards })).sort((a, b) => b.cards - a.cards || a.name.localeCompare(b.name));
+}
+
+function Credits() {
+  const list = artists();
+  return (
+    <div className="nn-retro flex min-h-dvh flex-col">
+      <RegionBackdrop region="jungle" />
+      <header className="nn-layer flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-2">
+        <p className="nn-chrome text-[14px] leading-none">CREDITS</p>
+        <nav className="nn-pixel ml-auto flex gap-3 !text-[8px] text-[#f2c47a]">
+          <Link to="/play">PLAY</Link>
+          <Link to="/decks">DECKS</Link>
+        </nav>
+      </header>
+      <main className="nn-layer mx-auto flex w-full max-w-3xl flex-col gap-3 p-4">
+        <section className="nn-panel p-4">
+          <p className="nn-pixel nn-neon-acid !text-[12px]">NOMNOM VERSE</p>
+          <p className="mt-2 text-lg">
+            NomNom Verse is a trading card RPG by <b>Senpai Studio</b>, created by Victor Larson. The cards, their art, names and text are © Senpai Studio 2024.
+          </p>
+          <p className="mt-2">
+            Official site:{" "}
+            <a className="text-[#8bd448] underline" href="https://worldofnomnom.com" target="_blank" rel="noreferrer">
+              worldofnomnom.com
+            </a>
+            . Community news, rules and decklists:{" "}
+            <a className="text-[#8bd448] underline" href="https://thenomnomicon.com" target="_blank" rel="noreferrer">
+              The NomNomicon
+            </a>
+            .
+          </p>
+          <p className="mt-2 text-sm text-muted">
+            This digital table is an unofficial fan project. Publishing it needs Senpai Studio's agreement; until then it is played privately.
+          </p>
+        </section>
+        <section className="nn-panel p-4">
+          <p className="nn-pixel nn-neon-acid !text-[10px]">CARD ARTISTS</p>
+          <p className="mt-1 text-sm text-muted">From the credit printed on each of the 167 cards (a card two artists share counts for both).</p>
+          <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
+            {list.map((a) => (
+              <li key={a.name} className="flex justify-between gap-2 border-b border-white/5 text-base">
+                <span>{a.name}</span>
+                <span className="tabular-nums text-muted">
+                  {a.cards} card{a.cards === 1 ? "" : "s"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="nn-panel p-4 text-sm">
+          <p className="nn-pixel nn-neon-acid !text-[10px]">THIS TABLE</p>
+          <p className="mt-1">Rules engine, table and AI built from the rulebook (v1.1), the card faces and the owner's rulings.</p>
+          <p className="mt-1 text-muted">Pixel fonts: Press Start 2P (CodeMan38) and VT323 (Peter Hull), both under the SIL Open Font License.</p>
+        </section>
+      </main>
+    </div>
+  );
+}

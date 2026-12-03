@@ -24,6 +24,8 @@ export type Face = {
   flavor: string | null;
   /** As printed in the footer: C, U, R, SR, SDR, AR, PR. */
   rarity?: string;
+  /** The footer: "© SENPAI STUDIO 2024 <artist>", the set and the number. */
+  footer?: { credit?: string; set?: string; number?: string };
 };
 
 const FACES: Record<number, Face> = Object.fromEntries(
@@ -57,4 +59,9 @@ export function iconName(token: string): string {
   if (k === "gene") return v === "quick-reflexes" ? "Quick Reflex" : words(v);
   if (k === "syn") return `${v} synergy`;
   return k === "ap" ? "AP" : k === "xp" ? "XP" : k;
+}
+
+/** Every face, in card-number order (for the credits). */
+export function allFaces(): Face[] {
+  return Object.values(FACES).sort((a, b) => a.n - b.n);
 }

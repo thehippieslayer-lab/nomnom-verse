@@ -28,6 +28,7 @@ import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
 import { useFlip } from "./useFlip";
 import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
+import type { Coach } from "./tutorial";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
@@ -71,6 +72,7 @@ export function Table({
   seat = 0,
   paused = false,
   hotseat = false,
+  coach,
 }: {
   initial: () => GameState;
   onNewGame: () => void;
@@ -79,6 +81,8 @@ export function Table({
   paused?: boolean;
   /** P1: two people at one screen, no AI; the table shows whoever must decide, behind a curtain between them. */
   hotseat?: boolean;
+  /** S3: a coach walking a new player through a turn (the tutorial). */
+  coach?: Coach;
 }) {
   // The seat the person at the screen plays (the AI the other). Hot-seat: the seat being shown now.
   const [viewer, setViewer] = useState<0 | 1>(seat);
@@ -378,6 +382,27 @@ export function Table({
           <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
             <GeneStrip inPlay={genesInPlay} lit={lit} />
           </div>
+          {/* S3: the tutorial's coach, step by step; each step ticks when the board shows it done. */}
+          {coach && (() => {
+            const done = coach.steps.map((st) => st.done(view, m.history));
+            const at = done.findIndex((d) => !d);
+            return (
+              <div className="nn-panel nn-hot absolute bottom-2 left-2 z-20 w-[min(300px,70vw)] p-3 text-sm" aria-label="Tutorial">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="nn-pixel nn-neon-acid !text-[9px]">TUTORIAL</p>
+                  <span className="flex gap-1" aria-label={`${done.filter(Boolean).length} of ${done.length} done`}>
+                    {done.map((d, k) => (
+                      <span key={k} className={`nn-pixel flex h-4 w-4 items-center justify-center !text-[7px] ${d ? "bg-[#8bd448] text-[#06120d]" : k === at ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}>
+                        {d ? "✓" : k + 1}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                {at === 0 && <p className="mt-1 text-xs text-muted">{coach.intro}</p>}
+                {at >= 0 ? <p className="mt-1.5 text-sm leading-snug">{coach.steps[at]!.text}</p> : <p className="mt-1.5 text-sm text-[#f2c47a]">{coach.outro}</p>}
+              </div>
+            );
+          })()}
           {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
           {(!emptyChain(chain) || kept) && (
             <div className="absolute left-2 top-2 z-20">

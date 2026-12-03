@@ -114,10 +114,10 @@ The playmat image exists; everything on it is approximate. The table reads views
 | # | Work | Size | Done when |
 |---|---|---|---|
 | S0 ✔ (first pass) | **Desktop app** (owner, 2026-12-03): a Windows installer built on GitHub, self-updating from the repo's Releases with a read-only token baked in (`docs/nomnom/DESKTOP.md`). | ½ | An installed app finds and installs a newer Release. |
-| S1 | **Production build** checked on desktop and phone browsers. | ¼ | No console errors, loads fast on a phone. |
+| S1 ✔ | **Production build** checked on desktop and phone browsers. | ¼ | No console errors, loads fast on a phone. *Done 2026-12-03: the production build of every page (/, /play, the tutorial, hot-seat, /decks, /replay, /credits, /rules, /sandbox), served as the desktop app serves it, loads in 1.4-2 s with no console errors and nothing spilling sideways, at 1440 px and on an emulated iPhone; the main script is 98 KB gzipped, the AI worker 42 KB.* |
 | S2 | **Hosting** chosen by the owner and deployed. | ½ + owner | The game is at its address. |
-| S3 | **Tutorial match** with the starter decks, teaching a turn step by step. | 1 | A new player learns to play inside the game. |
-| S4 | **Credits** and a link to the official NomNom Verse site. | ¼ | Shown in the game. |
+| S3 ✔ | **Tutorial match** with the starter decks, teaching a turn step by step. | 1 | A new player learns to play inside the game. *Done 2026-12-03: `/play?tutorial=1` (desktop: Game > Tutorial): a coach walks a first turn on a board made for it: Move, Attack, Rest for XP, spend it on a Call, Move the new Champion in, end the turn; each step ticks when the board shows it done.* |
+| S4 ✔ | **Credits** and a link to the official NomNom Verse site. | ¼ | Shown in the game. *Done 2026-12-03: `/credits` (desktop: Help > Credits): Senpai Studio, the 31 artists from the cards' printed credits with their card counts, links to worldofnomnom.com and the NomNomicon, the fonts' licence, and that this is an unofficial fan table pending permission (S5).* |
 | S5 | **Permission:** the card art and text belong to Senpai Studio; publishing a playable copy needs the rights holder's agreement. | owner | Agreed before S2 makes it public. |
 
 ---

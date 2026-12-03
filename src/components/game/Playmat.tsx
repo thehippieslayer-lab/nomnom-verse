@@ -194,7 +194,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
 }
 
 /** A location marker on a Sector space: whose card and which slot it stands for. */
-function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void }) {
+function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string }) {
   const key = `inst:${inst.id}`;
   const live = pick && (pick.sources.has(key) || pick.targets.has(key));
   const c = card(inst.cardId);
@@ -207,6 +207,8 @@ function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upr
       onClick={(e) => {
         e.stopPropagation();
         if (live) pick!.onKey(key);
+        // A tap on a marker standing on a target space goes to the space (a Move onto a shared space).
+        else if (spaceKey && pick?.targets.has(spaceKey)) pick.onKey(spaceKey);
         else onInspect(inst.cardId);
       }}
       title={c.virtual === "hidden" ? "Face-down card" : (c.label ?? c.name)}
@@ -390,7 +392,7 @@ export function Playmat({
                       }`}
                     >
                       {on(lane as 0 | 1, sp).map((b) => (
-                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
+                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} />
                       ))}
                     </div>
                   );
@@ -409,7 +411,7 @@ export function Playmat({
         onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
       >
         {on(owner, -1).map((b) => (
-          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
+          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={`space:${owner}:-1`} />
         ))}
       </div>
 
