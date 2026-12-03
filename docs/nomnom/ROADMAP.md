@@ -21,8 +21,8 @@ Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules en
 | **Rules** | About 150 owner rulings. No question is open and no reading waits. |
 | **Engine** | **Finished.** Deterministic kernel; every card runs every printed line as the face and the rulings say. 364 tests, each naming the face line or ruling it proves. Per-player views (hidden hands, decks, decisions, dice), a structured event log, about 5,200 actions a second, invariants checked on random games, a play-coverage report. |
 | **Tools** | `/sandbox` builds any legal board by hand or from a scenario, plays it, and exports a test. `node scripts/kg.mjs` holds cards, rulings and terms. |
-| **AI** | A placeholder: it picks from a fixed preference list. Games finish; it does not play well. |
-| **App** | React 19 / TanStack Start. `/play`: one human against the AI on the playmat image; choices are lists of buttons. `/` lists faces, `/rules` the rulebook, `/debug` the engine console. About 860 lines of UI, most of it prototype. |
+| **AI** | A1 (2026-12-03): plays each legal action forward on its own view with its own dice and scores the position. Beats the first AI in 87% of 200 starter games (90% as Amos, about 80% as Ralph, the weaker starter deck), finishes every game against itself; about 22 ms a move. `npm run ai-match`. |
+| **App** | React 19 / TanStack Start. `/play` (first pass of phase T, 2026-12-03): the two playmats facing each other, your hand fanned, the other hand face down; tap a card that glows, then a place that pulses; decisions as prompts; the AI plays at a readable pace; damage, heals, KOs and dice float over the board; `/play?scenario=<name>` starts from a library board. `/` lists faces, `/rules` the rulebook, `/debug` the engine console, `/sandbox` the card sandbox. |
 | **Repo** | All work on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (70+ commits), mergeable, unreviewed. GitHub runs `npm run check` on every push (H1). The Grok-era platform code is gone; its docs are in `docs/archive/`. |
 
 ---
@@ -71,7 +71,7 @@ The rules engine is the part that would have been hardest to get right, and it i
 
 | # | Work | Size | Done when |
 |---|---|---|---|
-| A1 | **Heuristic player** reading only its view (K12): scores damage, KOs, Boss threat, XP and DP, cards in hand, and the risk of standing in an enemy's range; plays Food, Responses, Shields, Digging and Sector Activates sensibly; answers every kind of decision. | 1½ | Beats today's AI in 90% of 200 games on the starter decks; never stalls. |
+| A1 (87%) | **Heuristic player** reading only its view (K12): scores damage, KOs, Boss threat, XP and DP, cards in hand, and the risk of standing in an enemy's range; plays Food, Responses, Shields, Digging and Sector Activates sensibly; answers every kind of decision. | 1½ | Beats today's AI in 90% of 200 games on the starter decks; never stalls. *2026-12-03: 87% (174 of 200), no stalls in 300 games. The starter decks are uneven: between two copies of the first AI, Amos wins 179 of 200.* |
 | A2 | **Look-ahead**: a shallow search or Monte Carlo playouts, sampling the hidden cards from what the AI could know (its view and the log), in a Web Worker with a time budget. | 2 | Beats A1 in 65% of games, under a second a move in the browser. |
 | A3 | **Difficulty levels** (Easy, Normal, Hard) from A1 and A2. | ¼ | Chosen on the play page. |
 | A4 | **Balance reports** per deck pairing, from AI-against-AI games: win rates, game length, cards never played, cards that decide games. | ¾ | A report the owner can read, with the faces. |
@@ -82,11 +82,11 @@ The playmat image exists; everything on it is approximate. The table reads views
 
 | # | Work | Size | Done when |
 |---|---|---|---|
-| T1 | **Board:** ten Sectors in a line, both Lanes, every space, Parties, Nomsters, Bosses and Relics where the rules put them; Sector faces readable on tap; whose turn and which phase at a glance. | 1½ | Any state from the sandbox draws correctly, both seats. |
+| T1 (first pass) | **Board:** ten Sectors in a line, both Lanes, every space, Parties, Nomsters, Bosses and Relics where the rules put them; Sector faces readable on tap; whose turn and which phase at a glance. | 1½ | Any state from the sandbox draws correctly, both seats. |
 | T2 | **Cards:** real faces in hand and in play, with live marks for damage, AP, level, Resting, Stun, Digging, shields and timed boosts; the inspector shows the face, its printed text with symbols, and where every number comes from (`explain()`). | 1 | Every number on screen can be traced to its sources in the inspector. |
-| T3 | **Acting by touch:** tap a card to see its actions, tap a target or a space; Calls dragged or tapped into slots. | 1½ | A whole turn can be played without the action list. |
-| T4 | **Decisions as prompts:** every "may", pick, order of triggers, Response window, discard and search as a clear prompt with the cards shown. | 1 | Every decision kind the kernel asks has a prompt (checked against the list of decision kinds). |
-| T5 | **Feedback:** Moves, Attacks, dice, damage, heals and KOs animated from the event log; a readable log with card links. | 1½ | A match can be followed without reading the log. |
+| T3 ✔ | **Acting by touch:** tap a card to see its actions, tap a target or a space; Calls dragged or tapped into slots. | 1½ | A whole turn can be played without the action list. *Done 2026-12-03: a browser test plays turns by touch only.* |
+| T4 (first pass) | **Decisions as prompts:** every "may", pick, order of triggers, Response window, discard and search as a clear prompt with the cards shown. | 1 | Every decision kind the kernel asks has a prompt (checked against the list of decision kinds). |
+| T5 (first pass) | **Feedback:** Moves, Attacks, dice, damage, heals and KOs animated from the event log; a readable log with card links. | 1½ | A match can be followed without reading the log. |
 | T6 | **Phone:** playable at 390 px wide, by touch. | 1 | A full match played on a phone. |
 | T7 | **Rules help:** tap a keyword, gene or symbol for its rule, from the knowledge web. | ½ | Every keyword on a face links to its rule. |
 

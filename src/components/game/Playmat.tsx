@@ -1,7 +1,53 @@
+import { CardBack } from "@/components/game/table/CardBack";
+import type { Fx } from "@/components/game/table/useMatch";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { heartsLeft } from "@/engine/engine";
 import type { GameState, Inst } from "@/engine/types";
+import { createContext, useContext } from "react";
+
+/**
+ * T3: what the board may be touched for. `sources` start an action, `targets` are where the selected one lands
+ * (keys as in table/intents.ts). Without it the board is for looking only (a tap inspects).
+ */
+export type Pick = {
+  sources: Set<string>;
+  targets: Set<string>;
+  selected: string | null;
+  onKey: (key: string) => void;
+};
+
+/** The card under the pointer, for the table's large preview. */
+export const HoverCard = createContext<(cardId: string | null) => void>(() => undefined);
+
+/** The ring a card or space wears: selected, a target, able to act, caught in the last Attack. */
+function ring(key: string, pick?: Pick, focus?: Set<string>): string {
+  if (pick?.selected === key) return "ring-[3px] ring-sky-300 z-10";
+  if (pick?.targets.has(key)) return "ring-[3px] ring-amber-300 animate-pulse z-10";
+  if (focus?.has(key)) return "ring-2 ring-red-400";
+  if (pick?.sources.has(key)) return "ring-2 ring-emerald-400/90";
+  return "";
+}
+
+/** Floating marks over a card: damage, heals, a KO. */
+function Marks({ id, fx, upright }: { id: string; fx?: Fx[]; upright: boolean }) {
+  const mine = (fx ?? []).filter((f) => f.target === id && f.kind !== "attack");
+  if (!mine.length) return null;
+  return (
+    <span className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-0.5 ${upright ? "rotate-180" : ""}`}>
+      {mine.map((f) => (
+        <span
+          key={f.key}
+          className={`animate-[nn-float_1.5s_ease-out_forwards] rounded-[4px] px-1 text-[clamp(10px,1.8vw,20px)] font-bold tabular-nums shadow-lg ${
+            f.kind === "damage" ? "bg-red-600 text-white" : f.kind === "heal" ? "bg-emerald-600 text-white" : "bg-black text-red-300"
+          }`}
+        >
+          {f.kind === "damage" ? (f.amount ? `−${f.amount}` : "Blocked") : f.kind === "heal" ? `+${f.amount}` : "KO"}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 /**
  * The official playmat (public/playmat.webp, 823×487). Boxes are [x, y, w, h] in the image's pixels,
@@ -37,35 +83,71 @@ function slotName(i: Inst): string {
 }
 
 /** A card standing in its slot: face, hearts left, AP, and its state. */
-function SlotCard({ inst, state, upright, onInspect }: { inst: Inst; state: GameState; upright: boolean; onInspect: (id: string) => void }) {
+function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: Inst; state: GameState; upright: boolean; onInspect: (id: string) => void; pick?: Pick; fx?: Fx[]; focus?: Set<string> }) {
   const c = card(inst.cardId);
+  const key = `inst:${inst.id}`;
+  const live = pick && (pick.sources.has(key) || pick.targets.has(key));
+  const hidden = c.virtual === "hidden";
+  const hover = useContext(HoverCard);
   return (
     <button
       type="button"
-      onClick={() => onInspect(inst.cardId)}
-      title={c.label ?? c.name}
-      className={`relative h-full w-full overflow-hidden rounded-[6px] border-2 ${inst.owner === 0 ? "border-accent" : "border-danger"} ${upright ? "rotate-180" : ""} ${inst.resting ? "opacity-70" : ""}`}
+      onMouseEnter={() => hover(hidden ? null : inst.cardId)}
+      onMouseLeave={() => hover(null)}
+      onClick={() => (live ? pick!.onKey(key) : onInspect(inst.cardId))}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onInspect(inst.cardId);
+      }}
+      title={hidden ? "Face-down card" : (c.label ?? c.name)}
+      data-inst={inst.id}
+      className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-accent" : "border-danger"} ${upright ? "rotate-180" : ""} ${inst.resting ? "brightness-75" : ""} ${ring(key, pick, focus)}`}
     >
-      <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />
-      <span className="absolute inset-x-0 bottom-0 bg-bg/85 px-0.5 text-[clamp(7px,1.1vw,11px)] leading-tight tabular-nums">
-        {heartsLeft(state, inst)}♥ {inst.ap}AP{inst.resting ? " rest" : ""}
-        {inst.stunned ? " stun" : ""}
+      <span className="absolute inset-0 overflow-hidden rounded-[4px]">
+        {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className={`h-full w-full object-cover ${inst.resting ? "" : ""}`} />}
       </span>
+      {!hidden && (
+        <span className="absolute inset-x-0 bottom-0 flex justify-between gap-0.5 rounded-b-[4px] bg-black/80 px-0.5 text-[clamp(7px,1.1vw,11px)] font-semibold leading-tight tabular-nums text-white">
+          <span className="text-red-300">{heartsLeft(state, inst)}♥</span>
+          <span>{inst.ap}AP</span>
+          {inst.level > 0 && <span className="text-amber-300">L{inst.level}</span>}
+        </span>
+      )}
+      {(inst.resting || inst.stunned || inst.digging) && (
+        <span className="absolute inset-x-0 top-0 rounded-t-[4px] bg-black/75 text-center text-[clamp(6px,0.9vw,10px)] font-semibold uppercase tracking-wide text-amber-200">
+          {[inst.resting && "rest", inst.stunned && "stun", inst.digging && "dig"].filter(Boolean).join(" · ")}
+        </span>
+      )}
+      <Marks id={inst.id} fx={fx} upright={false} />
     </button>
   );
 }
 
 /** A location marker on a Sector space: whose card and which slot it stands for. */
-function Marker({ inst, upright }: { inst: Inst; upright: boolean }) {
+function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void }) {
+  const key = `inst:${inst.id}`;
+  const live = pick && (pick.sources.has(key) || pick.targets.has(key));
+  const c = card(inst.cardId);
+  const hover = useContext(HoverCard);
   return (
-    <span
-      title={card(inst.cardId).label ?? card(inst.cardId).name}
-      className={`flex aspect-square h-full max-h-[22px] min-h-[12px] items-center justify-center rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
+    <button
+      type="button"
+      onMouseEnter={() => hover(c.virtual === "hidden" ? null : inst.cardId)}
+      onMouseLeave={() => hover(null)}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (live) pick!.onKey(key);
+        else onInspect(inst.cardId);
+      }}
+      title={c.virtual === "hidden" ? "Face-down card" : (c.label ?? c.name)}
+      className={`pointer-events-auto relative flex aspect-square h-full max-h-[26px] min-h-[12px] items-center justify-center overflow-hidden rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
-      } ${upright ? "rotate-180" : ""}`}
+      } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      {slotName(inst)}
-    </span>
+      {c.art && c.virtual !== "hidden" ? <img src={c.art} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
+      <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
+      <Marks id={inst.id} fx={fx} upright={false} />
+    </button>
   );
 }
 
@@ -82,11 +164,17 @@ export function Playmat({
   owner,
   flipped,
   onInspect,
+  pick,
+  fx,
+  focus,
 }: {
   state: GameState;
   owner: 0 | 1;
   flipped: boolean;
   onInspect: (id: string) => void;
+  pick?: Pick;
+  fx?: Fx[];
+  focus?: Set<string>;
 }) {
   const p = state.players[owner]!;
   const enemy = (owner ^ 1) as 0 | 1;
@@ -109,7 +197,20 @@ export function Playmat({
         return (
           <div key={`p${n}`}>
             <div className="absolute p-[0.3%]" style={at(box)}>
-              {body && <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} />}
+              {body ? (
+                <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} pick={pick} fx={fx} focus={focus} />
+              ) : (
+                owner === state.active &&
+                pick?.targets.has(`slot:party:${n}`) && (
+                  <button
+                    type="button"
+                    onClick={() => pick.onKey(`slot:party:${n}`)}
+                    className="h-full w-full animate-pulse rounded-[6px] border-2 border-dashed border-amber-300 bg-amber-300/15 text-[clamp(7px,1.1vw,12px)] font-semibold text-amber-200"
+                  >
+                    <span className={up ? "inline-block rotate-180" : ""}>Call here</span>
+                  </button>
+                )
+              )}
             </div>
             <div className="absolute flex items-center gap-[2%] p-[0.6%]" style={at(ITEMS[n]!)}>
               {gear.map((g) => {
@@ -144,8 +245,21 @@ export function Playmat({
         const c = CARD_BY_ID[sid];
         return (
           <div key={`s${index}`} className="absolute" style={at(box)}>
-            <button type="button" onClick={() => onInspect(sid)} title={c?.label ?? c?.name} className="absolute inset-0 overflow-hidden rounded-[4px]">
-              {c && (
+            <button
+              type="button"
+              onClick={() => {
+                const key = `sector:${owner}:${index}`;
+                if (pick && (pick.sources.has(key) || pick.targets.has(key))) pick.onKey(key);
+                else onInspect(sid);
+              }}
+              title={c?.label ?? c?.name}
+              className={`absolute inset-0 overflow-hidden rounded-[4px] ${ring(`sector:${owner}:${index}`, pick)}`}
+            >
+              {c?.virtual === "hidden" ? (
+                <span className="absolute inset-[6%] block overflow-hidden rounded-[4px]">
+                  <CardBack />
+                </span>
+              ) : c && (
                 <img
                   src={c.art}
                   alt={c.label ?? c.name}
@@ -166,13 +280,18 @@ export function Playmat({
                     key={r.id}
                     type="button"
                     data-relic={r.id}
-                    onClick={() => onInspect(r.cardId)}
+                    onClick={() => {
+                      const key = `inst:${r.id}`;
+                      if (pick && (pick.sources.has(key) || pick.targets.has(key))) pick.onKey(key);
+                      else onInspect(r.cardId);
+                    }}
                     title={`${card(r.cardId).name} (Relic, ${state.players[r.owner]!.name})`}
-                    className={`pointer-events-auto rounded-[3px] px-[3px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-tight tabular-nums shadow ${
+                    className={`pointer-events-auto relative rounded-[3px] px-[3px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-tight tabular-nums shadow ${
                       r.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
-                    } ${up ? "rotate-180" : ""}`}
+                    } ${up ? "rotate-180" : ""} ${ring(`inst:${r.id}`, pick, focus)}`}
                   >
                     R {heartsLeft(state, r)}♥
+                    <Marks id={r.id} fx={fx} upright={false} />
                   </button>
                 ))}
             </div>
@@ -181,26 +300,38 @@ export function Playmat({
               { spaces: nomSpaces, lane: enemy, side: "right-0" },
             ].map(({ spaces, lane, side }) => (
               <div key={side} className={`pointer-events-none absolute ${side} top-0 flex h-full w-[34%] flex-col gap-[3%] p-[3%]`}>
-                {spaces.map((sp) => (
-                  <div
-                    key={sp}
-                    data-space={`${lane}:${sp}`}
-                    className="flex min-h-0 flex-1 items-center justify-center gap-[4%] rounded-[3px] border border-fg/50 bg-bg/45"
-                  >
-                    {on(lane as 0 | 1, sp).map((b) => (
-                      <Marker key={b.id} inst={b} upright={up} />
-                    ))}
-                  </div>
-                ))}
+                {spaces.map((sp) => {
+                  const key = `space:${lane}:${sp}`;
+                  const target = pick?.targets.has(key);
+                  return (
+                    <div
+                      key={sp}
+                      data-space={`${lane}:${sp}`}
+                      onClick={target ? () => pick!.onKey(key) : undefined}
+                      className={`flex min-h-0 flex-1 items-center justify-center gap-[4%] rounded-[3px] border ${
+                        target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-fg/50 bg-bg/45"
+                      }`}
+                    >
+                      {on(lane as 0 | 1, sp).map((b) => (
+                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
+                      ))}
+                    </div>
+                  );
+                })}
               </div>
             ))}
           </div>
         );
       })}
 
-      <div className="absolute flex items-center justify-center gap-[2%]" style={at(ENTRANCE)} data-space={`${owner}:-1`}>
+      <div
+        className={`absolute flex items-center justify-center gap-[2%] rounded-[3px] ${pick?.targets.has(`space:${owner}:-1`) ? "animate-pulse cursor-pointer bg-amber-300/40" : ""}`}
+        style={at(ENTRANCE)}
+        data-space={`${owner}:-1`}
+        onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
+      >
         {on(owner, -1).map((b) => (
-          <Marker key={b.id} inst={b} upright={up} />
+          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
         ))}
       </div>
 
@@ -208,7 +339,7 @@ export function Playmat({
         const body = mine.find((i) => i.loc === "nomster" && i.slot === n);
         return (
           <div key={`n${n}`} className="absolute p-[0.3%]" style={at(box)}>
-            {body && <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} />}
+            {body && <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} pick={pick} fx={fx} focus={focus} />}
           </div>
         );
       })}
@@ -217,7 +348,7 @@ export function Playmat({
         {mine
           .filter((i) => i.loc === "boss")
           .map((b) => (
-            <SlotCard key={b.id} inst={b} state={state} upright={up} onInspect={onInspect} />
+            <SlotCard key={b.id} inst={b} state={state} upright={up} onInspect={onInspect} pick={pick} fx={fx} focus={focus} />
           ))}
       </div>
       {[
