@@ -18,7 +18,7 @@ Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules en
 | Area | State |
 |---|---|
 | **Card data** | All 167 faces read twice into `faces.jsonl`, then audited line by line against the images (2026-12-03). `cards.ts` matches it, types included; `npm run faces` fails on drift. |
-| **Rules** | About 120 owner rulings. No question is open and no reading waits. |
+| **Rules** | About 150 owner rulings. No question is open and no reading waits. |
 | **Engine** | **Finished.** Deterministic kernel; every card runs every printed line as the face and the rulings say. 364 tests, each naming the face line or ruling it proves. Per-player views (hidden hands, decks, decisions, dice), a structured event log, about 5,200 actions a second, invariants checked on random games, a play-coverage report. |
 | **Tools** | `/sandbox` builds any legal board by hand or from a scenario, plays it, and exports a test. `node scripts/kg.mjs` holds cards, rulings and terms. |
 | **AI** | A placeholder: it picks from a fixed preference list. Games finish; it does not play well. |
@@ -32,7 +32,7 @@ Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules en
 | Phase | When | What it gave |
 |---|---|---|
 | 0: Lock down | 2026-11-25 | One `npm run check`; Grok-era docs marked stale; 518 MB of duplicates deleted. |
-| 1: Owner rulings | 2026-11-20 to 12-03 | About 120 rulings, every one in `kg.mjs rulings` with its date; all 49 engine readings ruled in five rounds, and five questions from the face audit. |
+| 1: Owner rulings | 2026-11-20 to 12-03 | About 150 rulings, every one in `kg.mjs rulings` with its date; all 49 engine readings ruled in five rounds, and five questions from the face audit. |
 | 2: Kernel K1–K10 | 2026-11-26 to 12-01 | Stat layers, dice, timed effects, the decision queue and trigger stack, replacement hooks, card text as data, attachments, the Response window, Events and Relics; `engine.ts` split into modules. |
 | F: Face transcription | 2026-12-01 | A notation and a region map; all 167 faces read twice; records rebuilt from them. |
 | 3: Encoding the cards | 2026-12-01 to 12-03 | All 167 cards, every gene, every Sector line; scenarios and the sandbox to test them; a line-by-line face audit; a coverage report. |
