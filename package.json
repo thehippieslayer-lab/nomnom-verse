@@ -1,5 +1,8 @@
 {
   "name": "nomnom-verse",
+  "version": "0.1.0",
+  "description": "NomNom Verse: the card game, against the computer.",
+  "author": "NomNom Verse project",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -21,7 +24,9 @@
     "test": "npm run kernel",
     "check": "npm run typecheck && npm run faces && npm test && npm run build",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "desktop": "node scripts/desktop-build.mjs",
+    "desktop:pack": "node scripts/desktop-build.mjs --pack"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.0",
@@ -58,6 +63,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.0.0",
+    "electron-updater": "^6.6.2",
     "lucide-react": "^0.510.0",
     "react": "^19.2.0",
     "react-day-picker": "^9.14.0",
@@ -79,6 +85,9 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.28.2",
     "eslint": "^9.20.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",

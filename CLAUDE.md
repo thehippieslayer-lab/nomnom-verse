@@ -26,6 +26,7 @@ The project began in the Grok app builder. Its platform code (sign-in, database,
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
 | The game's vibe (look, voice, world) | `docs/nomnom/VIBE.md` |
+| The desktop app (Windows installer, self-updating from Releases) | `docs/nomnom/DESKTOP.md`, `electron/`, `.github/workflows/desktop.yml` |
 | Grok-era archive, do not follow | `docs/archive/` (old docs, data, chat logs some rulings cite as "Grok chat #n") |
 
 ## Knowledge web
@@ -54,6 +55,8 @@ npm run invariants   # random games checked against every §11 invariant (defaul
 npm run bench        # actions a second on random starter games (K14)
 npm run coverage     # 300 random whole-set games: cards never played, lines never run (3j)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
+npm run ai-match     # the AI (A1) against the first AI, or itself, or in a fixed seat
+npm run desktop      # build the desktop app folder (electron/app); desktop:pack also packs it for this machine
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
 ```

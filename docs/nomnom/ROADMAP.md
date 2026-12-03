@@ -63,7 +63,7 @@ The rules engine is the part that would have been hardest to get right, and it i
 | # | Work | Size | Done when |
 |---|---|---|---|
 | H1 ✔ | A GitHub workflow that runs `npm run check` on every push and pull request (`.github/workflows/check.yml`, done 2026-12-03). | ¼ | Pull requests show pass or fail. |
-| H2 | **Owner:** review and merge pull request #1; later work lands in one pull request per step. | owner | #1 merged into `main`. |
+| H2 ✔ | **Owner:** review and merge pull request #1 (merged 2026-12-03); later work lands in one pull request per step. | owner | #1 merged into `main`. |
 | H3 ✔ | The Grok-era hosting layer removed (owner's choice, 2026-12-03): sign-in, database, connectors, peer-to-peer library, preview bridge, the page plugin that added a grok.com script, the Grok-era Python and Node tools, OCR models and agent files; their packages uninstalled; Vite config and npm scripts reduced to the game. | ½ | Done: the check and the build pass without them. |
 | H4 ✔ | ENGINE_BLUEPRINT brought up to date (§2, §9, §10, §12, §13); the Grok-era docs, data and chat logs moved to `docs/archive/` with a README. | ¼ | Done: no doc in `docs/nomnom/` contradicts the engine. |
 
@@ -113,6 +113,7 @@ The playmat image exists; everything on it is approximate. The table reads views
 
 | # | Work | Size | Done when |
 |---|---|---|---|
+| S0 ✔ (first pass) | **Desktop app** (owner, 2026-12-03): a Windows installer built on GitHub, self-updating from the repo's Releases with a read-only token baked in (`docs/nomnom/DESKTOP.md`). | ½ | An installed app finds and installs a newer Release. |
 | S1 | **Production build** checked on desktop and phone browsers. | ¼ | No console errors, loads fast on a phone. |
 | S2 | **Hosting** chosen by the owner and deployed. | ½ + owner | The game is at its address. |
 | S3 | **Tutorial match** with the starter decks, teaching a turn step by step. | 1 | A new player learns to play inside the game. |

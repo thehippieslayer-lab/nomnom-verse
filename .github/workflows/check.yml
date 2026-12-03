@@ -17,4 +17,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+        env:
+          # The check needs no Electron binary (the desktop workflow builds the app).
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - run: npm run check
