@@ -26,6 +26,7 @@ import { ChainView } from "./ChainView";
 import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
+import type { RemoteMatch } from "./useRemoteMatch";
 import { useFlip } from "./useFlip";
 import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
 import type { Coach } from "./tutorial";
@@ -73,6 +74,7 @@ export function Table({
   paused = false,
   hotseat = false,
   coach,
+  remote,
 }: {
   initial: () => GameState;
   onNewGame: () => void;
@@ -83,10 +85,12 @@ export function Table({
   hotseat?: boolean;
   /** S3: a coach walking a new player through a turn (the tutorial). */
   coach?: Coach;
+  /** P3: a match on the online server: the table draws this seat's view and sends its actions there. */
+  remote?: RemoteMatch;
 }) {
   // The seat the person at the screen plays (the AI the other). Hot-seat: the seat being shown now.
   const [viewer, setViewer] = useState<0 | 1>(seat);
-  const HUMAN = hotseat ? viewer : seat;
+  const HUMAN = remote ? remote.seat : hotseat ? viewer : seat;
   // A3: how well the AI plays (Easy: the first AI; Normal: A1; Hard: A2, looking ahead), kept on this device.
   const [level, setLevel] = useState<Level>(() => {
     try {
@@ -104,7 +108,9 @@ export function Table({
       /* kept for this visit */
     }
   };
-  const m = useMatch(initial, HUMAN, paused, !hotseat, level);
+  // Hooks cannot be skipped: online, the local match is made but held still (paused, no AI) and the remote one is used.
+  const local = useMatch(initial, HUMAN, paused || !!remote, !hotseat && !remote, level);
+  const m = remote ?? local;
   const { state, view, legal, act } = m;
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);
@@ -308,7 +314,7 @@ export function Table({
           ))}
         </div>
         <div className="flex items-center gap-1">
-          {!hotseat && (
+          {!hotseat && !remote && (
             <select
               value={level}
               onChange={(e) => chooseLevel(e.target.value as Level)}
@@ -321,19 +327,27 @@ export function Table({
               <option value="hard">HARD</option>
             </select>
           )}
-          <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
-            {m.paused ? "Resume" : "Pause"}
-          </Button>
-          <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
-            {m.speed === 0.5 ? "½×" : `${m.speed}×`}
-          </Button>
+          {remote ? (
+            <span className={`nn-pixel px-1 !text-[8px] ${remote.opponentOnline ? "text-[#8bd448]" : "nn-blink text-[#ff5d8f]"}`} title="Is the other explorer connected?">
+              {remote.opponentOnline ? "ONLINE" : "FOE AWAY"}
+            </span>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
+                {m.paused ? "Resume" : "Pause"}
+              </Button>
+              <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
+                {m.speed === 0.5 ? "½×" : `${m.speed}×`}
+              </Button>
+            </>
+          )}
           <Button variant="ghost" className="hidden sm:inline-flex" onClick={toggleAnim} title="Animations on or off">
             {anim ? "Anim on" : "Anim off"}
           </Button>
           <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
             Debug
           </Button>
-          <Button
+          {!remote && <Button
             variant="ghost"
             className="hidden sm:inline-flex"
             title="Save this match as a file (it replays exactly; also a bug report)"
@@ -344,12 +358,17 @@ export function Table({
             }}
           >
             Save
-          </Button>
+          </Button>}
           <a href="/decks" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
             Decks
           </a>
+          {!remote && (
+            <a href="/online" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
+              Online
+            </a>
+          )}
           <Button variant="ghost" onClick={onNewGame}>
-            New game
+            {remote ? "Lobby" : "New game"}
           </Button>
         </div>
       </header>
@@ -499,7 +518,7 @@ export function Table({
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
               <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
               <Button className="mt-1 w-full" onClick={onNewGame}>
-                New game
+                {remote ? "Back to the lobby" : "New game"}
               </Button>
             </div>
           )}

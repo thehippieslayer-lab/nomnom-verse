@@ -26,6 +26,7 @@ The project began in the Grok app builder. Its platform code (sign-in, database,
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
 | The game's vibe (look, voice, world) | `docs/nomnom/VIBE.md` |
+| Online play (server, lobby, Dockerfile) | `docs/nomnom/ONLINE.md`, `server/online.ts`, `src/routes/online.tsx`; `npm run online:build && npm run online` |
 | The desktop app (Windows installer, self-updating from Releases) | `docs/nomnom/DESKTOP.md`, `electron/`, `.github/workflows/desktop.yml` |
 | Grok-era archive, do not follow | `docs/archive/` (old docs, data, chat logs some rulings cite as "Grok chat #n") |
 

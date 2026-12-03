@@ -99,7 +99,7 @@ The playmat image exists; everything on it is approximate. The table reads views
 | D1 ✔ | **Card browser:** all 167 faces, search and filters (type, synergy, cost, gene, set rarity). (`/` lists faces today.) | ½ | Any card found in a few taps. |
 | D2 ✔ | **Deck builder:** 40+ cards, 5 Sectors, 1 Boss, per-deck limits and Keys from the faces. | 1 | A legal deck can be built and saved. |
 | D3 ✔ | **Deck checks:** the rules a deck must meet, with the reason when it does not. | ¼ | An illegal deck cannot be played, and says why. |
-| D4 ✔ | **Share:** import and export a deck as a short code; the starter decks built in. | ½ | A deck code round-trips. *Done 2026-12-03: `/decks` browses all 167 faces (search, type, region, cost, gene, rarity), builds and keeps decks on the device, checks them as they are built (`src/data/deckbook.ts`, `deckbook.test.ts`), shares them as `NN1.` codes, and plays one (`/play?deck=`). Three deckbuilding calls are readings waiting on the owner: alt arts share their card's limit; each Game Ghost is its own card; the five Sectors differ.* |
+| D4 ✔ | **Share:** import and export a deck as a short code; the starter decks built in. | ½ | A deck code round-trips. *Done 2026-12-03: `/decks` browses all 167 faces (search, type, region, cost, gene, rarity), builds and keeps decks on the device, checks them as they are built (`src/data/deckbook.ts`, `deckbook.test.ts`), shares them as `NN1.` codes, and plays one (`/play?deck=`). The three deckbuilding calls were ruled by the owner the same day, as read: an alt art is the same card (it shares the limit); each Game Ghost is its own card, and only one may be in your control at a time; the five Sectors differ.* |
 
 ### Phase P: playing other people
 
@@ -107,7 +107,7 @@ The playmat image exists; everything on it is approximate. The table reads views
 |---|---|---|---|
 | P1 ✔ | **Hot-seat** on one screen: hands and decisions hidden between turns (views, K12). | ¾ | Two people play a match on one device without seeing each other's hands. *Done 2026-12-03: `/play?hotseat=1` (or Hot-seat from a deck); the table shows whoever decides, behind a "Pass the device" curtain between them; a lone pass plays itself.* |
 | P2 ✔ | **Replays:** a match saved as its setup and actions (it replays exactly: the kernel is deterministic); the same file is the bug-report format. | ½ | A saved match replays to the same end. *Done 2026-12-03: Save on the table gives the match as a file (its start and actions; the last ten kept on the device); `/replay` steps through it and says where an action no longer applies; `replay.test.ts` checks every step replays to the same state.* |
-| P3 | **Online play** (optional, the owner decides): a server runs the kernel and sends each player only their view; matchmaking or invite links; reconnecting. | 3–5 | Two people on two devices finish a match. |
+| P3 ✔ | **Online play** (owner, 2026-12-03: a lobby to join, or a code to share for your own): a server runs the kernel and sends each player only their view; matchmaking or invite links; reconnecting. | 3–5 | Two people on two devices finish a match. *Done 2026-12-03 (`docs/nomnom/ONLINE.md`): `server/online.ts` serves the game and runs the lobby and matches over a WebSocket, applying only the deciding seat's legal actions and sending each seat its view; `/online` lists open tables, opens one (listed or private) with a 4-letter code and a `?join=` link, takes a deck by share code, and takes a dropped seat back. `npm run online`; a `Dockerfile` for hosting (S2). Tested with two clients (`server/online.test.ts`, 400 moves through the server) and two browsers.*
 
 ### Phase S: ship
 
@@ -130,7 +130,7 @@ M2:      A1 ─┬─ T1 ─ T2 ─ T3 ─ T4
              │
 M3:          └─ A4 balance reports
 M4:      T5 ─ T6 ─ T7 ─ D1–D4 ─ P1 ─ P2 ─ A2 ─ A3 ─ S1 ─ S3 ─ S4 ─ (S5) ─ S2
-Later:   P3 online play, if wanted
+Done:    P3 online play (hosting it is S2)
 ```
 
 | Milestone | Contents | Size | What it means |

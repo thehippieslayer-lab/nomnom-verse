@@ -452,6 +452,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-30",
         "text": "Any number of Relics may sit under one Sector."
+      },
+      {
+        "date": "2026-12-03",
+        "text": "You have to choose five different Sectors."
       }
     ]
   },
@@ -640,6 +644,18 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-29",
         "text": "Champions start at the Entrance, then move onto the board. They can only leave the Entrance, never move back into it."
+      },
+      {
+        "date": "2026-12-03",
+        "text": "Alt arts are the same card, just different artwork: they share the card's per-deck limit."
+      },
+      {
+        "date": "2026-12-03",
+        "text": "The Game Ghosts are all functionally unique cards (each its own per-deck limit). You can only control one Game Ghost at a time."
+      },
+      {
+        "date": "2026-12-03",
+        "text": "You have to choose five different Sectors."
       }
     ]
   },

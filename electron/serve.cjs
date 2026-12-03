@@ -25,10 +25,10 @@ const TYPES = {
 };
 
 /** The game's files, from inside the app. Any path that is not a file is a page of the app: its shell answers. */
-function serve(WEB) {
+/** The request handler alone, for a server that also does other work (the online server). */
+function handler(WEB) {
   const SHELL = path.join(WEB, "_shell.html");
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
+  return (req, res) => {
       let rel;
       try {
         rel = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
@@ -48,9 +48,14 @@ function serve(WEB) {
         "Cache-Control": target.endsWith(".html") ? "no-cache" : "max-age=31536000, immutable",
       });
       fs.createReadStream(target).pipe(res);
-    });
+  };
+}
+
+function serve(WEB) {
+  return new Promise((resolve) => {
+    const server = http.createServer(handler(WEB));
     server.listen(0, "127.0.0.1", () => resolve(server.address().port));
   });
 }
 
-module.exports = { serve };
+module.exports = { serve, handler };

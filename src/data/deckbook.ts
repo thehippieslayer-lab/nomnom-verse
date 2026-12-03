@@ -5,8 +5,8 @@
  * - a deck of 40 or more cards, from the playable types (Champions, Nomsters, Items, Events, Relics, Transformations);
  * - 5 Sectors and 1 Boss, kept apart from the deck (Bosses are always 1 per deck, owner ruling 2026-11-20);
  * - no more copies of a card than its face prints ("2 per deck").
- * Three calls the rulebook does not settle are readings waiting on the owner (node scripts/kg.mjs readings):
- * an alt art shares its regular card's limit; each of the five Game Ghosts is its own card; the five Sectors differ.
+ * Owner rulings, 2026-12-03: an alt art is the same card with other artwork, so it shares its card's limit; each of the
+ * five Game Ghosts is its own card (one in your control at a time is a rule of play, not of the deck); the five Sectors differ.
  *
  * Decks are kept in this browser (or the desktop app), on this device. The starter decks are always there.
  */
@@ -30,7 +30,7 @@ export function cardNumber(id: string): number {
   return Number(/ks-bs-(\d+)/.exec(id)?.[1] ?? NaN);
 }
 
-/** Copies of one card share its limit: an alt art counts with its regular card (a reading). */
+/** Copies of one card share its limit: an alt art counts with its regular card (owner ruling, 2026-12-03). */
 export function limitGroup(id: string): number {
   const n = cardNumber(id);
   return ALT_OF[n] ?? n;
@@ -51,15 +51,13 @@ export function checkDeck(d: Pick<Deck, "cards" | "sectors" | "boss">): Check {
     const limit = Math.min(...ids.map((id) => card(id).perDeck ?? Infinity));
     if (ids.length > limit) {
       const alts = new Set(ids).size > 1;
-      problems.push(`${ids.length} × ${card(ids[0]!).name}: its face allows ${limit} per deck${alts ? " (with its alt art)" : ""}.`);
-      if (alts) readings.push("An alt art shares its regular card's limit (a reading, waiting on the owner).");
+      problems.push(`${ids.length} × ${card(ids[0]!).name}: its face allows ${limit} per deck${alts ? " (an alt art is the same card)" : ""}.`);
     }
   }
   if (d.sectors.length !== SECTORS) problems.push(`${d.sectors.length} Sectors: a deck brings exactly ${SECTORS} (rulebook p.6).`);
   for (const id of d.sectors) if (card(id).type !== "sector") problems.push(`${card(id).name} is not a Sector.`);
   if (new Set(d.sectors).size !== d.sectors.length) {
-    problems.push("A Sector is chosen twice: the five Sectors differ.");
-    readings.push("The five Sectors differ (a reading, waiting on the owner).");
+    problems.push("A Sector is chosen twice: the five Sectors must differ.");
   }
   if (!d.boss || card(d.boss).type !== "boss") problems.push("Choose 1 Boss (it stays out of the deck).");
   return { ok: problems.length === 0, problems, readings: [...new Set(readings)] };
