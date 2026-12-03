@@ -1,7 +1,7 @@
 /**
  * The two starter decks the game uses: the official NomNomicon BETA lists for the Ralph Branch and Amos Saurus
  * starter decks (https://thenomnomicon.com/ralph-branch-starter-deck-kickstarter/ and
- * https://thenomnomicon.com/amos-starter-deck-kickstarter-deck/, saved in docs/nomnom/kb/articles/web-*-starter-beta.md).
+ * https://thenomnomicon.com/amos-starter-deck-kickstarter-deck/, saved in docs/archive/kb/articles/web-*-starter-beta.md).
  * Chosen by the owner on 2026-11-25. The site marks them beta (the printer changed after); they replace the
  * Hunters / Hunger lists Grok had made up. Each entry is [copies, card number]; the boss is not in the deck.
  * Owner, 2026-12-02: Ralph's Arm added to Ralph's deck and Dino Gauntlets to Amos's (41 cards each).

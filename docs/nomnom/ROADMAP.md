@@ -23,7 +23,7 @@ Written 2026-11-25, rewritten 2026-12-02 and again 2026-12-03, once the rules en
 | **Tools** | `/sandbox` builds any legal board by hand or from a scenario, plays it, and exports a test. `node scripts/kg.mjs` holds cards, rulings and terms. |
 | **AI** | A placeholder: it picks from a fixed preference list. Games finish; it does not play well. |
 | **App** | React 19 / TanStack Start. `/play`: one human against the AI on the playmat image; choices are lists of buttons. `/` lists faces, `/rules` the rulebook, `/debug` the engine console. About 860 lines of UI, most of it prototype. |
-| **Repo** | All work on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (70+ commits), mergeable, unreviewed. GitHub runs no checks. 8 tests of the Grok-era hosting layer fail (`npm run test:platform`). |
+| **Repo** | All work on `fix/engine-rulebook-alignment-9cr0xv`, draft pull request #1 into `main` (70+ commits), mergeable, unreviewed. GitHub runs `npm run check` on every push (H1). The Grok-era platform code is gone; its docs are in `docs/archive/`. |
 
 ---
 
@@ -64,8 +64,8 @@ The rules engine is the part that would have been hardest to get right, and it i
 |---|---|---|---|
 | H1 ✔ | A GitHub workflow that runs `npm run check` on every push and pull request (`.github/workflows/check.yml`, done 2026-12-03). | ¼ | Pull requests show pass or fail. |
 | H2 | **Owner:** review and merge pull request #1; later work lands in one pull request per step. | owner | #1 merged into `main`. |
-| H3 | Decide the Grok-era hosting layer (`src/lib/app-data`, `auth`, `multiplayer`, `og`, `preview-*`): keep and fix its 8 failing tests, or remove what the game does not use. | ½ | `npm run test:platform` passes, or the dead code is gone. |
-| H4 | Bring ENGINE_BLUEPRINT up to date (done 2026-12-03: §2, §9, §10, §12, §13); archive the 20 stale Grok-era docs with the Grok-era scripts that read them (with H3's decision). | ¼ | No doc in `docs/nomnom/` contradicts the engine. |
+| H3 ✔ | The Grok-era hosting layer removed (owner's choice, 2026-12-03): sign-in, database, connectors, peer-to-peer library, preview bridge, the page plugin that added a grok.com script, the Grok-era Python and Node tools, OCR models and agent files; their packages uninstalled; Vite config and npm scripts reduced to the game. | ½ | Done: the check and the build pass without them. |
+| H4 ✔ | ENGINE_BLUEPRINT brought up to date (§2, §9, §10, §12, §13); the Grok-era docs, data and chat logs moved to `docs/archive/` with a README. | ¼ | Done: no doc in `docs/nomnom/` contradicts the engine. |
 
 ### Phase A: an AI worth playing
 

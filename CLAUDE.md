@@ -2,7 +2,7 @@
 
 A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards, rulebook v1.1). React 19 / TanStack Start app; the rules engine is a pure, deterministic kernel in `src/engine/`.
 
-`AGENTS.md` in this repo was written for a different agent (Grok, in its own sandbox). Do not follow it: no `/workspace`, no `startup.sh`, no port rules apply here.
+The project began in the Grok app builder. Its platform code (sign-in, database, preview bridge, page plugin) and agent files were removed on 2026-12-03 (owner's choice); its docs, data and chat logs are in `docs/archive/` (see its README): history, not trusted.
 
 ## Rules from the owner
 
@@ -25,7 +25,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 | Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): load a scenario or place any card anywhere, see the board check, pin dice, play legal actions, export the run as a test |
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
-| Stale, do not follow | `KERNEL_BLUEPRINT.md`, `KERNEL_REBUILD.md`, `REBUILD.md`, `KERNEL_AUDIT.md`, `GAME_LAW.md`, `PLAY.md`, `ASKS.md` in `docs/nomnom/` |
+| Grok-era archive, do not follow | `docs/archive/` (old docs, data, chat logs some rulings cite as "Grok chat #n") |
 
 ## Knowledge web
 
