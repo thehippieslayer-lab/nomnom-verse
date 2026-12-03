@@ -140,7 +140,11 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       data-kind="card"
       className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-sky-200/80" : "border-red-300/80"} ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      <span className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}>
+      {/* A Resting card turns sideways, as on the table (tapped); it straightens when it wakes. */}
+      <span
+        className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}
+        style={{ transform: inst.resting ? "rotate(90deg) scale(0.7)" : "none", transition: "transform 320ms ease, filter 320ms" }}
+      >
         {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />}
       </span>
       {!hidden && (
@@ -165,7 +169,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
             <Pips left={inst.ap} max={apMax} />
           </span>
           {inst.level > 0 && (
-            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center border-2 border-black bg-[#f3973a] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
+            <span key={`lv${inst.level}`} className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] animate-[nn-pop_0.6s_ease-out] items-center justify-center border-2 border-black bg-[#f3973a] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
               {inst.level}
             </span>
           )}

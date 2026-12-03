@@ -26,6 +26,7 @@ import { ChainView } from "./ChainView";
 import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
+import { useFlip } from "./useFlip";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
@@ -73,6 +74,25 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
   const [debug, setDebug] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  // Animations on or off (remembered on this device); off too for anyone whose system asks for less motion.
+  const [anim, setAnim] = useState(() => {
+    try {
+      if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+      return typeof localStorage === "undefined" || localStorage.getItem("nn-anim") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const toggleAnim = () =>
+    setAnim((on) => {
+      try {
+        localStorage.setItem("nn-anim", on ? "off" : "on");
+      } catch {
+        /* a private window: the choice lasts this visit */
+      }
+      return !on;
+    });
+  const matsRef = useRef<HTMLDivElement>(null);
   /** The decision pop-up set aside to look at the board. */
   const [peek, setPeek] = useState(false);
   // The place the player last pressed: the selected card's pop-up and arrow start there.
@@ -179,6 +199,7 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
   }, [state.turn, state.active, state.players]);
 
   const owner = turnOwner(state);
+  useFlip(matsRef, view, anim);
   // The stage: the region where the fighting is (or the one asked for), kept while the board says nothing new.
   const fighting = useMemo(() => frontline(view, turnOwner(state)), [view, state]);
   const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
@@ -216,7 +237,7 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
 
   return (
     <HoverCard.Provider value={setHover}>
-    <div className="nn-retro flex h-dvh flex-col overflow-clip">
+    <div className={`nn-retro flex h-dvh flex-col overflow-clip ${anim ? "" : "nn-still"}`}>
       <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
       {/* The other explorer: name, counts, hand face down. */}
@@ -242,6 +263,9 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
           <Button variant="ghost" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
             {m.speed === 0.5 ? "½×" : `${m.speed}×`}
           </Button>
+          <Button variant="ghost" onClick={toggleAnim} title="Animations on or off">
+            {anim ? "Anim on" : "Anim off"}
+          </Button>
           <Button variant="ghost" onClick={() => setDebug((v) => !v)}>
             Debug
           </Button>
@@ -254,7 +278,7 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
       <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
-          <div className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
+          <div ref={matsRef} className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
@@ -497,7 +521,7 @@ function BossBar({ name, left, max }: { name: string; left: number; max: number 
   return (
     <div className="flex shrink-0 flex-col gap-0.5" title={`${name}: ${left} of ${max} hearts`}>
       <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
-      <div className="flex gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+      <div key={left} className="flex animate-[nn-pop_0.4s_ease-out] gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
         {Array.from({ length: n }, (_, k) => (
           <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />
         ))}
@@ -515,10 +539,10 @@ function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp:
         {name.toUpperCase()}
       </p>
       <p className="flex gap-2 text-xs tabular-nums text-muted">
-        <span className="text-[#8bd448]" title="XP (maximum 5)">
+        <span key={`xp${xp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#8bd448]" title="XP (maximum 5)">
           {xp}/5 XP
         </span>
-        <span className="text-[#ff5a1f]" title="Free DP">
+        <span key={`dp${dp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#ff5a1f]" title="Free DP">
           {dp} DP
         </span>
         {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}
