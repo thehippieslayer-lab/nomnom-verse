@@ -34,7 +34,7 @@ A digital version of the NomNom Verse card game (Kickstarter Base Set, 167 cards
 ```
 node scripts/kg.mjs 23                 # a card, from its face
 node scripts/kg.mjs rulings            # every owner ruling: read these before changing a rule
-node scripts/kg.mjs readings           # calls the engine makes that the owner has not ruled on (12)
+node scripts/kg.mjs readings           # calls the engine makes that the owner has not ruled on (none on 2026-12-03)
 node scripts/kg.mjs open               # open questions
 node scripts/kg.mjs add reading "Text." about=card:79,term:relic from=K10
 node scripts/kg.mjs settle reading:<id> "What the owner said." date=YYYY-MM-DD
@@ -69,13 +69,13 @@ Kernel conventions: every decision a player makes is an action (`legal()` lists 
 
 - Kernel steps K1–K10 are done (stat layers, dice, timed effects, decision queue and trigger stack, replacement hooks, abilities as data, attachments, Response window, Events and Relics), plus the fixes from the 2026-11-30 audit.
 - **Phase F** (face transcription) is done: all 167 faces read twice into `faces.jsonl`, `cards.ts` matches it (`npm run faces` checks), the knowledge web reads its faces from it, and the table draws the printed text with its symbols. K10 (splitting `engine.ts`) is done.
-- **Phase 3** (encoding the cards) is done: all 167 cards run every printed line, Sectors included (`wave3a|b|c`, `rulings1202`, `genes3g`, and from scenarios `wave3i` (the last 16), `wave3s` (Sector lines), `wave3j` (lines the card-level count missed, plus a test that no face prints a line its card does not run)). The calls the rulebook leaves open are readings (`node scripts/kg.mjs readings`, 12).
+- **Phase 3** (encoding the cards) is done: all 167 cards run every printed line, Sectors included (`wave3a|b|c`, `rulings1202`, `genes3g`, and from scenarios `wave3i` (the last 16), `wave3s` (Sector lines), `wave3j` (lines the card-level count missed, plus a test that no face prints a line its card does not run)). The owner ruled on every reading on 2026-12-02/03 (`node scripts/kg.mjs rulings`); a new judgement call is recorded as a reading and asked about.
 - **Next** (ROADMAP.md, rewritten 2026-12-02 with a reflection and milestones M1–M4): K11 is done (invariants in `npm run check`, plus the card sandbox at `/sandbox`), then K12 per-player view, K13 structured log; then the heuristic AI and the table.
 - What the kernel still lacks is listed under the progress table in `ROADMAP.md`.
 - Virtual cards (not among the 167, so no face check lists them): the Poji Token, the rewritten-Sector rules (`rewrite-water`, `rewrite-water-1`), and the test kit's blank Sector.
 
 ## Waiting on the owner
 
-The engine follows every owner ruling (`node scripts/kg.mjs rulings`); the owner answered every card question on 2026-12-02. No question is open (`node scripts/kg.mjs open`). Zara Deena, ruled 2026-12-02: if Maximum DP falls below the DP held, the explorer must Release Nomsters (their choice, one at a time) until they hold no more than it. Raise Shields, ruled 2026-12-02: it pops on any damage, nullifying the next damage of any kind dealt to the card; Tough Skin is a static ability. Phase 3 readings (`node scripts/kg.mjs readings`) are the engine's calls until the owner rules.
+Nothing. The engine follows every owner ruling (`node scripts/kg.mjs rulings`); no question is open and no reading waits (the owner went through all 49 readings on 2026-12-02/03). Rulings that changed play that day: calling a card into a Sector is entering it; SLAYER only for Enemy KOs, never a Defense Mechanism kill; a Search and Call triggers no CALL of the card it brings; AOE Damage stays in its Lane, but an AOE Attack (Volley) gives XP and counts for SLAYER; a Move is declared, then spent (MOVE lines resolve on the declaration); a repeat-Attack line needs the second Attack to hit; Purreocelium holds move at 0; Zoe's Holo Ring's 1 XP cannot be reduced; Fire with Fire is for the turn Lvl.1 is reached (Dino Gauntlets keep it on); Heartlink KOs fall together, no XP. Zara Deena: if Maximum DP falls below the DP held, Release Nomsters until within it. Raise Shields pops on any damage.
 
 Response windows, as ruled on 2026-12-01: each action that can be responded to gets one window. The opposing explorer has the first chance (any number of Responses, then a pass), then the acting explorer has one chance to respond to their own action, then the whole stack resolves last in, first out, in one go. A Response opens no window of its own, and nobody gets a second chance.
