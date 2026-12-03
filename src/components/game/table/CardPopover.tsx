@@ -8,6 +8,7 @@ import { geneIcon } from "@/components/game/icons";
 import { GENE_RULE } from "@/data/geneRules";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { faceOf } from "@/data/faces";
+import { FaceText } from "@/components/game/FaceText";
 import { heartsLeft } from "@/engine/engine";
 import { explain, genes, stat, type Part } from "@/engine/stats";
 import type { StatKey } from "@/engine/types";
@@ -109,6 +110,8 @@ export function CardPopover({
   const r = anchor.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
+  // T6: on a phone the pop-up is a sheet along the bottom of the screen, with a smaller picture.
+  const narrow = vw < 700;
   const height = IMG * 1.4 + 24;
   const clampX = (x: number) => Math.min(Math.max(8, x), vw - W - 8);
   const clampY = (y: number) => Math.min(Math.max(8, y), vh - height - 8);
@@ -138,15 +141,15 @@ export function CardPopover({
   return (
     <div
       className="nn-panel fixed z-[35] flex gap-3 p-4"
-      style={{ left, top, width: W }}
+      style={narrow ? { left: 8, right: 8, bottom: 8, maxHeight: "72dvh" } : { left, top, width: W }}
       role="dialog"
       aria-label={`${c.name}: card`}
       data-popover
     >
       <button type="button" onClick={onRead} title="Read the card's text" className="shrink-0">
-        {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: IMG }} draggable={false} /> : null}
+        {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: narrow ? Math.round(Math.min(170, (vw - 48) * 0.4)) : IMG }} draggable={false} /> : null}
       </button>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ width: INFO }}>
+      <div className="flex max-h-[min(72dvh,560px)] min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1" style={narrow ? undefined : { width: INFO }}>
         <div className="flex items-start gap-1">
           <div className="min-w-0 flex-1">
             <p className="nn-pixel nn-neon-acid !text-[11px] leading-snug">{(c.label ?? c.name).toUpperCase()}</p>
@@ -204,6 +207,12 @@ export function CardPopover({
             ))}
           </div>
         )}
+        {/* T7: the printed text, with every rule term and gene tappable for its rule. */}
+        {faceOf(cardId)?.text.length ? (
+          <div className="rounded-[6px] bg-black/25 px-1.5 py-1 text-[12px] leading-snug [&_.text-sm]:text-[13px]">
+            <FaceText cardId={cardId} flavor={false} />
+          </div>
+        ) : null}
         {faceOf(cardId)?.flavor && <p className="border-l-2 border-[#f3973a] pl-2 text-[11px] italic leading-snug text-[#f2c47a]">{faceOf(cardId)!.flavor}</p>}
         <div className="mt-auto flex flex-col gap-1">
           {full && <p className="text-xs text-muted">Which one?</p>}

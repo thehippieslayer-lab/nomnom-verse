@@ -56,6 +56,8 @@ npm run bench        # actions a second on random starter games (K14)
 npm run coverage     # 300 random whole-set games: cards never played, lines never run (3j)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 npm run ai-match     # the AI (A1) against the first AI, or itself, or in a fixed seat
+npm run table-check  # every library board drawn from both seats (needs npm run dev)
+node scripts/terms-export.mjs   # rule terms and rulings for the table's rules help, after the knowledge web changes
 npm run desktop      # build the desktop app folder (electron/app); desktop:pack also packs it for this machine
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty

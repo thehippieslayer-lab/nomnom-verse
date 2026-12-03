@@ -74,6 +74,8 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
   const [debug, setDebug] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  /** On a phone the side panel is a sheet, open or closed. */
+  const [panel, setPanel] = useState(false);
   // Animations on or off (remembered on this device); off too for anyone whose system asks for less motion.
   const [anim, setAnim] = useState(() => {
     try {
@@ -241,17 +243,17 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
       <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="nn-layer flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
+      <header className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
-        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
+        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
         <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
           NOMNOM
           <br />
           VERSE
         </p>
-        <div className="flex h-12 flex-1 items-center justify-center" aria-label="The other hand, face down">
+        <div className="flex h-12 min-w-0 flex-1 items-center justify-center overflow-hidden" aria-label="The other hand, face down">
           {foe.hand.map((_, k) => (
-            <span key={k} className="-ml-2 aspect-[5/7] h-11 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0">
+            <span key={k} className="-ml-3 aspect-[5/7] h-8 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0 sm:-ml-2 sm:h-11">
               <CardBack />
             </span>
           ))}
@@ -260,13 +262,13 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
           <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
             {m.paused ? "Resume" : "Pause"}
           </Button>
-          <Button variant="ghost" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
+          <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
             {m.speed === 0.5 ? "½×" : `${m.speed}×`}
           </Button>
-          <Button variant="ghost" onClick={toggleAnim} title="Animations on or off">
+          <Button variant="ghost" className="hidden sm:inline-flex" onClick={toggleAnim} title="Animations on or off">
             {anim ? "Anim on" : "Anim off"}
           </Button>
-          <Button variant="ghost" onClick={() => setDebug((v) => !v)}>
+          <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
             Debug
           </Button>
           <Button variant="ghost" onClick={onNewGame}>
@@ -275,7 +277,7 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
         </div>
       </header>
 
-      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
           <div ref={matsRef} className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
@@ -373,7 +375,8 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
         </div>
 
         {/* The side panel: phase, what the selected card can do, decisions, the play. */}
-        <aside className="nn-panel flex min-h-0 flex-col gap-2 overflow-hidden p-3">
+        {/* On a wide screen a column beside the board; on a phone a sheet opened from the hand row ("Log"). */}
+        <aside className={`nn-panel min-h-0 flex-col gap-2 overflow-hidden p-3 lg:static lg:z-auto lg:flex ${panel ? "fixed inset-x-2 bottom-[clamp(170px,26dvh,190px)] top-16 z-40 flex" : "hidden"}`}>
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
@@ -426,15 +429,20 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
       </div>
 
       {/* The human: counts, hand, and moving on. */}
-      <footer className="nn-layer flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
-        <div className="relative z-20 flex shrink-0 flex-col gap-1">
-          {myBoss && <BossBar name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
+      {/* On a phone two rows: the counts and the buttons, then the hand across the width. Wider, one row. */}
+      <footer className="nn-layer flex h-[clamp(170px,26dvh,190px)] flex-col gap-1 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-2 pb-2 pt-1 shadow-[0_-3px_0_#06120d] sm:h-[clamp(120px,20dvh,190px)] sm:flex-row sm:items-end sm:gap-3 sm:px-3 sm:pt-0">
+        <div className="flex items-start gap-1.5 sm:contents">
+        <div className="relative z-20 flex shrink-0 flex-col gap-1 sm:order-1">
+          {myBoss && <BossBar narrowHide name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
           <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         </div>
-        <div className="h-full min-w-0 flex-1 overflow-x-clip">
-          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
-        </div>
-        <div className="relative z-20 flex w-36 shrink-0 flex-col gap-1 pb-2">
+        <div className="relative z-20 ml-auto flex w-32 shrink-0 flex-col gap-1 sm:order-3 sm:ml-0 sm:w-36 sm:pb-2">
+          <div className="flex gap-1 lg:hidden">
+            <span className="nn-pixel flex-1 truncate bg-[#8bd448] px-1 py-1 text-center !text-[7px] text-[#06120d]">{PHASES.find((p) => p.id === state.phase)?.label ?? state.phase}</span>
+            <button type="button" onClick={() => setPanel((v) => !v)} className="nn-pixel bg-[#17203a] px-1 !text-[7px] text-[#f2c47a] ring-1 ring-[#f3973a]">
+              {panel ? "Close" : "Log"}
+            </button>
+          </div>
           {pass && (
             <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
               {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
@@ -445,6 +453,10 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
           {mine && !pass && restIt && (
             <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
           )}
+        </div>
+        </div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-clip sm:order-2 sm:h-full">
+          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
         </div>
       </footer>
 
@@ -515,11 +527,11 @@ export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: {
 }
 
 /** A Boss's hearts as an arcade boss life bar: one block a heart, emptied as damage lands. */
-function BossBar({ name, left, max }: { name: string; left: number; max: number }) {
+function BossBar({ name, left, max, narrowHide = false }: { name: string; left: number; max: number; narrowHide?: boolean }) {
   const n = Math.min(Math.max(max, 1), 24);
   const lit = Math.round((left / Math.max(1, max)) * n);
   return (
-    <div className="flex shrink-0 flex-col gap-0.5" title={`${name}: ${left} of ${max} hearts`}>
+    <div className={`shrink-0 flex-col gap-0.5 ${narrowHide ? "hidden sm:flex" : "flex"}`} title={`${name}: ${left} of ${max} hearts`}>
       <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
       <div key={left} className="flex animate-[nn-pop_0.4s_ease-out] gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
         {Array.from({ length: n }, (_, k) => (
