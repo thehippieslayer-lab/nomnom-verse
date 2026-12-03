@@ -9,7 +9,8 @@ import { GENE_RULE } from "@/data/geneRules";
 import { CARD_BY_ID, card } from "@/data/cards";
 import { faceOf } from "@/data/faces";
 import { heartsLeft } from "@/engine/engine";
-import { genes, stat } from "@/engine/stats";
+import { explain, genes, stat, type Part } from "@/engine/stats";
+import type { StatKey } from "@/engine/types";
 import type { GameState, Inst } from "@/engine/types";
 import { useEffect, useState } from "react";
 import type { Intent } from "./intents";
@@ -29,6 +30,39 @@ function Stat({ label, value, tone = "" }: { label: string; value: string | numb
       <span className={`text-sm font-bold tabular-nums ${tone}`}>{value}</span>
       <span className="text-[9px] uppercase tracking-wide text-muted">{label}</span>
     </span>
+  );
+}
+
+/**
+ * T2: where a number comes from. "Power 5: printed 2, Dino Blood +2, Rain Master's Canopy +1." Shown for every number
+ * that is not simply as printed; damage shows against hearts.
+ */
+function Sources({ state, inst }: { state: GameState; inst: Inst }) {
+  const keys: [StatKey, string][] = [
+    ["hearts", "Hearts"],
+    ["ap", "AP"],
+    ["power", "Power"],
+    ["move", "Move"],
+    ["utility", "Utility"],
+  ];
+  const fmt = (p: Part) => (p.source === "printed" ? `${p.amount} printed` : p.source === "X" ? `${p.amount} (X: cards of its name)` : `${p.source} ${p.amount > 0 ? "+" : ""}${p.amount}${p.min !== undefined ? ` (min ${p.min})` : ""}`);
+  const rows = keys
+    .filter(([k]) => k !== "utility" || inst.loc === "party")
+    .map(([k, label]) => {
+      const parts = explain(state, inst, k);
+      const extra = parts.length > 1 || parts[0]?.source !== "printed";
+      const text = parts.map(fmt).join(", ");
+      if (k === "hearts" && inst.damage > 0) return `${label} ${stat(state, inst, "hearts")}: ${text}; ${inst.damage} damage taken`;
+      return extra ? `${label} ${stat(state, inst, k)}: ${text}` : null;
+    })
+    .filter((r): r is string => !!r);
+  if (!rows.length) return <p className="text-[10px] text-muted">Every number as printed.</p>;
+  return (
+    <ul className="rounded-[6px] bg-black/30 px-1.5 py-1 text-[10px] leading-snug text-muted" aria-label="Where the numbers come from">
+      {rows.map((r) => (
+        <li key={r}>{r}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -136,6 +170,9 @@ export function CardPopover({
             {inst.loc === "party" && <Stat label="Utility" value={stat(state, inst, "utility")} />}
             {inst.level > 0 && <Stat label="Level" value={inst.level} tone="text-amber-200" />}
           </div>
+        )}
+        {inst && (inst.loc === "party" || inst.loc === "nomster" || inst.loc === "boss") && (
+          <Sources state={state} inst={inst} />
         )}
         {inst && (inst.resting || inst.stunned || inst.digging) && (
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">{[inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ")}</p>

@@ -26,7 +26,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "desktop": "node scripts/desktop-build.mjs",
-    "desktop:pack": "node scripts/desktop-build.mjs --pack"
+    "desktop:pack": "node scripts/desktop-build.mjs --pack",
+    "table-check": "node --experimental-strip-types scripts/table-check.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.0",

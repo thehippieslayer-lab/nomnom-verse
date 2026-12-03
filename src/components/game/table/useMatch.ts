@@ -17,12 +17,12 @@ export type Beat = { key: number; who: 0 | 1; text: string };
 
 const SLOW: GameAction["type"][] = ["attack", "move", "call", "attach", "transform", "call_event", "call_relic", "activate", "sector_activate", "warp", "tame", "level_up"];
 
-export function useMatch(initial: () => GameState, human: 0 | 1 = 0) {
+export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false) {
   const [state, setState] = useState(initial);
   const [history, setHistory] = useState<GameAction[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
   const [beats, setBeats] = useState<Beat[]>([]);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
   const seq = useRef(0);
 

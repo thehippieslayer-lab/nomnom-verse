@@ -31,7 +31,6 @@ import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
 import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
 
-const HUMAN = 0 as const;
 
 const PHASES: { id: GameState["phase"]; label: string }[] = [
   { id: "start", label: "Start" },
@@ -63,8 +62,10 @@ function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string
   return region ? { region, sector: card(at.cardId).name } : null;
 }
 
-export function Table({ initial, onNewGame, stage }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId }) {
-  const m = useMatch(initial, HUMAN);
+export function Table({ initial, onNewGame, stage, seat = 0, paused = false }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId; seat?: 0 | 1; paused?: boolean }) {
+  /** The seat the person at the screen plays; the AI plays the other. */
+  const HUMAN = seat;
+  const m = useMatch(initial, HUMAN, paused);
   const { state, view, legal, act } = m;
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);

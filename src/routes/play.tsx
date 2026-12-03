@@ -9,11 +9,14 @@ import { useState } from "react";
 
 /**
  * `/play?scenario=<name>` starts from a board in the scenario library instead of a new match; `stage=<region>` keeps
- * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting.
+ * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting; `seat=B` plays
+ * the second seat (Amos in a new match), the AI the first; `paused=1` starts with the AI paused.
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean } => ({
+    ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
+    ...(search.paused === "1" || search.paused === 1 ? { paused: true } : {}),
     ...(typeof search.scenario === "string" ? { scenario: search.scenario } : {}),
     ...(typeof search.stage === "string" && REGION.has(search.stage as RegionId) ? { stage: search.stage as RegionId } : {}),
   }),
@@ -31,7 +34,7 @@ function newMatch(seed: number) {
 }
 
 function Play() {
-  const { scenario: named, stage } = Route.useSearch();
+  const { scenario: named, stage, seat, paused } = Route.useSearch();
   const [seed, setSeed] = useState<number | null>(named ? null : 20260917);
   const sc = seed === null && named ? SCENARIOS.find((x) => x.name === named) : undefined;
   return (
@@ -40,6 +43,8 @@ function Play() {
       initial={() => (sc ? scenario(sc) : newMatch(seed ?? 20260917))}
       onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
       stage={stage}
+      seat={seat === "B" ? 1 : 0}
+      paused={paused}
     />
   );
 }
