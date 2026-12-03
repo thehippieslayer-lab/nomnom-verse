@@ -34,6 +34,8 @@ export function Hand({
             key={`${id}-${k}`}
             type="button"
             title={c.label ?? c.name}
+            data-key={key}
+            data-kind="card"
             onClick={() => (live ? onKey(key) : onInspect(id))}
             onMouseEnter={() => hover(id)}
             onMouseLeave={() => hover(null)}

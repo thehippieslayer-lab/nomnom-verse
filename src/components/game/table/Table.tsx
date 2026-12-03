@@ -16,7 +16,11 @@ import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ActionPopover } from "./ActionPopover";
+import { Arrows, placeOf } from "./Arrows";
 import { CardBack } from "./CardBack";
+import { chainOf, emptyChain, turnOwner, type Chain } from "./chain";
+import { ChainView } from "./ChainView";
 import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
@@ -47,6 +51,18 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   const [debug, setDebug] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  /** The decision pop-up set aside to look at the board. */
+  const [peek, setPeek] = useState(false);
+  // The place the player last pressed: the selected card's pop-up and arrow start there.
+  const pressed = useRef<Element | null>(null);
+  useEffect(() => {
+    const down = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.("[data-key]");
+      if (el) pressed.current = el;
+    };
+    window.addEventListener("pointerdown", down, true);
+    return () => window.removeEventListener("pointerdown", down, true);
+  }, []);
 
   const mine = m.turnOf === HUMAN;
   const all = useMemo(() => intents(state, mine ? legal : []), [state, legal, mine]);
@@ -60,6 +76,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   useEffect(() => {
     if (selected && !all.sources.has(selected)) setSelected(null);
     setMenu(null);
+    setPeek(false);
   }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function onKey(key: string) {
@@ -75,6 +92,26 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   }
 
   const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey };
+  const anchor = sel ? (pressed.current?.getAttribute("data-key") === sel && pressed.current.isConnected ? pressed.current : placeOf(sel, "card")) : null;
+
+  // The chain: shown while anything is being responded to or waits; kept a moment after it resolves.
+  const chain = useMemo(() => chainOf(view), [view]);
+  const [kept, setKept] = useState<Chain | null>(null);
+  const lastChain = useRef<Chain | null>(null);
+  useEffect(() => {
+    if (!emptyChain(chain)) {
+      lastChain.current = chain;
+      setKept(null);
+      return;
+    }
+    if (lastChain.current) {
+      setKept(lastChain.current);
+      lastChain.current = null;
+      const t = setTimeout(() => setKept(null), 1800);
+      return () => clearTimeout(t);
+    }
+  }, [chain]);
+  const respondPass = all.general.find((i) => i.action.type === "pass_combat" || i.action.type === "pass_response");
 
   // The last Attack's two cards wear a red ring for a moment.
   const focus = useMemo(() => {
@@ -99,6 +136,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
     }
   }, [state.turn, state.active, state.players]);
 
+  const owner = turnOwner(state);
   const me = view.players[HUMAN]!;
   const foe = view.players[HUMAN ^ 1]!;
   const myBoss = view.inst.find((i) => i.loc === "boss" && i.owner === HUMAN);
@@ -107,7 +145,8 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
   // Why the phase cannot end yet: a Champion Called this turn still waits on the Entrance.
   const waiting = view.inst.find((i) => i.owner === HUMAN && i.loc === "party" && i.space === -1 && i.enteredThisTurn);
   const blocker = waiting ? `Move ${card(waiting.cardId).name} off the Entrance first.` : state.moving ? "Finish the Move first." : null;
-  const generals = all.general.filter((i) => i.action.type !== "pass_phase");
+  // Setup steps and other moments with no card to start from (Response passes live on the chain).
+  const generals = all.general.filter((i) => i.action.type !== "pass_phase" && i !== respondPass);
   const front = view.queue[0]?.who === HUMAN ? view.queue[0] : null;
   const selCard = sel?.startsWith("hand:")
     ? sel.slice(5)
@@ -122,7 +161,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
     <div className="flex h-dvh flex-col overflow-hidden bg-[radial-gradient(ellipse_at_center,#2a2418_0%,#12110e_70%)] text-fg">
       {/* The other explorer: name, counts, hand face down. */}
       <header className="flex items-center gap-3 border-b border-line bg-black/30 px-3 py-1.5">
-        <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={state.active !== HUMAN && state.winner === null} />
+        <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
         <div className="flex h-12 flex-1 items-center justify-center" aria-label="The other hand, face down">
           {foe.hand.map((_, k) => (
             <span key={k} className="-ml-2 aspect-[5/7] h-11 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0">
@@ -163,7 +202,67 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
             </div>
           )}
           {hover && CARD_BY_ID[hover]?.art && (
-            <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute left-2 top-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
+            <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
+          )}
+          {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
+          {(!emptyChain(chain) || kept) && (
+            <div className="absolute left-2 top-2 z-20">
+              <ChainView
+                chain={emptyChain(chain) ? kept! : chain}
+                resolved={emptyChain(chain)}
+                names={[state.players[0]!.name, state.players[1]!.name]}
+                human={HUMAN}
+                myChance={mine && !!respondPass}
+                onPass={respondPass ? () => act(respondPass.action) : undefined}
+                passLabel="Pass (no Response)"
+              />
+            </div>
+          )}
+          {/* A decision: over the board, with the cards it names. It can be set aside to look at the board. */}
+          {(front || generals.length > 0) && state.winner === null && !peek && (
+            <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/55 p-4">
+              <div className="flex max-h-full w-[min(640px,100%)] flex-col gap-2 overflow-hidden rounded-[16px] border border-sky-300/60 bg-surface p-4 shadow-2xl" role="dialog" aria-label="Decision">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-base font-medium">{front ? front.prompt : generalPrompt(state)}</p>
+                  <button type="button" onClick={() => setPeek(true)} className="shrink-0 text-xs text-muted underline">
+                    Look at the board
+                  </button>
+                </div>
+                {front ? (
+                  <div className="grid min-h-0 grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2 overflow-auto">
+                    {front.options.map((o, k) => {
+                      const v = typeof o.value === "string" ? o.value : null;
+                      const face = v && CARD_BY_ID[v] ? v : v ? view.inst.find((i) => i.id === v)?.cardId : undefined;
+                      const art = face ? CARD_BY_ID[face]?.art : undefined;
+                      return (
+                        <button
+                          key={k}
+                          type="button"
+                          onClick={() => act({ type: "choose", index: k })}
+                          className="flex flex-col items-center gap-1 rounded-[10px] border border-line bg-raised p-2 text-center text-xs hover:border-sky-300 hover:bg-sky-300/10"
+                        >
+                          {art ? <img src={art} alt="" className="aspect-[5/7] w-full max-w-[110px] rounded-[6px] object-cover shadow" /> : null}
+                          <span>{o.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {generals.map((g, k) => (
+                      <Button key={k} variant={/^Pass|Mulligan/.test(g.label) ? "ghost" : "primary"} onClick={() => act(g.action)}>
+                        {g.label}
+                      </Button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          {(front || generals.length > 0) && peek && (
+            <button type="button" onClick={() => setPeek(false)} className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-full bg-sky-300 px-4 py-2 text-sm font-semibold text-black shadow-2xl">
+              Back to the decision
+            </button>
           )}
           {banner && (
             <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
@@ -178,7 +277,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
         <aside className="flex min-h-0 flex-col gap-2 overflow-hidden rounded-[16px] border border-line bg-surface/90 p-3">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
-              Turn {state.turn || "–"} · {state.winner !== null ? "game over" : state.active === HUMAN ? "your turn" : `${state.players[state.active]!.name}'s turn`}
+              Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
             </p>
             <div className="mt-1 flex gap-1">
               {PHASES.map((p) => (
@@ -190,7 +289,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
                 </span>
               ))}
             </div>
-            {mine && HINT[state.phase] && !front && <p className="mt-1 text-xs text-muted">{HINT[state.phase]}</p>}
+            {mine && owner === HUMAN && emptyChain(chain) && HINT[state.phase] && !front && <p className="mt-1 text-xs text-muted">{HINT[state.phase]}</p>}
           </div>
 
           {state.winner !== null && (
@@ -203,82 +302,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
             </div>
           )}
 
-          {/* A decision the kernel is asking the human: the cards it names shown with it. */}
-          {front && (
-            <div className="rounded-[12px] border border-sky-300/50 bg-sky-300/10 p-2">
-              <p className="text-sm font-medium">{front.prompt}</p>
-              <div className="mt-2 grid max-h-[40dvh] grid-cols-2 gap-1.5 overflow-auto">
-                {front.options.map((o, k) => {
-                  const v = typeof o.value === "string" ? o.value : null;
-                  const face = v && CARD_BY_ID[v] ? v : v ? view.inst.find((i) => i.id === v)?.cardId : undefined;
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => act({ type: "choose", index: k })}
-                      className="flex items-center gap-2 rounded-[8px] border border-line bg-raised p-1.5 text-left text-xs hover:border-sky-300"
-                    >
-                      {face && CARD_BY_ID[face]?.art ? <img src={CARD_BY_ID[face]!.art} alt="" className="aspect-[5/7] w-10 rounded-[4px] object-cover" /> : null}
-                      <span>{o.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Setup steps, Responses and other moments with no card to start from. */}
-          {!front && generals.length > 0 && (
-            <div className="rounded-[12px] border border-sky-300/50 bg-sky-300/10 p-2">
-              <p className="text-sm font-medium">{generalPrompt(state)}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {generals.map((g, k) => (
-                  <Button key={k} variant={/^Pass/.test(g.label) ? "ghost" : "primary"} onClick={() => act(g.action)}>
-                    {g.action.type === "pass_combat" ? "Pass (no Response)" : g.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
           {mine && state.phase === "starter" && <p className="text-xs text-sky-200">Tap a glowing card in your hand to start with it.</p>}
-
-          {/* The selected card: its face, its actions that land nowhere, and where the others land. */}
-          {sel && selCard && (
-            <div className="flex gap-2 rounded-[12px] border border-line bg-raised p-2">
-              <button type="button" onClick={() => setInspect(selCard)} className="shrink-0">
-                {CARD_BY_ID[selCard]?.art ? <img src={CARD_BY_ID[selCard]!.art} alt="" className="aspect-[5/7] w-20 rounded-[6px] object-cover" /> : null}
-              </button>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="truncate text-sm font-medium">{card(selCard).label ?? card(selCard).name}</p>
-                {selIntents
-                  .filter((i) => !i.target)
-                  .map((i, k) => (
-                    <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} onClick={() => act(i.action)} title={i.label}>
-                      {i.verb === "Pack item" || i.verb === "Equip item" || i.verb === "Release item" ? i.label.replace(/ on .*| from .*/, "") : i.verb}
-                    </Button>
-                  ))}
-                {targets.size > 0 && (
-                  <p className="text-xs text-amber-200">
-                    Tap a pulsing {[...new Set(selIntents.filter((i) => i.target).map((i) => i.verb))].join(" / ").toLowerCase()} target.
-                  </p>
-                )}
-                <button type="button" onClick={() => setSelected(null)} className="self-start text-xs text-muted underline">
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          {menu && (
-            <div className="rounded-[12px] border border-amber-300/50 bg-black/40 p-2">
-              <p className="mb-1 text-xs text-muted">Which one?</p>
-              {menu.map((i, k) => (
-                <Button key={k} className="mb-1 w-full" onClick={() => (act(i.action), setSelected(null))}>
-                  {i.label}
-                </Button>
-              ))}
-            </div>
-          )}
 
           {/* The play so far, newest first. */}
           <div className="flex min-h-0 flex-1 flex-col">
@@ -302,7 +326,7 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
 
       {/* The human: counts, hand, and moving on. */}
       <footer className="flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t border-line bg-black/30 px-3 pb-2">
-        <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={state.active === HUMAN && state.winner === null} />
+        <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         <div className="h-full min-w-0 flex-1">
           <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={setInspect} />
         </div>
@@ -316,6 +340,27 @@ export function Table({ initial, onNewGame }: { initial: () => GameState; onNewG
           {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
         </div>
       </footer>
+
+      {sel && selCard && (
+        <ActionPopover
+          anchor={anchor}
+          cardId={selCard}
+          intents={menu ?? selIntents}
+          full={!!menu}
+          onAct={(i) => {
+            act(i.action);
+            setSelected(null);
+          }}
+          onInspect={() => setInspect(selCard)}
+          onCancel={() => (setSelected(null), setMenu(null))}
+        />
+      )}
+      <Arrows
+        source={anchor}
+        targets={pick.targets}
+        verbOf={(k) => targets.get(k)?.[0]?.verb}
+        attacks={m.fx.filter((x) => x.kind === "attack" && x.by && x.target).map((x) => ({ key: x.key, by: x.by!, target: x.target! }))}
+      />
 
       {debug && <DebugConsole state={state} history={m.history} onApply={act} onAi={() => undefined} />}
 

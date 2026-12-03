@@ -88,7 +88,9 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0) {
     const a = pickAi(state);
     if (!a) return;
     const quick = !SLOW.includes(a.type);
-    const t = setTimeout(() => act(a), (quick ? 220 : 750) / speed);
+    // While a chain is open, slower: a person should see each Response and pass go by.
+    const busy = state.combat || state.window || state.stack.length;
+    const t = setTimeout(() => act(a), (busy ? 650 : quick ? 220 : 750) / speed);
     return () => clearTimeout(t);
   }, [state, legal, human, act, paused, speed]);
 

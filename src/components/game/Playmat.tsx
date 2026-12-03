@@ -101,6 +101,8 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       }}
       title={hidden ? "Face-down card" : (c.label ?? c.name)}
       data-inst={inst.id}
+      data-key={key}
+      data-kind="card"
       className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-accent" : "border-danger"} ${upright ? "rotate-180" : ""} ${inst.resting ? "brightness-75" : ""} ${ring(key, pick, focus)}`}
     >
       <span className="absolute inset-0 overflow-hidden rounded-[4px]">
@@ -140,6 +142,8 @@ function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upr
         else onInspect(inst.cardId);
       }}
       title={c.virtual === "hidden" ? "Face-down card" : (c.label ?? c.name)}
+      data-key={key}
+      data-kind="marker"
       className={`pointer-events-auto relative flex aspect-square h-full max-h-[26px] min-h-[12px] items-center justify-center overflow-hidden rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
@@ -204,6 +208,7 @@ export function Playmat({
                 pick?.targets.has(`slot:party:${n}`) && (
                   <button
                     type="button"
+                    data-key={`slot:party:${n}`}
                     onClick={() => pick.onKey(`slot:party:${n}`)}
                     className="h-full w-full animate-pulse rounded-[6px] border-2 border-dashed border-amber-300 bg-amber-300/15 text-[clamp(7px,1.1vw,12px)] font-semibold text-amber-200"
                   >
@@ -253,6 +258,7 @@ export function Playmat({
                 else onInspect(sid);
               }}
               title={c?.label ?? c?.name}
+              data-key={`sector:${owner}:${index}`}
               className={`absolute inset-0 overflow-hidden rounded-[4px] ${ring(`sector:${owner}:${index}`, pick)}`}
             >
               {c?.virtual === "hidden" ? (
@@ -280,6 +286,8 @@ export function Playmat({
                     key={r.id}
                     type="button"
                     data-relic={r.id}
+                    data-key={`inst:${r.id}`}
+                    data-kind="marker"
                     onClick={() => {
                       const key = `inst:${r.id}`;
                       if (pick && (pick.sources.has(key) || pick.targets.has(key))) pick.onKey(key);
@@ -307,6 +315,7 @@ export function Playmat({
                     <div
                       key={sp}
                       data-space={`${lane}:${sp}`}
+                      data-key={key}
                       onClick={target ? () => pick!.onKey(key) : undefined}
                       className={`flex min-h-0 flex-1 items-center justify-center gap-[4%] rounded-[3px] border ${
                         target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-fg/50 bg-bg/45"
@@ -328,6 +337,7 @@ export function Playmat({
         className={`absolute flex items-center justify-center gap-[2%] rounded-[3px] ${pick?.targets.has(`space:${owner}:-1`) ? "animate-pulse cursor-pointer bg-amber-300/40" : ""}`}
         style={at(ENTRANCE)}
         data-space={`${owner}:-1`}
+        data-key={`space:${owner}:-1`}
         onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
       >
         {on(owner, -1).map((b) => (
