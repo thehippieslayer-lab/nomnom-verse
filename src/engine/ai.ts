@@ -238,7 +238,11 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
       if (baitPlan && carry[i.owner] === i.id) v += 4 * i.level + 1.4 * gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
-      const push = s.stage === 1 && TUNE.bold ? BOLD_PUSH : 1;
+      // Bold pushes a built-up Champion (the owner: build one up with gear and levels, then push it to the Boss): the extra
+      // push grows with what is in it (levels and Items), in full from about level 3 or a level and a good Item. Pushing
+      // unbuilt Champions had them arrive one at a time and fall (scripts/ai-why.ts, 2026-12-04).
+      const built = Math.min(1, (3 * i.level + gw) / 9);
+      const push = s.stage === 1 && TUNE.bold ? 1 + (BOLD_PUSH - 1) * built : 1;
       // The road grows in worth as the match goes on, up to 3× (unbounded, by turn 100 every Move outweighed a level or a
       // Rest, and stalled games never ended; scripts/ai-why.ts, 2026-12-04).
       const late = TUNE.bold && s.stage === 1 ? Math.min(3, 1 + s.turn / URGENCY) : 1 + s.turn / URGENCY;
@@ -374,7 +378,8 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
     if (wipeGuard && t.loc === "party" && thr >= hl) lost *= baitPlan ? (partySize[t.owner] === 1 ? 2 : 1) : 1 + 1.5 / Math.max(1, partySize[t.owner]!);
     // Bold is for the Party pushing to the Boss. Nomsters keep their caution: a bold Nomster walked out into the open
     // and was picked off, and none stayed home to guard or ambush (scripts/ai-why.ts, 2026-12-04).
-    if (mine && plain && TUNE.bold && t.loc === "party") lost *= BOLD_RISK;
+    // And a Resting Champion is no calculated risk: it cannot act, so its danger counts in full.
+    if (mine && plain && TUNE.bold && t.loc === "party" && !t.resting) lost *= BOLD_RISK;
     score -= (mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs);
     fa?.(mine ? "riskMine" : "riskTheirs", -(mine ? 1 : -1) * w * lost);
     add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs));
