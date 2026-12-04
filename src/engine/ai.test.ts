@@ -177,3 +177,11 @@ test("Basics: a hurt Champion does not walk into the enemy's Sector to be ambush
   assert.ok(explainMove(t, step).some((w) => /Ralph Branch is put at risk/.test(w)), explainMove(t, step).join("; "));
   assert.ok(decide("normal", t).note, "a decision comes with a note");
 });
+
+test("the AI knows how its deck wins (owner, 2026-12-04: Ralph's strong, fast Champions; Amos's fast Nomsters), from the cards it has seen", async () => {
+  const { styleOf } = await import("./ai.ts");
+  let s = Kernel.create({ ...randomSetup(1, "starter"), stage: 1 });
+  for (let n = 0; n < 60 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
+  assert.equal(styleOf(Kernel.view(s, 0), 0), "champions", "Ralph's starter, seat A");
+  assert.equal(styleOf(Kernel.view(s, 1), 1), "nomsters", "Amos's starter, seat B");
+});

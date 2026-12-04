@@ -14,15 +14,28 @@ import { ALT_OF } from "./abilities.ts";
 import { CARDS, card } from "./cards.ts";
 import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "./decks.ts";
 
-export type Deck = { id: string; name: string; cards: string[]; sectors: string[]; boss: string; builtIn?: boolean; updated?: number };
+export type Deck = {
+  id: string;
+  name: string;
+  cards: string[];
+  sectors: string[];
+  boss: string;
+  builtIn?: boolean;
+  updated?: number;
+  /**
+   * How the deck wins, in the owner's words (2026-12-04), for the AI: "champions" (strong, fast Champions and weaker
+   * Nomsters: push with the Party) or "nomsters" (tankier, slower Champions and fast Nomsters: hold and ambush).
+   */
+  style?: "champions" | "nomsters";
+};
 
 export const DECK_TYPES = new Set(["champion", "nomster", "item", "event", "relic", "transformation"]);
 export const MIN_DECK = 40;
 export const SECTORS = 5;
 
 export const STARTER_DECKS: Deck[] = [
-  { id: "starter-ralph", name: "Ralph Branch starter", cards: [...RALPH_DECK], sectors: [...RALPH_SECTORS], boss: RALPH_BOSS, builtIn: true },
-  { id: "starter-amos", name: "Amos Saurus starter", cards: [...AMOS_DECK], sectors: [...AMOS_SECTORS], boss: AMOS_BOSS, builtIn: true },
+  { id: "starter-ralph", name: "Ralph Branch starter", cards: [...RALPH_DECK], sectors: [...RALPH_SECTORS], boss: RALPH_BOSS, builtIn: true, style: "champions" },
+  { id: "starter-amos", name: "Amos Saurus starter", cards: [...AMOS_DECK], sectors: [...AMOS_SECTORS], boss: AMOS_BOSS, builtIn: true, style: "nomsters" },
 ];
 
 /** The card number printed on a face ("ks-bs-150-alt" → 150). */

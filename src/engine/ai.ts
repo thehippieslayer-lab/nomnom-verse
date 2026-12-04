@@ -22,6 +22,7 @@ import { canHit, targets } from "./reach.ts";
 import { stat } from "./stats.ts";
 import { PARTY_SLOTS, type GameAction, type GameState, type Inst } from "./types.ts";
 import { HIDDEN } from "./view.ts";
+import { STARTER_DECKS } from "../data/deckbook.ts";
 import { describeAction } from "./debug.ts";
 
 /** Who answers the next action: the front decision's explorer, else the active one (Response windows pass it). */
@@ -53,7 +54,27 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true };
+
+/**
+ * How the AI's own deck wins (the owner, 2026-12-04: "the Amos deck has tankier, slower Champions and fast Nomsters;
+ * the Ralph deck has strong, fast Champions and weaker Nomsters"). Read from the decks that carry a style: the one
+ * holding most of the cards the AI has seen of its own (its Boss, hand, cards in play and in its Discard). Set at the
+ * top of each decision, for that decision's evaluations.
+ */
+let deckStyle: ["champions" | "nomsters" | null, "champions" | "nomsters" | null] = [null, null];
+export function styleOf(s: GameState, me: 0 | 1): "champions" | "nomsters" | null {
+  if (!TUNE.style || s.stage !== 1) return null;
+  const mine = [...s.inst.filter((i) => i.owner === me && i.loc !== "deck").map((i) => i.cardId), ...s.players[me]!.hand, ...s.players[me]!.discard].filter((id) => id !== HIDDEN);
+  let best: { style: "champions" | "nomsters"; hits: number } | null = null;
+  for (const d of STARTER_DECKS) {
+    if (!d.style) continue;
+    const pool = new Set([...d.cards, d.boss]);
+    const hits = mine.filter((id) => pool.has(id)).length;
+    if (!best || hits > best.hits) best = { style: d.style, hits };
+  }
+  return best && best.hits >= Math.max(2, mine.length / 2) ? best.style : null;
+}
 
 /**
  * The owner (2026-12-04): "The AI has to make calculated risks, no risk no reward. If you're not bold playing NomNom you
@@ -242,7 +263,10 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
       // push grows with what is in it (levels and Items), in full from about level 3 or a level and a good Item. Pushing
       // unbuilt Champions had them arrive one at a time and fall (scripts/ai-why.ts, 2026-12-04).
       const built = Math.min(1, (3 * i.level + gw) / 9);
-      const push = s.stage === 1 && TUNE.bold ? 1 + (BOLD_PUSH - 1) * built : 1;
+      // A deck of strong, fast Champions pushes with them early; one of tanky, slow Champions lets them come on steadily.
+      const style = deckStyle[i.owner];
+      const ready = style === "champions" ? Math.max(0.5, built) : style === "nomsters" ? built * 0.5 : built;
+      const push = s.stage === 1 && TUNE.bold ? 1 + (BOLD_PUSH - 1) * ready : 1;
       // The road grows in worth as the match goes on, up to 3× (unbounded, by turn 100 every Move outweighed a level or a
       // Rest, and stalled games never ended; scripts/ai-why.ts, 2026-12-04).
       const late = TUNE.bold && s.stage === 1 ? Math.min(3, 1 + s.turn / URGENCY) : 1 + s.turn / URGENCY;
@@ -380,6 +404,8 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
     // and was picked off, and none stayed home to guard or ambush (scripts/ai-why.ts, 2026-12-04).
     // And a Resting Champion is no calculated risk: it cannot act, so its danger counts in full.
     if (mine && plain && TUNE.bold && t.loc === "party" && !t.resting) lost *= BOLD_RISK;
+    // Fast Nomsters (a "nomsters" deck) hunt: theirs is a calculated risk too. Weaker ones keep their caution.
+    if (mine && plain && TUNE.bold && t.loc === "nomster" && deckStyle[t.owner] === "nomsters" && !t.resting) lost *= BOLD_RISK;
     score -= (mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs);
     fa?.(mine ? "riskMine" : "riskTheirs", -(mine ? 1 : -1) * w * lost);
     add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs));
@@ -594,6 +620,9 @@ export function pickAi(s: GameState): GameAction | null {
 /** Every legal action with the score A1 gives it, best first (for the sandbox and for tuning). */
 export function scoreActions(s: GameState, legal = Kernel.legal(s)): { action: GameAction; score: number; then?: GameAction }[] {
   const me = decider(s);
+  // Each seat's deck, from what this seat can see (the other's: its Boss and the cards it has shown).
+  const v0 = Kernel.view(s, me);
+  deckStyle = [styleOf(v0, 0), styleOf(v0, 1)];
   // Everything it weighs comes from its view. The view hides the seed; its dice are its own.
   const v = Kernel.view(s, me);
   const rng = rngFrom((s.turn * 7919) ^ (s.log.length * 104729) ^ (me + 1));
