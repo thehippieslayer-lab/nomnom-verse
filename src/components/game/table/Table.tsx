@@ -29,6 +29,7 @@ import { useMatch } from "./useMatch";
 import type { RemoteMatch } from "./useRemoteMatch";
 import { useFlip } from "./useFlip";
 import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
+import { addTrainingGame } from "@/data/training";
 import { STAGE_NAME, markLesson, type Coach } from "./tutorial";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
@@ -135,6 +136,13 @@ export function Table({
   const { state, view, legal, act } = m;
   // A lesson is done when every step of its coach is: remembered on this device for the title screen.
   const lessonDone = !!coach?.lesson && coach.steps.every((st) => st.done(view, m.history));
+  // Training (owner, 2026-12-04): a match against the AI is kept to learn from when it ends; the person's seat teaches.
+  const [recorded, setRecorded] = useState(false);
+  useEffect(() => {
+    if (state.winner === null || remote || recorded || coach) return;
+    const seats: (0 | 1)[] = hotseat ? [0, 1] : [HUMAN];
+    setRecorded(addTrainingGame(m.start, m.history, seats, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`));
+  }, [state.winner]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (lessonDone && coach?.lesson) markLesson(coach.lesson);
   }, [lessonDone, coach]);
@@ -395,6 +403,8 @@ export function Table({
               const r = matchRecord(m.start, m.history, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`);
               keepMatch(r);
               downloadMatch(r);
+              // Also kept to train the AI from (the person's seat teaches; at one screen, both).
+              if (!remote) addTrainingGame(m.start, m.history, hotseat ? [0, 1] : [HUMAN], r.title);
             }}
           >
             Save
@@ -565,6 +575,11 @@ export function Table({
               <p className={`nn-pixel !text-[16px] ${state.winner === HUMAN ? "nn-neon-acid" : "nn-neon-pink"}`}>{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
               {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
+              {recorded && (
+                <p className="mt-1 text-[11px] text-[#8bd448]">
+                  Kept for training the AI (<a href="/train" className="underline">Train</a>).
+                </p>
+              )}
               <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
               <Button className="mt-1 w-full" onClick={onNewGame}>
                 {remote ? "Back to the lobby" : "New game"}

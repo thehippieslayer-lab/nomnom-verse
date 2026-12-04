@@ -2,7 +2,8 @@
  * One match at the table: the whole state lives here, the screen reads the human's view (K12) and each action's
  * events (K13). The other seat is the AI (A1), which plays at a pace a person can follow.
  */
-import { decide, decider, type AiNote, type Level } from "@/engine/ai";
+import { decide, decider, setWeights, type AiNote, type Level, type Weights } from "@/engine/ai";
+import { trainedWeights } from "@/data/training";
 import { describeAction } from "@/engine/debug";
 import type { GameEvent } from "@/engine/journal";
 import { Kernel } from "@/engine/kernel";
@@ -33,6 +34,12 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
   const seq = useRef(0);
+  // The weights trained on the /train page (read once the page is live), for the AI and for its fallback on the page.
+  const weights = useRef<Partial<Record<1 | 2 | 3, Weights>>>({});
+  useEffect(() => {
+    weights.current = trainedWeights();
+    for (const st of [1, 2, 3] as const) setWeights(st, weights.current[st] ?? null);
+  }, []);
   // A3: the AI thinks in a worker (Hard looks ahead for about a second); on the page if no worker can start.
   const worker = useRef<Worker | null>(null);
   const asked = useRef(0);
@@ -137,7 +144,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         }
       };
       w.addEventListener("message", onMsg);
-      w.postMessage({ id, level, state, budgetMs: 900 });
+      w.postMessage({ id, level, state, budgetMs: 900, weights: weights.current });
       return () => {
         clearTimeout(fallback);
         w.removeEventListener("message", onMsg);

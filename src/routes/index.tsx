@@ -155,6 +155,7 @@ function Title() {
         </div>
         <nav className="nn-pixel flex flex-wrap justify-center gap-4 !text-[8px] text-[#f2c47a]">
           <a href="/rules">RULES</a>
+          <a href="/train">TRAIN THE AI</a>
           <a href="/replay">REPLAYS</a>
           <a href="/sandbox">SANDBOX</a>
           <a href="/credits">CREDITS</a>

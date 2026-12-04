@@ -94,13 +94,105 @@ function carryOf(s: GameState): [string | null, string | null] {
   return best;
 }
 
+/**
+ * The weights the AI judges a board by (training, owner 2026-12-04: "I'll train the bot myself with gameplay info").
+ * Each is the worth of one thing on the board; the defaults are the hand-set ones. A set can be trained per rules stage
+ * from the owner's own games (train.ts, the /train page), and the trained set is what the AI then plays by.
+ */
+export type Weights = {
+  /** A Party member, for being there. */
+  partyBase: number;
+  /** Each of its levels. */
+  level: number;
+  /** Each point of its Power. */
+  partyPower: number;
+  /** Each heart it has left. */
+  partyHearts: number;
+  /** Its Items (by what they cost). */
+  gear: number;
+  /** The road to the enemy Boss (all of it, for a card at the far end). */
+  progress: number;
+  /** Resting (it acts no more this turn). */
+  restingCost: number;
+  /** Each heart the Boss has left. */
+  bossHearts: number;
+  /** A Nomster, for being there; its Power; its hearts; its attachments. */
+  nomBase: number;
+  nomPower: number;
+  nomHearts: number;
+  nomGear: number;
+  /** Each XP, each DP free, the hand. */
+  xp: number;
+  dp: number;
+  hand: number;
+  /** The danger its own cards are in, and the danger it puts the enemy's in. */
+  riskMine: number;
+  riskTheirs: number;
+  /** A small Party (Basics: a wipe loses). */
+  smallParty: number;
+};
+export const DEFAULT_WEIGHTS: Readonly<Weights> = Object.freeze({
+  partyBase: 14,
+  level: 3,
+  partyPower: 1.5,
+  partyHearts: 1.2,
+  gear: 1,
+  progress: PROGRESS,
+  restingCost: 0.5,
+  bossHearts: 4,
+  nomBase: 5,
+  nomPower: 1.2,
+  nomHearts: 0.8,
+  nomGear: 1,
+  xp: 1.2,
+  dp: 0.6,
+  hand: 1,
+  riskMine: 1,
+  riskTheirs: 1,
+  smallParty: 1,
+});
+/** What each weight is, in a player's words (the /train page). */
+export const WEIGHT_NAMES: Record<keyof Weights, string> = {
+  partyBase: "A Party member, for being there",
+  level: "Each level",
+  partyPower: "Each point of a Champion's Power",
+  partyHearts: "Each heart a Champion has left",
+  gear: "Items on a Champion",
+  progress: "Moving toward the enemy Boss",
+  restingCost: "The cost of Resting",
+  bossHearts: "Each heart of a Boss",
+  nomBase: "A Nomster, for being there",
+  nomPower: "Each point of a Nomster's Power",
+  nomHearts: "Each heart a Nomster has left",
+  nomGear: "Cards attached to a Nomster",
+  xp: "Each XP",
+  dp: "Each DP free",
+  hand: "Cards in hand",
+  riskMine: "Danger to its own cards",
+  riskTheirs: "Danger it puts the enemy in",
+  smallParty: "A small Party",
+};
+/** The weights in use, per rules stage (unset: the defaults). */
+const inUse: Partial<Record<1 | 2 | 3, Weights>> = {};
+export function setWeights(stage: 1 | 2 | 3, w: Weights | null) {
+  if (w) inUse[stage] = { ...DEFAULT_WEIGHTS, ...w };
+  else delete inUse[stage];
+}
+export function weightsFor(stage: 1 | 2 | 3 | undefined): Readonly<Weights> {
+  return inUse[stage ?? 3] ?? DEFAULT_WEIGHTS;
+}
+
 /** The position as `me` sees it: higher is better for `me`. */
 /**
  * `parts`, when given, receives the score in pieces, for explaining a move (explainMove): `card:<id>` (what a card in
  * play is worth to `me`, signed), `risk:<id>` (what the danger it is in costs), `xp:`, `dp:`, `hand:` (per explorer),
  * `party:` (a small Party). Left out in play, where only the total is needed.
  */
-export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): number {
+export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, feats?: Partial<Record<keyof Weights, number>>): number {
+  const W = weightsFor(s.stage);
+  // `feats`, when given, receives the board as the things the weights multiply (score = the sum of weight × feature):
+  // what training fits.
+  const fa = feats ? (k: keyof Weights, v: number) => (feats[k] = (feats[k] ?? 0) + v) : null;
   if (s.winner !== null) {
     parts?.set("win", s.winner === me ? 1e5 : -1e5);
     return s.winner === me ? 1e5 : -1e5;
@@ -126,18 +218,43 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     const sign = i.owner === me ? 1 : -1;
     const hl = Math.max(0, currentHearts(s, i));
     let v: number;
-    if (i.loc === "boss") v = 4 * hl;
-    else if (i.loc === "party") {
+    if (i.loc === "boss") {
+      v = W.bossHearts * hl;
+      fa?.("bossHearts", sign * hl);
+    } else if (i.loc === "party") {
+      const pw = powerOf(calm, i);
+      const gw = gearWorth(i);
       v = baitPlan
-        ? 6 + 2.5 * (card(i.cardId).callingCost ?? 0) + 4 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + 1.4 * gearWorth(i)
-        : 14 + 3 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + gearWorth(i);
+        ? 6 + 2.5 * (card(i.cardId).callingCost ?? 0) + 4 * i.level + 1.5 * pw + 1.2 * hl + 1.4 * gw
+        : W.partyBase + W.level * i.level + W.partyPower * pw + W.partyHearts * hl + W.gear * gw;
+      if (fa && !baitPlan) {
+        fa("partyBase", sign);
+        fa("level", sign * i.level);
+        fa("partyPower", sign * pw);
+        fa("partyHearts", sign * hl);
+        fa("gear", sign * gw);
+      }
       // The carry: its build counts again (so Items and levels go on one card, not spread thin).
       if (baitPlan && carry[i.owner] === i.id) v += 4 * i.level + 1.4 * gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
-      v += ((s.stage === 1 && TUNE.bold ? BOLD_PUSH : 1) * PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
-      if (i.resting) v -= 0.5;
-    } else v = 5 + 1.2 * powerOf(calm, i) + 0.8 * hl + i.gear.length;
+      const push = s.stage === 1 && TUNE.bold ? BOLD_PUSH : 1;
+      v += (push * W.progress * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
+      fa?.("progress", (sign * push * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1));
+      if (i.resting) {
+        v -= W.restingCost;
+        fa?.("restingCost", -sign);
+      }
+    } else {
+      const pw = powerOf(calm, i);
+      v = W.nomBase + W.nomPower * pw + W.nomHearts * hl + W.nomGear * i.gear.length;
+      if (fa) {
+        fa("nomBase", sign);
+        fa("nomPower", sign * pw);
+        fa("nomHearts", sign * hl);
+        fa("nomGear", sign * i.gear.length);
+      }
+    }
     value.set(i.id, v);
     score += sign * v;
     add?.(`card:${i.id}`, sign * v);
@@ -145,9 +262,12 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
   for (const p of s.players) {
     const sign = p.id === me ? 1 : -1;
     const hv = handValue(s, p.id, p.hand);
-    score += sign * (1.2 * p.xp + 0.6 * p.dpFree + hv);
-    add?.(`xp:${p.id}`, sign * 1.2 * p.xp);
-    add?.(`dp:${p.id}`, sign * 0.6 * p.dpFree);
+    score += sign * (W.xp * p.xp + W.dp * p.dpFree + W.hand * hv);
+    fa?.("xp", sign * p.xp);
+    fa?.("dp", sign * p.dpFree);
+    fa?.("hand", sign * hv);
+    add?.(`xp:${p.id}`, sign * W.xp * p.xp);
+    add?.(`dp:${p.id}`, sign * W.dp * p.dpFree);
     add?.(`hand:${p.id}`, sign * hv);
   }
   // Threat: the Power each card could bring on what it can Attack from where it stands. A card that would be KO'd counts
@@ -239,15 +359,17 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     // The whole Party KO'd loses the match (rulebook p.6): a Party member in danger counts for more the fewer there are.
     if (wipeGuard && t.loc === "party" && thr >= hl) lost *= baitPlan ? (partySize[t.owner] === 1 ? 2 : 1) : 1 + 1.5 / Math.max(1, partySize[t.owner]!);
     if (mine && plain && TUNE.bold) lost *= BOLD_RISK;
-    score -= (mine ? 1 : -1) * w * lost;
-    add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost);
+    score -= (mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs);
+    fa?.(mine ? "riskMine" : "riskTheirs", -(mine ? 1 : -1) * w * lost);
+    add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs));
   }
   // And a small Party is a risk in itself, a whole match away or not.
   if (wipeGuard)
     for (const p of [0, 1] as const) {
       const v = (p === me ? 1 : -1) * (partySize[p] === 1 ? 6 : partySize[p] === 2 && !baitPlan ? 2 : 0);
-      score -= v;
-      add?.(`party:${p}`, -v);
+      score -= v * W.smallParty;
+      fa?.("smallParty", -v);
+      add?.(`party:${p}`, -v * W.smallParty);
     }
   return score;
 }
@@ -273,7 +395,7 @@ function tryApply(s: GameState, a: GameAction): GameState | null {
 }
 
 /** Play on until the position is quiet; `me` decides with `depth` more levels of look, the other passes. */
-function settle(s: GameState, me: 0 | 1, depth: number): GameState {
+export function settle(s: GameState, me: 0 | 1, depth: number): GameState {
   for (let n = 0; n < 40; n++) {
     if (s.winner !== null || quiet(s)) return s;
     // A decision the view hides (the other explorer's, pending before this one): stop here.

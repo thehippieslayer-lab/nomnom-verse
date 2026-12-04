@@ -19,7 +19,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // The shell (for any other address) is the debug console's: "/" then gets its own pre-rendered file.
             spa: { enabled: true, maskPath: "/debug" },
             // Each page pre-rendered to its own file, so it hydrates against its own HTML.
-            pages: ["/", "/play", "/decks", "/replay", "/credits", "/online", "/sandbox", "/rules"].map((path) => ({ path, prerender: { enabled: true } })),
+            pages: ["/", "/play", "/decks", "/replay", "/credits", "/online", "/train", "/sandbox", "/rules"].map((path) => ({ path, prerender: { enabled: true } })),
           }
         : {},
     ), ...(!desktop && (command === "build" || isPreview) ? [nitro({ preset: "vercel" })] : []), viteReact()],

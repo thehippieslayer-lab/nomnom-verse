@@ -41,6 +41,24 @@ The game is taught in three stages (owner, 2026-12-04): 1 Basics, 2 Sectors, 3 F
 | A Resting card still counts for its next turn (`TUNE.restThreat`); an enemy the side playing now can KO this turn is a third of the danger (`TUNE.clear`) | off | off | Made for a stalled game (one Champion that never Rested, then a strong Party stuck behind a Nomster wall), which they fixed; but measured 2026-12-04 (half size) they lost 3-9 head-to-head with 4 unfinished, and won 7 of 20 as Ralph against the first AI (10 before). |
 | Only the last Party member carries the wipe risk; worth comes from what is put into a card; a carry (`TUNE.bait`) | off | off | The owner's bait-and-carry strategy. First try, 2026-12-04, half-way: 7 of 20 as Ralph against the first AI (10 before) and 8 of 20 head-to-head games stalled. Kept off until it also pushes to the Boss. |
 
+## Training (owner, 2026-12-04)
+
+"I'll have to train the bot myself with gameplay info." The `/train` page (title screen: TRAIN THE AI; desktop: Game >
+Train the AI):
+
+1. Play the AI. Each match against it is kept when it ends, or when Save is pressed at the table (up to 25 games, on the
+   device; `src/data/training.ts`). The person's seat is the teacher; at one screen, both seats.
+2. Train, per rules stage. At each choice the teacher made (a Party, Nomster or Last Call move with more than one
+   option), every option is played forward in the rules engine from the teacher's view, and the board it leads to is
+   read as the things the weights multiply. The weights (`Weights`, `DEFAULT_WEIGHTS` in `ai.ts`; their names in
+   `WEIGHT_NAMES`) are moved so the teacher's choice scores highest as often as possible, pulled back toward the
+   hand-set ones the less there is to learn from (`src/engine/train.ts`, in a worker: `src/components/train/trainWorker.ts`).
+3. Test (10 games, trained against hand-set) and use the trained weights for every match at that stage, or go back.
+   A weights file can be saved, added on another device, or sent to be built into the game as the default.
+
+`train.test.ts`: a teacher with secretly bolder weights (progress ×2) is learned from: agreement rises and the progress
+weight goes up.
+
 ## Tools
 
 ```
