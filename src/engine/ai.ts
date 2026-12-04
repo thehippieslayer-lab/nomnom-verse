@@ -53,7 +53,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: false, clear: false, bold: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true };
 
 /**
  * The owner (2026-12-04): "The AI has to make calculated risks, no risk no reward. If you're not bold playing NomNom you
@@ -239,8 +239,11 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
       const push = s.stage === 1 && TUNE.bold ? BOLD_PUSH : 1;
-      v += (push * W.progress * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
-      fa?.("progress", (sign * push * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1));
+      // The road grows in worth as the match goes on, up to 3× (unbounded, by turn 100 every Move outweighed a level or a
+      // Rest, and stalled games never ended; scripts/ai-why.ts, 2026-12-04).
+      const late = TUNE.bold && s.stage === 1 ? Math.min(3, 1 + s.turn / URGENCY) : 1 + s.turn / URGENCY;
+      v += (push * W.progress * late * (i.space + 1)) / Math.max(1, end + 1);
+      fa?.("progress", (sign * push * late * (i.space + 1)) / Math.max(1, end + 1));
       if (i.resting) {
         v -= W.restingCost;
         fa?.("restingCost", -sign);
@@ -288,12 +291,19 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
   // will be KO'd before its turn comes is little danger (the owner, 2026-12-04: once a Voltaraptor is in the open, a
   // strong Champion takes it down), so a strong Party pushes through a wall it can clear.
   const canDeal = new Map<string, number>();
+  // Only cards that can still act in this phase (the Party in the Party phase, Nomsters in the Nomster phase; a Boss in
+  // either): AP left after the phase has moved on can KO nobody. (Counting it made enemies look half-dead when nothing
+  // could finish them, and the AI stopped pulling hurt Champions back; found by scripts/ai-why.ts, 2026-12-04.)
+  const acts = (c: Inst) => (s.phase === "party" ? c.loc === "party" || c.loc === "boss" : s.phase === "nomster" ? c.loc === "nomster" || c.loc === "boss" : false);
   if (reachThreat && TUNE.clear)
     for (const c of s.inst) {
-      if (c.owner !== s.active || !BODY.has(c.loc) || c.resting || c.ap <= 0 || c.digging || currentHearts(s, c) <= 0) continue;
+      if (c.owner !== s.active || !BODY.has(c.loc) || !acts(c) || c.resting || c.ap <= 0 || c.digging || currentHearts(s, c) <= 0) continue;
       for (const t of targets(s, c)) if (BODY.has(t.loc)) canDeal.set(t.id, (canDeal.get(t.id) ?? 0) + c.ap * powerOf(s, c, t));
     }
-  for (const e of s.inst) {
+  // Spent cards (Rested, or out of AP, on the side playing now) are counted last: their threat is for their next turn,
+  // which comes only after the enemy's, so it counts only if the danger they are in now leaves them standing.
+  const order = reachThreat && TUNE.restThreat ? [...s.inst].sort((a, b) => Number(a.owner === s.active && (a.resting || a.ap <= 0)) - Number(b.owner === s.active && (b.resting || b.ap <= 0))) : s.inst;
+  for (const e of order) {
     if ((e.loc !== "party" && e.loc !== "nomster" && e.loc !== "boss") || currentHearts(s, e) <= 0 || e.digging) continue;
     // This turn's bonuses count only for a card that can still Attack this turn.
     const now = e.owner === s.active && e.ap > 0 && !e.resting ? s : calm;
@@ -306,11 +316,15 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
     // A Resting card wakes on its own turn. One whose turn is now and that has Rested (or spent its AP) does nothing more
     // this turn, but is back, with all its AP, on its next: it still counts. (Counting it as nothing made every Rest look
     // like giving up a threat: the AI stopped Resting, had no XP to Call Champions with, and stalled; 2026-12-04.)
-    // Off (TUNE.restThreat), with TUNE.clear: together they measured worse (3-9 head-to-head, 4 unfinished; 7 of 20
-    // as Ralph against the first AI, 10 before), though they fixed the stalled game they were made for.
+    // First measured worse with TUNE.clear (3-9 head-to-head, 4 unfinished); scripts/ai-why.ts showed why (hurt
+    // Champions Resting in enemy Sectors; AP counted after the phase had moved on). With both fixed: 10-6, none
+    // unfinished, on the same games.
     const itsTurnNext = e.owner !== s.active;
     const spent = !itsTurnNext && (e.resting || e.ap <= 0);
     if (spent && !TUNE.restThreat) continue;
+    // A Resting card the enemy can KO before its next turn threatens nothing. (Without this the AI Rested hurt Champions
+    // deep in enemy Sectors and lost them there; found by scripts/ai-why.ts, 2026-12-04.)
+    if (spent && (threat.get(e.id) ?? 0) >= currentHearts(s, e)) continue;
     const ap = itsTurnNext || spent ? stat(calm, e, "ap") : e.ap;
     if (ap <= 0 || stat(calm, e, "power") <= 0) continue;
     const here = new Set(targets(now, e).map((t) => t.id));
@@ -358,7 +372,9 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
     let lost = t.loc === "boss" ? Math.min(thr, hl) * 4 : thr >= hl ? 0.5 * (value.get(id) ?? 0) : 0.4 * thr;
     // The whole Party KO'd loses the match (rulebook p.6): a Party member in danger counts for more the fewer there are.
     if (wipeGuard && t.loc === "party" && thr >= hl) lost *= baitPlan ? (partySize[t.owner] === 1 ? 2 : 1) : 1 + 1.5 / Math.max(1, partySize[t.owner]!);
-    if (mine && plain && TUNE.bold) lost *= BOLD_RISK;
+    // Bold is for the Party pushing to the Boss. Nomsters keep their caution: a bold Nomster walked out into the open
+    // and was picked off, and none stayed home to guard or ambush (scripts/ai-why.ts, 2026-12-04).
+    if (mine && plain && TUNE.bold && t.loc === "party") lost *= BOLD_RISK;
     score -= (mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs);
     fa?.(mine ? "riskMine" : "riskTheirs", -(mine ? 1 : -1) * w * lost);
     add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost * (mine ? W.riskMine : W.riskTheirs));
