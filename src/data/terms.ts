@@ -141,6 +141,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-30",
         "text": "A Search and Call that Attaches (Ralph's Arm at Ralph's Lvl.1) does nothing when the card has no free slot for it: the card is not Called."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Correct: a card searched from a deck into a hand is seen only by its explorer; Discard takes, reveals and Search and Calls into play are public; the starting Champion, Sectors and Boss are face down until the reveal; nobody knows any deck's order."
       }
     ]
   },

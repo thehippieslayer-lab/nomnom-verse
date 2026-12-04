@@ -118,7 +118,7 @@ The playmat image exists; everything on it is approximate. The table reads views
 | S2 | **Hosting** chosen by the owner and deployed. | ½ + owner | The game is at its address. |
 | S3 ✔ | **Tutorial match** with the starter decks, teaching a turn step by step. | 1 | A new player learns to play inside the game. *Done 2026-12-03: `/play?tutorial=1` (desktop: Game > Tutorial): a coach walks a first turn on a board made for it: Move, Attack, Rest for XP, spend it on a Call, Move the new Champion in, end the turn; each step ticks when the board shows it done.* *2026-12-04, rebuilt on the owner's way of teaching: three rules stages (1 Basics: no Sector effects, no Genetics; 2 Sectors; 3 Full), each a lesson with its own board and coach (`/play?tutorial=1|2|3`), progress kept on the device and shown on the title screen, which also starts any match at a stage. The AI plays every stage (`STAGE=1|2 npm run ai-match`).* |
 | S4 ✔ | **Credits** and a link to the official NomNom Verse site. | ¼ | Shown in the game. *Done 2026-12-03: `/credits` (desktop: Help > Credits): Senpai Studio, the 31 artists from the cards' printed credits with their card counts, links to worldofnomnom.com and the NomNomicon, the fonts' licence, and that this is an unofficial fan table pending permission (S5).* |
-| S5 | **Permission:** the card art and text belong to Senpai Studio; publishing a playable copy needs the rights holder's agreement. | owner | Agreed before S2 makes it public. |
+| S5 ✔ | **Permission:** the card art and text belong to Senpai Studio; publishing a playable copy needs the rights holder's agreement. | owner | Agreed before S2 makes it public. *Owner, 2026-12-04: the project is to be given to Senpai Studio, for them to use as they see fit.* |
 
 ---
 
