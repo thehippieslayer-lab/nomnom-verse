@@ -59,6 +59,18 @@ Train the AI):
 `train.test.ts`: a teacher with secretly bolder weights (progress ×2) is learned from: agreement rises and the progress
 weight goes up.
 
+## Why a change lost, and the fix (2026-12-04)
+
+The owner: "Don't just switch off a setting; figure out why it did worse." `npm run ai-why` (scripts/ai-why.ts) replays
+the changed AI against the AI without it, records where the two choose differently and how each lost Champion fell.
+
+| Setting | Why it lost | Fix | Head-to-head after (half size) |
+|---|---|---|---|
+| restThreat, clear | Hurt Champions Rested in enemy Sectors (a Resting card counted as next turn's threat, though the enemy moves first); AP left after the Party phase still counted as able to KO, so hurt Champions were not pulled back | A Resting card's threat counts only if it survives; only cards that can act in this phase count | 3-9 (4 unfinished) became 10-6 |
+| bold | Nomsters went bold too and were picked off in the open; the road's worth grew without end, so late Moves beat levels and Rests and games ran past turn 300; unbuilt Champions were pushed and fell one by one; Resting Champions' danger was discounted | Bold is for the Party; the road's worth is capped at 3×; the extra push grows with a Champion's levels and Items; no discount for a Resting Champion | 3-7 (6 unfinished) became 8-6 (2 unfinished); as Ralph against the first AI 9 of 10 |
+
+Basics games against the first AI still run long (about 87 turns): the next thing to look at with ai-why.
+
 ## Tools
 
 ```
@@ -66,6 +78,7 @@ npm run ai-match      # A1 against the first AI (STAGE=1|2, FROM=<first game>, O
 npm run ai-ab         # one TUNE switch on against off, decks and seats swapped; the cards each version plays
 npm run ai-explain    # the AI log for a whole game: each decision, why, its plan, what it passed over
 npm run ai-diag       # per game: who won, how, and each side's actions by kind
+npm run ai-why        # why a TUNE change wins or loses: where the versions choose differently, how Champions fell
 ```
 
 In the game, the table's side panel has an **AI LOG** tab (Save writes it to a file).
