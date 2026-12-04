@@ -71,6 +71,7 @@ export function createGame(setup: MatchSetup): GameState {
     nomsterCalled: false,
     effects: [],
     counters: {},
+    ...(setup.stage && setup.stage < 3 ? { stage: setup.stage } : {}),
   };
   spawnBoss(s, setup.bosses[0], 0);
   spawnBoss(s, setup.bosses[1], 1);

@@ -21,11 +21,17 @@ The project began in the Grok app builder. Its platform code (sign-in, database,
 | Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts`; test helpers `testkit.ts` (fixtures) and `playkit.ts` (play a scenario forward) |
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
-| Play screen | `src/components/game/GameTable.tsx`, `Playmat.tsx` (`public/playmat.webp`) |
+| Title screen | `/` (`src/routes/index.tsx`): decks, AI level, rules stage, the three lessons, and the ways to play |
+| Rules stages and lessons | Owner, 2026-12-04: the game is taught (and the AI trained) in three stages, `RulesStage` in `types.ts`: 1 Basics (no Sector effects, no Genetics), 2 Sectors, 3 Full. `genes()` (stats.ts) and `sectorRules()` (board.ts) are the two switches; `stages.test.ts`. Lessons in `src/components/game/table/tutorial.ts`: `/play?tutorial=1|2|3`; any match at a stage: `/play?rules=1|2`; AI runs: `STAGE=1 npm run ai-match` |
+| Play screen | `/play` (`src/components/game/table/Table.tsx`), `Playmat.tsx` (`public/playmat.webp`); `/play?skip=<n>` shows a match after n AI actions |
 | Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): load a scenario or place any card anywhere, see the board check, pin dice, play legal actions, export the run as a test |
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
 | Rulebook as seen | `docs/nomnom/RULEBOOK_SEEN.md` |
+| The AI players (levels, how they score, the owner's strategy advice, tools) | `docs/nomnom/AI.md`, `src/engine/ai.ts` |
+| Performance, memory, card image sizes (soak tests) | `docs/nomnom/PERFORMANCE.md`; card pictures by size: `cardImage(card, "art"|"sm"|"md"|"full")`, made by `scripts/card-images.py` |
 | The game's vibe (look, voice, world) | `docs/nomnom/VIBE.md` |
+| Online play (server, lobby, Dockerfile) | `docs/nomnom/ONLINE.md`, `server/online.ts`, `src/routes/online.tsx`; `npm run online:build && npm run online` |
+| The desktop app (Windows installer, self-updating from Releases) | `docs/nomnom/DESKTOP.md`, `electron/`, `.github/workflows/desktop.yml` |
 | Grok-era archive, do not follow | `docs/archive/` (old docs, data, chat logs some rulings cite as "Grok chat #n") |
 
 ## Knowledge web
@@ -54,6 +60,13 @@ npm run invariants   # random games checked against every §11 invariant (defaul
 npm run bench        # actions a second on random starter games (K14)
 npm run coverage     # 300 random whole-set games: cards never played, lines never run (3j)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
+npm run ai-match     # the AI (A1) against the first AI, or itself, or in a fixed seat
+npm run ai-ab        # the AI with one TUNE switch on against itself with it off, and the cards each plays (STAGE=1|2 for a rules stage)
+npm run ai-explain   # the AI log for a whole game: each decision, why, its plan, what it passed over (also the table's AI LOG tab)
+npm run ai-diag      # A1 against the first AI: per game who won and how, and each side's actions by kind
+npm run table-check  # every library board drawn from both seats (needs npm run dev)
+node scripts/terms-export.mjs   # rule terms and rulings for the table's rules help, after the knowledge web changes
+npm run desktop      # build the desktop app folder (electron/app); desktop:pack also packs it for this machine
 node --experimental-strip-types scripts/kernel-fuzz.ts 20 all   # random games with invariant checks; slow
 node --experimental-strip-types scripts/kernel-golden.ts 40 > a.txt   # fixed-seed games hashed; run before and after a refactor, diff must be empty
 ```

@@ -10,14 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DebugRouteImport } from './routes/debug'
+import { Route as DecksRouteImport } from './routes/decks'
+import { Route as OnlineRouteImport } from './routes/online'
 import { Route as PlayRouteImport } from './routes/play'
+import { Route as ReplayRouteImport } from './routes/replay'
 import { Route as RulesRouteImport } from './routes/rules'
 import { Route as SandboxRouteImport } from './routes/sandbox'
+import { Route as TrainRouteImport } from './routes/train'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreditsRoute = CreditsRouteImport.update({
+  id: '/credits',
+  path: '/credits',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DebugRoute = DebugRouteImport.update({
@@ -25,9 +35,24 @@ const DebugRoute = DebugRouteImport.update({
   path: '/debug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DecksRoute = DecksRouteImport.update({
+  id: '/decks',
+  path: '/decks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnlineRoute = OnlineRouteImport.update({
+  id: '/online',
+  path: '/online',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PlayRoute = PlayRouteImport.update({
   id: '/play',
   path: '/play',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReplayRoute = ReplayRouteImport.update({
+  id: '/replay',
+  path: '/replay',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RulesRoute = RulesRouteImport.update({
@@ -40,43 +65,99 @@ const SandboxRoute = SandboxRouteImport.update({
   path: '/sandbox',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrainRoute = TrainRouteImport.update({
+  id: '/train',
+  path: '/train',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
+  '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
+  '/replay': typeof ReplayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
+  '/train': typeof TrainRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
+  '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
+  '/replay': typeof ReplayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
+  '/train': typeof TrainRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
+  '/decks': typeof DecksRoute
+  '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
+  '/replay': typeof ReplayRoute
   '/rules': typeof RulesRoute
   '/sandbox': typeof SandboxRoute
+  '/train': typeof TrainRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/debug' | '/play' | '/rules' | '/sandbox'
+  fullPaths:
+    | '/'
+    | '/credits'
+    | '/debug'
+    | '/decks'
+    | '/online'
+    | '/play'
+    | '/replay'
+    | '/rules'
+    | '/sandbox'
+    | '/train'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/debug' | '/play' | '/rules' | '/sandbox'
-  id: '__root__' | '/' | '/debug' | '/play' | '/rules' | '/sandbox'
+  to:
+    | '/'
+    | '/credits'
+    | '/debug'
+    | '/decks'
+    | '/online'
+    | '/play'
+    | '/replay'
+    | '/rules'
+    | '/sandbox'
+    | '/train'
+  id:
+    | '__root__'
+    | '/'
+    | '/credits'
+    | '/debug'
+    | '/decks'
+    | '/online'
+    | '/play'
+    | '/replay'
+    | '/rules'
+    | '/sandbox'
+    | '/train'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CreditsRoute: typeof CreditsRoute
   DebugRoute: typeof DebugRoute
+  DecksRoute: typeof DecksRoute
+  OnlineRoute: typeof OnlineRoute
   PlayRoute: typeof PlayRoute
+  ReplayRoute: typeof ReplayRoute
   RulesRoute: typeof RulesRoute
   SandboxRoute: typeof SandboxRoute
+  TrainRoute: typeof TrainRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -88,6 +169,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/credits': {
+      id: '/credits'
+      path: '/credits'
+      fullPath: '/credits'
+      preLoaderRoute: typeof CreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/debug': {
       id: '/debug'
       path: '/debug'
@@ -95,11 +183,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/decks': {
+      id: '/decks'
+      path: '/decks'
+      fullPath: '/decks'
+      preLoaderRoute: typeof DecksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/online': {
+      id: '/online'
+      path: '/online'
+      fullPath: '/online'
+      preLoaderRoute: typeof OnlineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/play': {
       id: '/play'
       path: '/play'
       fullPath: '/play'
       preLoaderRoute: typeof PlayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/replay': {
+      id: '/replay'
+      path: '/replay'
+      fullPath: '/replay'
+      preLoaderRoute: typeof ReplayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rules': {
@@ -116,15 +225,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SandboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/train': {
+      id: '/train'
+      path: '/train'
+      fullPath: '/train'
+      preLoaderRoute: typeof TrainRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CreditsRoute: CreditsRoute,
   DebugRoute: DebugRoute,
+  DecksRoute: DecksRoute,
+  OnlineRoute: OnlineRoute,
   PlayRoute: PlayRoute,
+  ReplayRoute: ReplayRoute,
   RulesRoute: RulesRoute,
   SandboxRoute: SandboxRoute,
+  TrainRoute: TrainRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

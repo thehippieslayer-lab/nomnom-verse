@@ -152,3 +152,8 @@
   .nn-retro .nn-firefly,
   .nn-retro .nn-blink { animation: none; }
 }
+
+/* Animations off (the table's toggle): nothing moves, everything still shows. */
+.nn-retro.nn-still *,
+.nn-retro.nn-still *::before,
+.nn-retro.nn-still *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

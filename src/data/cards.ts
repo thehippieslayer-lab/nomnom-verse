@@ -3758,6 +3758,31 @@ CARD_BY_ID["rewrite-water-1"] = virtualCard({
   abilities: [{ kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -1 }, min: 1 }],
 });
 
+/**
+ * A Sector with its effects off (rules stage 1, Basics): its name, Region and spaces, none of its text. Made on first
+ * use, one for each Sector card.
+ */
+export function quietSector(id: string): string {
+  const q = `quiet:${id}`;
+  if (!CARD_BY_ID[q]) {
+    const c = card(id);
+    CARD_BY_ID[q] = virtualCard({ id: q, name: c.name, type: "sector", virtual: "rewrite", synergy: c.synergy, spaces: c.spaces, art: c.art, classLine: c.classLine });
+  }
+  return q;
+}
+
+/**
+ * A card's picture at the size a place needs (owner, 2026-12-04: the board and the hand show the illustration; the
+ * sidebar shows the whole face to read). The full face is 1630x2220 (about 14 MB in memory once drawn), so the table
+ * uses copies made by scripts/card-images.py: `art` the illustration (400x317), `sm` the whole face small (320 wide),
+ * `md` the whole face readable (760 wide); `full` is the original. Empty for a card with no picture.
+ */
+export function cardImage(c: Pick<CardDef, "art"> | undefined, size: "art" | "sm" | "md" | "full"): string {
+  const a = c?.art ?? "";
+  if (!a || size === "full" || !a.startsWith("/cards/") || !a.endsWith(".png")) return a;
+  return `/cards/${size}/${a.slice("/cards/".length, -4)}.webp`;
+}
+
 // The starter decks are in src/data/decks.ts.
 
 /** K14: lookups through a Map (a large object with added keys is slow to read); cards registered later are found on a miss. */

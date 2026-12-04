@@ -4,11 +4,11 @@
  * moment, marked "Resolved", so a person can see what just happened.
  */
 import { Button } from "@/components/ui/button";
-import { CARD_BY_ID } from "@/data/cards";
+import { CARD_BY_ID, cardImage } from "@/data/cards";
 import type { Chain, Link } from "./chain";
 
 function Face({ id }: { id?: string }) {
-  const art = id ? CARD_BY_ID[id]?.art : undefined;
+  const art = id ? cardImage(CARD_BY_ID[id], "art") || undefined : undefined;
   return art ? <img src={art} alt="" className="aspect-[5/7] w-9 shrink-0 rounded-[4px] object-cover shadow" /> : <span className="aspect-[5/7] w-9 shrink-0 rounded-[4px] bg-raised" />;
 }
 

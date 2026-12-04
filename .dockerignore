@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+.output
+electron/app
+electron/dist
+docs
+.git

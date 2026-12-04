@@ -152,7 +152,7 @@ test("Golden Boar and Dockside Kraken — Foods Heal 2X hearts; both together he
   assert.equal(eat(true, "ks-bs-122"), 5, "20 with both: the two multiply");
 });
 
-test("Game Ghost Blue — CALL: Draw 2; Champion Allies gain +1 move; only 1 Game Ghost under your control", () => {
+test("Game Ghost Blue — CALL: Draw 2; Champion Allies gain +1 move; only 1 Game Ghost under your control (owner ruling 2026-12-03)", () => {
   const s0 = table(["ks-bs-144", "ks-bs-145"]);
   const top = s0.players[0]!.deck.slice(0, 2);
   const move = stat(s0, by(s0, "a")!, "move");

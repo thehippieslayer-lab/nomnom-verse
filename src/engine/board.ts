@@ -9,7 +9,7 @@
  *
  * `Inst.space` counts spaces along the card's Lane in walking order. -1 is the Entrance.
  */
-import { card } from "../data/cards.ts";
+import { card, quietSector } from "../data/cards.ts";
 import type { GameState, Inst } from "./types.ts";
 
 /** Spaces per side when the Sector's face has not been read into its record yet. */
@@ -166,7 +166,9 @@ export function sameSector(s: Board, a: Inst, b: Inst): boolean {
  * The card whose rules a Sector has now: its own, or what rewrote it for a while (Tsunomigator). Its spaces are
  * always its own card's (laneSectors).
  */
-export function sectorRules(s: Pick<GameState, "players" | "rewrites">, owner: 0 | 1, index: number): string {
+export function sectorRules(s: Pick<GameState, "players" | "rewrites" | "stage">, owner: 0 | 1, index: number): string {
+  // Basics (stage 1): no Sector effects. The Sector keeps its name, Region and spaces, and none of its text.
+  if (s.stage === 1) return quietSector(s.players[owner]!.sectors[index]!);
   const r = s.rewrites?.find((x) => x.owner === owner && x.index === index);
   return r ? r.cardId : s.players[owner]!.sectors[index]!;
 }

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { card } from "../data/cards.ts";
 import { Kernel } from "./kernel.ts";
 import { stat } from "./stats.ts";
+import { whyNotTarget } from "./reach.ts";
 import { act, by, fight, inst, pinDice, NEUTRAL } from "./testkit.ts";
 import type { GameState } from "./types.ts";
 
@@ -123,4 +124,11 @@ test("Digger — a Sector that says \"Disable Digger while Local\" stops Digging
   by(stunned, "b")!.stunned = true;
   const after = act(stunned, legalOf(stunned).find((x) => x.type === "pass_phase")!);
   assert.equal(by(after, "b")!.digging, false, "a stun disables its genes");
+});
+
+test("Digger — the table says why a Digging Bugadon is not a target (owner ruling 2026-12-03: it can be Passed)", () => {
+  const s = fight(inst({ id: "r", cardId: "ks-bs-1", owner: 0, space: 3, ap: 3, hearts: 20 }), inst({ id: "b", cardId: "ks-bs-40", owner: 1, loc: "nomster", space: 3, hearts: 2, digging: true }));
+  assert.match(whyNotTarget(s, by(s, "r")!, by(s, "b")!) ?? "", /Digging/);
+  by(s, "b")!.digging = false;
+  assert.equal(whyNotTarget(s, by(s, "r")!, by(s, "b")!), null, "not Digging: a target, no note");
 });

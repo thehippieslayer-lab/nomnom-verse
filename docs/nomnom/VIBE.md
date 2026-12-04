@@ -8,6 +8,7 @@ tutorial, sounds. Sources: the owner's words (2026-12-03), the 23 Sector cards, 
 
 - "The Vibe of NomNom is 80's/90's videogames and cartoons like Heavy Metal." (2026-12-03)
 - "The setting of NomNom is a mostly untamed world full of giant jungles, wild dinosaurs and monstrous kaiju." (2026-12-03)
+- "Most of NomNom is skill and knowing how to use your cards; there is some chance and luck, but not all of it." (2026-12-03): the table and the AI should reward knowing your cards, and balance numbers from AI games measure the AI as much as the decks.
 
 ## The world
 

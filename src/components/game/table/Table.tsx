@@ -10,8 +10,8 @@ import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
 import { Button } from "@/components/ui/button";
-import { CARD_BY_ID, card } from "@/data/cards";
-import { decider } from "@/engine/ai";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
+import { decider, type AiNote, type Level } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
@@ -26,12 +26,17 @@ import { ChainView } from "./ChainView";
 import { Hand } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
+import type { RemoteMatch } from "./useRemoteMatch";
+import { useFlip } from "./useFlip";
+import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
+import { addTrainingGame } from "@/data/training";
+import { STAGE_NAME, markLesson, type Coach } from "./tutorial";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
 import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
+import { whyNotTarget } from "@/engine/reach";
 
-const HUMAN = 0 as const;
 
 const PHASES: { id: GameState["phase"]; label: string }[] = [
   { id: "start", label: "Start" },
@@ -63,15 +68,116 @@ function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string
   return region ? { region, sector: card(at.cardId).name } : null;
 }
 
-export function Table({ initial, onNewGame, stage }: { initial: () => GameState; onNewGame: () => void; stage?: RegionId }) {
-  const m = useMatch(initial, HUMAN);
+/** The AI log as a text file: every decision, why, the plan, and what it passed over. */
+function downloadAiLog(notes: AiNote[], names: [string, string]) {
+  const lines = [`# AI log: ${names[0]} v ${names[1]}`, ""];
+  let turn = -1;
+  for (const n of notes) {
+    if (n.turn !== turn) {
+      turn = n.turn;
+      lines.push(`## Turn ${turn}`);
+    }
+    lines.push(`- **${names[n.who]} (${n.level}): ${n.did}.** ${n.why.join("; ")}.${n.next ? ` Then: ${n.next}.` : ""}`);
+    if (n.passed.length) lines.push(`  - Passed over: ${n.passed.map((p) => `${p.did} (${p.by > 0.05 ? `−${p.by}` : "as good"})`).join(", ")}`);
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/markdown" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `nomnom-ai-log-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function Table({
+  initial,
+  onNewGame,
+  stage,
+  seat = 0,
+  paused = false,
+  hotseat = false,
+  watch = false,
+  coach,
+  remote,
+}: {
+  initial: () => GameState;
+  onNewGame: () => void;
+  stage?: RegionId;
+  seat?: 0 | 1;
+  paused?: boolean;
+  /** P1: two people at one screen, no AI; the table shows whoever must decide, behind a curtain between them. */
+  hotseat?: boolean;
+  /** The AI plays both seats: watch the bots (and soak-test the table). */
+  watch?: boolean;
+  /** S3: a coach walking a new player through a turn (the tutorial). */
+  coach?: Coach;
+  /** P3: a match on the online server: the table draws this seat's view and sends its actions there. */
+  remote?: RemoteMatch;
+}) {
+  // The seat the person at the screen plays (the AI the other). Hot-seat: the seat being shown now.
+  const [viewer, setViewer] = useState<0 | 1>(seat);
+  const HUMAN = remote ? remote.seat : hotseat ? viewer : seat;
+  // A3: how well the AI plays (Easy: the first AI; Normal: A1; Hard: A2, looking ahead), kept on this device.
+  const [level, setLevel] = useState<Level>(() => {
+    try {
+      const v = typeof localStorage === "undefined" ? null : localStorage.getItem("nn-level");
+      return v === "easy" || v === "hard" ? v : "normal";
+    } catch {
+      return "normal";
+    }
+  });
+  const chooseLevel = (v: Level) => {
+    setLevel(v);
+    try {
+      localStorage.setItem("nn-level", v);
+    } catch {
+      /* kept for this visit */
+    }
+  };
+  // Hooks cannot be skipped: online, the local match is made but held still (paused, no AI) and the remote one is used.
+  const local = useMatch(initial, HUMAN, paused || !!remote, !hotseat && !remote, level, watch);
+  const m = remote ?? local;
   const { state, view, legal, act } = m;
+  // A lesson is done when every step of its coach is: remembered on this device for the title screen.
+  const lessonDone = !!coach?.lesson && coach.steps.every((st) => st.done(view, m.history));
+  // Training (owner, 2026-12-04): a match against the AI is kept to learn from when it ends; the person's seat teaches.
+  const [recorded, setRecorded] = useState(false);
+  useEffect(() => {
+    if (state.winner === null || remote || recorded || coach) return;
+    const seats: (0 | 1)[] = hotseat ? [0, 1] : [HUMAN];
+    setRecorded(addTrainingGame(m.start, m.history, seats, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`));
+  }, [state.winner]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (lessonDone && coach?.lesson) markLesson(coach.lesson);
+  }, [lessonDone, coach]);
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);
   const [inspect, setInspect] = useState<string | null>(null);
   const [debug, setDebug] = useState(false);
-  const [showLog, setShowLog] = useState(false);
+  // The side panel's list: the play so far, the full log, or the AI's log (each of its decisions and why).
+  const [logMode, setLogMode] = useState<"play" | "log" | "ai">("play");
+  const showLog = logMode === "log";
   const [hover, setHover] = useState<string | null>(null);
+  /** On a phone the side panel is a sheet, open or closed. */
+  const [panel, setPanel] = useState(false);
+  // Animations on or off (remembered on this device); off too for anyone whose system asks for less motion.
+  const [anim, setAnim] = useState(() => {
+    try {
+      if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
+      return typeof localStorage === "undefined" || localStorage.getItem("nn-anim") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const toggleAnim = () =>
+    setAnim((on) => {
+      try {
+        localStorage.setItem("nn-anim", on ? "off" : "on");
+      } catch {
+        /* a private window: the choice lasts this visit */
+      }
+      return !on;
+    });
+  const matsRef = useRef<HTMLDivElement>(null);
   /** The decision pop-up set aside to look at the board. */
   const [peek, setPeek] = useState(false);
   // The place the player last pressed: the selected card's pop-up and arrow start there.
@@ -125,7 +231,19 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
     if (all.sources.has(key)) setSelected(key === selected ? null : key);
   }
 
-  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey };
+  // The Enemies near the selected card that it cannot Attack, each with the reason (a Digging Bugadon, say).
+  const why = useMemo(() => {
+    const out = new Map<string, string>();
+    const a = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined;
+    if (!a || a.owner !== HUMAN || (a.loc !== "party" && a.loc !== "nomster" && a.loc !== "boss") || a.space < 0) return out;
+    for (const t of view.inst) {
+      if (targets.has(`inst:${t.id}`)) continue;
+      const r = whyNotTarget(view, a, t);
+      if (r) out.set(`inst:${t.id}`, r);
+    }
+    return out;
+  }, [sel, view, targets, HUMAN]);
+  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey, why };
   const anchor = sel ? (pressed.current?.getAttribute("data-key") === sel && pressed.current.isConnected ? pressed.current : placeOf(sel, "card")) : null;
 
   // The chain: shown while anything is being responded to or waits; kept a moment after it resolves.
@@ -178,6 +296,10 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
   }, [state.turn, state.active, state.players]);
 
   const owner = turnOwner(state);
+  // Hot-seat: the next decision is the other person's, and it is a real choice (a lone pass plays itself).
+  const lonePass = legal.length === 1 && (legal[0]!.type === "pass_combat" || legal[0]!.type === "pass_response");
+  const curtainFor = hotseat && m.turnOf !== null && m.turnOf !== viewer && !lonePass && state.winner === null ? m.turnOf : null;
+  useFlip(matsRef, view, anim);
   // The stage: the region where the fighting is (or the one asked for), kept while the board says nothing new.
   const fighting = useMemo(() => frontline(view, turnOwner(state)), [view, state]);
   const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
@@ -215,45 +337,99 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
 
   return (
     <HoverCard.Provider value={setHover}>
-    <div className="nn-retro flex h-dvh flex-col overflow-clip">
+    <div className={`nn-retro flex h-dvh flex-col overflow-clip ${anim ? "" : "nn-still"}`}>
       <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
+      {/* P1: between two people at one screen, a curtain hides the table until the next player is looking. */}
+      {curtainFor !== null && (
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-6 bg-[#0a1f14] p-6 text-center">
+          <p className="nn-pixel nn-neon-acid !text-[14px]">PASS THE DEVICE</p>
+          <p className="text-2xl">to {state.players[curtainFor]!.name}</p>
+          <Button onClick={() => setViewer(curtainFor)}>I'm {state.players[curtainFor]!.name}: show my hand</Button>
+        </div>
+      )}
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="nn-layer flex items-center gap-3 border-b-[3px] border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
+      <header className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
-        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
-        <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
+        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
+        <a href="/" className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse: the title screen" title="Title screen">
           NOMNOM
           <br />
           VERSE
-        </p>
-        <div className="flex h-12 flex-1 items-center justify-center" aria-label="The other hand, face down">
+        </a>
+        <div className="flex h-12 min-w-0 flex-1 items-center justify-center overflow-hidden" aria-label="The other hand, face down">
           {foe.hand.map((_, k) => (
-            <span key={k} className="-ml-2 aspect-[5/7] h-11 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0">
+            <span key={k} className="-ml-3 aspect-[5/7] h-8 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0 sm:-ml-2 sm:h-11">
               <CardBack />
             </span>
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
-            {m.paused ? "Resume" : "Pause"}
+          {!hotseat && !remote && (
+            <select
+              value={level}
+              onChange={(e) => chooseLevel(e.target.value as Level)}
+              title="How well the AI plays"
+              className="nn-pixel border-2 border-[#f3973a] bg-[#17203a] px-1 py-2 !text-[8px] text-[#f4ead2]"
+              aria-label="AI level"
+            >
+              <option value="easy">EASY</option>
+              <option value="normal">NORMAL</option>
+              <option value="hard">HARD</option>
+            </select>
+          )}
+          {remote ? (
+            <span className={`nn-pixel px-1 !text-[8px] ${remote.opponentOnline ? "text-[#8bd448]" : "nn-blink text-[#ff5d8f]"}`} title="Is the other explorer connected?">
+              {remote.opponentOnline ? "ONLINE" : "FOE AWAY"}
+            </span>
+          ) : (
+            <>
+              <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
+                {m.paused ? "Resume" : "Pause"}
+              </Button>
+              <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
+                {m.speed === 0.5 ? "½×" : `${m.speed}×`}
+              </Button>
+            </>
+          )}
+          <Button variant="ghost" className="hidden sm:inline-flex" onClick={toggleAnim} title="Animations on or off">
+            {anim ? "Anim on" : "Anim off"}
           </Button>
-          <Button variant="ghost" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
-            {m.speed === 0.5 ? "½×" : `${m.speed}×`}
-          </Button>
-          <Button variant="ghost" onClick={() => setDebug((v) => !v)}>
+          <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
             Debug
           </Button>
+          {!remote && <Button
+            variant="ghost"
+            className="hidden sm:inline-flex"
+            title="Save this match as a file (it replays exactly; also a bug report)"
+            onClick={() => {
+              const r = matchRecord(m.start, m.history, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`);
+              keepMatch(r);
+              downloadMatch(r);
+              // Also kept to train the AI from (the person's seat teaches; at one screen, both).
+              if (!remote) addTrainingGame(m.start, m.history, hotseat ? [0, 1] : [HUMAN], r.title);
+            }}
+          >
+            Save
+          </Button>}
+          <a href="/decks" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
+            Decks
+          </a>
+          {!remote && (
+            <a href="/online" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
+              Online
+            </a>
+          )}
           <Button variant="ghost" onClick={onNewGame}>
-            New game
+            {remote ? "Lobby" : "New game"}
           </Button>
         </div>
       </header>
 
-      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
-          <div className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
+          <div ref={matsRef} className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
@@ -266,21 +442,48 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
               ))}
             </div>
           )}
-          {hover && !sel && !look && CARD_BY_ID[hover]?.art && (
-            <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
-          )}
           {/* The stage: the region where the fighting is, named like an arcade level. */}
-          <div className="nn-panel pointer-events-none absolute left-1/2 top-1 z-10 -translate-x-1/2 px-3 py-1 text-center">
+          {/* Beside the board where there is room (it would cover the far Boss on the mat); on a small screen the backdrop says it. */}
+          <div className="nn-panel pointer-events-none absolute left-2 top-2 z-10 hidden max-w-[240px] px-3 py-1 xl:block">
             <p className="nn-pixel nn-neon-acid !text-[8px]">STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}</p>
             {place.sector && <p className="text-[11px] leading-none text-muted">{place.sector}</p>}
           </div>
           {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
           <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
-            <GeneStrip inPlay={genesInPlay} lit={lit} />
+            {view.stage && view.stage < 3 ? (
+              <div className="nn-panel w-[min(230px,30vw)] p-3 text-[11px] leading-snug" aria-label="Rules in this match">
+                <p className="nn-pixel nn-neon-acid !text-[9px]">RULES · {STAGE_NAME[view.stage].toUpperCase()}</p>
+                <p className="mt-1.5">Genetics are off: cards have no Genes{view.stage === 1 ? ", and Sectors have no effects (each is just its spaces)" : ""}.</p>
+                <p className="mt-1 text-muted">{view.stage === 1 ? "Move, Attack, Rest, Call, Level up, Items, Events and card text." : "Sector effects are on: tap a Sector to read what it does to its Locals."}</p>
+              </div>
+            ) : (
+              <GeneStrip inPlay={genesInPlay} lit={lit} />
+            )}
           </div>
+          {/* The lesson's coach, step by step; each step ticks when the board shows it done. */}
+          {coach && (() => {
+            const done = coach.steps.map((st) => st.done(view, m.history));
+            const at = done.findIndex((d) => !d);
+            return (
+              <div className="nn-panel nn-hot absolute bottom-2 left-2 z-20 w-[min(300px,70vw)] p-3 text-sm" aria-label="Tutorial">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="nn-pixel nn-neon-acid !text-[9px]">{coach.title}</p>
+                  <span className="flex gap-1" aria-label={`${done.filter(Boolean).length} of ${done.length} done`}>
+                    {done.map((d, k) => (
+                      <span key={k} className={`nn-pixel flex h-4 w-4 items-center justify-center !text-[7px] ${d ? "bg-[#8bd448] text-[#06120d]" : k === at ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}>
+                        {d ? "✓" : k + 1}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+                {at === 0 && <p className="mt-1 text-xs text-muted">{coach.intro}</p>}
+                {at >= 0 ? <p className="mt-1.5 text-sm leading-snug">{coach.steps[at]!.text}</p> : <p className="mt-1.5 text-sm text-[#f2c47a]">{coach.outro}</p>}
+              </div>
+            );
+          })()}
           {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
-          {(!emptyChain(chain) || kept) && (
-            <div className="absolute left-2 top-2 z-20">
+          {(!emptyChain(chain) || kept) && state.winner === null && (
+            <div className="absolute left-2 top-2 z-20 xl:top-[4.25rem] max-sm:bottom-1 max-sm:left-1 max-sm:top-auto max-sm:origin-bottom-left max-sm:scale-[0.62]">
               <ChainView
                 chain={emptyChain(chain) ? kept! : chain}
                 resolved={emptyChain(chain)}
@@ -307,7 +510,7 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
                     {front.options.map((o, k) => {
                       const v = typeof o.value === "string" ? o.value : null;
                       const face = v && CARD_BY_ID[v] ? v : v ? view.inst.find((i) => i.id === v)?.cardId : undefined;
-                      const art = face ? CARD_BY_ID[face]?.art : undefined;
+                      const art = face ? cardImage(CARD_BY_ID[face], "sm") || undefined : undefined;
                       return (
                         <button
                           key={k}
@@ -348,7 +551,20 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
         </div>
 
         {/* The side panel: phase, what the selected card can do, decisions, the play. */}
-        <aside className="nn-panel flex min-h-0 flex-col gap-2 overflow-hidden p-3">
+        {/* On a wide screen a column beside the board; on a phone a sheet opened from the hand row ("Log"). */}
+        <aside className={`nn-panel min-h-0 flex-col gap-2 overflow-hidden p-3 lg:static lg:z-auto lg:flex ${panel ? "fixed inset-x-2 bottom-[clamp(170px,26dvh,190px)] top-16 z-40 flex" : "hidden"}`}>
+          {/* Reading a card (owner, 2026-12-04): the board and hand show the illustration; here, the whole face, for the
+              card under the pointer, or the one selected or opened. Tap it to read it up close. */}
+          {(() => {
+            const id = hover ?? (sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5))?.cardId : sel?.startsWith("hand:") ? sel.slice(5) : undefined) ?? look?.cardId;
+            const c = id ? CARD_BY_ID[id] : undefined;
+            if (!c?.art || c.virtual === "hidden") return null;
+            return (
+              <button type="button" onClick={() => setInspect(id!)} className="hidden shrink-0 justify-center lg:flex" title="Read it up close">
+                <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="max-h-[42dvh] w-auto max-w-full rounded-[10px] shadow-xl" />
+              </button>
+            );
+          })()}
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
@@ -368,12 +584,17 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
 
           {state.winner !== null && (
             <div className="nn-panel nn-hot p-3 text-center">
-              <p className="nn-pixel nn-neon-acid nn-blink !text-[14px]">{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
+              <p className={`nn-pixel !text-[16px] ${state.winner === HUMAN ? "nn-neon-acid" : "nn-neon-pink"}`}>{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
               {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
+              {recorded && (
+                <p className="mt-1 text-[11px] text-[#8bd448]">
+                  Kept for training the AI (<a href="/train" className="underline">Train</a>).
+                </p>
+              )}
               <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
               <Button className="mt-1 w-full" onClick={onNewGame}>
-                New game
+                {remote ? "Back to the lobby" : "New game"}
               </Button>
             </div>
           )}
@@ -382,12 +603,51 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
 
           {/* The play so far, newest first. */}
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="mb-1 flex items-center justify-between">
-              <p className="text-xs uppercase tracking-wide text-muted">Play</p>
-              <button type="button" className="text-xs text-muted underline" onClick={() => setShowLog((v) => !v)}>
-                {showLog ? "Hide full log" : "Full log"}
-              </button>
+            <div className="mb-1 flex items-center gap-1" role="tablist" aria-label="What the list shows">
+              {(
+                [
+                  ["play", "Play"],
+                  ["log", "Full log"],
+                  ...(!hotseat && !remote ? ([["ai", "AI log"]] as const) : []),
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={logMode === id}
+                  onClick={() => setLogMode(id)}
+                  className={`nn-pixel px-1.5 py-1 !text-[7px] ${logMode === id ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}
+                >
+                  {label.toUpperCase()}
+                </button>
+              ))}
+              {logMode === "ai" && m.notes.length > 0 && (
+                <button type="button" className="ml-auto text-[10px] text-muted underline" onClick={() => downloadAiLog(m.notes, [state.players[0]!.name, state.players[1]!.name])} title="Save the AI log as a text file">
+                  Save
+                </button>
+              )}
             </div>
+            {logMode === "ai" ? (
+              <ul className="min-h-0 flex-1 overflow-auto text-xs" aria-label="The AI's decisions and why">
+                {m.notes.length === 0 && <li className="py-1 text-muted">The AI's moves will show here, each with why it made it and what it passed over.</li>}
+                {[...m.notes].reverse().map((n, k) => (
+                  <li key={m.notes.length - k} className="border-b border-line/50 py-1">
+                    <p>
+                      <span className="text-muted">T{n.turn} · </span>
+                      <span className="font-semibold text-red-200">{n.did}</span>
+                    </p>
+                    <ul className="ml-2 text-[11px] leading-snug">
+                      {n.why.map((w) => (
+                        <li key={w}>• {w}</li>
+                      ))}
+                      {n.next && <li className="text-[#8bd448]">→ Then: {n.next}</li>}
+                      {n.passed.length > 0 && <li className="text-muted">Passed over: {n.passed.map((p) => `${p.did} (${p.by > 0.05 ? `−${p.by}` : "as good"})`).join("; ")}</li>}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
             <ul className="min-h-0 flex-1 overflow-auto text-xs">
               {(showLog ? logFor(state, HUMAN).slice(-80).reverse().map((t, k) => ({ key: k, who: null as 0 | 1 | null, text: t })) : [...m.beats].reverse()).map((b) => (
                 <li key={b.key} className={`border-b border-line/50 py-0.5 ${b.who === HUMAN ? "text-sky-200" : b.who === null ? "text-muted" : "text-red-200"}`}>
@@ -396,20 +656,26 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
                 </li>
               ))}
             </ul>
+            )}
           </div>
         </aside>
       </div>
 
       {/* The human: counts, hand, and moving on. */}
-      <footer className="nn-layer flex h-[clamp(120px,20dvh,190px)] items-end gap-3 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-3 pb-2 shadow-[0_-3px_0_#06120d]">
-        <div className="relative z-20 flex shrink-0 flex-col gap-1">
-          {myBoss && <BossBar name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
+      {/* On a phone two rows: the counts and the buttons, then the hand across the width. Wider, one row. */}
+      <footer className="nn-layer flex h-[clamp(170px,26dvh,190px)] flex-col gap-1 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-2 pb-2 pt-1 shadow-[0_-3px_0_#06120d] sm:h-[clamp(120px,20dvh,190px)] sm:flex-row sm:items-end sm:gap-3 sm:px-3 sm:pt-0">
+        <div className="flex items-start gap-1.5 sm:contents">
+        <div className="relative z-20 flex shrink-0 flex-col gap-1 sm:order-1">
+          {myBoss && <BossBar narrowHide name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
           <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
         </div>
-        <div className="h-full min-w-0 flex-1 overflow-x-clip">
-          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
-        </div>
-        <div className="relative z-20 flex w-36 shrink-0 flex-col gap-1 pb-2">
+        <div className="relative z-20 ml-auto flex w-32 shrink-0 flex-col gap-1 sm:order-3 sm:ml-0 sm:w-36 sm:pb-2">
+          <div className="flex gap-1 lg:hidden">
+            <span className="nn-pixel flex-1 truncate bg-[#8bd448] px-1 py-1 text-center !text-[7px] text-[#06120d]">{PHASES.find((p) => p.id === state.phase)?.label ?? state.phase.replace(/_/g, " ")}</span>
+            <button type="button" onClick={() => setPanel((v) => !v)} className="nn-pixel bg-[#17203a] px-1 !text-[7px] text-[#f2c47a] ring-1 ring-[#f3973a]">
+              {panel ? "Close" : "Log"}
+            </button>
+          </div>
           {pass && (
             <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
               {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
@@ -421,6 +687,10 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
             <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
           )}
         </div>
+        </div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-clip sm:order-2 sm:h-full">
+          <Hand cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
+        </div>
       </footer>
 
       {sel && selCard && (
@@ -430,6 +700,7 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
           inst={sel.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : undefined}
           state={view}
           intents={menu ?? selIntents}
+          notes={menu ? [] : [...why].map(([k, r]) => `${card(view.inst.find((i) => `inst:${i.id}` === k)!.cardId).name}: ${r}`)}
           full={!!menu}
           avoid={menu ? [] : [...targets.keys()]}
           onAct={(i) => {
@@ -490,13 +761,13 @@ export function Table({ initial, onNewGame, stage }: { initial: () => GameState;
 }
 
 /** A Boss's hearts as an arcade boss life bar: one block a heart, emptied as damage lands. */
-function BossBar({ name, left, max }: { name: string; left: number; max: number }) {
+function BossBar({ name, left, max, narrowHide = false }: { name: string; left: number; max: number; narrowHide?: boolean }) {
   const n = Math.min(Math.max(max, 1), 24);
   const lit = Math.round((left / Math.max(1, max)) * n);
   return (
-    <div className="flex shrink-0 flex-col gap-0.5" title={`${name}: ${left} of ${max} hearts`}>
+    <div className={`shrink-0 flex-col gap-0.5 ${narrowHide ? "hidden sm:flex" : "flex"}`} title={`${name}: ${left} of ${max} hearts`}>
       <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
-      <div className="flex gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+      <div key={left} className="flex animate-[nn-pop_0.4s_ease-out] gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
         {Array.from({ length: n }, (_, k) => (
           <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />
         ))}
@@ -514,10 +785,10 @@ function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp:
         {name.toUpperCase()}
       </p>
       <p className="flex gap-2 text-xs tabular-nums text-muted">
-        <span className="text-[#8bd448]" title="XP (maximum 5)">
+        <span key={`xp${xp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#8bd448]" title="XP (maximum 5)">
           {xp}/5 XP
         </span>
-        <span className="text-[#ff5a1f]" title="Free DP">
+        <span key={`dp${dp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#ff5a1f]" title="Free DP">
           {dp} DP
         </span>
         {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}

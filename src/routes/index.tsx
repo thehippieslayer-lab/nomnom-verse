@@ -1,107 +1,167 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import "@/components/game/table/retro.css";
+import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
+import { STARTER_DECKS, checkDeck, loadDecks, type Deck } from "@/data/deckbook";
+import { REGIONS, type RegionId } from "@/data/regions";
+import { LESSONS, STAGE_NAME, lessonsDone } from "@/components/game/table/tutorial";
+import type { RulesStage } from "@/engine/types";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 
-export const Route = createFileRoute("/")({ component: Faces });
+export const Route = createFileRoute("/")({ component: Title });
 
-const GROUPS: { title: string; files: string[] }[] = [
-  {
-    title: "Champions",
-    files: [
-      "KS-BS-1-Ralph-Branch.png",
-      "KS-BS-2-Mugi.png",
-      "KS-BS-3-Amos-Saurus.png",
-      "KS-BS-4-Vincen.png",
-      "KS-BS-5-Leroy.png",
-    ],
-  },
-  {
-    title: "Bosses",
-    files: [
-      "KS-BS-16-Lily-Boss.png",
-      "KS-BS-17-Asterex-Boss.png",
-      "KS-BS-18-Big-Daddy-Battleship-Boss.png",
-      "KS-BS-19-King-Regulos-Boss.png",
-      "KS-BS-20-Dawn-Tree.png",
-    ],
-  },
-  {
-    title: "Nomsters",
-    files: [
-      "KS-BS-22-Dawntree-Guardian.png",
-      "KS-BS-23-Peanut-the-Runt.png",
-      "KS-BS-24-Sabregryph.png",
-      "KS-BS-25-Bell-Dragon.png",
-      "KS-BS-26-Truth-Seeker.png",
-    ],
-  },
-  {
-    title: "Relics",
-    files: [
-      "KS-BS-71-Golden-Fish.png",
-      "KS-BS-72-Golden-Eagle.png",
-      "KS-BS-73-Golden-Boar.png",
-      "KS-BS-74-Golden-Wolf.png",
-      "KS-BS-75-Golden-Turtle.png",
-    ],
-  },
-  {
-    title: "Transformation",
-    files: ["KS-BS-79-Big-Red.png"],
-  },
-  {
-    title: "Items",
-    files: [
-      "KS-BS-80-Kaiju-Cookies.png",
-      "KS-BS-81-Bubble-Crab-Chips.png",
-      "KS-BS-82-Howler-Bar.png",
-      "KS-BS-83-Spicy-Swoodlez.png",
-      "KS-BS-84-Shroom-Burger.png",
-    ],
-  },
-  {
-    title: "Events",
-    files: [
-      "KS-BS-104-Adrenaline-Rush.png",
-      "KS-BS-105-Rampant-Research.png",
-      "KS-BS-106-Cosmic-Banishment.png",
-      "KS-BS-107-Tag-Team.png",
-    ],
-  },
-  {
-    title: "Sectors",
-    files: [
-      "KS-BS-108-Belmonti_s-Arcanum.png",
-      "KS-BS-109-Cliffview-Labs.png",
-      "KS-BS-110-Dino-Mart.png",
-      "KS-BS-111-Zoe_s-Garage.png",
-      "KS-BS-112-Hush-Street-Alley.png",
-    ],
-  },
+type Level = "easy" | "normal" | "hard";
+const LEVELS: { id: Level; label: string; about: string }[] = [
+  { id: "easy", label: "EASY", about: "Plays the first thing that makes progress." },
+  { id: "normal", label: "NORMAL", about: "Weighs every move it could make." },
+  { id: "hard", label: "HARD", about: "Looks ahead to your next turn." },
 ];
 
-function Faces() {
+/**
+ * The title screen: the three lessons (Basics, Sectors, Genetics: how the owner teaches the game), a match against the
+ * AI (your deck, its deck, how well it plays, how much of the game is on), two players
+ * at one screen, online, and the rest of the game's pages. The backdrop tours the six regions. (All 167 card faces,
+ * which this page used to list, are browsed at /decks.)
+ */
+function Title() {
+  // Decks and the level are kept on this device: read once the page is live (the pre-built page has the starters).
+  const [decks, setDecks] = useState<Deck[]>(STARTER_DECKS);
+  const [mine, setMine] = useState(STARTER_DECKS[0]!.id);
+  const [theirs, setTheirs] = useState(STARTER_DECKS[1]!.id);
+  const [level, setLevel] = useState<Level>("normal");
+  const [rules, setRules] = useState<RulesStage>(3);
+  const [done, setDone] = useState<number[]>([]);
+  const [region, setRegion] = useState<RegionId>("jungle");
+  useEffect(() => {
+    setDecks(loadDecks().filter((d) => checkDeck(d).ok));
+    setDone(lessonsDone());
+    try {
+      const v = localStorage.getItem("nn-level");
+      if (v === "easy" || v === "hard") setLevel(v);
+    } catch {
+      /* Normal */
+    }
+    const t = setInterval(() => setRegion((r) => REGIONS[(REGIONS.findIndex((x) => x.id === r) + 1) % REGIONS.length]!.id), 9000);
+    return () => clearInterval(t);
+  }, []);
+  const chooseLevel = (v: Level) => {
+    setLevel(v);
+    try {
+      localStorage.setItem("nn-level", v);
+    } catch {
+      /* kept for this visit */
+    }
+  };
+  const q = (o: Record<string, string>) => new URLSearchParams(o).toString();
+  const select = "min-w-0 flex-1 border-2 border-[#f3973a] bg-[#17203a] px-2 py-1.5 text-sm text-[#f4ead2]";
+  const item = "nn-btn flex w-full items-center justify-center !py-3 text-center";
   return (
-    <main className="bg-[#12110e] px-4 py-6 text-[#f4efe4]">
-      <div className="mb-6 flex items-baseline justify-between gap-4">
-        <h1 className="font-display text-2xl">Card faces</h1>
-        <Link to="/play" className="text-sm text-[#b7ad9a] underline">
-          Play
-        </Link>
-      </div>
-      {GROUPS.map((group) => (
-        <section key={group.title} className="mb-10">
-          <h2 className="mb-3 text-sm uppercase tracking-[0.18em] text-[#b7ad9a]">{group.title}</h2>
-          <div className="flex gap-4 overflow-x-auto pb-2">
-            {group.files.map((file) => (
-              <img
-                key={file}
-                src={`/cards/${file}`}
-                alt={file}
-                className="h-[720px] w-auto shrink-0 rounded-sm bg-black"
-              />
+    <div className="nn-retro flex min-h-dvh flex-col overflow-clip">
+      <RegionBackdrop region={region} />
+      <main className="nn-layer mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 p-4">
+        <h1 className="nn-chrome text-center text-[clamp(28px,9vw,56px)] leading-[1.05]" aria-label="NomNom Verse">
+          NOMNOM
+          <br />
+          VERSE
+        </h1>
+        <p className="nn-pixel nn-neon-acid !text-[9px]">STAGE ▸ {REGIONS.find((r) => r.id === region)!.name.toUpperCase()}</p>
+
+        <section className="nn-panel nn-hot flex w-full flex-col gap-2 p-4" aria-label="Play against the AI">
+          <p className="nn-pixel nn-neon-acid !text-[11px]">1 PLAYER</p>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="w-16 shrink-0">You</span>
+            <select value={mine} onChange={(e) => setMine(e.target.value)} className={select} aria-label="Your deck">
+              {decks.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <span className="w-16 shrink-0">The AI</span>
+            <select value={theirs} onChange={(e) => setTheirs(e.target.value)} className={select} aria-label="The AI's deck">
+              {decks.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex gap-1" role="radiogroup" aria-label="How well the AI plays">
+            {LEVELS.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                role="radio"
+                aria-checked={level === l.id}
+                title={l.about}
+                onClick={() => chooseLevel(l.id)}
+                className={`nn-pixel flex-1 border-2 px-1 py-2 !text-[9px] ${level === l.id ? "border-[#8bd448] bg-[#8bd448] text-[#06120d]" : "border-[#f3973a] bg-[#17203a] text-[#f4ead2]"}`}
+              >
+                {l.label}
+              </button>
             ))}
           </div>
+          <p className="text-xs text-muted">{LEVELS.find((l) => l.id === level)!.about}</p>
+          <div className="flex gap-1" role="radiogroup" aria-label="How much of the game is on">
+            {([1, 2, 3] as RulesStage[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                role="radio"
+                aria-checked={rules === r}
+                onClick={() => setRules(r)}
+                className={`nn-pixel flex-1 border-2 px-1 py-2 !text-[8px] ${rules === r ? "border-[#5ee0ff] bg-[#5ee0ff] text-[#06120d]" : "border-[#f3973a] bg-[#17203a] text-[#f4ead2]"}`}
+              >
+                {STAGE_NAME[r].toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <a href={`/play?${q({ deck: mine, vs: theirs, ...(rules < 3 ? { rules: String(rules) } : {}) })}`} className={`${item}`} data-variant="primary">
+            PRESS START
+          </a>
         </section>
-      ))}
-    </main>
+
+        <section className="nn-panel flex w-full flex-col gap-2 p-4" aria-label="Learn to play">
+          <p className="nn-pixel nn-neon-acid !text-[11px]">LEARN TO PLAY</p>
+          <ol className="flex flex-col gap-1.5">
+            {LESSONS.map((l) => {
+              const next = l.n === Math.min(3, (done.length ? Math.max(...done) : 0) + 1) && !done.includes(l.n);
+              return (
+                <li key={l.n}>
+                  <a href={`/play?tutorial=${l.n}`} className={`flex items-center gap-3 border-2 px-3 py-2 ${next ? "border-[#8bd448] bg-[#8bd448]/10" : "border-[#2b3a5e] bg-[#17203a]/80"}`}>
+                    <span className={`nn-pixel flex h-7 w-7 shrink-0 items-center justify-center !text-[10px] ${done.includes(l.n) ? "bg-[#8bd448] text-[#06120d]" : "bg-[#0f1730] text-[#f2c47a]"}`}>{done.includes(l.n) ? "✓" : l.n}</span>
+                    <span className="min-w-0">
+                      <span className="nn-pixel block !text-[9px] text-[#f4ead2]">{l.name.toUpperCase()}</span>
+                      <span className="block text-xs text-muted">{l.about}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <div className="grid w-full grid-cols-3 gap-2">
+          <a href={`/play?${q({ hotseat: "1", deck: mine, vs: theirs, ...(rules < 3 ? { rules: String(rules) } : {}) })}`} className={item} data-variant="ghost">
+            2 players
+          </a>
+          <a href="/online" className={item} data-variant="ghost">
+            Online
+          </a>
+          <a href="/decks" className={item} data-variant="ghost">
+            Decks and cards
+          </a>
+        </div>
+        <nav className="nn-pixel flex flex-wrap justify-center gap-4 !text-[8px] text-[#f2c47a]">
+          <a href="/rules">RULES</a>
+          <a href="/train">TRAIN THE AI</a>
+          <a href="/replay">REPLAYS</a>
+          <a href="/sandbox">SANDBOX</a>
+          <a href="/credits">CREDITS</a>
+        </nav>
+        <p className="text-center text-[11px] text-muted">An unofficial fan table. NomNom Verse and its cards are Senpai Studio's.</p>
+      </main>
+    </div>
   );
 }

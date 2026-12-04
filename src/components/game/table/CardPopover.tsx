@@ -6,12 +6,14 @@
 import { Button } from "@/components/ui/button";
 import { geneIcon } from "@/components/game/icons";
 import { GENE_RULE } from "@/data/geneRules";
-import { CARD_BY_ID, card } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { faceOf } from "@/data/faces";
+import { FaceText } from "@/components/game/FaceText";
 import { heartsLeft } from "@/engine/engine";
-import { genes, stat } from "@/engine/stats";
+import { explain, genes, stat, type Part } from "@/engine/stats";
+import type { StatKey } from "@/engine/types";
 import type { GameState, Inst } from "@/engine/types";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Intent } from "./intents";
 
 const IMG = 250;
@@ -32,12 +34,46 @@ function Stat({ label, value, tone = "" }: { label: string; value: string | numb
   );
 }
 
+/**
+ * T2: where a number comes from. "Power 5: printed 2, Dino Blood +2, Rain Master's Canopy +1." Shown for every number
+ * that is not simply as printed; damage shows against hearts.
+ */
+function Sources({ state, inst }: { state: GameState; inst: Inst }) {
+  const keys: [StatKey, string][] = [
+    ["hearts", "Hearts"],
+    ["ap", "AP"],
+    ["power", "Power"],
+    ["move", "Move"],
+    ["utility", "Utility"],
+  ];
+  const fmt = (p: Part) => (p.source === "printed" ? `${p.amount} printed` : p.source === "X" ? `${p.amount} (X: cards of its name)` : `${p.source} ${p.amount > 0 ? "+" : ""}${p.amount}${p.min !== undefined ? ` (min ${p.min})` : ""}`);
+  const rows = keys
+    .filter(([k]) => k !== "utility" || inst.loc === "party")
+    .map(([k, label]) => {
+      const parts = explain(state, inst, k);
+      const extra = parts.length > 1 || parts[0]?.source !== "printed";
+      const text = parts.map(fmt).join(", ");
+      if (k === "hearts" && inst.damage > 0) return `${label} ${stat(state, inst, "hearts")}: ${text}; ${inst.damage} damage taken`;
+      return extra ? `${label} ${stat(state, inst, k)}: ${text}` : null;
+    })
+    .filter((r): r is string => !!r);
+  if (!rows.length) return <p className="text-[10px] text-muted">Every number as printed.</p>;
+  return (
+    <ul className="rounded-[6px] bg-black/30 px-1.5 py-1 text-[10px] leading-snug text-muted" aria-label="Where the numbers come from">
+      {rows.map((r) => (
+        <li key={r}>{r}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function CardPopover({
   anchor,
   cardId,
   inst,
   state,
   intents = [],
+  notes = [],
   full = false,
   avoid = [],
   onAct,
@@ -52,6 +88,8 @@ export function CardPopover({
   inst?: Inst;
   state: GameState;
   intents?: Intent[];
+  /** Nearby Enemies it cannot Attack, and why. */
+  notes?: string[];
   /** Two actions land on one target: list them all by name ("Which one?"). */
   full?: boolean;
   onAct: (i: Intent) => void;
@@ -59,6 +97,13 @@ export function CardPopover({
   onClose: () => void;
 }) {
   const [, redraw] = useState(0);
+  // Its real height once drawn, so it is placed wholly on screen.
+  const box = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const h = box.current?.offsetHeight ?? null;
+    if (h && h !== measured) setMeasured(h);
+  });
   useEffect(() => {
     const again = () => redraw((n) => n + 1);
     window.addEventListener("resize", again);
@@ -75,7 +120,9 @@ export function CardPopover({
   const r = anchor.getBoundingClientRect();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const height = IMG * 1.4 + 24;
+  // T6: on a phone the pop-up is a sheet along the bottom of the screen, with a smaller picture.
+  const narrow = vw < 700;
+  const height = measured ?? IMG * 1.4 + 24;
   const clampX = (x: number) => Math.min(Math.max(8, x), vw - W - 8);
   const clampY = (y: number) => Math.min(Math.max(8, y), vh - height - 8);
   const mid = clampY(r.top + r.height / 2 - height / 2);
@@ -90,7 +137,8 @@ export function CardPopover({
     { left: vw - W - 8, top: 8 },
   ].filter((t) => t.left >= 8 && t.left + W <= vw - 8);
   // The gold targets it must leave free to tap.
-  const blocked = avoid.flatMap((k) => [...document.querySelectorAll(`[data-key="${CSS.escape(k)}"]`)].map((e) => e.getBoundingClientRect()));
+  // The card it belongs to stays visible and tappable too.
+  const blocked = [r, ...avoid.flatMap((k) => [...document.querySelectorAll(`[data-key="${CSS.escape(k)}"]`)].map((e) => e.getBoundingClientRect()))];
   const covers = (t: { left: number; top: number }) =>
     blocked.filter((b) => b.left < t.left + W && b.right > t.left && b.top < t.top + height && b.bottom > t.top).length;
   const best = tries.reduce<{ left: number; top: number } | null>((acc, t) => (acc === null || covers(t) < covers(acc) ? t : acc), null) ?? { left: clampX(r.right + 12), top: mid };
@@ -104,15 +152,16 @@ export function CardPopover({
   return (
     <div
       className="nn-panel fixed z-[35] flex gap-3 p-4"
-      style={{ left, top, width: W }}
+      style={narrow ? { left: 8, right: 8, bottom: 8, maxHeight: "72dvh" } : { left, top, width: W }}
       role="dialog"
       aria-label={`${c.name}: card`}
       data-popover
+      ref={box}
     >
       <button type="button" onClick={onRead} title="Read the card's text" className="shrink-0">
-        {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: IMG }} draggable={false} /> : null}
+        {CARD_BY_ID[cardId]?.art ? <img src={cardImage(CARD_BY_ID[cardId], "md")} alt={c.name} className="rounded-[10px] shadow-lg lg:hidden" style={{ width: narrow ? Math.round(Math.min(170, (vw - 48) * 0.4)) : IMG }} draggable={false} /> : null}
       </button>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5" style={{ width: INFO }}>
+      <div className="flex max-h-[min(72dvh,560px)] min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1" style={narrow ? undefined : { width: INFO }}>
         <div className="flex items-start gap-1">
           <div className="min-w-0 flex-1">
             <p className="nn-pixel nn-neon-acid !text-[11px] leading-snug">{(c.label ?? c.name).toUpperCase()}</p>
@@ -137,6 +186,30 @@ export function CardPopover({
             {inst.level > 0 && <Stat label="Level" value={inst.level} tone="text-amber-200" />}
           </div>
         )}
+        {inst && (inst.loc === "party" || inst.loc === "nomster" || inst.loc === "boss") && (
+          <Sources state={state} inst={inst} />
+        )}
+        {/* The actions first, where they are always in reach; the card's details follow. */}
+        <div className="flex flex-col gap-1">
+          {full && <p className="text-xs text-muted">Which one?</p>}
+          {free.map((i, k) => (
+            <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} className="min-h-9" title={i.label} onClick={() => onAct(i)}>
+              {full ? i.label : buttonText(i)}
+            </Button>
+          ))}
+          {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
+          {notes.length > 0 && (
+            <div className="rounded-[6px] bg-[#ff5d8f]/10 px-1.5 py-1 text-xs text-[#ffb3c8]">
+              <p className="font-semibold">Can't Attack:</p>
+              {notes.map((n) => (
+                <p key={n}>⊘ {n}</p>
+              ))}
+            </div>
+          )}
+          <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
+            Read the card's text
+          </button>
+        </div>
         {inst && (inst.resting || inst.stunned || inst.digging) && (
           <p className="text-xs font-semibold uppercase tracking-wide text-amber-200">{[inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ")}</p>
         )}
@@ -160,26 +233,20 @@ export function CardPopover({
           <div className="flex flex-wrap gap-1">
             {inst.gear.map((g, k) => (
               <span key={k} className={`flex items-center gap-1 rounded-[6px] bg-black/40 px-1 py-0.5 text-[10px] ${g.role === "packed" ? "opacity-60" : ""}`} title={g.role}>
-                {CARD_BY_ID[g.cardId]?.art ? <img src={CARD_BY_ID[g.cardId]!.art} alt="" className="aspect-[5/7] w-5 rounded-[2px] object-cover" /> : null}
+                {CARD_BY_ID[g.cardId]?.art ? <img src={cardImage(CARD_BY_ID[g.cardId], "art")} alt="" className="aspect-[5/7] w-5 rounded-[2px] object-cover" /> : null}
                 {card(g.cardId).name}
                 {g.role === "packed" ? " (packed)" : ""}
               </span>
             ))}
           </div>
         )}
+        {/* T7: the printed text, with every rule term and gene tappable for its rule. */}
+        {faceOf(cardId)?.text.length ? (
+          <div className="rounded-[6px] bg-black/25 px-1.5 py-1 text-[12px] leading-snug [&_.text-sm]:text-[13px]">
+            <FaceText cardId={cardId} flavor={false} />
+          </div>
+        ) : null}
         {faceOf(cardId)?.flavor && <p className="border-l-2 border-[#f3973a] pl-2 text-[11px] italic leading-snug text-[#f2c47a]">{faceOf(cardId)!.flavor}</p>}
-        <div className="mt-auto flex flex-col gap-1">
-          {full && <p className="text-xs text-muted">Which one?</p>}
-          {free.map((i, k) => (
-            <Button key={k} variant={i.action.type === "release" ? "ghost" : "primary"} className="min-h-9" title={i.label} onClick={() => onAct(i)}>
-              {full ? i.label : buttonText(i)}
-            </Button>
-          ))}
-          {aimed.length > 0 && <p className="rounded-[6px] bg-amber-300/15 px-1.5 py-1 text-xs text-amber-200">{aimed.join(" / ")}: tap a gold target on the board.</p>}
-          <button type="button" onClick={onRead} className="self-start text-[11px] text-muted underline">
-            Read the card's text
-          </button>
-        </div>
       </div>
     </div>
   );

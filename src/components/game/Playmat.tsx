@@ -1,6 +1,6 @@
 import { CardBack } from "@/components/game/table/CardBack";
 import type { Fx } from "@/components/game/table/useMatch";
-import { CARD_BY_ID, card } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
@@ -18,6 +18,8 @@ export type Pick = {
   targets: Set<string>;
   selected: string | null;
   onKey: (key: string) => void;
+  /** Nearby Enemies the selected card cannot Attack, and why ("Digging: can't be Attacked"). */
+  why?: Map<string, string>;
 };
 
 /** The card under the pointer, for the table's large preview. */
@@ -134,14 +136,26 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         e.preventDefault();
         onInspect(inst.cardId);
       }}
-      title={hidden ? "Face-down card" : (c.label ?? c.name)}
+      title={hidden ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-inst={inst.id}
       data-key={key}
       data-kind="card"
       className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-sky-200/80" : "border-red-300/80"} ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      <span className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}>
-        {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />}
+      {/* A Resting card turns sideways, as on the table (tapped); it straightens when it wakes. */}
+      <span
+        className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}
+        style={{ transform: inst.resting ? "rotate(90deg) scale(0.7)" : "none", transition: "transform 320ms ease, filter 320ms" }}
+      >
+        {hidden ? (
+          <CardBack />
+        ) : (
+          <>
+            <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />
+            {/* Its name: the picture is the illustration only; the whole face is in the sidebar. */}
+            <span className="absolute inset-x-0 top-0 truncate bg-[#0f1730]/85 px-[3px] py-[1px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.5vw,7px)] leading-tight text-[#f4ead2]">{c.label ?? c.name}</span>
+          </>
+        )}
       </span>
       {!hidden && (
         <>
@@ -165,12 +179,12 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
             <Pips left={inst.ap} max={apMax} />
           </span>
           {inst.level > 0 && (
-            <span className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] items-center justify-center border-2 border-black bg-[#f3973a] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
+            <span key={`lv${inst.level}`} className="absolute -right-[7%] -top-[5%] flex aspect-square w-[30%] animate-[nn-pop_0.6s_ease-out] items-center justify-center border-2 border-black bg-[#f3973a] font-['Press_Start_2P',monospace] text-[clamp(5px,0.75vw,9px)] text-black shadow-[2px_2px_0_#000]" title={`Level ${inst.level}`}>
               {inst.level}
             </span>
           )}
           {gs.length > 0 && (
-            <span className="absolute left-[3%] top-[3%] flex flex-col gap-[2px]">
+            <span className="absolute left-[3%] top-[14%] flex flex-col gap-[2px]">
               {gs.slice(0, 4).map((g) => {
                 const url = geneIcon(g);
                 return url ? <img key={g} src={url} alt={g} title={GENE_RULE.get(g)?.name ?? g} className="aspect-square w-[clamp(8px,1.1vw,14px)] rounded-full bg-white/90 p-[1px] shadow" draggable={false} /> : null;
@@ -184,13 +198,27 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
           {status}
         </span>
       )}
+      {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} />}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
   );
 }
 
+/** On a card the selected one cannot Attack: a no-entry mark and the reason, short. */
+function WhyNot({ text, small = false }: { text: string; small?: boolean }) {
+  return small ? (
+    <span className="absolute inset-0 flex items-center justify-center bg-black/55 text-[clamp(8px,1vw,12px)] text-[#ff5d8f]" title={text} aria-label={text}>
+      ⊘
+    </span>
+  ) : (
+    <span className="pointer-events-none absolute inset-x-[-6%] top-[2%] z-20 border-2 border-[#ff5d8f] bg-[#1a0d1f]/95 px-[2px] py-[2px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.55vw,7px)] leading-tight text-[#ffb3c8] shadow" aria-label={text}>
+      ⊘ {text.split(":")[0]}
+    </span>
+  );
+}
+
 /** A location marker on a Sector space: whose card and which slot it stands for. */
-function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void }) {
+function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string }) {
   const key = `inst:${inst.id}`;
   const live = pick && (pick.sources.has(key) || pick.targets.has(key));
   const c = card(inst.cardId);
@@ -203,17 +231,20 @@ function Marker({ inst, upright, pick, fx, focus, onInspect }: { inst: Inst; upr
       onClick={(e) => {
         e.stopPropagation();
         if (live) pick!.onKey(key);
+        // A tap on a marker standing on a target space goes to the space (a Move onto a shared space).
+        else if (spaceKey && pick?.targets.has(spaceKey)) pick.onKey(spaceKey);
         else onInspect(inst.cardId);
       }}
-      title={c.virtual === "hidden" ? "Face-down card" : (c.label ?? c.name)}
+      title={c.virtual === "hidden" ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
       className={`pointer-events-auto relative flex aspect-square h-full max-h-[26px] min-h-[12px] items-center justify-center overflow-hidden rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      {c.art && c.virtual !== "hidden" ? <img src={c.art} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
+      {c.art && c.virtual !== "hidden" ? <img src={cardImage(c, "art")} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
       <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
+      {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
   );
@@ -256,7 +287,8 @@ export function Playmat({
   return (
     <div
       className={`relative aspect-[823/487] w-full select-none overflow-hidden rounded-[12px] bg-cover bg-center ${flipped ? "rotate-180" : ""}`}
-      style={{ backgroundImage: "url(/playmat.webp)" }}
+      // The mat's art is loud: a dark wash over it lets the cards in play stand out (the slots' labels still read).
+      style={{ backgroundImage: "linear-gradient(rgba(8,12,30,0.58), rgba(8,12,30,0.58)), url(/playmat.webp)" }}
       aria-label={`${p.name}'s playmat`}
     >
       {PARTY.map((box, n) => {
@@ -293,7 +325,7 @@ export function Playmat({
                     title={`${c.label ?? c.name} (${g.role})`}
                     className={`relative h-full overflow-hidden rounded-[4px] border ${g.role === "packed" ? "border-dashed border-muted opacity-60" : g.role === "hex" ? "border-danger" : "border-line"} ${up ? "rotate-180" : ""}`}
                   >
-                    <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-auto object-cover" />
+                    <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="aspect-[5/7] h-full w-auto object-cover" />
                   </button>
                 );
               })}
@@ -321,7 +353,7 @@ export function Playmat({
                 if (pick && (pick.sources.has(key) || pick.targets.has(key))) pick.onKey(key);
                 else onInspect(sid);
               }}
-              title={c?.label ?? c?.name}
+              title={`${c?.label ?? c?.name ?? ""}${state.stage === 1 ? " (Sector effects are off in Basics)" : ""}`}
               data-key={`sector:${owner}:${index}`}
               className={`absolute inset-0 overflow-hidden rounded-[4px] ${ring(`sector:${owner}:${index}`, pick)}`}
             >
@@ -331,10 +363,11 @@ export function Playmat({
                 </span>
               ) : c && (
                 <img
-                  src={c.art}
+                  src={cardImage(c, "sm")}
                   alt={c.label ?? c.name}
                   draggable={false}
-                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-80 ${up ? "rotate-90" : "-rotate-90"}`}
+                  // Basics (rules stage 1): a Sector is only its spaces, its effect off: drawn faded.
+                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : "opacity-80"} ${up ? "rotate-90" : "-rotate-90"}`}
                 />
               )}
             </button>
@@ -386,7 +419,7 @@ export function Playmat({
                       }`}
                     >
                       {on(lane as 0 | 1, sp).map((b) => (
-                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
+                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} />
                       ))}
                     </div>
                   );
@@ -405,7 +438,7 @@ export function Playmat({
         onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
       >
         {on(owner, -1).map((b) => (
-          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} />
+          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={`space:${owner}:-1`} />
         ))}
       </div>
 
