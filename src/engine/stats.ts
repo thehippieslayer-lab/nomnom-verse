@@ -173,6 +173,8 @@ export function sectorSynergy(s: GameState, i: Inst): string | undefined {
 export function genes(s: GameState, i: Inst): string[] {
   // A Relic has no Genetics of its own: a gene icon on its face is in the text it gives to others.
   if (i.loc === "relic") return [];
+  // Basics and Sectors (stages 1-2): no Genetics, printed or granted; text that uses them finds none.
+  if (s.stage && s.stage < 3) return [];
   const granted: string[] = [];
   const all = [...selfAbilities(i, s), ...regional(s, i), ...auras(s, i, "genes")].map((x) => x.a);
   for (const a of all) if (a.kind === "genes") granted.push(...(a.grant ?? []));

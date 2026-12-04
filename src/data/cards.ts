@@ -3758,6 +3758,19 @@ CARD_BY_ID["rewrite-water-1"] = virtualCard({
   abilities: [{ kind: "static", scope: { who: "all", where: "local", notSynergy: "Water" }, mod: { move: -1 }, min: 1 }],
 });
 
+/**
+ * A Sector with its effects off (rules stage 1, Basics): its name, Region and spaces, none of its text. Made on first
+ * use, one for each Sector card.
+ */
+export function quietSector(id: string): string {
+  const q = `quiet:${id}`;
+  if (!CARD_BY_ID[q]) {
+    const c = card(id);
+    CARD_BY_ID[q] = virtualCard({ id: q, name: c.name, type: "sector", virtual: "rewrite", synergy: c.synergy, spaces: c.spaces, art: c.art, classLine: c.classLine });
+  }
+  return q;
+}
+
 // The starter decks are in src/data/decks.ts.
 
 /** K14: lookups through a Map (a large object with added keys is slow to read); cards registered later are found on a miss. */

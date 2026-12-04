@@ -345,7 +345,7 @@ export function Playmat({
                 if (pick && (pick.sources.has(key) || pick.targets.has(key))) pick.onKey(key);
                 else onInspect(sid);
               }}
-              title={c?.label ?? c?.name}
+              title={`${c?.label ?? c?.name ?? ""}${state.stage === 1 ? " (Sector effects are off in Basics)" : ""}`}
               data-key={`sector:${owner}:${index}`}
               className={`absolute inset-0 overflow-hidden rounded-[4px] ${ring(`sector:${owner}:${index}`, pick)}`}
             >
@@ -358,7 +358,8 @@ export function Playmat({
                   src={c.art}
                   alt={c.label ?? c.name}
                   draggable={false}
-                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 opacity-80 ${up ? "rotate-90" : "-rotate-90"}`}
+                  // Basics (rules stage 1): a Sector is only its spaces, its effect off: drawn faded.
+                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : "opacity-80"} ${up ? "rotate-90" : "-rotate-90"}`}
                 />
               )}
             </button>

@@ -29,7 +29,7 @@ import { useMatch } from "./useMatch";
 import type { RemoteMatch } from "./useRemoteMatch";
 import { useFlip } from "./useFlip";
 import { downloadMatch, keepMatch, matchRecord } from "@/data/matches";
-import type { Coach } from "./tutorial";
+import { STAGE_NAME, markLesson, type Coach } from "./tutorial";
 import "./retro.css";
 import { RegionBackdrop } from "./RegionBackdrop";
 import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
@@ -113,6 +113,11 @@ export function Table({
   const local = useMatch(initial, HUMAN, paused || !!remote, !hotseat && !remote, level);
   const m = remote ?? local;
   const { state, view, legal, act } = m;
+  // A lesson is done when every step of its coach is: remembered on this device for the title screen.
+  const lessonDone = !!coach?.lesson && coach.steps.every((st) => st.done(view, m.history));
+  useEffect(() => {
+    if (lessonDone && coach?.lesson) markLesson(coach.lesson);
+  }, [lessonDone, coach]);
   const [selected, setSelected] = useState<string | null>(null);
   const [menu, setMenu] = useState<Intent[] | null>(null);
   const [inspect, setInspect] = useState<string | null>(null);
@@ -413,16 +418,24 @@ export function Table({
           </div>
           {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
           <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
-            <GeneStrip inPlay={genesInPlay} lit={lit} />
+            {view.stage && view.stage < 3 ? (
+              <div className="nn-panel w-[min(230px,30vw)] p-3 text-[11px] leading-snug" aria-label="Rules in this match">
+                <p className="nn-pixel nn-neon-acid !text-[9px]">RULES · {STAGE_NAME[view.stage].toUpperCase()}</p>
+                <p className="mt-1.5">Genetics are off: cards have no Genes{view.stage === 1 ? ", and Sectors have no effects (each is just its spaces)" : ""}.</p>
+                <p className="mt-1 text-muted">{view.stage === 1 ? "Move, Attack, Rest, Call, Level up, Items, Events and card text." : "Sector effects are on: tap a Sector to read what it does to its Locals."}</p>
+              </div>
+            ) : (
+              <GeneStrip inPlay={genesInPlay} lit={lit} />
+            )}
           </div>
-          {/* S3: the tutorial's coach, step by step; each step ticks when the board shows it done. */}
+          {/* The lesson's coach, step by step; each step ticks when the board shows it done. */}
           {coach && (() => {
             const done = coach.steps.map((st) => st.done(view, m.history));
             const at = done.findIndex((d) => !d);
             return (
               <div className="nn-panel nn-hot absolute bottom-2 left-2 z-20 w-[min(300px,70vw)] p-3 text-sm" aria-label="Tutorial">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="nn-pixel nn-neon-acid !text-[9px]">TUTORIAL</p>
+                  <p className="nn-pixel nn-neon-acid !text-[9px]">{coach.title}</p>
                   <span className="flex gap-1" aria-label={`${done.filter(Boolean).length} of ${done.length} done`}>
                     {done.map((d, k) => (
                       <span key={k} className={`nn-pixel flex h-4 w-4 items-center justify-center !text-[7px] ${d ? "bg-[#8bd448] text-[#06120d]" : k === at ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}>

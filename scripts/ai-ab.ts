@@ -11,6 +11,8 @@ const N = Number(process.argv[2] ?? 60);
 const keys = (process.argv[3] ?? "gearByCost").split(",") as (keyof typeof TUNE)[];
 const key = keys.join("+");
 // A third number moves the seeds, to split a long run over several processes.
+// STAGE=1|2: only that much of the game on (rules stages).
+const STAGE = Number(process.env.STAGE ?? 3) as 1 | 2 | 3;
 const SEED = 7000 + Number(process.argv[4] ?? 0);
 const [ra, am] = STARTER_DECKS;
 let on = 0, off = 0, none = 0;
@@ -19,7 +21,7 @@ for (let g = 0; g < N; g++) {
   // Four games a block: both deck orders, the new version in either seat.
   const d = g % 2 ? [am, ra] : [ra, am];
   const newSeat = ((g >> 1) % 2) as 0 | 1;
-  let s = Kernel.create({ seed: SEED + (g >> 2), names: ["A", "B"], decks: [[...d[0].cards], [...d[1].cards]], sectors: [[...d[0].sectors], [...d[1].sectors]], bosses: [d[0].boss, d[1].boss] });
+  let s = Kernel.create({ ...(STAGE < 3 ? { stage: STAGE } : {}), seed: SEED + (g >> 2), names: ["A", "B"], decks: [[...d[0].cards], [...d[1].cards]], sectors: [[...d[0].sectors], [...d[1].sectors]], bosses: [d[0].boss, d[1].boss] });
   for (let n = 0; n < 3000 && s.winner === null; n++) {
     const who = decider(s);
     for (const k of keys) TUNE[k] = who === newSeat;

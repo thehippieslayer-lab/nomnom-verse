@@ -1,49 +1,64 @@
 /**
- * S3: the tutorial match. A board made for learning (a scenario, so it is a legal position) and a coach that walks a
- * new player through one turn: Move, Attack, Rest for XP, spend it on a Call, Move the new Champion in, end the turn.
- * Each step ticks when the board shows it done, in any order; then the match simply goes on against the AI.
+ * The lessons (owner, 2026-12-04: how the owner teaches the game in person). Three, each on its rules stage:
+ *   1 Basics: Move, Attack, Rest, Call, Level up and card text; no Sector effects, no Genetics.
+ *   2 Sectors: the same, with every Sector's effect on.
+ *   3 Full: Genetics too, the whole game.
+ * Each lesson is a board made for it (a scenario, so it is a legal position) and a coach that walks one turn; each step
+ * ticks when the board shows it done, in any order. Then the match goes on against the AI, and New game deals a whole
+ * match at the lesson's stage.
  */
-import { scenario } from "@/engine/scenario";
-import type { GameAction, GameState } from "@/engine/types";
+import { scenario } from "../../../engine/scenario.ts";
+import type { GameAction, GameState, RulesStage } from "../../../engine/types.ts";
 
 export type CoachStep = { text: string; done: (s: GameState, history: GameAction[]) => boolean };
-export type Coach = { title: string; intro: string; steps: CoachStep[]; outro: string };
+export type Coach = { lesson?: number; title: string; intro: string; steps: CoachStep[]; outro: string };
+export type Lesson = { n: 1 | 2 | 3; stage: RulesStage; name: string; about: string; state: () => GameState; coach: Coach };
 
-export function tutorialState(): GameState {
-  const s = scenario({
-    name: "Tutorial",
-    about: "A first turn: Ralph Branch next to a Bugadon, Zoe Branch in hand, 1 XP.",
-    turn: "A",
-    phase: "party",
-    A: { xp: 1, hand: ["Zoe Branch", "Med-kit", "Canoppi"], party: [{ card: "Ralph Branch", id: "ralph", at: "A S1" }] },
-    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1" }] },
-  });
+const named = (s: GameState) => {
   s.players[0]!.name = "Ralph";
   s.players[1]!.name = "Amos";
   return s;
+};
+const by = (s: GameState, id: string) => s.inst.find((i) => i.id === id);
+const gone = (s: GameState, id: string) => !s.inst.some((i) => i.id === id && (i.loc === "nomster" || i.loc === "party"));
+const turnOver = (s: GameState) => s.turn > 1 || s.active === 1;
+
+// ---- Lesson 1: the basics ----
+
+export function tutorialState(): GameState {
+  return named(
+    scenario({
+      name: "Lesson 1: the basics",
+      about: "A first turn: Ralph Branch next to a Bugadon, Zoe Branch in hand, 1 XP. No Sector effects, no Genetics.",
+      stage: 1,
+      turn: "A",
+      phase: "party",
+      A: { xp: 1, hand: ["Zoe Branch", "Med-kit", "Canoppi"], party: [{ card: "Ralph Branch", id: "ralph", at: "A S1" }] },
+      B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1" }] },
+    }),
+  );
 }
 
-const ralph = (s: GameState) => s.inst.find((i) => i.id === "ralph");
 /** Where Ralph starts on his Lane. */
-const START = ralph(tutorialState())!.space;
+const START = by(tutorialState(), "ralph")!.space;
 const zoe = (s: GameState) => s.inst.find((i) => i.owner === 0 && i.loc === "party" && i.cardId.startsWith("ks-bs-6"));
 
 export const TUTORIAL: Coach = {
-  title: "Your first turn",
-  intro: "Your Party walks your Lane toward Amos's Boss at its far end. Amos's Nomsters stand in the way. You win by KOing his Boss or his whole Party.",
+  lesson: 1,
+  title: "LESSON 1 · BASICS",
+  intro: "Your Party walks your Lane toward Amos's Boss at its far end. Amos's Nomsters stand in the way. You win by KOing his Boss or his whole Party. For now Sectors have no effects and cards have no Genetics: just Move, Attack, Rest and Call.",
   steps: [
     {
       text: "Tap Ralph Branch (he glows: he can act). Gold spaces show where he can Move. Move him forward into Amos's first Sector.",
-      // Forward: past where he starts, toward the Bugadon.
-      done: (s) => (ralph(s)?.space ?? -1) > START,
+      done: (s) => (by(s, "ralph")?.space ?? -1) > START,
     },
     {
-      text: "Tap Ralph again and Attack the Bugadon: the arrow turns red on a target. Watch the damage, and the Bugadon's blast when it's KO'd.",
+      text: "Tap Ralph again and Attack the Bugadon: the arrow turns red on a target. Watch the damage, and the Bugadon's blast when it's KO'd (its card text: 'KO'd: Deal 2 AOE Damage to all Locals').",
       done: (_s, h) => h.some((a) => a.type === "attack" && a.instId === "ralph"),
     },
     {
       text: "Rest Ralph (in his pop-up). A Champion that Rests earns XP equal to its cost: watch your XP counter go up.",
-      done: (s) => !!ralph(s)?.resting,
+      done: (s) => !!by(s, "ralph")?.resting,
     },
     {
       text: "Spend that XP: tap Zoe Branch in your hand and Call her into an empty Party slot.",
@@ -55,8 +70,111 @@ export const TUTORIAL: Coach = {
     },
     {
       text: "End your turn: tap Next phase until it's Amos's turn, and watch him play.",
-      done: (s) => s.turn > 1 || s.active === 1,
+      done: turnOver,
     },
   ],
-  outro: "That's a turn. Keep playing: tap any card to read it, any underlined word for its rule, and use the Log for what happened.",
+  outro: "That's a turn. Keep playing: tap any card to read it. Next lesson: the Sectors' effects. (New game deals a whole match on the basics.)",
 };
+
+// ---- Lesson 2: Sector effects ----
+
+function sectorsState(): GameState {
+  return named(
+    scenario({
+      name: "Lesson 2: Sectors",
+      about: "Ralph Branch in Rain Master's Canopy with two of Amos's Nomsters. Sector effects on, Genetics off.",
+      stage: 2,
+      turn: "A",
+      phase: "party",
+      A: { xp: 2, hand: ["Med-kit", "Zoe Branch"], party: [{ card: "Ralph Branch", id: "ralph", at: "B S4" }] },
+      B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Nomkey", id: "nomkey", at: "B S4.1" }, { card: "Agobo", id: "agobo", at: "B S4.2" }] },
+    }),
+  );
+}
+
+const SECTORS: Coach = {
+  lesson: 2,
+  title: "LESSON 2 · SECTORS",
+  intro: "Now every Sector has an effect: its Regional Effect works on the cards standing in it (its Locals). Tap a Sector to read it. Ralph stands in Rain Master's Canopy, with two of Amos's Nomsters.",
+  steps: [
+    {
+      text: "Rain Master's Canopy: 'Once per game, Active Explorer may deal 3 damage to up to 2 Locals.' Tap the Sector under Ralph and Use it on both Nomsters.",
+      done: (_s, h) => h.some((a) => a.type === "sector_activate"),
+    },
+    {
+      text: "Finish one off: Attack the Nomkey or the Agobo with Ralph.",
+      done: (_s, h) => h.some((a) => a.type === "attack" && a.instId === "ralph"),
+    },
+    {
+      text: "Every Sector has its own effect, for both explorers. Rest Ralph, then end your turn and watch Amos use his.",
+      done: turnOver,
+    },
+  ],
+  outro: "Sectors change the fight: read where you stand before you Move. Next lesson: Genetics, and the whole game.",
+};
+
+// ---- Lesson 3: Genetics, the full game ----
+
+function geneticsState(): GameState {
+  return named(
+    scenario({
+      name: "Lesson 3: Genetics",
+      about: "Ralph Branch (Reach, Hunter, Quick Reflex) facing a hurt Gamma Bat (Flying) and a Digging Bugadon beyond it.",
+      turn: "A",
+      phase: "party",
+      A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S1" }] },
+      B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Gamma Bat", id: "bat", at: "B S1", damage: 4 }, { card: "Bugadon", id: "bug", at: "B S2", digging: true }] },
+    }),
+  );
+}
+
+const GENETICS: Coach = {
+  lesson: 3,
+  title: "LESSON 3 · GENETICS",
+  intro: "The full game: Genetics on. The icons on a card are its Genes, and the strip beside the board says what each does. Tap a card to read its Genes.",
+  steps: [
+    {
+      text: "The Gamma Bat has Flying: only cards with Flying, Reach or Long Range can Attack it, and it blocks your way. Ralph has Reach: Attack it.",
+      done: (s) => gone(s, "bat"),
+    },
+    {
+      text: "Ralph is a Hunter: a KO earned him 1 XP. The Bugadon beyond is Digging (Digger): it can't be Attacked, but it can be Passed. Move Ralph past it.",
+      done: (s) => (by(s, "ralph")?.space ?? -1) > (by(s, "bug")?.space ?? 99),
+    },
+    {
+      text: "End your turn. On Amos's turn, watch for Quick Reflex: when Ralph is Attacked, he may strike back first.",
+      done: turnOver,
+    },
+  ],
+  outro: "That's the whole game. Play it out, or start a full match from the title screen.",
+};
+
+export const LESSONS: Lesson[] = [
+  { n: 1, stage: 1, name: "Basics", about: "Move, Attack, Rest, Call and Level up. No Sector effects, no Genetics.", state: tutorialState, coach: TUTORIAL },
+  { n: 2, stage: 2, name: "Sectors", about: "The same, with every Sector's effect on.", state: sectorsState, coach: SECTORS },
+  { n: 3, stage: 3, name: "Genetics", about: "Genes on: the whole game.", state: geneticsState, coach: GENETICS },
+];
+
+/** The stages by name, for the title screen and the table. */
+export const STAGE_NAME: Record<RulesStage, string> = { 1: "Basics", 2: "Sectors", 3: "Full game" };
+
+// ---- Progress, kept on this device ----
+
+const KEY = "nn-lessons";
+export function lessonsDone(): number[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x) => typeof x === "number") : [];
+  } catch {
+    return [];
+  }
+}
+export function markLesson(n: number) {
+  try {
+    const done = new Set(lessonsDone());
+    done.add(n);
+    localStorage.setItem(KEY, JSON.stringify([...done].sort()));
+  } catch {
+    /* kept for this visit only */
+  }
+}

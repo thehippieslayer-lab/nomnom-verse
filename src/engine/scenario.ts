@@ -18,7 +18,7 @@ import { encoded } from "./legal.ts";
 import { hasBody, isChampion, isPathfinder } from "./query.ts";
 import { attach, emptyBoard, pinDice, settleBoard } from "./sandbox.ts";
 import { printsKeyword } from "./stats.ts";
-import { MAX_DP_IN_PLAY, MAX_LEVEL, MAX_XP, NOMSTER_SLOTS, PARTY_SLOTS, type GameState, type GearRole, type Inst, type Phase, type TimedEffect } from "./types.ts";
+import { MAX_DP_IN_PLAY, MAX_LEVEL, MAX_XP, NOMSTER_SLOTS, PARTY_SLOTS, type RulesStage, type GameState, type GearRole, type Inst, type Phase, type TimedEffect } from "./types.ts";
 
 /** A card on the board. `card` is a name, a label ("Bugadon ALT"), a number ("#23") or an id. */
 export type Body = {
@@ -80,6 +80,8 @@ export type Scenario = {
   B?: Side;
   /** The next dice, in order. */
   dice?: number[];
+  /** How much of the game is on: 1 Basics, 2 Sectors, 3 (default) Full (RulesStage). */
+  stage?: RulesStage;
 };
 
 const WHO = { A: 0, B: 1 } as const;
@@ -125,6 +127,7 @@ export function buildScenario(sc: Scenario): GameState {
   const s = emptyBoard(sc.seed);
   s.inst = [];
   s.log = [`Scenario: ${sc.name}.`];
+  if (sc.stage && sc.stage < 3) s.stage = sc.stage;
   const sides = [sc.A ?? {}, sc.B ?? {}] as const;
   sides.forEach((side, n) => {
     const p = s.players[n]!;

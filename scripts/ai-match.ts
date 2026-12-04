@@ -1,5 +1,5 @@
 // A1: the heuristic AI against the first AI on the starter decks, seats swapped every game.
-//   node --experimental-strip-types scripts/ai-match.ts [games=200] [starter|all] [self|A|B|hard]
+//   [STAGE=1|2] node --experimental-strip-types scripts/ai-match.ts [games=200] [starter|all] [self|A|B|hard]
 // Reports wins, games that never ended (a stall), game length and time a decision.
 const at = (p: string) => new URL("../src/" + p, import.meta.url).href;
 const { Kernel } = await import(at("engine/kernel.ts"));
@@ -15,6 +15,8 @@ const HARD_MS = Number(process.env.HARD_MS ?? 600);
 // "A" or "B": A1 always in that seat (the starter decks are uneven: seat B, Amos, wins most games between equal players).
 const seat = process.argv[4] === "A" ? 0 : process.argv[4] === "B" ? 1 : null;
 const CAP = 4000;
+// STAGE=1|2: play with only that much of the game on (1 Basics, 2 Sectors; rules stages, owner 2026-12-04).
+const STAGE = Number(process.env.STAGE ?? 3) as 1 | 2 | 3;
 let wins = 0;
 let losses = 0;
 let stalls = 0;
@@ -23,7 +25,7 @@ let decisions = 0;
 let ms = 0;
 for (let g = 0; g < N; g++) {
   const heur = (seat ?? g % 2) as 0 | 1;
-  let s = Kernel.create(randomSetup(g, mode));
+  let s = Kernel.create({ ...randomSetup(g, mode), ...(STAGE < 3 ? { stage: STAGE } : {}) });
   let n = 0;
   for (; n < CAP && s.winner === null; n++) {
     const who = decider(s);

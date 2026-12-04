@@ -2,6 +2,8 @@ import "@/components/game/table/retro.css";
 import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
 import { STARTER_DECKS, checkDeck, loadDecks, type Deck } from "@/data/deckbook";
 import { REGIONS, type RegionId } from "@/data/regions";
+import { LESSONS, STAGE_NAME, lessonsDone } from "@/components/game/table/tutorial";
+import type { RulesStage } from "@/engine/types";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
@@ -15,7 +17,8 @@ const LEVELS: { id: Level; label: string; about: string }[] = [
 ];
 
 /**
- * The title screen: start a match against the AI (your deck, its deck, how well it plays), or the tutorial, two players
+ * The title screen: the three lessons (Basics, Sectors, Genetics: how the owner teaches the game), a match against the
+ * AI (your deck, its deck, how well it plays, how much of the game is on), two players
  * at one screen, online, and the rest of the game's pages. The backdrop tours the six regions. (All 167 card faces,
  * which this page used to list, are browsed at /decks.)
  */
@@ -25,9 +28,12 @@ function Title() {
   const [mine, setMine] = useState(STARTER_DECKS[0]!.id);
   const [theirs, setTheirs] = useState(STARTER_DECKS[1]!.id);
   const [level, setLevel] = useState<Level>("normal");
+  const [rules, setRules] = useState<RulesStage>(3);
+  const [done, setDone] = useState<number[]>([]);
   const [region, setRegion] = useState<RegionId>("jungle");
   useEffect(() => {
     setDecks(loadDecks().filter((d) => checkDeck(d).ok));
+    setDone(lessonsDone());
     try {
       const v = localStorage.getItem("nn-level");
       if (v === "easy" || v === "hard") setLevel(v);
@@ -97,17 +103,48 @@ function Title() {
             ))}
           </div>
           <p className="text-xs text-muted">{LEVELS.find((l) => l.id === level)!.about}</p>
-          <a href={`/play?${q({ deck: mine, vs: theirs })}`} className={`${item}`} data-variant="primary">
+          <div className="flex gap-1" role="radiogroup" aria-label="How much of the game is on">
+            {([1, 2, 3] as RulesStage[]).map((r) => (
+              <button
+                key={r}
+                type="button"
+                role="radio"
+                aria-checked={rules === r}
+                onClick={() => setRules(r)}
+                className={`nn-pixel flex-1 border-2 px-1 py-2 !text-[8px] ${rules === r ? "border-[#5ee0ff] bg-[#5ee0ff] text-[#06120d]" : "border-[#f3973a] bg-[#17203a] text-[#f4ead2]"}`}
+              >
+                {STAGE_NAME[r].toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <a href={`/play?${q({ deck: mine, vs: theirs, ...(rules < 3 ? { rules: String(rules) } : {}) })}`} className={`${item}`} data-variant="primary">
             PRESS START
           </a>
         </section>
 
-        <div className="grid w-full grid-cols-2 gap-2">
-          <a href="/play?tutorial=1" className={item} data-variant="ghost">
-            Tutorial
-          </a>
-          <a href={`/play?${q({ hotseat: "1", deck: mine, vs: theirs })}`} className={item} data-variant="ghost">
-            2 players, one screen
+        <section className="nn-panel flex w-full flex-col gap-2 p-4" aria-label="Learn to play">
+          <p className="nn-pixel nn-neon-acid !text-[11px]">LEARN TO PLAY</p>
+          <ol className="flex flex-col gap-1.5">
+            {LESSONS.map((l) => {
+              const next = l.n === Math.min(3, (done.length ? Math.max(...done) : 0) + 1) && !done.includes(l.n);
+              return (
+                <li key={l.n}>
+                  <a href={`/play?tutorial=${l.n}`} className={`flex items-center gap-3 border-2 px-3 py-2 ${next ? "border-[#8bd448] bg-[#8bd448]/10" : "border-[#2b3a5e] bg-[#17203a]/80"}`}>
+                    <span className={`nn-pixel flex h-7 w-7 shrink-0 items-center justify-center !text-[10px] ${done.includes(l.n) ? "bg-[#8bd448] text-[#06120d]" : "bg-[#0f1730] text-[#f2c47a]"}`}>{done.includes(l.n) ? "✓" : l.n}</span>
+                    <span className="min-w-0">
+                      <span className="nn-pixel block !text-[9px] text-[#f4ead2]">{l.name.toUpperCase()}</span>
+                      <span className="block text-xs text-muted">{l.about}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <div className="grid w-full grid-cols-3 gap-2">
+          <a href={`/play?${q({ hotseat: "1", deck: mine, vs: theirs, ...(rules < 3 ? { rules: String(rules) } : {}) })}`} className={item} data-variant="ghost">
+            2 players
           </a>
           <a href="/online" className={item} data-variant="ghost">
             Online

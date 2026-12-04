@@ -683,6 +683,8 @@ export type GameState = {
   moving?: string;
   /** K13: what the last action did, as data (journal.ts). Replaced by each action. */
   events?: import("./journal.ts").GameEvent[];
+  /** How much of the game is on (RulesStage). Unset: 3, the full game. */
+  stage?: RulesStage;
 };
 
 /** Flags a timed effect can put on a card. */
@@ -803,7 +805,16 @@ export type GameAction =
   /** Answer the decision at the front of the queue with option `index`. */
   | { type: "choose"; index: number };
 
+/**
+ * How much of the game is switched on (owner, 2026-12-04: how the owner teaches it in person, and how the AI learns).
+ * 1, Basics: Moving, Attacking, Leveling up, and card text that does not use Genetics (activated abilities, Events and
+ * Items included); no Sector effects, no Genetics. 2, Sectors: Basics plus every Sector effect. 3, Full: everything.
+ */
+export type RulesStage = 1 | 2 | 3;
+
 export type MatchSetup = {
+  /** Unset: 3, the full game. */
+  stage?: RulesStage;
   seed: number;
   names: [string, string];
   decks: [string[], string[]];

@@ -103,6 +103,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-02",
         "text": "correct as read."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Rules stages, how the owner teaches the game in person (and how the AI is trained): 1 Basics: Sector effects off, Genetics off; Moving, Attacking, Leveling up and basic card text that does not use Genetics; activated abilities, Events and Items still work. 2: Sector effects on. 3: Genetics and all card text on, the full game."
       }
     ]
   },
@@ -665,6 +669,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-03",
         "text": "You have to choose five different Sectors."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Rules stages, how the owner teaches the game in person (and how the AI is trained): 1 Basics: Sector effects off, Genetics off; Moving, Attacking, Leveling up and basic card text that does not use Genetics; activated abilities, Events and Items still work. 2: Sector effects on. 3: Genetics and all card text on, the full game."
       }
     ]
   },

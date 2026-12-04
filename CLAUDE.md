@@ -21,7 +21,8 @@ The project began in the Grok app builder. Its platform code (sign-in, database,
 | Rules engine | `src/engine/`, one module per concern since K10 (layout in ENGINE_BLUEPRINT §10): `actions.ts`, `legal.ts`, `respond.ts`, `combat.ts`, `events.ts`, `primitives.ts`, `turn.ts`, `gear.ts`, `reach.ts`, `query.ts`, `setup.ts`, `choices.ts`, plus `stats.ts`, `effects.ts`, `replace.ts`, `board.ts`, `genes.ts`; test helpers `testkit.ts` (fixtures) and `playkit.ts` (play a scenario forward) |
 | Card text as data | `src/data/abilities.ts`, keyed by card number, written from the face |
 | Card records, decks | `src/data/cards.ts`, `src/data/decks.ts` |
-| Title screen | `/` (`src/routes/index.tsx`): decks, AI level, and the ways to play |
+| Title screen | `/` (`src/routes/index.tsx`): decks, AI level, rules stage, the three lessons, and the ways to play |
+| Rules stages and lessons | Owner, 2026-12-04: the game is taught (and the AI trained) in three stages, `RulesStage` in `types.ts`: 1 Basics (no Sector effects, no Genetics), 2 Sectors, 3 Full. `genes()` (stats.ts) and `sectorRules()` (board.ts) are the two switches; `stages.test.ts`. Lessons in `src/components/game/table/tutorial.ts`: `/play?tutorial=1|2|3`; any match at a stage: `/play?rules=1|2`; AI runs: `STAGE=1 npm run ai-match` |
 | Play screen | `/play` (`src/components/game/table/Table.tsx`), `Playmat.tsx` (`public/playmat.webp`); `/play?skip=<n>` shows a match after n AI actions |
 | Card sandbox | `/sandbox` (`src/components/sandbox/Sandbox.tsx`, helpers in `src/engine/sandbox.ts`): load a scenario or place any card anywhere, see the board check, pin dice, play legal actions, export the run as a test |
 | Scenarios | `src/engine/scenario.ts` (loader and legality check), `scenarios.ts` (the library), `interactions.test.ts` (their tests) |
