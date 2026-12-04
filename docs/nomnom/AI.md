@@ -28,6 +28,7 @@ Every score can be broken into parts (`evaluate(s, me, parts)`); the AI log uses
 - **A Digging Nomster never blocks** (2026-12-03): it cannot be Attacked, but it can be Passed.
 - **Ambushes are very likely** (2026-12-04): a Voltaraptor Called next to a Champion, then three Attacks (2 Power, 2 AP, and 1 AP back after two Attacks on one target), loses games.
 - **Be bold** (2026-12-04): "The AI has to make calculated risks, no risk no reward. If you're not bold playing NomNom you won't win."
+- **The starter decks differ** (2026-12-04): "Ralph's deck has stronger Champions, Amos has stronger Nomsters." So they want different play: Ralph's pushes with its Party, Amos's holds with its Nomsters (the ambush).
 - **Bait the ambush, build a carry** (2026-12-04): "Losing a party member isn't the end of the world. Sending an 'expendable' party member in to bait out ambush attacks while building up another party member with strong gear and leveling them up to push to the boss is a good strategy. Once a Voltaraptor is in the open it's easy to take down with a strong champion."
 
 ## By rules stage
