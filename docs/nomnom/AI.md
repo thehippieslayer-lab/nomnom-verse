@@ -1,0 +1,63 @@
+# The AI players
+
+How the computer opponent plays, what the owner has taught it, and how it is measured. The code is `src/engine/ai.ts`.
+
+## Levels
+
+| Level | What it is | Code |
+|---|---|---|
+| Easy | The first AI: the first legal action that makes progress. | `pickBasic` |
+| Normal | A1: plays each legal move forward in the rules engine, then the best move it sets up (two steps), and scores the board it reaches. | `pickAi`, `scoreActions` |
+| Hard | A2: A1's best few moves played out to the end of the opponent's next turn, within a time budget. | `pickHard` |
+
+It reads only its own view of the match (K12): its hand, never the other; no deck order; no dice seed.
+
+## How it scores a board (`evaluate`)
+
+- Each card in play: what it is worth (hearts, Power, level, Items), and for a Party member how far along the Lane it is (worth more as the match goes on, so a standoff breaks).
+- XP, DP free and the hand.
+- Danger: what each card could lose to the enemy's next Attacks.
+- A bonus that ends with the turn ("+3 power until the end of turn") counts only for a card that can still Attack.
+
+Every score can be broken into parts (`evaluate(s, me, parts)`); the AI log uses them to say why a move was chosen.
+
+## The owner's teaching
+
+- **Mostly skill** (2026-12-03): NomNom is mostly skill and knowing your cards, with some luck. The AI should win by playing its cards well.
+- **Know the cards and their timing** (2026-12-04): play an Item whose line pays later, Release a Food when its bonus wins a fight, use Charge Up only before an Attack.
+- **A Digging Nomster never blocks** (2026-12-03): it cannot be Attacked, but it can be Passed.
+- **Ambushes are very likely** (2026-12-04): a Voltaraptor Called next to a Champion, then three Attacks (2 Power, 2 AP, and 1 AP back after two Attacks on one target), loses games.
+- **Bait the ambush, build a carry** (2026-12-04): "Losing a party member isn't the end of the world. Sending an 'expendable' party member in to bait out ambush attacks while building up another party member with strong gear and leveling them up to push to the boss is a good strategy. Once a Voltaraptor is in the open it's easy to take down with a strong champion."
+
+## By rules stage
+
+The game is taught in three stages (owner, 2026-12-04): 1 Basics, 2 Sectors, 3 Full. The AI plays all three. Some of its judgement is for Basics only, because measured elsewhere it did worse:
+
+| What | Basics | Sectors, Full | Why |
+|---|---|---|---|
+| Danger counted as Power on every AP, a step in from the next Sector | on | off | With Genes (Tough Skin, Quick Reflex, Long Range…) the count misleads: 7 of 32 in the full game; 14 of 31 with Sectors. |
+| The ambush (a Nomster Called next to a Champion in an enemy Sector; its damage by the DP free: 2, 6, 8) | on | off | As above. |
+| Only the last Party member carries the wipe risk; worth comes from what is put into a card; a carry (`TUNE.bait`) | off | off | The owner's bait-and-carry strategy. First try, 2026-12-04, half-way: 7 of 20 as Ralph against the first AI (10 before) and 8 of 20 head-to-head games stalled. Kept off until it also pushes to the Boss. |
+
+## Tools
+
+```
+npm run ai-match      # A1 against the first AI (STAGE=1|2, FROM=<first game>, OFF=<switches>; "A"/"B" fixes its seat)
+npm run ai-ab         # one TUNE switch on against off, decks and seats swapped; the cards each version plays
+npm run ai-explain    # the AI log for a whole game: each decision, why, its plan, what it passed over
+npm run ai-diag       # per game: who won, how, and each side's actions by kind
+```
+
+In the game, the table's side panel has an **AI LOG** tab (Save writes it to a file).
+
+The two starter decks are uneven in Basics: Amos's wins about 85% between equal players. Measure the AI against the first AI in a fixed seat (as Ralph), and head-to-head with seats and decks swapped.
+
+## Next (where the work stopped, 2026-12-04)
+
+- Basics games against the first AI run long (about 70 turns): teach the push to the Boss once the board is safe.
+- Make the bait-and-carry strategy (`TUNE.bait`) work with that push, then measure it again.
+- Test runs at half size (owner, 2026-12-04: they took too long): about 10 games a side.
+
+## Record
+
+See the A rows of `ROADMAP.md` for each change and its numbers.

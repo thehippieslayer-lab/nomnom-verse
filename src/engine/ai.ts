@@ -53,7 +53,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false };
 
 /**
  * What a Nomster Called next to a card can deal it at once, by the DP its explorer has free: 1 DP buys about a Bugadon
@@ -72,6 +72,18 @@ function gearWorth(i: Inst): number {
   let v = 0;
   for (const g of i.gear) v += g.cardId === HIDDEN ? 2 : 1.3 + 1.25 * (card(g.cardId).callingCost ?? 0);
   return v;
+}
+
+/** Each explorer's carry: the Party member with the most put into it (levels, Items, Power), if any has some. */
+function carryOf(s: GameState): [string | null, string | null] {
+  const best: [string | null, string | null] = [null, null];
+  const top = [0, 0];
+  for (const i of s.inst) {
+    if (i.loc !== "party") continue;
+    const w = 3 * i.level + gearWorth(i);
+    if (w > top[i.owner]!) (top[i.owner] = w), (best[i.owner] = i.id);
+  }
+  return best;
 }
 
 /** The position as `me` sees it: higher is better for `me`. */
@@ -93,6 +105,14 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
   const fleeting = TUNE.lasting && s.effects.some((e) => e.until === "end-of-turn" || e.until === "this-attack");
   const calm = fleeting ? { ...s, effects: s.effects.filter((e) => e.until !== "end-of-turn" && e.until !== "this-attack") } : s;
   const value = new Map<string, number>();
+  // The owner's strategy (2026-12-04): losing a Party member is not the end of the world. Send an expendable one in to
+  // bait out the ambush, build another up with Items and levels, and push it to the Boss; once a Voltaraptor is in the
+  // open, a strong Champion takes it down. So (Basics): a Party member is worth what has been put into it (its cost,
+  // levels and Items) more than a flat sum for being there, and the strongest one, the carry, counts its build twice.
+  // Off for now (TUNE.bait): half-way measured 2026-12-04 it won 7 of 20 as Ralph against the first AI (10 before) and
+  // 7-5 head-to-head with 8 of 20 games unfinished (stalls). To work on: it needs the push to the Boss as well.
+  const baitPlan = s.stage === 1 && TUNE.bait;
+  const carry = baitPlan ? carryOf(s) : [null, null];
   for (const i of s.inst) {
     if (!BODY.has(i.loc)) continue;
     const sign = i.owner === me ? 1 : -1;
@@ -100,7 +120,11 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     let v: number;
     if (i.loc === "boss") v = 4 * hl;
     else if (i.loc === "party") {
-      v = 14 + 3 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + gearWorth(i);
+      v = baitPlan
+        ? 6 + 2.5 * (card(i.cardId).callingCost ?? 0) + 4 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + 1.4 * gearWorth(i)
+        : 14 + 3 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + gearWorth(i);
+      // The carry: its build counts again (so Items and levels go on one card, not spread thin).
+      if (baitPlan && carry[i.owner] === i.id) v += 4 * i.level + 1.4 * gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
       v += (PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
@@ -189,14 +213,14 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     const w = mine ? (s.active === me ? 0.8 : 1) : s.active === me ? 0.5 : 0.3;
     let lost = t.loc === "boss" ? Math.min(thr, hl) * 4 : thr >= hl ? 0.5 * (value.get(id) ?? 0) : 0.4 * thr;
     // The whole Party KO'd loses the match (rulebook p.6): a Party member in danger counts for more the fewer there are.
-    if (wipeGuard && t.loc === "party" && thr >= hl) lost *= 1 + 1.5 / Math.max(1, partySize[t.owner]!);
+    if (wipeGuard && t.loc === "party" && thr >= hl) lost *= baitPlan ? (partySize[t.owner] === 1 ? 2 : 1) : 1 + 1.5 / Math.max(1, partySize[t.owner]!);
     score -= (mine ? 1 : -1) * w * lost;
     add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost);
   }
   // And a small Party is a risk in itself, a whole match away or not.
   if (wipeGuard)
     for (const p of [0, 1] as const) {
-      const v = (p === me ? 1 : -1) * (partySize[p] === 1 ? 6 : partySize[p] === 2 ? 2 : 0);
+      const v = (p === me ? 1 : -1) * (partySize[p] === 1 ? 6 : partySize[p] === 2 && !baitPlan ? 2 : 0);
       score -= v;
       add?.(`party:${p}`, -v);
     }
