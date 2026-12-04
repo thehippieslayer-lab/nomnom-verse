@@ -37,6 +37,7 @@ The game is taught in three stages (owner, 2026-12-04): 1 Basics, 2 Sectors, 3 F
 |---|---|---|---|
 | Danger counted as Power on every AP, a step in from the next Sector | on | off | With Genes (Tough Skin, Quick Reflex, Long Range…) the count misleads: 7 of 32 in the full game; 14 of 31 with Sectors. |
 | The ambush (a Nomster Called next to a Champion in an enemy Sector; its damage by the DP free: 2, 6, 8) | on | off | As above. |
+| A Resting card still counts for its next turn (`TUNE.restThreat`); an enemy the side playing now can KO this turn is a third of the danger (`TUNE.clear`) | off | off | Made for a stalled game (one Champion that never Rested, then a strong Party stuck behind a Nomster wall), which they fixed; but measured 2026-12-04 (half size) they lost 3-9 head-to-head with 4 unfinished, and won 7 of 20 as Ralph against the first AI (10 before). |
 | Only the last Party member carries the wipe risk; worth comes from what is put into a card; a carry (`TUNE.bait`) | off | off | The owner's bait-and-carry strategy. First try, 2026-12-04, half-way: 7 of 20 as Ralph against the first AI (10 before) and 8 of 20 head-to-head games stalled. Kept off until it also pushes to the Boss. |
 
 ## Tools
@@ -54,7 +55,9 @@ The two starter decks are uneven in Basics: Amos's wins about 85% between equal 
 
 ## Next (where the work stopped, 2026-12-04)
 
-- Basics games against the first AI run long (about 70 turns): teach the push to the Boss once the board is safe.
+- Basics games against the first AI run long (about 70 turns): teach the push to the Boss once the board is safe. Two
+  tries (restThreat, clear) fixed one stalled game and lost overall; the next idea is to measure on fixed boards (a
+  scenario per situation: a lone Champion with XP to gain, a strong Party before a Nomster wall) before whole games.
 - Make the bait-and-carry strategy (`TUNE.bait`) work with that push, then measure it again.
 - Test runs at half size (owner, 2026-12-04: they took too long): about 10 games a side.
 

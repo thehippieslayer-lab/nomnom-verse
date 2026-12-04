@@ -53,7 +53,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: false, clear: false };
 
 /**
  * What a Nomster Called next to a card can deal it at once, by the DP its explorer has free: 1 DP buys about a Bugadon
@@ -178,6 +178,8 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     // A Resting card wakes on its own turn. One whose turn is now and that has Rested (or spent its AP) does nothing more
     // this turn, but is back, with all its AP, on its next: it still counts. (Counting it as nothing made every Rest look
     // like giving up a threat: the AI stopped Resting, had no XP to Call Champions with, and stalled; 2026-12-04.)
+    // Off (TUNE.restThreat), with TUNE.clear: together they measured worse (3-9 head-to-head, 4 unfinished; 7 of 20
+    // as Ralph against the first AI, 10 before), though they fixed the stalled game they were made for.
     const itsTurnNext = e.owner !== s.active;
     const spent = !itsTurnNext && (e.resting || e.ap <= 0);
     if (spent && !TUNE.restThreat) continue;
