@@ -8,7 +8,7 @@ const { bossOf, currentHearts, partyOf } = await import(at("engine/query.ts"));
 const N = Number(process.argv[2] ?? 20);
 const OFF = Number(process.argv[3] ?? 0);
 const STAGE = Number(process.env.STAGE ?? 3) as 1 | 2 | 3;
-const KINDS = ["move", "attack", "rest", "call", "level_up", "attach", "call_event", "activate", "release", "pass_phase"];
+const KINDS = ["move", "attack", "rest", "call", "level_up", "lvl_resting", "attach", "call_event", "activate", "release", "pass_phase"];
 const total = [new Map<string, number>(), new Map<string, number>()];
 const res: Record<string, number> = {};
 for (let g = OFF; g < OFF + N; g++) {
@@ -20,6 +20,8 @@ for (let g = OFF; g < OFF + N; g++) {
     const a = who === heur ? pickAi(s) : pickBasic(s);
     if (!a) break;
     if (s.active === who && KINDS.includes(a.type)) count[who === heur ? 0 : 1]!.set(a.type, (count[who === heur ? 0 : 1]!.get(a.type) ?? 0) + 1);
+    // Level-ups of a Resting Champion (owner ruling 2026-12-04: allowed), counted apart.
+    if (a.type === "level_up" && s.inst.find((i) => i.id === a.instId)?.resting) count[who === heur ? 0 : 1]!.set("lvl_resting", (count[who === heur ? 0 : 1]!.get("lvl_resting") ?? 0) + 1);
     s = Kernel.apply(s, a);
   }
   const loser = s.winner === null ? null : ((s.winner ^ 1) as 0 | 1);
