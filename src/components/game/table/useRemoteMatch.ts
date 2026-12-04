@@ -4,7 +4,7 @@
  * applied here. Nothing plays itself but a pass with nothing else to choose.
  */
 import type { Connection, ServerMsg } from "@/components/online/net";
-import { decider } from "@/engine/ai";
+import { decider, type AiNote } from "@/engine/ai";
 import type { GameEvent } from "@/engine/journal";
 import type { GameAction, GameState } from "@/engine/types";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -82,6 +82,7 @@ export function useRemoteMatch(conn: Connection, first: StateMsg) {
     history: [] as GameAction[],
     fx,
     beats,
+    notes: [] as AiNote[],
     turnOf,
     paused: false,
     setPaused: (_: boolean) => undefined,

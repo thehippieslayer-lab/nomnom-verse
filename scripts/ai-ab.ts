@@ -16,6 +16,8 @@ const STAGE = Number(process.env.STAGE ?? 3) as 1 | 2 | 3;
 const SEED = 7000 + Number(process.argv[4] ?? 0);
 const [ra, am] = STARTER_DECKS;
 let on = 0, off = 0, none = 0;
+/** Wins of the new version by the deck it had. */
+const byDeck: Record<string, [number, number]> = {};
 const played: [Map<string, number>, Map<string, number>] = [new Map(), new Map()];
 for (let g = 0; g < N; g++) {
   // Four games a block: both deck orders, the new version in either seat.
@@ -31,9 +33,13 @@ for (let g = 0; g < N; g++) {
     s = Kernel.apply(s, a);
   }
   if (s.winner === null) none++; else if (s.winner === newSeat) on++; else off++;
+  const nd = d[newSeat]!.name;
+  byDeck[nd] ??= [0, 0];
+  if (s.winner !== null) byDeck[nd]![s.winner === newSeat ? 0 : 1]++;
   if ((g + 1) % 10 === 0) console.log(`${g + 1} games: ${key} on ${on}, off ${off}, unfinished ${none}`);
 }
 for (const k of keys) TUNE[k] = true;
 console.log(`${key}: on won ${on}, off won ${off}, ${none} unfinished, of ${N}`);
+console.log("on, by its deck (won-lost):", Object.entries(byDeck).map(([k, [w, l]]) => `${k} ${w}-${l}`).join(", "));
 const names = [...new Set([...played[0].keys(), ...played[1].keys()])].sort();
 console.log("non-body cards played (on / off):", names.map((n) => `${n} ${played[0].get(n) ?? 0}/${played[1].get(n) ?? 0}`).join(", "));

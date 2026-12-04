@@ -2,7 +2,7 @@
  * One match at the table: the whole state lives here, the screen reads the human's view (K12) and each action's
  * events (K13). The other seat is the AI (A1), which plays at a pace a person can follow.
  */
-import { decider, pickFor, type Level } from "@/engine/ai";
+import { decide, decider, type AiNote, type Level } from "@/engine/ai";
 import { describeAction } from "@/engine/debug";
 import type { GameEvent } from "@/engine/journal";
 import { Kernel } from "@/engine/kernel";
@@ -28,6 +28,8 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   const [history, setHistory] = useState<GameAction[]>([]);
   const [fx, setFx] = useState<Fx[]>([]);
   const [beats, setBeats] = useState<Beat[]>([]);
+  // The AI's log: each of its decisions and why (owner, 2026-12-04).
+  const [notes, setNotes] = useState<AiNote[]>([]);
   const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
   const seq = useRef(0);
@@ -106,8 +108,9 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
     const id = ++asked.current;
     const started = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const play = (a: GameAction | null) => {
+    const play = (a: GameAction | null, note?: AiNote | null) => {
       if (!a || id !== asked.current) return;
+      if (note) setNotes((n) => [...n.slice(-199), note]);
       const quick = !SLOW.includes(a.type);
       const busy = state.combat || state.window || state.stack.length;
       const wait = Math.max(0, (busy ? 650 : quick ? 220 : 750) / speed - (Date.now() - started));
@@ -120,13 +123,18 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
       // A worker that never answers must not stall the match: after 6 s the page plays a Normal move itself.
       const fallback = setTimeout(() => {
         w.removeEventListener("message", onMsg);
-        play(pickFor("normal", state));
+        const d = decide("normal", state);
+        play(d.action, d.note);
       }, 6000);
-      const onMsg = (e: MessageEvent<{ id: number; action: GameAction | null }>) => {
+      const onMsg = (e: MessageEvent<{ id: number; action: GameAction | null; note: AiNote | null }>) => {
         if (e.data.id !== id) return;
         clearTimeout(fallback);
         w.removeEventListener("message", onMsg);
-        play(e.data.action ?? pickFor("normal", state));
+        if (e.data.action) play(e.data.action, e.data.note);
+        else {
+          const d = decide("normal", state);
+          play(d.action, d.note);
+        }
       };
       w.addEventListener("message", onMsg);
       w.postMessage({ id, level, state, budgetMs: 900 });
@@ -137,12 +145,13 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         asked.current++;
       };
     }
-    play(pickFor(level === "hard" ? "normal" : level, state));
+    const d = decide(level === "hard" ? "normal" : level, state);
+    play(d.action, d.note);
     return () => {
       if (timer) clearTimeout(timer);
       asked.current++;
     };
   }, [state, legal, human, act, paused, speed, ai, level]);
 
-  return { state, start, view, legal, act, history, fx, beats, turnOf, paused, setPaused, speed, setSpeed };
+  return { state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
 }

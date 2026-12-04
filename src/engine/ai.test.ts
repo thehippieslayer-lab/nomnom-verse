@@ -154,3 +154,26 @@ test("the AI does use it when it wins a fight: Charge Up, then the Attack that K
   }
   assert.ok(seen.indexOf("activate") >= 0 && seen.indexOf("attack") > seen.indexOf("activate"), `Charge Up, then Attack: it played ${seen.join(", ")}`);
 });
+
+test("Basics: a hurt Champion does not walk into the enemy's Sector to be ambushed (owner, 2026-12-04: a Voltaraptor Called next to it, then 3 Attacks)", async () => {
+  const { explainMove, decide } = await import("./ai.ts");
+  const { sectorOf } = await import("./board.ts");
+  let s = scenario({
+    name: "AI and the ambush",
+    about: "Basics. Ralph Branch with 3 hearts left at the edge of his Lane; Amos has 2 DP free and cards in hand.",
+    stage: 1,
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S1", damage: 5 }, { card: "Zoe Branch", id: "zoe", at: "A S3" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], hand: ["Voltaraptor", "Voltaraptor"] },
+  });
+  for (let n = 0; n < 40 && s.phase === "party" && s.active === 0 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
+  const ralph = s.inst.find((i) => i.id === "ralph")!;
+  assert.notEqual(sectorOf(s, ralph)?.owner, 1, "Ralph stays out of Amos's Sectors");
+  // And the AI can say why: moving him in puts him at risk.
+  const t = scenario({ name: "why", stage: 1, turn: "A", phase: "party", A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S1", damage: 5 }] }, B: { party: [{ card: "Amos Saurus", id: "amos" }], hand: ["Voltaraptor"] } });
+  const step = Kernel.legal(t).find((a) => a.type === "move" && a.instId === "ralph" && sectorOf(t, { ...t.inst.find((i) => i.id === "ralph")!, space: a.space })?.owner === 1)!;
+  assert.ok(step, "a Move into Amos's Sector is offered");
+  assert.ok(explainMove(t, step).some((w) => /Ralph Branch is put at risk/.test(w)), explainMove(t, step).join("; "));
+  assert.ok(decide("normal", t).note, "a decision comes with a note");
+});

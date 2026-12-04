@@ -59,7 +59,9 @@ npm run bench        # actions a second on random starter games (K14)
 npm run coverage     # 300 random whole-set games: cards never played, lines never run (3j)
 npm run faces        # the face sheet (every field and symbol token) and cards.ts against it; part of check
 npm run ai-match     # the AI (A1) against the first AI, or itself, or in a fixed seat
-npm run ai-ab        # the AI with one TUNE switch on against itself with it off, and the cards each plays
+npm run ai-ab        # the AI with one TUNE switch on against itself with it off, and the cards each plays (STAGE=1|2 for a rules stage)
+npm run ai-explain   # the AI log for a whole game: each decision, why, its plan, what it passed over (also the table's AI LOG tab)
+npm run ai-diag      # A1 against the first AI: per game who won and how, and each side's actions by kind
 npm run table-check  # every library board drawn from both seats (needs npm run dev)
 node scripts/terms-export.mjs   # rule terms and rulings for the table's rules help, after the knowledge web changes
 npm run desktop      # build the desktop app folder (electron/app); desktop:pack also packs it for this machine

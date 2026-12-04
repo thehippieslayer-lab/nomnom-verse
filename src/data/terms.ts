@@ -107,6 +107,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "Rules stages, how the owner teaches the game in person (and how the AI is trained): 1 Basics: Sector effects off, Genetics off; Moving, Attacking, Leveling up and basic card text that does not use Genetics; activated abilities, Events and Items still work. 2: Sector effects on. 3: Genetics and all card text on, the full game."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Yes to both: 'card text that uses Genetics' is text that grants a Gene or checks for one; every other line works from stage 1. A Sector's Region (synergy) still counts in Basics."
       }
     ]
   },
@@ -673,6 +677,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "Rules stages, how the owner teaches the game in person (and how the AI is trained): 1 Basics: Sector effects off, Genetics off; Moving, Attacking, Leveling up and basic card text that does not use Genetics; activated abilities, Events and Items still work. 2: Sector effects on. 3: Genetics and all card text on, the full game."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Yes to both: 'card text that uses Genetics' is text that grants a Gene or checks for one; every other line works from stage 1. A Sector's Region (synergy) still counts in Basics."
       }
     ]
   },

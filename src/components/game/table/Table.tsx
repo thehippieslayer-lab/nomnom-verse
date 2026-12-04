@@ -11,7 +11,7 @@ import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
 import { Button } from "@/components/ui/button";
 import { CARD_BY_ID, card } from "@/data/cards";
-import { decider, type Level } from "@/engine/ai";
+import { decider, type AiNote, type Level } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
@@ -65,6 +65,26 @@ function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string
   if (rules.virtual === "hidden") return null;
   const region = regionOfSynergy(rules.synergy);
   return region ? { region, sector: card(at.cardId).name } : null;
+}
+
+/** The AI log as a text file: every decision, why, the plan, and what it passed over. */
+function downloadAiLog(notes: AiNote[], names: [string, string]) {
+  const lines = [`# AI log: ${names[0]} v ${names[1]}`, ""];
+  let turn = -1;
+  for (const n of notes) {
+    if (n.turn !== turn) {
+      turn = n.turn;
+      lines.push(`## Turn ${turn}`);
+    }
+    lines.push(`- **${names[n.who]} (${n.level}): ${n.did}.** ${n.why.join("; ")}.${n.next ? ` Then: ${n.next}.` : ""}`);
+    if (n.passed.length) lines.push(`  - Passed over: ${n.passed.map((p) => `${p.did} (${p.by > 0.05 ? `−${p.by}` : "as good"})`).join(", ")}`);
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/markdown" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `nomnom-ai-log-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function Table({
@@ -122,7 +142,9 @@ export function Table({
   const [menu, setMenu] = useState<Intent[] | null>(null);
   const [inspect, setInspect] = useState<string | null>(null);
   const [debug, setDebug] = useState(false);
-  const [showLog, setShowLog] = useState(false);
+  // The side panel's list: the play so far, the full log, or the AI's log (each of its decisions and why).
+  const [logMode, setLogMode] = useState<"play" | "log" | "ai">("play");
+  const showLog = logMode === "log";
   const [hover, setHover] = useState<string | null>(null);
   /** On a phone the side panel is a sheet, open or closed. */
   const [panel, setPanel] = useState(false);
@@ -554,12 +576,51 @@ export function Table({
 
           {/* The play so far, newest first. */}
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="mb-1 flex items-center justify-between">
-              <p className="text-xs uppercase tracking-wide text-muted">Play</p>
-              <button type="button" className="text-xs text-muted underline" onClick={() => setShowLog((v) => !v)}>
-                {showLog ? "Hide full log" : "Full log"}
-              </button>
+            <div className="mb-1 flex items-center gap-1" role="tablist" aria-label="What the list shows">
+              {(
+                [
+                  ["play", "Play"],
+                  ["log", "Full log"],
+                  ...(!hotseat && !remote ? ([["ai", "AI log"]] as const) : []),
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={logMode === id}
+                  onClick={() => setLogMode(id)}
+                  className={`nn-pixel px-1.5 py-1 !text-[7px] ${logMode === id ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}
+                >
+                  {label.toUpperCase()}
+                </button>
+              ))}
+              {logMode === "ai" && m.notes.length > 0 && (
+                <button type="button" className="ml-auto text-[10px] text-muted underline" onClick={() => downloadAiLog(m.notes, [state.players[0]!.name, state.players[1]!.name])} title="Save the AI log as a text file">
+                  Save
+                </button>
+              )}
             </div>
+            {logMode === "ai" ? (
+              <ul className="min-h-0 flex-1 overflow-auto text-xs" aria-label="The AI's decisions and why">
+                {m.notes.length === 0 && <li className="py-1 text-muted">The AI's moves will show here, each with why it made it and what it passed over.</li>}
+                {[...m.notes].reverse().map((n, k) => (
+                  <li key={m.notes.length - k} className="border-b border-line/50 py-1">
+                    <p>
+                      <span className="text-muted">T{n.turn} · </span>
+                      <span className="font-semibold text-red-200">{n.did}</span>
+                    </p>
+                    <ul className="ml-2 text-[11px] leading-snug">
+                      {n.why.map((w) => (
+                        <li key={w}>• {w}</li>
+                      ))}
+                      {n.next && <li className="text-[#8bd448]">→ Then: {n.next}</li>}
+                      {n.passed.length > 0 && <li className="text-muted">Passed over: {n.passed.map((p) => `${p.did} (${p.by > 0.05 ? `−${p.by}` : "as good"})`).join("; ")}</li>}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            ) : (
             <ul className="min-h-0 flex-1 overflow-auto text-xs">
               {(showLog ? logFor(state, HUMAN).slice(-80).reverse().map((t, k) => ({ key: k, who: null as 0 | 1 | null, text: t })) : [...m.beats].reverse()).map((b) => (
                 <li key={b.key} className={`border-b border-line/50 py-0.5 ${b.who === HUMAN ? "text-sky-200" : b.who === null ? "text-muted" : "text-red-200"}`}>
@@ -568,6 +629,7 @@ export function Table({
                 </li>
               ))}
             </ul>
+            )}
           </div>
         </aside>
       </div>

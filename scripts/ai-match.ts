@@ -4,7 +4,10 @@
 const at = (p: string) => new URL("../src/" + p, import.meta.url).href;
 const { Kernel } = await import(at("engine/kernel.ts"));
 const { randomSetup } = await import(at("engine/invariants.ts"));
-const { pickAi, pickBasic, pickHard, decider } = await import(at("engine/ai.ts"));
+const { pickAi, pickBasic, pickHard, decider, TUNE } = await import(at("engine/ai.ts"));
+// OFF=ambush,plan: those TUNE switches off for A1 (to measure one against the default); FROM=<n>: the first game's number.
+for (const k of (process.env.OFF ?? "").split(",").filter(Boolean)) (TUNE as Record<string, boolean>)[k] = false;
+const FROM = Number(process.env.FROM ?? 0);
 const N = Number(process.argv[2] ?? 200);
 const mode = (process.argv[3] ?? "starter") as "starter" | "all";
 // "self": A1 on both seats (to check it never stalls against itself).
@@ -23,7 +26,7 @@ let stalls = 0;
 let turns = 0;
 let decisions = 0;
 let ms = 0;
-for (let g = 0; g < N; g++) {
+for (let g = FROM; g < FROM + N; g++) {
   const heur = (seat ?? g % 2) as 0 | 1;
   let s = Kernel.create({ ...randomSetup(g, mode), ...(STAGE < 3 ? { stage: STAGE } : {}) });
   let n = 0;
