@@ -22,7 +22,7 @@ const SLOW: GameAction["type"][] = ["attack", "move", "call", "attach", "transfo
  * `ai`: the other seat is the AI (A1). Without it both seats are people at one screen (P1, hot-seat): the human is
  * whoever decides, and nothing plays itself but a pass with nothing else to choose.
  */
-export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false, ai = true, level: Level = "normal") {
+export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused = false, ai = true, level: Level = "normal", watch = false) {
   const [state, setState] = useState(initial);
   // P2: the match as it began, so it can be saved as its start and its actions and replayed.
   const [start] = useState(() => state);
@@ -102,7 +102,8 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   useEffect(() => {
     if (state.winner !== null || !legal.length || paused) return;
     const who = decider(state);
-    if (who === human || !ai) {
+    // `watch`: the AI plays both seats (to watch the bots, and to soak-test the table).
+    if ((who === human && !watch) || !ai) {
       // Nothing to decide: a combat step or a Response window with no Response to make.
       const only = legal.length === 1 ? legal[0]! : null;
       if (only && (only.type === "pass_combat" || only.type === "pass_response")) {
@@ -158,7 +159,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
       if (timer) clearTimeout(timer);
       asked.current++;
     };
-  }, [state, legal, human, act, paused, speed, ai, level]);
+  }, [state, legal, human, act, paused, speed, ai, level, watch]);
 
   return { state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
 }

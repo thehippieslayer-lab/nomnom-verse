@@ -10,7 +10,7 @@ import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
 import { Button } from "@/components/ui/button";
-import { CARD_BY_ID, card } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { decider, type AiNote, type Level } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
@@ -95,6 +95,7 @@ export function Table({
   seat = 0,
   paused = false,
   hotseat = false,
+  watch = false,
   coach,
   remote,
 }: {
@@ -105,6 +106,8 @@ export function Table({
   paused?: boolean;
   /** P1: two people at one screen, no AI; the table shows whoever must decide, behind a curtain between them. */
   hotseat?: boolean;
+  /** The AI plays both seats: watch the bots (and soak-test the table). */
+  watch?: boolean;
   /** S3: a coach walking a new player through a turn (the tutorial). */
   coach?: Coach;
   /** P3: a match on the online server: the table draws this seat's view and sends its actions there. */
@@ -131,7 +134,7 @@ export function Table({
     }
   };
   // Hooks cannot be skipped: online, the local match is made but held still (paused, no AI) and the remote one is used.
-  const local = useMatch(initial, HUMAN, paused || !!remote, !hotseat && !remote, level);
+  const local = useMatch(initial, HUMAN, paused || !!remote, !hotseat && !remote, level, watch);
   const m = remote ?? local;
   const { state, view, legal, act } = m;
   // A lesson is done when every step of its coach is: remembered on this device for the title screen.
@@ -439,9 +442,6 @@ export function Table({
               ))}
             </div>
           )}
-          {hover && !sel && !look && CARD_BY_ID[hover]?.art && (
-            <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
-          )}
           {/* The stage: the region where the fighting is, named like an arcade level. */}
           {/* Beside the board where there is room (it would cover the far Boss on the mat); on a small screen the backdrop says it. */}
           <div className="nn-panel pointer-events-none absolute left-2 top-2 z-10 hidden max-w-[240px] px-3 py-1 xl:block">
@@ -510,7 +510,7 @@ export function Table({
                     {front.options.map((o, k) => {
                       const v = typeof o.value === "string" ? o.value : null;
                       const face = v && CARD_BY_ID[v] ? v : v ? view.inst.find((i) => i.id === v)?.cardId : undefined;
-                      const art = face ? CARD_BY_ID[face]?.art : undefined;
+                      const art = face ? cardImage(CARD_BY_ID[face], "sm") || undefined : undefined;
                       return (
                         <button
                           key={k}
@@ -553,6 +553,18 @@ export function Table({
         {/* The side panel: phase, what the selected card can do, decisions, the play. */}
         {/* On a wide screen a column beside the board; on a phone a sheet opened from the hand row ("Log"). */}
         <aside className={`nn-panel min-h-0 flex-col gap-2 overflow-hidden p-3 lg:static lg:z-auto lg:flex ${panel ? "fixed inset-x-2 bottom-[clamp(170px,26dvh,190px)] top-16 z-40 flex" : "hidden"}`}>
+          {/* Reading a card (owner, 2026-12-04): the board and hand show the illustration; here, the whole face, for the
+              card under the pointer, or the one selected or opened. Tap it to read it up close. */}
+          {(() => {
+            const id = hover ?? (sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5))?.cardId : sel?.startsWith("hand:") ? sel.slice(5) : undefined) ?? look?.cardId;
+            const c = id ? CARD_BY_ID[id] : undefined;
+            if (!c?.art || c.virtual === "hidden") return null;
+            return (
+              <button type="button" onClick={() => setInspect(id!)} className="hidden shrink-0 justify-center lg:flex" title="Read it up close">
+                <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="max-h-[42dvh] w-auto max-w-full rounded-[10px] shadow-xl" />
+              </button>
+            );
+          })()}
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}

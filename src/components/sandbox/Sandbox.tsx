@@ -1,5 +1,5 @@
 import { FaceText } from "@/components/game/FaceText";
-import { CARDS, CARD_BY_ID, card } from "@/data/cards";
+import { CARDS, CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { pickAi } from "@/engine/ai";
 import { describeSpace, laneSectors, type LaneSector } from "@/engine/board";
 import { describeAction } from "@/engine/debug";
@@ -64,7 +64,7 @@ function Thumb({ id, className = "" }: { id: string; className?: string }) {
     return (
       <span className={`flex aspect-[5/7] items-center justify-center rounded-[4px] bg-raised p-0.5 text-center text-[8px] leading-tight ${className}`}>{c.name}</span>
     );
-  return <img src={c.art} alt={c.label ?? c.name} loading="lazy" draggable={false} className={`aspect-[5/7] rounded-[4px] object-cover ${className}`} />;
+  return <img src={cardImage(c, "sm")} alt={c.label ?? c.name} loading="lazy" draggable={false} className={`aspect-[5/7] rounded-[4px] object-cover ${className}`} />;
 }
 
 const nameOf = (id: string) => card(id).label ?? card(id).name;

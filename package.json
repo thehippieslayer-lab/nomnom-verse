@@ -33,7 +33,9 @@
     "ai-ab": "node --experimental-strip-types scripts/ai-ab.ts",
     "ai-explain": "node --experimental-strip-types scripts/ai-explain.ts",
     "ai-diag": "node --experimental-strip-types scripts/ai-diag.ts",
-    "ai-why": "node --experimental-strip-types scripts/ai-why.ts"
+    "ai-why": "node --experimental-strip-types scripts/ai-why.ts",
+    "soak": "node scripts/soak.cjs",
+    "soak-engine": "node --expose-gc --experimental-strip-types scripts/soak-engine.ts"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.0",

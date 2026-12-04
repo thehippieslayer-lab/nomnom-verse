@@ -20,16 +20,18 @@ import { useState } from "react";
  * screen, no AI (`vs` is then the second player's deck); `tutorial=1|2|3` is a lesson (1 Basics, 2 Sectors, 3 Genetics),
  * whose New game deals a whole match at that lesson's rules; `rules=1|2|3` plays a match with that much of the game on
  * (1 Basics: no Sector effects, no Genetics; 2 Sectors; 3, the default, Full);
- * `skip=<n>` lets the AI play the first n actions for both seats (to look at a match under way).
+ * `skip=<n>` lets the AI play the first n actions for both seats (to look at a match under way); `watch=1` lets the AI
+ * play both seats throughout (watch the bots).
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; tutorial?: 1 | 2 | 3; rules?: RulesStage; skip?: number } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; watch?: boolean; tutorial?: 1 | 2 | 3; rules?: RulesStage; skip?: number } => ({
     ...([1, 2, 3].includes(Number(search.rules)) ? { rules: Number(search.rules) as RulesStage } : {}),
     ...(Number(search.skip) > 0 ? { skip: Math.min(3000, Math.floor(Number(search.skip))) } : {}),
     ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
     ...(typeof search.deck === "string" ? { deck: search.deck } : {}),
     ...(search.hotseat === "1" || search.hotseat === 1 ? { hotseat: true } : {}),
+    ...(search.watch === "1" || search.watch === 1 ? { watch: true } : {}),
     ...([1, 2, 3].includes(Number(search.tutorial)) ? { tutorial: Number(search.tutorial) as 1 | 2 | 3 } : {}),
     ...(typeof search.vs === "string" ? { vs: search.vs } : {}),
     ...(search.paused === "1" || search.paused === 1 ? { paused: true } : {}),
@@ -81,7 +83,7 @@ function Play() {
   const search = Route.useSearch();
   const [live, setLive] = useState(false);
   useEffect(() => setLive(true), []);
-  const { scenario: named, stage, seat, paused, deck, vs, hotseat, tutorial, rules, skip } = live ? search : ({} as typeof search);
+  const { scenario: named, stage, seat, paused, deck, vs, hotseat, watch, tutorial, rules, skip } = live ? search : ({} as typeof search);
   // Decks live on this device: read them once the page is in the browser. Yours, and the AI's (a starter by default).
   const [chosen, setChosen] = useState<[Deck, Deck] | null>(null);
   useEffect(() => {
@@ -101,7 +103,7 @@ function Play() {
   const rulesStage: RulesStage | undefined = rules ?? course?.stage;
   return (
     <Table
-      key={[live, skip, seed, sc?.name ?? "", lesson?.n ?? "", rulesStage ?? "", hotseat, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
+      key={[live, skip, seed, sc?.name ?? "", lesson?.n ?? "", rulesStage ?? "", hotseat, watch, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
       initial={() => played(lesson ? lesson.state() : sc ? scenario(sc) : newMatch(seed, chosen ?? undefined, rulesStage), first ? (skip ?? 0) : 0)}
       coach={lesson?.coach}
       onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
@@ -109,6 +111,7 @@ function Play() {
       seat={seat === "B" ? 1 : 0}
       paused={paused}
       hotseat={hotseat}
+      watch={watch}
     />
   );
 }

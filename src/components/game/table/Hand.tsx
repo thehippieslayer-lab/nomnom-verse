@@ -1,6 +1,6 @@
 /** The human's hand, fanned along the bottom of the table: cards that can be played glow; a tap selects one. */
 import { HoverCard } from "@/components/game/Playmat";
-import { CARD_BY_ID } from "@/data/cards";
+import { CARD_BY_ID, cardImage } from "@/data/cards";
 import { useContext } from "react";
 
 export function Hand({
@@ -50,7 +50,16 @@ export function Hand({
               sel ? "ring-[3px] ring-sky-300" : live ? "ring-2 ring-emerald-400" : "brightness-[0.8]"
             }`}
           >
-            <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full rounded-[8px] object-cover" />
+            {/* The illustration, the name and the cost; the whole face is in the sidebar (and the pop-up). */}
+            <span className="flex h-full w-full flex-col overflow-hidden rounded-[8px] border-2 border-[#f3973a] bg-[#0f1730]">
+              <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="min-h-0 w-full flex-1 object-cover" />
+              <span className="flex items-center gap-1 bg-[#0f1730] px-1 py-[3px]">
+                {(c.callingCost ?? c.dp) != null && (
+                  <span className={`flex h-[1.4em] min-w-[1.4em] shrink-0 items-center justify-center rounded-full font-['Press_Start_2P',monospace] text-[clamp(6px,0.6vw,8px)] text-black ${c.type === "nomster" ? "bg-[#ff6b6b]" : "bg-[#8bd448]"}`}>{c.callingCost ?? c.dp}</span>
+                )}
+                <span className="truncate text-left font-['Press_Start_2P',monospace] text-[clamp(5px,0.55vw,7px)] leading-tight text-[#f4ead2]">{c.label ?? c.name}</span>
+              </span>
+            </span>
           </button>
         );
       })}

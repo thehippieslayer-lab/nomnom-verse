@@ -3771,6 +3771,18 @@ export function quietSector(id: string): string {
   return q;
 }
 
+/**
+ * A card's picture at the size a place needs (owner, 2026-12-04: the board and the hand show the illustration; the
+ * sidebar shows the whole face to read). The full face is 1630x2220 (about 14 MB in memory once drawn), so the table
+ * uses copies made by scripts/card-images.py: `art` the illustration (400x317), `sm` the whole face small (320 wide),
+ * `md` the whole face readable (760 wide); `full` is the original. Empty for a card with no picture.
+ */
+export function cardImage(c: Pick<CardDef, "art"> | undefined, size: "art" | "sm" | "md" | "full"): string {
+  const a = c?.art ?? "";
+  if (!a || size === "full" || !a.startsWith("/cards/") || !a.endsWith(".png")) return a;
+  return `/cards/${size}/${a.slice("/cards/".length, -4)}.webp`;
+}
+
 // The starter decks are in src/data/decks.ts.
 
 /** K14: lookups through a Map (a large object with added keys is slow to read); cards registered later are found on a miss. */

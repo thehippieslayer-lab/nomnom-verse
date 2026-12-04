@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FaceText } from "@/components/game/FaceText";
 import { geneIcon } from "@/components/game/icons";
 import { GENE_RULES } from "@/data/geneRules";
-import { CARDS, card } from "@/data/cards";
+import { CARDS, card, cardImage } from "@/data/cards";
 import { faceOf } from "@/data/faces";
 import { DECK_TYPES, checkDeck, deckCode, deleteDeck, loadDecks, newDeckId, readDeckCode, saveDeck, type Deck } from "@/data/deckbook";
 import { Link } from "@tanstack/react-router";
@@ -227,7 +227,7 @@ export function DeckBuilder() {
             return (
               <div key={c.id} className="relative">
                 <button type="button" onClick={() => add(c.id)} onContextMenu={(e) => (e.preventDefault(), setLook(c.id))} title={`${c.label ?? c.name}: tap to add, right-click to read`} className="block w-full">
-                  <img src={c.art} alt={c.label ?? c.name} loading="lazy" className={`aspect-[5/7] w-full rounded-[4px] object-cover ${n || inSectors || isBoss ? "ring-2 ring-[#8bd448]" : ""}`} />
+                  <img src={cardImage(c, "sm")} alt={c.label ?? c.name} loading="lazy" className={`aspect-[5/7] w-full rounded-[4px] object-cover ${n || inSectors || isBoss ? "ring-2 ring-[#8bd448]" : ""}`} />
                 </button>
                 {(n > 0 || inSectors || isBoss) && (
                   <span className="nn-pixel absolute right-1 top-1 bg-[#8bd448] px-1 !text-[8px] text-[#06120d]">{isBoss ? "BOSS" : inSectors ? "SECTOR" : `×${n}`}</span>
@@ -348,7 +348,7 @@ export function DeckBuilder() {
       {look && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setLook(null)}>
           <div className="nn-panel flex max-h-[90dvh] max-w-3xl flex-col gap-4 overflow-auto p-4 sm:flex-row" onClick={(e) => e.stopPropagation()}>
-            <img src={card(look).art} alt={card(look).name} className="w-full max-w-xs rounded-[10px]" />
+            <img src={cardImage(card(look), "md")} alt={card(look).name} className="w-full max-w-xs rounded-[10px]" />
             <div className="min-w-0 sm:w-72">
               <p className="nn-pixel nn-neon-acid !text-[11px]">{(card(look).label ?? card(look).name).toUpperCase()}</p>
               <p className="text-sm text-muted">

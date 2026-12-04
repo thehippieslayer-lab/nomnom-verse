@@ -6,7 +6,7 @@
 import { Button } from "@/components/ui/button";
 import { geneIcon } from "@/components/game/icons";
 import { GENE_RULE } from "@/data/geneRules";
-import { CARD_BY_ID, card } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { faceOf } from "@/data/faces";
 import { FaceText } from "@/components/game/FaceText";
 import { heartsLeft } from "@/engine/engine";
@@ -159,7 +159,7 @@ export function CardPopover({
       ref={box}
     >
       <button type="button" onClick={onRead} title="Read the card's text" className="shrink-0">
-        {CARD_BY_ID[cardId]?.art ? <img src={CARD_BY_ID[cardId]!.art} alt={c.name} className="rounded-[10px] shadow-lg" style={{ width: narrow ? Math.round(Math.min(170, (vw - 48) * 0.4)) : IMG }} draggable={false} /> : null}
+        {CARD_BY_ID[cardId]?.art ? <img src={cardImage(CARD_BY_ID[cardId], "md")} alt={c.name} className="rounded-[10px] shadow-lg lg:hidden" style={{ width: narrow ? Math.round(Math.min(170, (vw - 48) * 0.4)) : IMG }} draggable={false} /> : null}
       </button>
       <div className="flex max-h-[min(72dvh,560px)] min-w-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1" style={narrow ? undefined : { width: INFO }}>
         <div className="flex items-start gap-1">
@@ -233,7 +233,7 @@ export function CardPopover({
           <div className="flex flex-wrap gap-1">
             {inst.gear.map((g, k) => (
               <span key={k} className={`flex items-center gap-1 rounded-[6px] bg-black/40 px-1 py-0.5 text-[10px] ${g.role === "packed" ? "opacity-60" : ""}`} title={g.role}>
-                {CARD_BY_ID[g.cardId]?.art ? <img src={CARD_BY_ID[g.cardId]!.art} alt="" className="aspect-[5/7] w-5 rounded-[2px] object-cover" /> : null}
+                {CARD_BY_ID[g.cardId]?.art ? <img src={cardImage(CARD_BY_ID[g.cardId], "art")} alt="" className="aspect-[5/7] w-5 rounded-[2px] object-cover" /> : null}
                 {card(g.cardId).name}
                 {g.role === "packed" ? " (packed)" : ""}
               </span>

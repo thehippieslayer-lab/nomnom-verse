@@ -1,6 +1,6 @@
 import { CardBack } from "@/components/game/table/CardBack";
 import type { Fx } from "@/components/game/table/useMatch";
-import { CARD_BY_ID, card } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
@@ -147,7 +147,15 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
         className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.55] saturate-50" : ""}`}
         style={{ transform: inst.resting ? "rotate(90deg) scale(0.7)" : "none", transition: "transform 320ms ease, filter 320ms" }}
       >
-        {hidden ? <CardBack /> : <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />}
+        {hidden ? (
+          <CardBack />
+        ) : (
+          <>
+            <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />
+            {/* Its name: the picture is the illustration only; the whole face is in the sidebar. */}
+            <span className="absolute inset-x-0 top-0 truncate bg-[#0f1730]/85 px-[3px] py-[1px] text-center font-['Press_Start_2P',monospace] text-[clamp(4px,0.5vw,7px)] leading-tight text-[#f4ead2]">{c.label ?? c.name}</span>
+          </>
+        )}
       </span>
       {!hidden && (
         <>
@@ -176,7 +184,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
             </span>
           )}
           {gs.length > 0 && (
-            <span className="absolute left-[3%] top-[3%] flex flex-col gap-[2px]">
+            <span className="absolute left-[3%] top-[14%] flex flex-col gap-[2px]">
               {gs.slice(0, 4).map((g) => {
                 const url = geneIcon(g);
                 return url ? <img key={g} src={url} alt={g} title={GENE_RULE.get(g)?.name ?? g} className="aspect-square w-[clamp(8px,1.1vw,14px)] rounded-full bg-white/90 p-[1px] shadow" draggable={false} /> : null;
@@ -234,7 +242,7 @@ function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst:
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      {c.art && c.virtual !== "hidden" ? <img src={c.art} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
+      {c.art && c.virtual !== "hidden" ? <img src={cardImage(c, "art")} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
       <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
       {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       <Marks id={inst.id} fx={fx} upright={false} />
@@ -317,7 +325,7 @@ export function Playmat({
                     title={`${c.label ?? c.name} (${g.role})`}
                     className={`relative h-full overflow-hidden rounded-[4px] border ${g.role === "packed" ? "border-dashed border-muted opacity-60" : g.role === "hex" ? "border-danger" : "border-line"} ${up ? "rotate-180" : ""}`}
                   >
-                    <img src={c.art} alt={c.label ?? c.name} draggable={false} className="h-full w-auto object-cover" />
+                    <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="aspect-[5/7] h-full w-auto object-cover" />
                   </button>
                 );
               })}
@@ -355,7 +363,7 @@ export function Playmat({
                 </span>
               ) : c && (
                 <img
-                  src={c.art}
+                  src={cardImage(c, "sm")}
                   alt={c.label ?? c.name}
                   draggable={false}
                   // Basics (rules stage 1): a Sector is only its spaces, its effect off: drawn faded.
