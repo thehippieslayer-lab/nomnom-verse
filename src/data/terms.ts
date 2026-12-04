@@ -234,6 +234,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-29",
         "text": "Stun (\"until their next Rest\") ends only when the Stunned card itself Rests."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "A Resting Champion can be leveled up (Level-Up is an explorer ability, not a card action; the lock onto one Ally does not stop it either)."
       }
     ]
   },
@@ -251,6 +255,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "Basics (rules stage 1): Level-up text works, it is part of the basics of play. Only Genetics and Sector effects are off in Basics."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "A Resting Champion can be leveled up (Level-Up is an explorer ability, not a card action; the lock onto one Ally does not stop it either)."
       }
     ]
   },

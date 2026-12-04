@@ -29,7 +29,8 @@ test("every decision asked has a prompt and named options (random whole-set game
       check(s, seen, `game ${g}, action ${n}`);
       const legal = Kernel.legal(s);
       if (!legal.length) break;
-      s = Kernel.apply(s, legal[(n * 7 + g) % legal.length]!);
+      // A well-mixed pick (a plain step pattern can settle into the same few choices when the legal list changes).
+      s = Kernel.apply(s, legal[((Math.imul(n + 1, 2654435761) ^ Math.imul(g + 7, 40503)) >>> 0) % legal.length]!);
     }
   }
   for (const sc of SCENARIOS) {

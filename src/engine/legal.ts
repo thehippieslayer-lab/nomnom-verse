@@ -252,6 +252,10 @@ export function turnActions(s: GameState): GameAction[] {
         }
       }
     }
+  }
+  // Level-Up is an explorer ability, not a card action (rulebook p.15): a Resting Champion can be leveled up (owner
+  // ruling, 2026-12-04), and the lock onto one Ally (p.14, card actions) does not stop it.
+  for (const a of allies) {
     const c = defOf(a);
     if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {
       acts.push({ type: "level_up", instId: a.id });

@@ -93,3 +93,21 @@ test("A Digging Bugadon in the way: no Attack on it, a Move past it, and the rea
   assert.ok(legal.some((a) => a.type === "move" && a.instId === "ralph" && a.space > bug.space), "it can be Passed");
   assert.match(whyNotTarget(s, s.inst.find((i) => i.id === "ralph")!, bug) ?? "", /Digging/);
 });
+
+test("a Resting Champion can be leveled up, and the lock onto another Ally does not stop it (owner ruling 2026-12-04; Level-Up is an explorer ability, rulebook p.15)", () => {
+  const s = scenario({
+    name: "Level up while Resting",
+    about: "Ralph Branch Resting, Zoe Branch awake and already acting (the lock), 5 XP.",
+    turn: "A",
+    phase: "party",
+    A: { xp: 5, party: [{ card: "Ralph Branch", id: "ralph", at: "A S3", resting: true }, { card: "Zoe Branch", id: "zoe", at: "A S3", acted: true }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  });
+  s.activeAlly = "zoe";
+  const legal = Kernel.legal(s);
+  assert.ok(legal.some((a) => a.type === "level_up" && a.instId === "ralph"), "Level up the Resting Ralph");
+  assert.equal(legal.some((a) => a.type === "move" && a.instId === "ralph"), false, "but no card action for him");
+  const after = Kernel.apply(s, legal.find((a) => a.type === "level_up" && a.instId === "ralph")!);
+  assert.equal(get(after, "ralph").level, 1);
+  assert.equal(get(after, "ralph").resting, true, "still Resting");
+});
