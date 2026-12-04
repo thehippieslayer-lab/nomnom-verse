@@ -185,3 +185,25 @@ test("the AI knows how its deck wins (owner, 2026-12-04: Ralph's strong, fast Ch
   assert.equal(styleOf(Kernel.view(s, 0), 0), "champions", "Ralph's starter, seat A");
   assert.equal(styleOf(Kernel.view(s, 1), 1), "nomsters", "Amos's starter, seat B");
 });
+
+test("the AI makes the Tag Team play at the Boss (owner, 2026-12-04: a Champion in range of the Boss, then Tag Team for a fresh one, is a killer play)", () => {
+  for (const stage of [1, 3] as const) {
+    let s = scenario({
+      name: "Tag Team at the Boss",
+      about: "Ralph Branch has spent his AP in the Boss's Sector; Tag Team and Vincen in hand.",
+      stage,
+      turn: "A",
+      phase: "party",
+      A: { hand: ["Tag Team", "Vincen"], party: [{ card: "Ralph Branch", id: "ralph", at: "B S5", ap: 0 }] },
+      B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+    });
+    const boss = s.inst.find((i) => i.loc === "boss" && i.owner === 1)!;
+    const seen: string[] = [];
+    for (let n = 0; n < 20 && s.phase === "party" && s.winner === null; n++) {
+      const a = pickAi(s)!;
+      seen.push(a.type === "attack" ? `attack:${a.targetId === boss.id ? "boss" : "other"}` : a.type);
+      s = Kernel.apply(s, a);
+    }
+    assert.ok(seen.indexOf("call_event") >= 0 && seen.indexOf("attack:boss") > seen.indexOf("call_event"), `stage ${stage}: Tag Team, then the Boss: ${seen.join(", ")}`);
+  }
+});

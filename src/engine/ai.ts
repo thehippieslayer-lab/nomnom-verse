@@ -17,8 +17,8 @@
 import { bossSpace, sectorOf, sectorsApart } from "./board.ts";
 import { Kernel } from "./kernel.ts";
 import { card } from "../data/cards.ts";
-import { currentHearts, isChampion, powerOf, rival } from "./query.ts";
-import { canHit, targets } from "./reach.ts";
+import { currentHearts, genesOf, isChampion, powerOf, rival } from "./query.ts";
+import { canHit, reflexInRange, targets } from "./reach.ts";
 import { stat } from "./stats.ts";
 import { PARTY_SLOTS, type GameAction, type GameState, type Inst } from "./types.ts";
 import { HIDDEN } from "./view.ts";
@@ -54,7 +54,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true, reflex: true, chain: true };
 
 /**
  * How the AI's own deck wins (the owner, 2026-12-04: "the Amos deck has tankier, slower Champions and fast Nomsters;
@@ -336,7 +336,14 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
     // This turn's bonuses count only for a card that can still Attack this turn.
     const now = e.owner === s.active && e.ap > 0 && !e.resting ? s : calm;
     if (!reachThreat) {
-      for (const t of targets(now, e)) if (BODY.has(t.loc)) threat.set(t.id, (threat.get(t.id) ?? 0) + powerOf(now, e, t));
+      for (const t of targets(now, e)) {
+        if (!BODY.has(t.loc)) continue;
+        threat.set(t.id, (threat.get(t.id) ?? 0) + powerOf(now, e, t));
+        // Quick Reflex (the owner, 2026-12-04: "Ralph has Quick Reflexes, he's a threat even if he just stands within
+        // range"): whoever Attacks a card with it from within its range is struck first on an even roll, so a card that
+        // could Attack it is in danger too, half the defender's Power.
+        if (TUNE.reflex && genesOf(s, t).includes("quick-reflexes") && reflexInRange(s, e, t)) threat.set(e.id, (threat.get(e.id) ?? 0) + 0.5 * powerOf(now, t, e));
+      }
       continue;
     }
     // What it can really bring next: an Attack for each AP it will have (all of it, Woken, if its turn comes next; what
@@ -593,7 +600,21 @@ function bestFollow(s: GameState, first: GameAction, me: 0 | 1, rng: Rng, before
     for (let r = 0; r < runs; r++) {
       const next = tryApply({ ...s, seed: Math.floor(rng() * 2 ** 31) }, b);
       if (!next) continue;
-      const end = settle(next, me, 0);
+      let end = settle(next, me, 0);
+      // An Attack plan is the same Attack again while the card has AP and the target stands (the owner's Tag Team play:
+      // a fresh Champion beside the Boss Attacks with all its AP, not once).
+      if (TUNE.chain && b.type === "attack")
+        for (let k = 0; k < 3 && end.winner === null && decider(end) === me && quiet(end); k++) {
+          let again: GameAction | undefined;
+          try {
+            again = Kernel.legal(end).find((x) => x.type === "attack" && x.instId === b.instId && x.targetId === b.targetId);
+          } catch {
+            again = undefined;
+          }
+          const more = again && tryApply(end, again);
+          if (!more) break;
+          end = settle(more, me, 0);
+        }
       sum += Math.max(evaluate(end, me), restAfter(end, b, me));
       ok++;
     }
