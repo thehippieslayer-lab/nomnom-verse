@@ -181,3 +181,26 @@ test("each lesson can be finished as its coach says, step by step (a player's ta
     assert.deepEqual(left(l, s, h), [], "lesson 3: every step done");
   }
 });
+
+test("Basics: Level-up text works, it is part of the basics (owner, 2026-12-04: only Genetics and Sector effects are off)", async () => {
+  const { stat, hasKeyword } = await import("./stats.ts");
+  const up = (name: string, from: number, deck: string[] = []) => {
+    let s = scenario({ name: "level", stage: 1, turn: "A", phase: "party", A: { xp: 5, deck, party: [{ card: name, id: "c", at: "A S5", level: from }] }, B: { party: [{ card: "Amos Saurus", id: "amos" }] } });
+    s = Kernel.apply(s, Kernel.legal(s).find((a) => a.type === "level_up" && a.instId === "c")!);
+    for (let n = 0; n < 6 && s.queue.length; n++) s = Kernel.apply(s, Kernel.legal(s)[0]!);
+    return s;
+  };
+  // Ralph Lvl.1: Search & Call "Ralph's Arm"; Lvl.2: +4 hearts.
+  assert.equal(get(up("Ralph Branch", 0, ["Ralph's Arm"]), "c").gear.length, 1, "Ralph's Arm is Called onto Ralph");
+  const r2 = up("Ralph Branch", 1);
+  assert.equal(stat(r2, get(r2, "c"), "hearts"), (card("ks-bs-1").hearts ?? 0) + 4);
+  // Vincen Lvl.1: Draw 1; Lvl.3: Evasive Maneuvers.
+  assert.equal(up("Vincen", 0, ["Med-kit"]).players[0].hand.length, 1, "Vincen draws 1");
+  const v3 = up("Vincen", 2);
+  assert.ok(hasKeyword(v3, get(v3, "c"), "evasive-maneuvers"), "Evasive Maneuvers at Lvl.3");
+  // Amos Lvl.2: +1 AP. Zoe Lvl.3: Volley from Above.
+  const a2 = up("Amos Saurus", 1);
+  assert.equal(stat(a2, get(a2, "c"), "ap"), (card("ks-bs-3").baseAP ?? 0) + 1);
+  const z3 = up("Zoe Branch", 2);
+  assert.ok(hasKeyword(z3, get(z3, "c"), "volley"), "Volley from Above at Lvl.3");
+});

@@ -111,6 +111,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "Yes to both: 'card text that uses Genetics' is text that grants a Gene or checks for one; every other line works from stage 1. A Sector's Region (synergy) still counts in Basics."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Basics (rules stage 1): Level-up text works, it is part of the basics of play. Only Genetics and Sector effects are off in Basics."
       }
     ]
   },
@@ -243,6 +247,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-09",
         "text": "Champions generate XP equal to their calling cost when they Rest, into the explorer's pool, capped at 5. Level-Up pays the calling cost again; Champions start at level 0."
+      },
+      {
+        "date": "2026-12-04",
+        "text": "Basics (rules stage 1): Level-up text works, it is part of the basics of play. Only Genetics and Sector effects are off in Basics."
       }
     ]
   },
