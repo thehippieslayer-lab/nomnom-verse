@@ -53,7 +53,15 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: false, clear: false };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: false, clear: false, bold: true };
+
+/**
+ * The owner (2026-12-04): "The AI has to make calculated risks, no risk no reward. If you're not bold playing NomNom you
+ * won't win." In Basics the danger to its own cards counts at this share (a likely cost, not a sure loss), and the
+ * road to the enemy Boss at BOLD_PUSH times its worth.
+ */
+const BOLD_RISK = 0.55;
+const BOLD_PUSH = 1.6;
 
 /**
  * What a Nomster Called next to a card can deal it at once, by the DP its explorer has free: 1 DP buys about a Bugadon
@@ -127,7 +135,7 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
       if (baitPlan && carry[i.owner] === i.id) v += 4 * i.level + 1.4 * gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
-      v += (PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
+      v += ((s.stage === 1 && TUNE.bold ? BOLD_PUSH : 1) * PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
       if (i.resting) v -= 0.5;
     } else v = 5 + 1.2 * powerOf(calm, i) + 0.8 * hl + i.gear.length;
     value.set(i.id, v);
@@ -230,6 +238,7 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     let lost = t.loc === "boss" ? Math.min(thr, hl) * 4 : thr >= hl ? 0.5 * (value.get(id) ?? 0) : 0.4 * thr;
     // The whole Party KO'd loses the match (rulebook p.6): a Party member in danger counts for more the fewer there are.
     if (wipeGuard && t.loc === "party" && thr >= hl) lost *= baitPlan ? (partySize[t.owner] === 1 ? 2 : 1) : 1 + 1.5 / Math.max(1, partySize[t.owner]!);
+    if (mine && plain && TUNE.bold) lost *= BOLD_RISK;
     score -= (mine ? 1 : -1) * w * lost;
     add?.(`risk:${id}`, -(mine ? 1 : -1) * w * lost);
   }
