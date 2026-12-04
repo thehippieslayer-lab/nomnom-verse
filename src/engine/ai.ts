@@ -53,7 +53,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true };
 
 /**
  * What a Nomster Called next to a card can deal it at once, by the DP its explorer has free: 1 DP buys about a Bugadon
@@ -156,6 +156,15 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
   const ambush = plain && TUNE.ambush;
   const partySize = [0, 0];
   for (const i of s.inst) if (i.loc === "party" && currentHearts(s, i) > 0) partySize[i.owner]!++;
+  // What the explorer playing now can still deal each enemy this turn, with the AP its cards have left. An enemy that
+  // will be KO'd before its turn comes is little danger (the owner, 2026-12-04: once a Voltaraptor is in the open, a
+  // strong Champion takes it down), so a strong Party pushes through a wall it can clear.
+  const canDeal = new Map<string, number>();
+  if (reachThreat && TUNE.clear)
+    for (const c of s.inst) {
+      if (c.owner !== s.active || !BODY.has(c.loc) || c.resting || c.ap <= 0 || c.digging || currentHearts(s, c) <= 0) continue;
+      for (const t of targets(s, c)) if (BODY.has(t.loc)) canDeal.set(t.id, (canDeal.get(t.id) ?? 0) + c.ap * powerOf(s, c, t));
+    }
   for (const e of s.inst) {
     if ((e.loc !== "party" && e.loc !== "nomster" && e.loc !== "boss") || currentHearts(s, e) <= 0 || e.digging) continue;
     // This turn's bonuses count only for a card that can still Attack this turn.
@@ -166,10 +175,13 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
     }
     // What it can really bring next: an Attack for each AP it will have (all of it, Woken, if its turn comes next; what
     // is left if its turn is now), from where it stands, or after one step from the next Sector (a Move costs 1 AP).
-    // A Resting card wakes on its own turn; one whose turn is now and that Rests can do nothing.
+    // A Resting card wakes on its own turn. One whose turn is now and that has Rested (or spent its AP) does nothing more
+    // this turn, but is back, with all its AP, on its next: it still counts. (Counting it as nothing made every Rest look
+    // like giving up a threat: the AI stopped Resting, had no XP to Call Champions with, and stalled; 2026-12-04.)
     const itsTurnNext = e.owner !== s.active;
-    if (!itsTurnNext && (e.resting || e.ap <= 0)) continue;
-    const ap = itsTurnNext ? stat(calm, e, "ap") : e.ap;
+    const spent = !itsTurnNext && (e.resting || e.ap <= 0);
+    if (spent && !TUNE.restThreat) continue;
+    const ap = itsTurnNext || spent ? stat(calm, e, "ap") : e.ap;
     if (ap <= 0 || stat(calm, e, "power") <= 0) continue;
     const here = new Set(targets(now, e).map((t) => t.id));
     const steps = stat(calm, e, "move") > 0 && e.loc !== "boss";
@@ -178,7 +190,9 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>): 
       let hits = 0;
       if (here.has(t.id)) hits = ap;
       else if (steps && ap > 1 && !t.digging && sectorsApart(s, e, t) === 1 && canHit(now, e, t) && !(e.loc === "nomster" && t.loc === "boss")) hits = ap - 1;
-      if (hits) threat.set(t.id, (threat.get(t.id) ?? 0) + hits * powerOf(now, e, t));
+      // An enemy the explorer playing now can KO before it acts brings a third of its danger.
+      const doomed = e.owner !== s.active && (canDeal.get(e.id) ?? 0) >= currentHearts(s, e);
+      if (hits) threat.set(t.id, (threat.get(t.id) ?? 0) + hits * powerOf(now, e, t) * (doomed ? 0.35 : 1));
     }
   }
   // The ambush: whoever plays next may Call a Nomster (DP free, a card in hand) onto a free space of their own Sector,
