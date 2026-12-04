@@ -55,13 +55,16 @@ test("A1 answers every decision in whole-set games (it never stalls on a kind of
   for (const k of ["choose", "move", "call", "pass_phase"]) assert.ok(kinds.has(k), `it played a ${k}`);
 });
 
-test("A1 takes a KO in reach instead of passing (Zoe Branch on a 2-heart Bugadon in her Sector)", () => {
-  const s = scenario({
+test("the AI takes a KO in reach and knows what it sets off: Zoe Branch (Long Range) steps out of the Sector, then KOs the Bugadon ('KO'd: Deal 2 AOE Damage to all Locals') unhurt", () => {
+  let s = scenario({
     name: "a KO in reach",
     A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S1", level: 1 }] },
     B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1" }] },
   });
-  assert.deepEqual(pickAi(s), { type: "attack", instId: "zoe", targetId: "bug" });
+  for (let n = 0; n < 40 && s.phase === "party" && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
+  const zoe = s.inst.find((i) => i.id === "zoe")!;
+  assert.equal(s.inst.some((i) => i.id === "bug" && i.loc === "nomster"), false, "the Bugadon is KO'd");
+  assert.equal(zoe.damage, 0, "and its blast did not reach Zoe");
 });
 
 test("the AI walks past a Digging Bugadon instead of stopping at it (owner ruling 2026-12-03: a Digging Nomster that cannot be Attacked can be Passed)", () => {
@@ -92,4 +95,62 @@ test("the AI calls an Item whose line pays later (Snake Skin: 'REST: Heal 2' whi
   for (let n = 0; n < 60 && s.active === 0 && s.turn === 1 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
   const ralph = s.inst.find((i) => i.id === "ralph")!;
   assert.ok(ralph.gear.some((g) => g.cardId === "ks-bs-92"), "Snake Skin is on Ralph");
+});
+
+test("the AI times a Food: it Releases Fried Bubble Crab ('+2 power until the end of turn') and then Attacks for the KO", () => {
+  let s = scenario({
+    name: "AI and Fried Bubble Crab",
+    about: "Ralph Branch (2 power, 1 AP left) with Fried Bubble Crab, beside a Nomkey with 4 hearts: only with the Crab's +2 does one Attack KO it.",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S1", ap: 1, gear: ["Fried Bubble Crab"] }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Nomkey", id: "nomkey", at: "B S1" }] },
+  });
+  const seen: string[] = [];
+  // Through the Party phase (the Attack's Response window hands the decision across and back).
+  for (let n = 0; n < 60 && s.phase === "party" && s.winner === null; n++) {
+    const a = pickAi(s)!;
+    seen.push(a.type);
+    s = Kernel.apply(s, a);
+  }
+  const release = seen.indexOf("release");
+  const attack = seen.indexOf("attack");
+  assert.ok(release >= 0 && attack > release, `Release, then Attack: it played ${seen.join(", ")}`);
+  assert.equal(s.inst.some((i) => i.id === "nomkey" && i.loc === "nomster"), false, "the Nomkey is KO'd");
+});
+
+test("the AI does not spend AP on a bonus it will not use: Meowdew's Charge Up ('+3 power until the end of turn') with nothing to Attack", () => {
+  let s = scenario({
+    name: "AI and Charge Up, nothing in reach",
+    about: "Meowdew alone in its Sector: Charge Up would end with the turn, unused.",
+    turn: "A",
+    phase: "nomster",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", resting: true }], nomsters: [{ card: "Meowdew", id: "meow", at: "A S1" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  });
+  const seen: string[] = [];
+  for (let n = 0; n < 40 && s.phase === "nomster" && s.winner === null; n++) {
+    const a = pickAi(s)!;
+    seen.push(a.type);
+    s = Kernel.apply(s, a);
+  }
+  assert.equal(seen.includes("activate"), false, `no Charge Up: it played ${seen.join(", ")}`);
+});
+
+test("the AI does use it when it wins a fight: Charge Up, then the Attack that KOs", () => {
+  let s = scenario({
+    name: "AI and Charge Up, a target",
+    about: "Meowdew beside Amos Saurus, who is 4 hearts from a KO: Charge Up makes one Attack enough.",
+    turn: "A",
+    phase: "nomster",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", resting: true }], nomsters: [{ card: "Meowdew", id: "meow", at: "A S1", ap: 2 }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos", at: "A S1", damage: 4 }, { card: "Gordon Bleu", id: "gordon" }] },
+  });
+  const seen: string[] = [];
+  for (let n = 0; n < 40 && s.phase === "nomster" && s.winner === null; n++) {
+    const a = pickAi(s)!;
+    seen.push(a.type);
+    s = Kernel.apply(s, a);
+  }
+  assert.ok(seen.indexOf("activate") >= 0 && seen.indexOf("attack") > seen.indexOf("activate"), `Charge Up, then Attack: it played ${seen.join(", ")}`);
 });

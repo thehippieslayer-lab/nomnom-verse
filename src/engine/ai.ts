@@ -51,7 +51,7 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true };
 
 /**
  * What a card's Items are worth to it. An Item's printed lines often pay later (a heal on Rest, a Food's Release), which
@@ -69,6 +69,11 @@ function gearWorth(i: Inst): number {
 export function evaluate(s: GameState, me: 0 | 1): number {
   if (s.winner !== null) return s.winner === me ? 1e5 : -1e5;
   let score = 0;
+  // The board without what ends with the turn: "+3 power until the end of turn" is worth what is done with it this turn
+  // (an Attack, which the play-forward makes), not a stronger card. Counting it as one had the AI spend AP on Charge Up
+  // and then Rest.
+  const fleeting = TUNE.lasting && s.effects.some((e) => e.until === "end-of-turn" || e.until === "this-attack");
+  const calm = fleeting ? { ...s, effects: s.effects.filter((e) => e.until !== "end-of-turn" && e.until !== "this-attack") } : s;
   const value = new Map<string, number>();
   for (const i of s.inst) {
     if (!BODY.has(i.loc)) continue;
@@ -77,12 +82,12 @@ export function evaluate(s: GameState, me: 0 | 1): number {
     let v: number;
     if (i.loc === "boss") v = 4 * hl;
     else if (i.loc === "party") {
-      v = 14 + 3 * i.level + 1.5 * powerOf(s, i) + 1.2 * hl + gearWorth(i);
+      v = 14 + 3 * i.level + 1.5 * powerOf(calm, i) + 1.2 * hl + gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
       v += (PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);
       if (i.resting) v -= 0.5;
-    } else v = 5 + 1.2 * powerOf(s, i) + 0.8 * hl + i.gear.length;
+    } else v = 5 + 1.2 * powerOf(calm, i) + 0.8 * hl + i.gear.length;
     value.set(i.id, v);
     score += sign * v;
   }
@@ -95,7 +100,9 @@ export function evaluate(s: GameState, me: 0 | 1): number {
   const threat = new Map<string, number>();
   for (const e of s.inst) {
     if ((e.loc !== "party" && e.loc !== "nomster" && e.loc !== "boss") || currentHearts(s, e) <= 0 || e.digging) continue;
-    for (const t of targets(s, e)) if (BODY.has(t.loc)) threat.set(t.id, (threat.get(t.id) ?? 0) + powerOf(s, e, t));
+    // This turn's bonuses count only for a card that can still Attack this turn.
+    const now = e.owner === s.active && e.ap > 0 && !e.resting ? s : calm;
+    for (const t of targets(now, e)) if (BODY.has(t.loc)) threat.set(t.id, (threat.get(t.id) ?? 0) + powerOf(now, e, t));
   }
   for (const [id, thr] of threat) {
     const t = s.inst.find((x) => x.id === id)!;
@@ -183,11 +190,14 @@ function best(s: GameState, legal: GameAction[], me: 0 | 1, depth: number, rng: 
 }
 
 function scored(s: GameState, legal: GameAction[], me: 0 | 1, depth: number, rng: Rng | null): { action: GameAction; score: number }[] {
-  const out: { action: GameAction; score: number }[] = [];
+  const out: { action: GameAction; score: number; after: GameState | null; base: number }[] = [];
+  const plan = !!rng && TUNE.plan;
   for (const a of legal) {
     const runs = rng && dicey(a) ? 3 : 1;
     let sum = 0;
     let ok = 0;
+    let after: GameState | null = null;
+    let base = 0;
     for (let r = 0; r < runs; r++) {
       let from = s;
       if (rng) {
@@ -195,14 +205,85 @@ function scored(s: GameState, legal: GameAction[], me: 0 | 1, depth: number, rng
       }
       const next = tryApply(from, a);
       if (!next) continue;
-      const after = settle(next, me, depth);
-      sum += Math.max(evaluate(after, me), restAfter(after, a, me));
+      const end = settle(next, me, depth);
+      // Whatever a card does, it can Rest after: every line of play is weighed as if it ends that way.
+      const e = Math.max(evaluate(end, me), restAfter(end, a, me));
+      if (!after) {
+        after = end;
+        base = e;
+      }
+      sum += e;
       ok++;
     }
     if (!ok) continue;
-    out.push({ action: a, score: sum / ok - (a.type === "pass_phase" ? 0 : BUSY) });
+    out.push({ action: a, score: sum / ok - (a.type === "pass_phase" ? 0 : BUSY), after, base });
+  }
+  if (plan) {
+    // The second step, for the moves worth it: the best few as they stand, and every move that sets another up.
+    const order = out.filter((o) => o.action.type !== "pass_phase" && o.score > -1e4).sort((x, y) => y.score - x.score);
+    const chosen = new Set(order.slice(0, PLAN_TOP));
+    for (const o of order) if (chosen.size < PLAN_MAX && SETUP.has(o.action.type)) chosen.add(o);
+    for (const o of chosen) {
+      if (!o.after || o.action.type === "pass_phase") continue;
+      const follow = bestFollow(o.after, o.action, me, rng!);
+      // What the follow-up adds to the position this move led to (the same roll of the dice for both).
+      // A step that only comes before another has to earn its place: otherwise a pointless first step (an Item swapped
+      // to packed and back) borrows the worth of the move after it.
+      if (follow - PLAN_STEP > o.base) o.score += follow - PLAN_STEP - o.base;
+    }
   }
   return out;
+}
+
+/** How many of the best first moves get a second step, and how many moves in all (the set-up moves fill the rest). */
+const PLAN_TOP = 5;
+const PLAN_MAX = 10;
+/** What a two-step plan must beat its first step by. */
+const PLAN_STEP = 0.3;
+/** Moves that do little by themselves and much for the move after: an Item, a Food Released, a level, a place to stand. */
+const SETUP = new Set<GameAction["type"]>(["attach", "release", "activate", "sector_activate", "call_event", "level_up", "transform", "swap", "dig", "move", "warp"]);
+
+/**
+ * A turn is a plan, not one move: the worth of a move includes the best move it sets up. A Food Released for its Power
+ * and then the Attack, an Item called and then the Rest its line answers, a Move and then the Attack from there, an
+ * Attack and then the Rest. The rules engine plays both steps, so this reads what the cards do from the cards.
+ * Returns the best position a second move reaches, or -Infinity when there is none to make.
+ */
+function bestFollow(s: GameState, first: GameAction, me: 0 | 1, rng: Rng): number {
+  if (s.winner !== null || !quiet(s) || decider(s) !== me || s.active !== me) return -Infinity;
+  let legal: GameAction[];
+  try {
+    legal = Kernel.legal(s);
+  } catch {
+    return -Infinity;
+  }
+  const mover = "instId" in first ? first.instId : null;
+  // The card the first move was about: only its own next move counts. Anything another card could do is there whatever
+  // comes first, and counting it would favour short plans (Rest, then the Boss's move) over long ones (Move, Rest, …).
+  const subject = first.type === "attach" || first.type === "transform" ? first.targetId : mover;
+  let top = -Infinity;
+  let n = 0;
+  // Attacks first, then the rest: the count is capped, and an Attack is what most set-ups are for.
+  const ordered = [...legal.filter((b) => b.type === "attack"), ...legal.filter((b) => b.type !== "attack")];
+  for (const b of ordered) {
+    if (b.type === "pass_phase" || (b.type === "release" && !b.cardId)) continue;
+    if (subject && !("instId" in b && b.instId === subject)) continue;
+    // A second Move by the card that just Moved is the same Move made longer: the first step already weighed those.
+    if ((b.type === "move" || b.type === "warp") && (first.type === "move" || first.type === "warp") && b.instId === mover) continue;
+    if (++n > 16) break;
+    const runs = dicey(b) ? 2 : 1;
+    let sum = 0;
+    let ok = 0;
+    for (let r = 0; r < runs; r++) {
+      const next = tryApply({ ...s, seed: Math.floor(rng() * 2 ** 31) }, b);
+      if (!next) continue;
+      const end = settle(next, me, 0);
+      sum += Math.max(evaluate(end, me), restAfter(end, b, me));
+      ok++;
+    }
+    if (ok && sum / ok - BUSY > top) top = sum / ok - BUSY;
+  }
+  return top;
 }
 
 /** The heuristic player's action for whoever decides now, or null when nobody can act. */

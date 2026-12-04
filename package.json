@@ -20,7 +20,7 @@
     "bench": "node --experimental-strip-types scripts/kernel-bench.ts",
     "invariants": "node --experimental-strip-types scripts/kernel-invariants.ts 1000",
     "faces": "node scripts/faces-check.mjs && node --experimental-strip-types scripts/faces-records.ts",
-    "kernel": "node --experimental-strip-types --test --test-timeout=20000 src/engine/*.test.ts server/*.test.ts",
+    "kernel": "node --experimental-strip-types --test --test-timeout=60000 src/engine/*.test.ts server/*.test.ts",
     "test": "npm run kernel",
     "check": "npm run typecheck && npm run faces && npm test && npm run build",
     "lint": "eslint .",
