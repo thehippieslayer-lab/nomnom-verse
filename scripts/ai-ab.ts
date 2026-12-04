@@ -1,0 +1,33 @@
+// A/B: the AI (A1) with one TUNE switch on against itself with it off, starter decks, seats and decks swapped.
+//   node --experimental-strip-types scripts/ai-ab.ts [games=60] [switch=gearByCost]
+// Also counts the cards each version played, to see what a change makes it use.
+const at = (p: string) => new URL("../src/" + p, import.meta.url).href;
+const { Kernel } = await import(at("engine/kernel.ts"));
+const { pickAi, decider, TUNE } = await import(at("engine/ai.ts"));
+const { card } = await import(at("data/cards.ts"));
+const { STARTER_DECKS } = await import(at("data/deckbook.ts"));
+const N = Number(process.argv[2] ?? 60);
+const key = (process.argv[3] ?? "gearByCost") as keyof typeof TUNE;
+const [ra, am] = STARTER_DECKS;
+let on = 0, off = 0, none = 0;
+const played: [Map<string, number>, Map<string, number>] = [new Map(), new Map()];
+for (let g = 0; g < N; g++) {
+  // Four games a block: both deck orders, the new version in either seat.
+  const d = g % 2 ? [am, ra] : [ra, am];
+  const newSeat = ((g >> 1) % 2) as 0 | 1;
+  let s = Kernel.create({ seed: 7000 + (g >> 2), names: ["A", "B"], decks: [[...d[0].cards], [...d[1].cards]], sectors: [[...d[0].sectors], [...d[1].sectors]], bosses: [d[0].boss, d[1].boss] });
+  for (let n = 0; n < 3000 && s.winner === null; n++) {
+    const who = decider(s);
+    TUNE[key] = who === newSeat;
+    const a = pickAi(s);
+    if (!a) break;
+    if ("cardId" in a && ["attach", "call_event", "call_relic", "transform"].includes(a.type)) { const m = played[who === newSeat ? 0 : 1]; const nm = card(a.cardId as string).name; m.set(nm, (m.get(nm) ?? 0) + 1); }
+    s = Kernel.apply(s, a);
+  }
+  if (s.winner === null) none++; else if (s.winner === newSeat) on++; else off++;
+  if ((g + 1) % 10 === 0) console.log(`${g + 1} games: ${key} on ${on}, off ${off}, unfinished ${none}`);
+}
+TUNE[key] = true;
+console.log(`${key}: on won ${on}, off won ${off}, ${none} unfinished, of ${N}`);
+const names = [...new Set([...played[0].keys(), ...played[1].keys()])].sort();
+console.log("non-body cards played (on / off):", names.map((n) => `${n} ${played[0].get(n) ?? 0}/${played[1].get(n) ?? 0}`).join(", "));

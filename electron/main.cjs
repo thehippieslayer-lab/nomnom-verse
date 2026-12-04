@@ -83,7 +83,7 @@ function checkNow() {
 function menu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      { label: "Game", submenu: [{ label: "Play", click: () => win?.loadURL(`${base}/play`) }, { label: "Tutorial", click: () => win?.loadURL(`${base}/play?tutorial=1`) }, { label: "Two players (hot-seat)", click: () => win?.loadURL(`${base}/play?hotseat=1`) }, { label: "Online", click: () => win?.loadURL(`${base}/online`) }, { label: "Decks", click: () => win?.loadURL(`${base}/decks`) }, { label: "Replays", click: () => win?.loadURL(`${base}/replay`) }, { label: "Card sandbox", click: () => win?.loadURL(`${base}/sandbox`) }, { label: "Rules", click: () => win?.loadURL(`${base}/rules`) }, { type: "separator" }, { role: "quit" }] },
+      { label: "Game", submenu: [{ label: "Title screen", click: () => win?.loadURL(`${base}/`) }, { label: "Play", click: () => win?.loadURL(`${base}/play`) }, { label: "Tutorial", click: () => win?.loadURL(`${base}/play?tutorial=1`) }, { label: "Two players (hot-seat)", click: () => win?.loadURL(`${base}/play?hotseat=1`) }, { label: "Online", click: () => win?.loadURL(`${base}/online`) }, { label: "Decks", click: () => win?.loadURL(`${base}/decks`) }, { label: "Replays", click: () => win?.loadURL(`${base}/replay`) }, { label: "Card sandbox", click: () => win?.loadURL(`${base}/sandbox`) }, { label: "Rules", click: () => win?.loadURL(`${base}/rules`) }, { type: "separator" }, { role: "quit" }] },
       { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
       { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { label: `Version ${app.getVersion()}`, enabled: false }] },
     ]),
@@ -119,7 +119,7 @@ async function start() {
     }
   });
   menu();
-  await win.loadURL(`${base}/play`);
+  await win.loadURL(`${base}/`);
   setUpUpdates.done = setUpUpdates();
   if (setUpUpdates.done) autoUpdater.checkForUpdates().catch(() => undefined);
 }

@@ -279,7 +279,8 @@ export function Playmat({
   return (
     <div
       className={`relative aspect-[823/487] w-full select-none overflow-hidden rounded-[12px] bg-cover bg-center ${flipped ? "rotate-180" : ""}`}
-      style={{ backgroundImage: "url(/playmat.webp)" }}
+      // The mat's art is loud: a dark wash over it lets the cards in play stand out (the slots' labels still read).
+      style={{ backgroundImage: "linear-gradient(rgba(8,12,30,0.58), rgba(8,12,30,0.58)), url(/playmat.webp)" }}
       aria-label={`${p.name}'s playmat`}
     >
       {PARTY.map((box, n) => {

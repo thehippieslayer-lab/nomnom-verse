@@ -1,6 +1,8 @@
 import { Table } from "@/components/game/table/Table";
 import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "@/data/decks";
 import { Kernel } from "@/engine/kernel";
+import { pickAi } from "@/engine/ai";
+import type { GameState } from "@/engine/types";
 import { scenario } from "@/engine/scenario";
 import { SCENARIOS } from "@/engine/scenarios";
 import { REGION, type RegionId } from "@/data/regions";
@@ -15,11 +17,13 @@ import { useState } from "react";
  * one region's backdrop (city, jungle, water, tundra, mountain, desert) instead of following the fighting; `seat=B` plays
  * the second seat (Amos in a new match), the AI the first; `paused=1` starts with the AI paused; `deck=<id>` plays one
  * of your decks (from /decks) and `vs=<id>` gives the AI one (a starter by default); `hotseat=1` is two people at one
- * screen, no AI (`vs` is then the second player's deck); `tutorial=1` is the guided first turn (New game leaves it).
+ * screen, no AI (`vs` is then the second player's deck); `tutorial=1` is the guided first turn (New game leaves it);
+ * `skip=<n>` lets the AI play the first n actions for both seats (to look at a match under way).
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; tutorial?: boolean } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; tutorial?: boolean; skip?: number } => ({
+    ...(Number(search.skip) > 0 ? { skip: Math.min(3000, Math.floor(Number(search.skip))) } : {}),
     ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
     ...(typeof search.deck === "string" ? { deck: search.deck } : {}),
     ...(search.hotseat === "1" || search.hotseat === 1 ? { hotseat: true } : {}),
@@ -56,13 +60,23 @@ function newMatch(seed: number, decks?: [Deck, Deck]) {
   });
 }
 
+/** The match after the AI has played `n` actions for whoever decides (stops at a win). */
+function played(s: GameState, n: number): GameState {
+  for (let k = 0; k < n && s.winner === null; k++) {
+    const a = pickAi(s);
+    if (!a) break;
+    s = Kernel.apply(s, a);
+  }
+  return s;
+}
+
 function Play() {
   // The page is pre-built without options: the first render matches it, and the address's options apply once the page
   // is live in the browser (otherwise React reports a hydration mismatch).
   const search = Route.useSearch();
   const [live, setLive] = useState(false);
   useEffect(() => setLive(true), []);
-  const { scenario: named, stage, seat, paused, deck, vs, hotseat, tutorial } = live ? search : ({} as typeof search);
+  const { scenario: named, stage, seat, paused, deck, vs, hotseat, tutorial, skip } = live ? search : ({} as typeof search);
   // Decks live on this device: read them once the page is in the browser. Yours, and the AI's (a starter by default).
   const [chosen, setChosen] = useState<[Deck, Deck] | null>(null);
   useEffect(() => {
@@ -79,8 +93,8 @@ function Play() {
   const lesson = first && !!tutorial;
   return (
     <Table
-      key={[live, seed, sc?.name ?? "", lesson, hotseat, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
-      initial={() => (lesson ? tutorialState() : sc ? scenario(sc) : newMatch(seed, chosen ?? undefined))}
+      key={[live, skip, seed, sc?.name ?? "", lesson, hotseat, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
+      initial={() => played(lesson ? tutorialState() : sc ? scenario(sc) : newMatch(seed, chosen ?? undefined), first ? (skip ?? 0) : 0)}
       coach={lesson ? TUTORIAL : undefined}
       onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
       stage={stage}

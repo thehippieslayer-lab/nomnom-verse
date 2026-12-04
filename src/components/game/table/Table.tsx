@@ -314,11 +314,11 @@ export function Table({
       <header className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
         {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
-        <p className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse">
+        <a href="/" className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse: the title screen" title="Title screen">
           NOMNOM
           <br />
           VERSE
-        </p>
+        </a>
         <div className="flex h-12 min-w-0 flex-1 items-center justify-center overflow-hidden" aria-label="The other hand, face down">
           {foe.hand.map((_, k) => (
             <span key={k} className="-ml-3 aspect-[5/7] h-8 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0 sm:-ml-2 sm:h-11">
@@ -406,7 +406,8 @@ export function Table({
             <img src={CARD_BY_ID[hover]!.art} alt="" className="pointer-events-none absolute bottom-2 left-2 z-30 hidden w-[clamp(160px,17vw,260px)] rounded-[12px] shadow-2xl ring-1 ring-black lg:block" />
           )}
           {/* The stage: the region where the fighting is, named like an arcade level. */}
-          <div className="nn-panel pointer-events-none absolute left-1/2 top-1 z-10 -translate-x-1/2 px-3 py-1 text-center">
+          {/* Beside the board where there is room (it would cover the far Boss on the mat); on a small screen the backdrop says it. */}
+          <div className="nn-panel pointer-events-none absolute left-2 top-2 z-10 hidden max-w-[240px] px-3 py-1 xl:block">
             <p className="nn-pixel nn-neon-acid !text-[8px]">STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}</p>
             {place.sector && <p className="text-[11px] leading-none text-muted">{place.sector}</p>}
           </div>
@@ -436,8 +437,8 @@ export function Table({
             );
           })()}
           {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
-          {(!emptyChain(chain) || kept) && (
-            <div className="absolute left-2 top-2 z-20">
+          {(!emptyChain(chain) || kept) && state.winner === null && (
+            <div className="absolute left-2 top-2 z-20 xl:top-[4.25rem] max-sm:bottom-1 max-sm:left-1 max-sm:top-auto max-sm:origin-bottom-left max-sm:scale-[0.62]">
               <ChainView
                 chain={emptyChain(chain) ? kept! : chain}
                 resolved={emptyChain(chain)}
@@ -526,7 +527,7 @@ export function Table({
 
           {state.winner !== null && (
             <div className="nn-panel nn-hot p-3 text-center">
-              <p className="nn-pixel nn-neon-acid nn-blink !text-[14px]">{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
+              <p className={`nn-pixel !text-[16px] ${state.winner === HUMAN ? "nn-neon-acid" : "nn-neon-pink"}`}>{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
               {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
               <p className="nn-pixel mt-2 !text-[9px] text-[#f2c47a]">CONTINUE?</p>
@@ -568,7 +569,7 @@ export function Table({
         </div>
         <div className="relative z-20 ml-auto flex w-32 shrink-0 flex-col gap-1 sm:order-3 sm:ml-0 sm:w-36 sm:pb-2">
           <div className="flex gap-1 lg:hidden">
-            <span className="nn-pixel flex-1 truncate bg-[#8bd448] px-1 py-1 text-center !text-[7px] text-[#06120d]">{PHASES.find((p) => p.id === state.phase)?.label ?? state.phase}</span>
+            <span className="nn-pixel flex-1 truncate bg-[#8bd448] px-1 py-1 text-center !text-[7px] text-[#06120d]">{PHASES.find((p) => p.id === state.phase)?.label ?? state.phase.replace(/_/g, " ")}</span>
             <button type="button" onClick={() => setPanel((v) => !v)} className="nn-pixel bg-[#17203a] px-1 !text-[7px] text-[#f2c47a] ring-1 ring-[#f3973a]">
               {panel ? "Close" : "Log"}
             </button>

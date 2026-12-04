@@ -50,6 +50,21 @@ function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
   return v;
 }
 
+/** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
+export const TUNE = { gearByCost: true };
+
+/**
+ * What a card's Items are worth to it. An Item's printed lines often pay later (a heal on Rest, a Food's Release), which
+ * one move of looking ahead cannot see: so an equipped Item counts for a little more than the XP it cost. Then calling
+ * it is worth doing, and a Food is Released only when what it gives beats that.
+ */
+function gearWorth(i: Inst): number {
+  if (!TUNE.gearByCost) return 2 * i.gear.length;
+  let v = 0;
+  for (const g of i.gear) v += g.cardId === HIDDEN ? 2 : 1.3 + 1.25 * (card(g.cardId).callingCost ?? 0);
+  return v;
+}
+
 /** The position as `me` sees it: higher is better for `me`. */
 export function evaluate(s: GameState, me: 0 | 1): number {
   if (s.winner !== null) return s.winner === me ? 1e5 : -1e5;
@@ -62,7 +77,7 @@ export function evaluate(s: GameState, me: 0 | 1): number {
     let v: number;
     if (i.loc === "boss") v = 4 * hl;
     else if (i.loc === "party") {
-      v = 14 + 3 * i.level + 1.5 * powerOf(s, i) + 1.2 * hl + 2 * i.gear.length;
+      v = 14 + 3 * i.level + 1.5 * powerOf(s, i) + 1.2 * hl + gearWorth(i);
       const end = bossSpace(s, rival(i.owner));
       // It counts for more as the match goes on, so a standoff breaks.
       v += (PROGRESS * (1 + s.turn / URGENCY) * (i.space + 1)) / Math.max(1, end + 1);

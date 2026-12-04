@@ -79,3 +79,17 @@ test("the AI walks past a Digging Bugadon instead of stopping at it (owner rulin
   for (let n = 0; n < 60 && s.active === 0 && s.turn === 1 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
   assert.ok(ralph().space > bug, `Ralph ended his turn at space ${ralph().space}, not past the Bugadon at ${bug}`);
 });
+
+test("the AI calls an Item whose line pays later (Snake Skin: 'REST: Heal 2' while equipped) instead of sitting on the XP", () => {
+  let s = scenario({
+    name: "AI and Snake Skin",
+    about: "A hurt Ralph Branch, 3 XP, Snake Skin in hand.",
+    turn: "A",
+    phase: "party",
+    A: { xp: 3, hand: ["Snake Skin"], party: [{ card: "Ralph Branch", id: "ralph", at: "A S1", damage: 4 }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  });
+  for (let n = 0; n < 60 && s.active === 0 && s.turn === 1 && s.winner === null; n++) s = Kernel.apply(s, pickAi(s)!);
+  const ralph = s.inst.find((i) => i.id === "ralph")!;
+  assert.ok(ralph.gear.some((g) => g.cardId === "ks-bs-92"), "Snake Skin is on Ralph");
+});
