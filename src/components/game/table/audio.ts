@@ -11,6 +11,7 @@
  */
 import type { RegionId } from "@/data/regions";
 import { attackStyle, pitchOf, type AttackKind, type BossSound, type DeathKind } from "./attackFx";
+import { REGION_SONG, SONGS, TITLE_SONG, type DrumKey, type FxKey, type Song, type Wave } from "./songs";
 
 type Settings = { music: number; sfx: number };
 const KEY = "nn-audio";
@@ -113,7 +114,7 @@ function hiss(out: AudioNode, at: number, dur: number, vol: number, freq = 2000,
 
 // ---- Drums (shared by the music and the effects) ----
 
-type Drum = "kick" | "low" | "mid" | "high" | "shaker" | "clap" | "block";
+type Drum = DrumKey;
 /** One hit of the tribal kit: `hard` for an accent. */
 function drum(out: AudioNode, kind: Drum, at: number, hard = true) {
   const v = hard ? 1 : 0.55;
@@ -143,6 +144,22 @@ function drum(out: AudioNode, kind: Drum, at: number, hard = true) {
       break;
     case "block":
       voice(out, at, 1250, 0.035, "triangle", 0.18 * v, 1100);
+      break;
+    case "snare":
+      hiss(out, at, 0.12, 0.22 * v, 1800, "bandpass", 0.7);
+      voice(out, at, 190, 0.07, "triangle", 0.18 * v, 120);
+      break;
+    case "hat":
+      hiss(out, at, 0.03, 0.08 * v, 9500, "highpass");
+      break;
+    case "metal":
+      voice(out, at, 1580, 0.12, "square", 0.05 * v, 1500);
+      voice(out, at, 2370, 0.09, "square", 0.04 * v, 2300);
+      hiss(out, at, 0.06, 0.08 * v, 5000, "bandpass", 3);
+      break;
+    case "timp":
+      voice(out, at, 98, 0.6, "sine", 0.5 * v, 78);
+      hiss(out, at, 0.05, 0.08 * v, 400, "lowpass");
       break;
   }
 }
@@ -258,116 +275,106 @@ export function sfx(kind: Sfx, amount = 1) {
 // ---- Music ----
 
 /**
- * A track: tempo, key, scale and an eight-bar chord walk, its lead's wave, and its kit as sixteen-step patterns (x a
- * hit, o a soft one). Owner, 2026-12-05: "more upbeat and tribal: the Eyewitness theme meets dino hunters meets kaiju
- * slayers meets jungle beats". So each track has hand drums and toms under a syncopated bass, a marimba-like ostinato
- * (the nature-documentary feel), a hook that calls and answers with an echo, and now and then a chant.
- */
-type Theme = {
-  bpm: number;
-  root: number;
-  scale: number[];
-  chords: number[];
-  lead: OscillatorType;
-  kit: Partial<Record<Drum, string>>;
-  /** The bass's sixteen steps: R the chord's root, 5 its fifth, o the octave, 7 the seventh, 2 a step up. */
-  bass: string;
-  ostinato?: boolean;
-  bells?: boolean;
-  chant?: boolean;
-  weather?: "rain" | "wind" | "surf";
-  /** A fixed hook (scale degrees per eighth, null a rest) instead of one made from the seed. */
-  hook?: (number | null)[];
-  seed: number;
-};
-
-const BASE: Record<RegionId, Omit<Theme, "seed">> = {
-  // The Hunger: jungle beats. Pentatonic minor, congas over a running shaker, a clave, rain.
-  jungle: {
-    bpm: 128, root: 43, scale: [0, 3, 5, 7, 10], chords: [0, 0, 3, 2, 0, 0, 4, 3], lead: "square", ostinato: true, weather: "rain", chant: true,
-    bass: "R..R..5.R..o.5..",
-    kit: { kick: "x.....x...x.....", low: "....x.......x.o.", mid: "..o.....o.....x.", high: ".o.o..o..o.o..o.", shaker: "oxoxoxoxoxoxoxox", block: "x..x..x...x.x..." },
-  },
-  // Mt. City: neon streets. Dorian, a drum machine's backbeat with congas.
-  city: {
-    bpm: 122, root: 45, scale: [0, 2, 3, 5, 7, 9, 10], chords: [0, 0, 5, 5, 3, 3, 4, 6], lead: "square", ostinato: true,
-    bass: "R.Ro..R.R.5o..R.",
-    kit: { kick: "x...x...x...x...", clap: "....x.......x...", shaker: "..o...o...o...o.", high: "...o..o....o.o..", block: "x.......x..x...." },
-  },
-  // Sunken Harbor: lydian, a kalimba ostinato, surf, a rolling hand-drum groove.
-  water: {
-    bpm: 112, root: 41, scale: [0, 2, 4, 6, 7, 9, 11], chords: [0, 0, 4, 4, 5, 5, 3, 4], lead: "triangle", ostinato: true, bells: true, weather: "surf",
-    bass: "R...5...R..5..o.",
-    kit: { kick: "x.......x..x....", low: "......x.......o.", high: ".o..o..o.o..o...", shaker: "o.o.o.o.o.o.o.o." },
-  },
-  // Northern Frost: minor, bells and wind over sparse war drums.
-  tundra: {
-    bpm: 108, root: 40, scale: [0, 2, 3, 5, 7, 8, 10], chords: [0, 0, 5, 5, 3, 3, 6, 4], lead: "triangle", bells: true, weather: "wind", ostinato: true,
-    bass: "R.......5...R...",
-    kit: { kick: "x.......x.......", low: "....o.......o.o.", mid: "......o.......o.", shaker: ".o.o.o.o.o.o.o.o" },
-  },
-  // The Spine: kaiju slayers. Power fifths, heavy toms in half time, a chant.
-  mountain: {
-    bpm: 104, root: 38, scale: [0, 2, 3, 5, 7, 8, 10], chords: [0, 0, 6, 6, 5, 5, 4, 4], lead: "square", chant: true, weather: "wind",
-    bass: "R.R.R...R.R.5.7.",
-    kit: { kick: "x..x....x.x.....", low: "x...x...x...x.xx", mid: "..o...o...o...o.", clap: "........x.......", shaker: "o.o.o.o.o.o.o.o." },
-  },
-  // Lost Sands: phrygian dominant, a snake-charmer lead over a darbuka.
-  desert: {
-    bpm: 116, root: 44, scale: [0, 1, 4, 5, 7, 8, 10], chords: [0, 0, 1, 0, 6, 6, 1, 0], lead: "square", ostinato: true,
-    bass: "R..2..R.R..2.5..",
-    kit: { high: "x..o.x..x.o.x...", low: "x.....x...x.....", block: "..o...o...o...o.", shaker: "oooooooooooooooo" },
-  },
-};
-
-/** The title screen's theme: a heroic hunt in mixolydian, big toms, its own hook. */
-const TITLE: Theme = {
-  bpm: 126, root: 45, scale: [0, 2, 4, 5, 7, 9, 10], chords: [0, 0, 6, 6, 3, 3, 4, 4], lead: "square", ostinato: true, chant: true, seed: 1,
-  bass: "R..R..5.R..R.o5.",
-  kit: { kick: "x...x..x..x.x...", low: "x.x...x.x...x.x.", mid: "....x.......x...", high: "..o..o....o..o.o", shaker: "oxoxoxoxoxoxoxox", clap: "....x.......x..." },
-  hook: [4, null, 4, 5, 7, null, 5, 4, 2, null, 4, null, 0, null, null, null],
-};
-
-/**
- * What to play: "title", a region, or a Sector as "sector:<card number>:<region>". Each Sector takes its region's
- * groove in its own key, tempo, chords and hook, so all of them sound different.
+ * The music: a song for every Sector, written in `songs.ts` (owner, 2026-12-05: "a chiptune song that matches the vibe
+ * of each sector and its art"), and the title theme. The table plays the song of the Sector where the fighting is,
+ * changing at the end of a bar.
  */
 export type Track = "title" | RegionId | `sector:${number}:${RegionId}`;
 
-const PROGRESSIONS: Record<RegionId, number[][]> = {
-  jungle: [[0, 0, 3, 2, 0, 0, 4, 3], [0, 2, 3, 3, 0, 2, 4, 4], [0, 0, 4, 4, 3, 3, 2, 4]],
-  city: [[0, 0, 5, 5, 3, 3, 4, 6], [0, 3, 0, 3, 5, 4, 3, 4], [0, 0, 6, 6, 5, 5, 4, 4]],
-  water: [[0, 0, 4, 4, 5, 5, 3, 4], [0, 1, 0, 1, 3, 4, 5, 4], [0, 0, 3, 3, 4, 4, 1, 4]],
-  tundra: [[0, 0, 5, 5, 3, 3, 6, 4], [0, 5, 3, 6, 0, 5, 4, 4], [0, 0, 3, 3, 5, 5, 4, 6]],
-  mountain: [[0, 0, 6, 6, 5, 5, 4, 4], [0, 0, 5, 6, 0, 0, 3, 4], [0, 6, 5, 6, 0, 6, 4, 4]],
-  desert: [[0, 0, 1, 0, 6, 6, 1, 0], [0, 1, 0, 1, 5, 5, 1, 0], [0, 0, 5, 5, 1, 1, 0, 0]],
-};
-
-const themes = new Map<string, Theme>();
-function themeOf(track: Track): Theme {
-  const hit = themes.get(track);
-  if (hit) return hit;
-  let th: Theme;
-  if (track === "title") th = TITLE;
-  else if (track.startsWith("sector:")) {
-    const [, n, region] = track.split(":") as [string, string, RegionId];
-    const k = Number(n);
-    const base = BASE[region] ?? BASE.jungle;
-    const sh = (k % 4) * 2;
-    const rotate = (p: string) => p.slice(16 - sh) + p.slice(0, 16 - sh);
-    th = {
-      ...base,
-      seed: k * 7919 + 13,
-      root: base.root + [0, 2, -2, 3, -3, 5][k % 6]!,
-      bpm: base.bpm + ((k * 7) % 9) - 4,
-      chords: PROGRESSIONS[region]![k % 3]!,
-      lead: k % 5 === 2 ? "triangle" : base.lead,
-      kit: { ...base.kit, ...(base.kit.high ? { high: rotate(base.kit.high) } : {}) },
-    };
-  } else th = { ...BASE[track as RegionId], seed: track.length * 131 + 7 };
-  themes.set(track, th);
-  return th;
+function songOf(track: Track): Song {
+  if (track === "title") return TITLE_SONG;
+  if (track.startsWith("sector:")) {
+    const [, n, region] = track.split(":");
+    return SONGS[Number(n)] ?? SONGS[REGION_SONG[region!] ?? 116]!;
+  }
+  return SONGS[REGION_SONG[track] ?? 116]!;
 }
+
+/** NES-style pulse waves, 12.5% and 25%, made once. */
+const pulses = new Map<number, PeriodicWave>();
+function pulse(duty: number): PeriodicWave | null {
+  if (!ctx) return null;
+  const hit = pulses.get(duty);
+  if (hit) return hit;
+  const n = 48;
+  const real = new Float32Array(n);
+  const imag = new Float32Array(n);
+  for (let k = 1; k < n; k++) real[k] = ((2 / (k * Math.PI)) * Math.sin(k * Math.PI * duty));
+  const w = ctx.createPeriodicWave(real, imag);
+  pulses.set(duty, w);
+  return w;
+}
+
+/** A note of a song's voice: its wave, an envelope, a vibrato and a slide up from the note before. */
+function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave, vol: number, o: { vib?: number; from?: number; pluck?: boolean } = {}) {
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  if (wave === "p25" || wave === "p12") {
+    const w = pulse(wave === "p25" ? 0.25 : 0.125);
+    if (w) osc.setPeriodicWave(w);
+  } else osc.type = wave === "sq" ? "square" : wave === "tri" ? "triangle" : wave === "saw" ? "sawtooth" : "sine";
+  if (o.from) {
+    osc.frequency.setValueAtTime(o.from, at);
+    osc.frequency.exponentialRampToValueAtTime(freq, at + 0.06);
+  } else osc.frequency.setValueAtTime(freq, at);
+  let lfo: OscillatorNode | null = null;
+  if (o.vib && dur > 0.18) {
+    lfo = ctx.createOscillator();
+    lfo.frequency.value = 5.5;
+    const depth = ctx.createGain();
+    depth.gain.setValueAtTime(0, at);
+    depth.gain.linearRampToValueAtTime(freq * (Math.pow(2, o.vib / 12) - 1), at + Math.min(0.25, dur * 0.6));
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(at);
+    lfo.stop(at + dur + 0.05);
+  }
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.006);
+  if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  else {
+    g.gain.setValueAtTime(vol * 0.8, at + dur * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  }
+  osc.connect(g).connect(out);
+  osc.start(at);
+  osc.stop(at + dur + 0.05);
+}
+
+/** A song's melody read once into notes: start step, length in steps, pitch (MIDI). */
+type Note = { step: number; len: number; midi: number };
+const melodies = new Map<Song, Note[]>();
+function degreeMidi(song: Song, deg: number, acc: number, octave: number): number {
+  const n = song.scale.length;
+  const d = ((deg % n) + n) % n;
+  return song.root + 12 * (octave + Math.floor(deg / n)) + song.scale[d]! + acc;
+}
+function melodyOf(song: Song): Note[] {
+  const hit = melodies.get(song);
+  if (hit) return hit;
+  const notes: Note[] = [];
+  let step = 0;
+  const oct = song.lead.oct ?? 2;
+  for (const tok of song.melody.split(/\s+/).filter((t) => t && t !== "|")) {
+    const parts = tok.split(":");
+    const each = 2 / parts.length;
+    for (const p of parts) {
+      if (p === "_") {
+        const last = notes[notes.length - 1];
+        if (last) last.len += each;
+      } else if (p !== ".") {
+        const m = /^(-?\d+)([#b]?)$/.exec(p);
+        if (m) notes.push({ step, len: each, midi: degreeMidi(song, Number(m[1]), m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, oct) });
+      }
+      step += each;
+    }
+  }
+  melodies.set(song, notes);
+  return notes;
+}
+
+/** The chord of a bar: scale degrees of its root, third, fifth, octave and tenth. */
+const chordTones = (c: number) => [c, c + 2, c + 4, c + 7, c + 9];
 
 let wanted: Track | null = null;
 let playing: Track | null = null;
@@ -395,104 +402,193 @@ function stopScheduler() {
   playing = null;
 }
 
-/** Schedule the sixteenth-note steps in the next 200 ms. */
+/** Schedule the steps in the next 200 ms. */
 function schedule() {
   if (!ctx || !musicGain || !wanted) return;
   if (ctx.state !== "running") return;
   while (nextAt < ctx.currentTime + 0.2) {
-    if (step % 16 === 0 && playing !== wanted) {
+    const cur = songOf(playing ?? wanted);
+    const bar = cur.steps ?? 16;
+    if (step % bar === 0 && playing !== wanted) {
       playing = wanted;
       step = 0;
     }
-    const th = themeOf(playing ?? wanted);
-    playStep(th, step, nextAt);
-    nextAt += 60 / th.bpm / 4;
-    step = (step + 1) % 128;
+    const song = songOf(playing ?? wanted);
+    const per = song.steps ?? 16;
+    playStep(song, step, nextAt);
+    nextAt += 60 / song.bpm / 4;
+    step = (step + 1) % (per * 8);
   }
 }
 
-function note(th: Theme, degree: number, octave: number): number {
-  const n = th.scale.length;
-  const d = ((degree % n) + n) % n;
-  return th.root + 12 * (octave + Math.floor(degree / n)) + th.scale[d]!;
-}
-
-/** A track's hook: two bars of eighths (scale degrees above the chord, null a rest), made once from its seed. */
-const hooks = new Map<Theme, (number | null)[]>();
-function hookOf(th: Theme): (number | null)[] {
-  const hit = hooks.get(th);
-  if (hit) return hit;
-  if (th.hook) {
-    hooks.set(th, th.hook);
-    return th.hook;
-  }
-  let x = th.seed;
-  const r = () => ((x = (x * 16807) % 2147483647) / 2147483647);
-  const rhythms = ["x.xx.x..x.x.x...", "x..x..x.x.xx....", "xx.x.x..x..x.x..", "x.x.xx..x.x.x..."];
-  const rhythm = rhythms[Math.floor(r() * rhythms.length)]!;
-  let deg = [0, 2, 4][Math.floor(r() * 3)]!;
-  const out = [...rhythm].map((ch) => {
-    if (ch !== "x") return null;
-    deg = Math.max(-1, Math.min(6, deg + [-2, -1, 1, 2, 0, 3][Math.floor(r() * 6)]!));
-    return deg;
-  });
-  hooks.set(th, out);
-  return out;
-}
-
-const BASS_STEP: Record<string, number> = { R: 0, "5": 4, o: 7, "7": 6, "2": 1 };
-
-function playStep(th: Theme, k: number, at: number) {
+function playStep(song: Song, k: number, at0: number) {
   const out = musicGain!;
-  const bar = Math.floor(k / 16) % 8;
-  const s = k % 16;
-  const chord = th.chords[bar]!;
-  const sixteenth = 60 / th.bpm / 4;
+  const per = song.steps ?? 16;
+  const bar = Math.floor(k / per);
+  const s = k % per;
+  const six = 60 / song.bpm / 4;
+  // Swing: the off eighths come late.
+  const at = song.swing && s % 4 === 2 ? at0 + six * song.swing * 2 : at0;
+  const chord = song.chords[bar % song.chords.length]!;
+  const tones = chordTones(chord);
+  const pitch = (deg: number, octave: number) => midi(degreeMidi(song, deg, 0, octave));
+
   // Drums.
-  for (const [name, pat] of Object.entries(th.kit) as [Drum, string][]) {
+  for (const [name, pat] of Object.entries(song.kit) as [Drum, string][]) {
     const ch = pat[s];
     if (ch === "x" || ch === "o") drum(out, name, at, ch === "x");
   }
-  // A fill into each new phrase: toms down the kit.
-  if (bar === 7 && s >= 12) drum(out, s < 14 ? "high" : "low", at, s % 2 === 0);
-  // Bass: syncopated, the chord's root, fifth and octave.
-  const b = th.bass[s];
+  // A fill into the top of the loop.
+  if (bar === 7 && s >= per - 4 && song.kit.kick) drum(out, s < per - 2 ? "mid" : "low", at, s % 2 === 0);
+
+  // Bass.
+  const b = song.bass.pattern[s];
   if (b && b !== ".") {
-    const deg = chord + (BASS_STEP[b] ?? 0);
-    voice(out, at, midi(note(th, b === "o" ? chord : deg, b === "o" ? 1 : 0)), sixteenth * 1.8, "triangle", 0.34);
+    let next = 1;
+    while (next < 8 && song.bass.pattern[(s + next) % per] === ".") next++;
+    const f = b === "o" ? pitch(chord, 1) : pitch(chord + Number(b), 0);
+    tone(out, at, f, six * next * 0.9, song.bass.wave, song.bass.vol, { pluck: next <= 2 });
   }
-  // The ostinato: a marimba figure through the chord, every sixteenth, soft.
-  if (th.ostinato) {
-    const tone = [0, 2, 4, 2, 7, 4, 2, 4][s % 8]!;
-    voice(out, at, midi(note(th, chord + tone, 1)), sixteenth * 0.9, "triangle", s % 4 === 0 ? 0.09 : 0.055);
-  }
-  // The hook: called in bars 1–2, answered in 3–4 (its end falling home), again an octave up in 5–6, answered in 7–8.
-  if (s % 2 === 0) {
-    const hook = hookOf(th);
-    const pos = (bar % 2) * 8 + s / 2;
-    let deg = hook[pos];
-    const answer = bar % 4 >= 2;
-    if (answer && pos >= 12) deg = deg === null ? null : [2, 1, 0, 0][pos - 12]!;
-    if (deg !== null && deg !== undefined) {
-      const oct = bar >= 4 && !answer ? 3 : 2;
-      const f = midi(note(th, chord + deg, oct));
-      const len = sixteenth * (hook[pos + 1] === null ? 3.5 : 1.8);
-      const vol = th.lead === "square" ? 0.05 : 0.09;
-      voice(out, at, f, len, th.lead, vol);
-      voice(out, at + sixteenth * 3, f, len, th.lead, vol * 0.35); // the echo
+
+  // Layers: arpeggios, picked rolls, chord stabs, held pads.
+  for (const L of song.layers ?? []) {
+    const oct = L.oct ?? 1;
+    if (L.kind === "pad") {
+      if (s === 0) for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * per * 0.95, L.wave, L.vol);
+      continue;
+    }
+    const ch = L.pattern?.[s];
+    if (!ch || ch === ".") continue;
+    if (L.kind === "stab") {
+      const v = ch === "o" ? L.vol * 0.6 : L.vol;
+      for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * 0.8, L.wave, v, { pluck: true });
+    } else {
+      const t = tones[Number(ch)] ?? chord;
+      tone(out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol, { pluck: true });
     }
   }
-  if (th.bells && s === 12 && bar % 2 === 1) voice(out, at, midi(note(th, chord + 4, 3)), 1.2, "sine", 0.06);
-  // A chant at the end of the phrase: HUH!
-  if (th.chant && bar === 7 && s === 8) {
-    growl(out, at, 0.18, midi(note(th, chord, 1)), midi(note(th, chord, 1)) * 0.8, 0.25, 4, 900);
-    hiss(out, at, 0.12, 0.15, 700, "bandpass", 1.2);
+
+  // The lead.
+  const notes = melodyOf(song);
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i]!;
+    if (Math.floor(n.step) !== k) continue;
+    const startAt = at + (n.step - Math.floor(n.step)) * six;
+    const f = midi(n.midi);
+    const prev = notes[i - 1];
+    const len = six * n.len * (song.lead.staccato ? 0.55 : 0.92);
+    const from = song.lead.slide && prev && prev.step + prev.len >= n.step - 0.01 ? midi(prev.midi) : undefined;
+    tone(out, startAt, f, len, song.lead.wave, song.lead.vol, { vib: song.lead.vib, from });
+    if (song.lead.echo) tone(out, startAt + six * 3, f, len, song.lead.wave, song.lead.vol * 0.3, { vib: song.lead.vib });
   }
-  // Weather, once a bar.
-  if (s === 0) {
-    if (th.weather === "rain") hiss(out, at, sixteenth * 16, 0.02, 4500, "highpass");
-    if (th.weather === "wind") hiss(out, at, sixteenth * 16, 0.035, 700, "bandpass", 3);
-    if (th.weather === "surf" && bar % 2 === 0) hiss(out, at, sixteenth * 24, 0.05, 900, "lowpass");
+
+  // The place's own sounds.
+  for (const [fx, every, onBar, atStep] of song.fx ?? []) {
+    if (s === atStep && bar % every === onBar % every) placeSound(out, fx, at, six);
+  }
+}
+
+/** The sounds of a place, played into the song. */
+function placeSound(o: AudioNode, fx: FxKey, t: number, six: number) {
+  const r = Math.random;
+  switch (fx) {
+    case "rain":
+      hiss(o, t, six * 16, 0.03, 5000, "highpass");
+      for (let k = 0; k < 6; k++) voice(o, t + r() * six * 16, 2400 + r() * 1800, 0.02, "sine", 0.02);
+      break;
+    case "wind":
+      hiss(o, t, six * 32, 0.045, 500 + r() * 500, "bandpass", 4);
+      break;
+    case "surf":
+      hiss(o, t, six * 24, 0.06, 800, "lowpass");
+      break;
+    case "fire":
+      hiss(o, t, six * 16, 0.025, 1200, "bandpass", 0.6);
+      for (let k = 0; k < 5; k++) hiss(o, t + r() * six * 16, 0.015, 0.12, 3000 + r() * 3000, "highpass");
+      break;
+    case "bubbles":
+      for (let k = 0; k < 4; k++) voice(o, t + k * six * 0.7 + r() * 0.05, 500 + r() * 400, 0.06, "sine", 0.06, 1100 + r() * 400);
+      break;
+    case "thunder":
+      hiss(o, t, 0.08, 0.3, 4000, "highpass");
+      hiss(o, t + 0.05, 2.2, 0.35, 160, "lowpass");
+      voice(o, t + 0.05, 55, 1.6, "sine", 0.25, 32);
+      break;
+    case "howl":
+      // A Mist Howler: "more musical than a wolf in their tone".
+      tone(o, t, midi(64), 1.6, "sine", 0.08, { from: midi(57), vib: 0.4 });
+      tone(o, t + 0.5, midi(67), 1.4, "tri", 0.05, { from: midi(62), vib: 0.4 });
+      break;
+    case "gull":
+      for (let k = 0; k < 3; k++) voice(o, t + k * 0.18, 1900, 0.14, "triangle", 0.05, 1300);
+      break;
+    case "drip":
+      voice(o, t, 1700 + r() * 600, 0.08, "sine", 0.08, 2600);
+      voice(o, t + six * 3, 1700 + r() * 600, 0.08, "sine", 0.03, 2600);
+      break;
+    case "frog":
+      voice(o, t, 140, 0.09, "square", 0.05, 110);
+      voice(o, t + 0.12, 150, 0.09, "square", 0.05, 115);
+      break;
+    case "ding":
+      // The till: ka-ching.
+      hiss(o, t, 0.05, 0.12, 4000, "bandpass", 2);
+      voice(o, t + 0.06, midi(96), 0.8, "triangle", 0.1);
+      voice(o, t + 0.06, midi(91), 0.8, "triangle", 0.06);
+      break;
+    case "sonar":
+      voice(o, t, midi(88), 1.6, "sine", 0.07);
+      voice(o, t + six * 6, midi(88), 1.2, "sine", 0.025);
+      break;
+    case "chatter":
+      for (let k = 0; k < 10; k++) voice(o, t + r() * six * 16, 300 + r() * 500, 0.06, "triangle", 0.015, 250 + r() * 300);
+      break;
+    case "rattle":
+      for (let k = 0; k < 14; k++) hiss(o, t + k * 0.022, 0.015, 0.08, 7000, "highpass");
+      break;
+    case "roar":
+      growl(o, t, 1.2, 150, 70, 0.22, 7, 900);
+      break;
+    case "zap":
+      for (let k = 0; k < 5; k++) voice(o, t + k * 0.03, 800 + r() * 1400, 0.03, "square", 0.04);
+      break;
+    case "chant":
+      growl(o, t, 0.18, 196, 160, 0.22, 4, 900);
+      hiss(o, t, 0.12, 0.12, 700, "bandpass", 1.2);
+      break;
+    case "saw":
+      voice(o, t, 900, 0.5, "sawtooth", 0.03, 1300);
+      hiss(o, t, 0.5, 0.05, 3500, "bandpass", 2);
+      break;
+    case "sparkle":
+      [88, 91, 95, 100, 103].forEach((n, k) => voice(o, t + k * 0.07, midi(n), 0.3, "sine", 0.03));
+      break;
+    case "whisper":
+      hiss(o, t, 1.4, 0.05, 2500, "bandpass", 6);
+      hiss(o, t + 0.5, 1.0, 0.04, 3200, "bandpass", 6);
+      break;
+    case "boing":
+      voice(o, t, 220, 0.4, "square", 0.05, 900);
+      voice(o, t + 0.1, 600, 0.2, "triangle", 0.05, 300);
+      break;
+    case "creak":
+      growl(o, t, 0.6, 70, 60, 0.07, 28, 400);
+      break;
+    case "rumble":
+      hiss(o, t, 1.2, 0.2, 180, "lowpass");
+      for (let k = 0; k < 4; k++) voice(o, t + k * 0.15, 90 - k * 10, 0.2, "sine", 0.2, 50);
+      break;
+    case "bleep":
+      voice(o, t, midi(84 + Math.floor(r() * 12)), 0.05, "square", 0.025);
+      voice(o, t + 0.07, midi(84 + Math.floor(r() * 12)), 0.05, "square", 0.025);
+      break;
+    case "bell":
+      voice(o, t, midi(79), 1.4, "triangle", 0.08);
+      voice(o, t, midi(91), 0.9, "sine", 0.04);
+      break;
+    case "tick":
+      voice(o, t, 2000, 0.02, "square", 0.02);
+      break;
   }
 }
 
