@@ -22,11 +22,12 @@ export type AttackKind =
   | "sonic" // rings of sound
   | "wail"; // a ghostly wave
 
-export type DeathKind = "shatter" | "poof" | "ghost" | "wilt" | "explode" | "splash";
+export type DeathKind = "shatter" | "poof" | "ghost" | "wilt" | "explode" | "splash" | "bomb";
 
 export type BossSound = "battleship" | "rex" | "kaiju" | "plant" | "tree" | "swarm";
 
-export type AttackStyle = { kind: AttackKind; color: string; death: DeathKind; boss?: BossSound };
+/** `blast`: the Attack ends in an explosion on the target (owner, 2026-12-05: Zoe, Alpha Bugadon). */
+export type AttackStyle = { kind: AttackKind; color: string; death: DeathKind; boss?: BossSound; blast?: boolean };
 
 const S = (kind: AttackKind, color: string, death: DeathKind = "shatter", boss?: BossSound): AttackStyle => ({ kind, color, death, ...(boss ? { boss } : {}) });
 
@@ -37,7 +38,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   3: S("zap", "#c6ff3a"), // Amos Saurus: crackling energy
   4: S("sting", "#e0e6ff"), // Vincen: thrown blades
   5: S("punch", "#ffd34a"), // Leroy: a brawler's blow
-  6: S("beam", "#4af2ff"), // Zoe Branch: her ray gun
+  6: { ...S("beam", "#4af2ff"), blast: true }, // Zoe Branch: her ray gun, and the target blows up
   7: S("quake", "#d77bff"), // Kaya: summoned stone
   8: S("magic", "#b04aff"), // Belmonti: a conjurer's tricks
   9: S("tackle", "#ff9a3c"), // Chikinhead: a flying kick
@@ -71,7 +72,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   37: S("zap", "#dfff3a"), // Voltaraptor
   38: S("tackle", "#ff4a4a"), // Tankylosaurus: the shell
   39: S("slash", "#c0c0c0"), // Scytheratops: the scythe horn
-  40: S("bite", "#b9a6ff"), // Bugadon
+  40: S("bite", "#b9a6ff", "bomb"), // Bugadon: they "detonate when threatened" (lore); a KO is a bomb in the Sector
   41: S("quake", "#c0d8ff"), // Hammerdactyl: the hammer head
   42: S("sting", "#ffb02e"), // Cactuarnasaur: spines
   43: S("bite", "#ff6a3c"), // Dino Wolf
@@ -112,7 +113,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   137: S("shot", "#6ad8ff", "splash"), // Mako
   138: S("tackle", "#d8b8a0"), // Rocksnout
   139: S("magic", "#ff4a4a", "wilt"), // Shrompy
-  140: S("quake", "#b9a6ff"), // Alpha Bugadon
+  140: { ...S("quake", "#b9a6ff", "bomb"), blast: true }, // Alpha Bugadon: its Attack explodes; its KO is a bomb
   141: S("tackle", "#ffd34a"), // Nomkey Lord
   142: S("zap", "#dfff3a"), // Voltaraptor Amos
   143: S("quake", "#d6a64a"), // Molediga Ralph
@@ -122,7 +123,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   147: S("zap", "#8affd5", "ghost"), // Game Ghost Volta
   148: S("shot", "#8affd5", "ghost"), // Game Ghost BDB
   149: S("bite", "#4ad8ff"), // Döka the Wild
-  150: S("bite", "#b9a6ff"),
+  150: S("bite", "#b9a6ff", "bomb"), // Bugadon ALT
   151: S("beam", "#ff3b3b", "explode"),
   152: S("sonic", "#9aff3a"),
   153: S("zap", "#f2ff3a"),

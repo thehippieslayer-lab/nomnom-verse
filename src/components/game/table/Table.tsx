@@ -12,6 +12,8 @@ import { attackStyle } from "./attackFx";
 import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio } from "./audio";
 import { PlaylistPanel, useNowPlaying } from "./Playlist";
 import { SONGS } from "./songs";
+import { fullArt } from "@/data/fullArt";
+import { LORE, LoreBook, loreFor } from "@/components/lore/LoreBook";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
@@ -450,6 +452,13 @@ export function Table({
   const shaken = useRef(0);
   useEffect(() => {
     if (!anim) return;
+    // A Bugadon's bomb shakes the board hardest.
+    const bomb = m.fx.find((f) => f.kind === "ko" && f.cardId && f.key > shaken.current && attackStyle(f.cardId).death === "bomb");
+    if (bomb) {
+      shaken.current = Math.max(...m.fx.map((f) => f.key));
+      boardRef.current?.animate([{ transform: "translate(0,0)" }, { transform: "translate(-12px,6px)" }, { transform: "translate(10px,-8px)" }, { transform: "translate(-8px,5px)" }, { transform: "translate(6px,-3px)" }, { transform: "translate(0,0)" }], { duration: 700, delay: 300 });
+      return;
+    }
     const hit = m.fx.find((f) => f.kind === "attack" && f.by && f.key > shaken.current);
     if (!hit) return;
     shaken.current = Math.max(...m.fx.map((f) => f.key));
@@ -468,6 +477,8 @@ export function Table({
     setMusic("match");
   }, []);
   const [showPlaylist, setShowPlaylist] = useState(false);
+  const [fullView, setFullView] = useState<string | null>(null);
+  const [loreOpen, setLoreOpen] = useState<string | null>(null);
   useEffect(() => {
     const go = () => unlockAudio();
     window.addEventListener("pointerdown", go);
@@ -558,6 +569,24 @@ export function Table({
     >
       <RegionBackdrop region={backdropRegion} sector={backdropSector} />
       {showPlaylist && <PlaylistPanel onClose={() => setShowPlaylist(false)} />}
+      {loreOpen && (
+        <div className="fixed inset-0 z-[70] flex bg-black/70 p-3" onClick={() => setLoreOpen(null)} onContextMenu={(e) => (e.preventDefault(), setLoreOpen(null))}>
+          <div className="relative mx-auto flex h-full w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+            <LoreBook initial={loreOpen} onClose={() => setLoreOpen(null)} />
+            <button type="button" onClick={() => setLoreOpen(null)} className="nn-pixel absolute right-2 top-2 !text-[10px] hover:text-[#f3973a]" aria-label="Close">
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+      {fullView && fullArt(CARD_BY_ID[fullView]) && (
+        <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-2 bg-black/80 p-4" onClick={() => setFullView(null)} onContextMenu={(e) => (e.preventDefault(), setFullView(null))}>
+          <img src={fullArt(CARD_BY_ID[fullView])!.src} alt={CARD_BY_ID[fullView]!.name} className="max-h-[86dvh] max-w-full rounded-[12px] shadow-[0_0_40px_rgba(243,151,58,0.5)]" />
+          <p className="nn-pixel !text-[10px] text-[#f4ead2]">
+            {(CARD_BY_ID[fullView]!.label ?? CARD_BY_ID[fullView]!.name).toUpperCase()} · ART BY {fullArt(CARD_BY_ID[fullView])!.artist.toUpperCase()}
+          </p>
+        </div>
+      )}
       <div className="nn-crt" aria-hidden />
       {/* P1: between two people at one screen, a curtain hides the table until the next player is looking. */}
       {curtainFor !== null && (
@@ -620,6 +649,9 @@ export function Table({
                     <input type="range" min={0} max={1} step={0.05} value={sound[k]} onChange={(e) => setAudio({ [k]: Number(e.target.value) })} className="flex-1 accent-[#f3973a]" />
                   </label>
                 ))}
+                <button type="button" className="text-left hover:text-[#f3973a]" onClick={() => (setLoreOpen(LORE[0]!.slug), setMenuOpen(false))} title="The NomNomicon's lore of the world">
+                  Lore
+                </button>
                 <button type="button" className="flex justify-between gap-2 text-left hover:text-[#f3973a]" onClick={() => (setShowPlaylist(true), setMenuOpen(false))} title="Songs on and off, shuffle or your own order">
                   <span>Playlist</span>
                   <span className="truncate text-[11px] text-muted">{song !== null ? `♪ ${SONGS[song]?.name}` : ""}</span>
@@ -853,6 +885,21 @@ export function Table({
                     <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="mx-auto max-h-[46dvh] w-auto max-w-full rounded-[10px] shadow-xl" />
                   )}
                 </button>
+                {/* Its lore, from the NomNomicon (owner, 2026-12-05: "for more NomNom vibe"). */}
+                {loreFor(c.id).map((e) => (
+                  <button key={e.slug} type="button" onClick={() => setLoreOpen(e.slug)} className="flex items-center gap-2 text-[11px] text-muted hover:text-[#f3973a]" title="Read its lore">
+                    <span>📖 Lore · <b className="text-[#f4ead2]">{e.title}</b></span>
+                  </button>
+                ))}
+                {/* Its full art from the NomNomicon's Full Art Alley, and who drew it (owner, 2026-12-05). */}
+                {fullArt(c) && (
+                  <button type="button" onClick={() => setFullView(c.id)} className="flex items-center gap-2 text-[11px] text-muted hover:text-[#f3973a]" title="See the full art">
+                    <img src={fullArt(c)!.src} alt="" className="h-8 w-6 rounded-[2px] object-cover" />
+                    <span>
+                      ★ Full art · by <b className="text-[#f4ead2]">{fullArt(c)!.artist}</b>
+                    </span>
+                  </button>
+                )}
                 {sector && state.stage === 1 && <span className="text-[11px] text-muted">Sector effects are off in Basics.</span>}
                 {/* A Sector's text, large enough to read: its printed face is small turned sideways. */}
                 {sector && (

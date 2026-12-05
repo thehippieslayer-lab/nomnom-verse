@@ -200,6 +200,7 @@ export function run(s: GameState, a: GameAction) {
       takeFromHand(p, a.cardId);
       const t = mustInst(s, a.targetId);
       p.xp -= attachCost(s, c, t);
+      if (c.type === "item" && genesOf(s, t).includes("genius")) note(s, { type: "gene", gene: "genius", who: t.id });
       const g = addGear(s, t, a.cardId, p.id, c.type === "item" ? "equipped" : "companion");
       log(s, `${c.name} attaches to ${card(t.cardId).name}${g.role === "companion" ? " as a Companion" : ""}.`);
       pushJobs(s, collectGear(s, "CALL", t, g));
@@ -318,6 +319,14 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       note(s, { type: "attack", attacker: i.id, target: t.id });
+      // Flying, Reach and Long Range at work: an Attack on a flier, or into the next Sector.
+      {
+        const ga = genesOf(s, i);
+        const fa = sectorOf(s, i);
+        const fb = sectorOf(s, t);
+        if (fa && fb && (fa.owner !== fb.owner || fa.index !== fb.index) && ga.includes("long-range")) note(s, { type: "gene", gene: "long-range", who: i.id });
+        else if (genesOf(s, t).includes("flying")) note(s, { type: "gene", gene: ga.includes("flying") ? "flying" : "reach", who: i.id });
+      }
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
       emit(s, "DECLARE", i, t);
@@ -381,6 +390,7 @@ export function run(s: GameState, a: GameAction) {
     case "dig": {
       const i = mustInst(s, a.instId);
       i.digging = true;
+      note(s, { type: "gene", gene: "digger", who: i.id });
       log(s, `${card(i.cardId).name} Digs.`);
       emit(s, "DIG", i);
       return;

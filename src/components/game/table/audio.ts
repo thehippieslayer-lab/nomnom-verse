@@ -697,22 +697,41 @@ function placeSound(o: AudioNode, fx: FxKey, t: number, six: number) {
  * The sounds of one applied action, from its events as `viewer` saw them: Moves, Calls, Level-ups and Events by their
  * action; Attacks, hits, blocks, heals, KOs and dice by what happened; the end of the match.
  */
-export function soundsFor(action: { type: string } | null, events: { type: string; amount?: number; target?: string; attacker?: string; cardId?: string }[], bossIds: Set<string>, winner: 0 | 1 | null, viewer: 0 | 1, wasOver: boolean, cardOf: (instId: string) => string | undefined = () => undefined) {
+export function soundsFor(action: { type: string; cardId?: string } | null, events: { type: string; amount?: number; target?: string; attacker?: string; cardId?: string; gene?: string }[], bossIds: Set<string>, winner: 0 | 1 | null, viewer: 0 | 1, wasOver: boolean, cardOf: (instId: string) => string | undefined = () => undefined) {
+  // A card's own sound once per action, and the genes, lines and SLAYER spaced out so they do not land on each other.
+  const heard = new Set<string>();
+  let later = 0;
+  const after = (fn: () => void) => {
+    later += 1;
+    if (later === 1) fn();
+    else setTimeout(fn, (later - 1) * 260);
+  };
   if (action) {
     if (action.type === "move" || action.type === "warp") sfx("move");
-    else if (action.type === "call" || action.type === "attach" || action.type === "transform" || action.type === "call_relic") sfx("call");
-    else if (action.type === "level_up") sfx("level");
+    else if (action.type === "call" || action.type === "attach" || action.type === "transform" || action.type === "call_relic") {
+      if (action.cardId) {
+        heard.add(action.cardId);
+        after(() => cardSound(action.cardId!));
+      } else sfx("call");
+    } else if (action.type === "level_up") sfx("level");
   }
   for (const e of events) {
     if (e.type === "attack") {
       const c = e.attacker ? cardOf(e.attacker) : undefined;
-      if (c) attackSound(c);
-      else sfx("attack");
-    }
-    else if (e.type === "roll") sfx("roll");
+      if (c) {
+        attackSound(c);
+        if (attackStyle(c).blast) blastSound();
+      } else sfx("attack");
+    } else if (e.type === "roll") sfx("roll");
     else if (e.type === "heal") sfx("heal");
     else if (e.type === "ko") (e.cardId ? deathSound(e.cardId) : sfx("ko"));
     else if (e.type === "damage") sfx(!e.amount ? "block" : e.target && bossIds.has(e.target) ? "boss" : "hit", e.amount ?? 1);
+    else if (e.type === "gene" && e.gene) after(() => geneSound(e.gene!));
+    else if (e.type === "slayer") after(slayerSound);
+    else if (e.type === "ability" && e.cardId && !heard.has(e.cardId)) {
+      heard.add(e.cardId);
+      after(() => cardSound(e.cardId!));
+    }
   }
   if (!wasOver && winner !== null) sfx(winner === viewer ? "win" : "lose");
 }
@@ -865,7 +884,9 @@ export function deathSound(cardId: string) {
   const t = ctx.currentTime + 0.01;
   const d: DeathKind = attackStyle(cardId).death;
   const p = pitchOf(cardId);
-  if (d === "explode") {
+  if (d === "bomb") {
+    bombSound();
+  } else if (d === "explode") {
     hiss(o, t, 0.9, 0.55, 400, "lowpass");
     voice(o, t, 70, 0.8, "sine", 0.6, 30);
   } else if (d === "ghost") {
@@ -885,4 +906,276 @@ export function deathSound(cardId: string) {
 }
 
 // In development only: play any track from the console (and record samples), e.g. __nnMusic("sector:116:jungle").
-if (import.meta.env?.DEV && typeof window !== "undefined") (window as unknown as { __nnMusic?: typeof setMusic }).__nnMusic = setMusic;
+if (import.meta.env?.DEV && typeof window !== "undefined") {
+  const w = window as unknown as Record<string, unknown>;
+  w.__nnMusic = setMusic;
+  // And the sounds: __nnSfx.gene("tough-skin"), __nnSfx.card("ks-bs-80"), __nnSfx.slayer(), __nnSfx.bomb().
+  queueMicrotask(() => (w.__nnSfx = { gene: geneSound, card: cardSound, slayer: slayerSound, bomb: bombSound, blast: blastSound }));
+}
+
+// ---- Genes, card abilities, SLAYER, the Bugadon bomb ----
+
+/**
+ * Each gene's own sound when it takes effect (owner, 2026-12-05: "read what they do, think about what they would sound
+ * like"):
+ * - Tough Skin: the blow glances off armour, a metal tink and a dull clank.
+ * - Siphon: life drawn back in, a slurp rising into a heal chime.
+ * - Defense Mechanism: spikes spring out, two quick shings and a zap back at the Attacker.
+ * - Quick Reflex: a blur, a fast whoosh and a snapping counter.
+ * - Focus: charging up, a rising tone and a critical "ding!".
+ * - Hunter: the hunter's horn, and a coin of XP.
+ * - Boost: a quick power-up arpeggio, AP back.
+ * - Imposing: a low, menacing growl and a stomp that shakes the Lane.
+ * - Digger: claws scraping, the earth swallowing them, a falling rumble.
+ * - Genius: a light bulb, ding, and a computer's bleep.
+ * - Flying: wings beating, a whoosh from above.
+ * - Reach: a long stretch, a twang.
+ * - Long Range: a sniper's ping and its echo down the Lane.
+ * - Nimble: light quick footsteps.
+ */
+export function geneSound(gene: string) {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.01;
+  switch (gene) {
+    case "tough-skin":
+      voice(o, t, 2200, 0.08, "square", 0.08, 1800);
+      voice(o, t, 3300, 0.25, "triangle", 0.08);
+      drum(o, "metal", t + 0.02);
+      voice(o, t + 0.05, 140, 0.15, "square", 0.12, 90);
+      break;
+    case "siphon":
+      tone(o, t, 300, 0.45, "saw", 0.06, { from: 900 });
+      hiss(o, t, 0.4, 0.08, 1200, "bandpass", 3);
+      [72, 76, 79].forEach((n, k) => voice(o, t + 0.4 + k * 0.05, midi(n), 0.16, "triangle", 0.18));
+      break;
+    case "defense-mechanism":
+      for (let k = 0; k < 2; k++) {
+        hiss(o, t + k * 0.08, 0.07, 0.25, 6500, "highpass");
+        voice(o, t + k * 0.08, 2600, 0.06, "square", 0.08, 1400);
+      }
+      for (let k = 0; k < 5; k++) voice(o, t + 0.2 + k * 0.025, 900 + Math.random() * 1200, 0.03, "square", 0.08);
+      break;
+    case "quick-reflexes":
+      hiss(o, t, 0.12, 0.25, 2500, "bandpass", 1.2);
+      voice(o, t, 400, 0.12, "triangle", 0.15, 1600);
+      voice(o, t + 0.14, 1800, 0.04, "square", 0.12);
+      drum(o, "block", t + 0.15);
+      break;
+    case "focus":
+      tone(o, t, midi(88), 0.4, "p25", 0.08, { from: midi(60) });
+      voice(o, t + 0.42, midi(96), 0.5, "square", 0.1);
+      voice(o, t + 0.42, midi(91), 0.5, "triangle", 0.15);
+      hiss(o, t + 0.42, 0.1, 0.15, 7000, "highpass");
+      break;
+    case "hunter":
+      growl(o, t, 0.25, 233, 247, 0.16, 5, 1800);
+      growl(o, t + 0.24, 0.4, 311, 311, 0.16, 5, 2000);
+      voice(o, t + 0.62, midi(88), 0.06, "square", 0.08);
+      voice(o, t + 0.68, midi(95), 0.25, "square", 0.08);
+      break;
+    case "boost":
+      [60, 64, 67, 72, 76].forEach((n, k) => voice(o, t + k * 0.035, midi(n + 12), 0.08, "square", 0.07));
+      voice(o, t + 0.2, midi(91), 0.3, "triangle", 0.18);
+      break;
+    case "imposing":
+      growl(o, t, 0.7, 90, 70, 0.3, 6, 700);
+      drum(o, "kick", t + 0.35);
+      drum(o, "low", t + 0.37);
+      break;
+    case "digger":
+      for (let k = 0; k < 5; k++) hiss(o, t + k * 0.07, 0.06, 0.2, 1800 + k * 200, "bandpass", 1.5);
+      voice(o, t + 0.3, 200, 0.45, "triangle", 0.25, 50);
+      hiss(o, t + 0.3, 0.45, 0.2, 300, "lowpass");
+      break;
+    case "genius":
+      voice(o, t, midi(84), 0.06, "square", 0.08);
+      voice(o, t + 0.07, midi(96), 0.35, "triangle", 0.18);
+      for (let k = 0; k < 4; k++) voice(o, t + 0.2 + k * 0.05, midi(84 + ((k * 5) % 12)), 0.04, "square", 0.05);
+      break;
+    case "flying":
+      for (let k = 0; k < 3; k++) hiss(o, t + k * 0.12, 0.1, 0.25, 900, "bandpass", 0.8);
+      voice(o, t + 0.35, 700, 0.3, "sine", 0.1, 300);
+      break;
+    case "reach":
+      tone(o, t, 180, 0.3, "tri", 0.2, { from: 90 });
+      voice(o, t + 0.3, 520, 0.2, "square", 0.08, 260);
+      break;
+    case "long-range":
+      voice(o, t, 2400, 0.05, "square", 0.1, 800);
+      voice(o, t + 0.25, 2400, 0.05, "square", 0.04, 800);
+      voice(o, t + 0.5, 2400, 0.05, "square", 0.015, 800);
+      break;
+    case "nimble":
+      for (let k = 0; k < 4; k++) drum(o, "high", t + k * 0.06, k % 2 === 0);
+      break;
+  }
+}
+
+/** SLAYER: a blade drawn three times through the air, a heavy blow, and a wet splat. */
+export function slayerSound() {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.01;
+  for (let k = 0; k < 3; k++) {
+    hiss(o, t + k * 0.11, 0.12, 0.35, 5000 - k * 800, "highpass");
+    voice(o, t + k * 0.11, 3200 - k * 300, 0.1, "sawtooth", 0.05, 1200);
+  }
+  drum(o, "kick", t + 0.36);
+  voice(o, t + 0.36, 70, 0.6, "sine", 0.6, 35);
+  hiss(o, t + 0.4, 0.3, 0.35, 500, "lowpass");
+  for (let k = 0; k < 4; k++) hiss(o, t + 0.45 + k * 0.05, 0.05, 0.15, 900 + Math.random() * 400, "bandpass", 2);
+  [55, 52, 48].forEach((n, k) => voice(o, t + 0.5 + k * 0.12, midi(n), 0.3, "square", 0.08));
+}
+
+/** A Bugadon going off like a bomb in its Sector. */
+export function bombSound() {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.01;
+  // The fuse, then the blast.
+  hiss(o, t, 0.25, 0.08, 6000, "highpass");
+  voice(o, t + 0.25, 1200, 0.05, "square", 0.15, 400);
+  hiss(o, t + 0.28, 1.8, 0.7, 300, "lowpass");
+  hiss(o, t + 0.28, 0.35, 0.5, 2500, "bandpass", 0.5);
+  voice(o, t + 0.28, 90, 1.3, "sine", 0.8, 25);
+  voice(o, t + 0.28, 60, 1.5, "square", 0.2, 25);
+  for (let k = 0; k < 8; k++) hiss(o, t + 0.5 + Math.random() * 0.9, 0.05, 0.12, 2000 + Math.random() * 3000, "bandpass", 2);
+}
+
+/** An explosion at the end of an Attack (Zoe's ray gun, Alpha Bugadon). */
+export function blastSound() {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.35;
+  hiss(o, t, 0.9, 0.5, 450, "lowpass");
+  voice(o, t, 110, 0.7, "sine", 0.55, 35);
+  hiss(o, t, 0.15, 0.3, 3000, "bandpass", 0.6);
+}
+
+/** A quick bite of food: crunches and a swallow. */
+function munch(o: AudioNode, t: number, crunches: number, freq = 900) {
+  for (let k = 0; k < crunches; k++) hiss(o, t + k * 0.09, 0.05, 0.25, freq + Math.random() * 300, "lowpass");
+  voice(o, t + crunches * 0.09 + 0.02, 300, 0.12, "triangle", 0.18, 160);
+}
+const chime = (o: AudioNode, t: number, notes: number[], gap = 0.06, wave: OscillatorType = "triangle", vol = 0.14) =>
+  notes.forEach((n, k) => voice(o, t + k * gap, midi(n), 0.2, wave, vol));
+
+/**
+ * Each card's own sound, when it is Called or Played or one of its lines resolves (owner, 2026-12-05: "read every card
+ * and make custom chiptune sound effects for each one"). Items, Foods, Events, Relics, the Transformation and the
+ * Sectors each have theirs, from what the card is and does; the characters cry in their own voice (their attack's
+ * style, at their own pitch).
+ */
+export function cardSound(cardId: string) {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.01;
+  const n = Number(/ks-bs-(\d+)/.exec(cardId)?.[1] ?? 0);
+  switch (n) {
+    // The Golden relics: a golden shimmer and the animal's voice.
+    case 71: chime(o, t, [79, 84, 88, 91]); for (let k = 0; k < 3; k++) voice(o, t + 0.3 + k * 0.08, 500 + k * 150, 0.06, "sine", 0.1, 1100); return; // Fish: bubbles
+    case 72: chime(o, t, [79, 84, 88, 91]); voice(o, t + 0.3, 2200, 0.35, "sawtooth", 0.05, 1400); for (let k = 0; k < 2; k++) hiss(o, t + 0.4 + k * 0.12, 0.1, 0.2, 900, "bandpass", 0.8); return; // Eagle: a screech, wings
+    case 73: chime(o, t, [79, 84, 88, 91]); growl(o, t + 0.3, 0.25, 180, 140, 0.15, 14, 900); return; // Boar: a grunt
+    case 74: chime(o, t, [79, 84, 88, 91]); tone(o, t + 0.3, midi(69), 0.9, "sine", 0.1, { from: midi(62), vib: 0.4 }); return; // Wolf: a howl
+    case 75: chime(o, t, [79, 84, 88, 91]); voice(o, t + 0.3, 110, 1.2, "triangle", 0.3); voice(o, t + 0.3, 165, 1.2, "sine", 0.12); return; // Turtle: a slow gong
+    case 76: hiss(o, t, 1.0, 0.12, 1500, "bandpass", 0.4); voice(o, t + 0.1, 98, 1.4, "triangle", 0.35); voice(o, t + 0.1, 147, 1.4, "sine", 0.15); return; // Swordhead's Arena: the crowd, a gong
+    case 77: hiss(o, t, 0.06, 0.3, 3000, "highpass"); hiss(o, t + 0.1, 0.06, 0.3, 2600, "highpass"); [60, 67, 72, 79].forEach((m) => voice(o, t + 0.25, midi(m), 1.2, "sine", 0.1)); return; // Egg of Aeons: a crack, an ancient chord
+    case 78: voice(o, t, 60, 1.0, "sawtooth", 0.06); voice(o, t + 0.5, 2000, 0.4, "square", 0.04, 4000); return; // Glaring Obelisk: a hum, a glare
+    case 160: for (let k = 0; k < 3; k++) drum(o, "block", t + k * 0.14); chime(o, t + 0.45, [84, 88, 91, 96]); return; // The Last 3 Acorns: knock, knock, knock
+    case 79: tone(o, t, 600, 0.6, "saw", 0.06, { from: 80 }); drum(o, "metal", t + 0.6); drum(o, "kick", t + 0.62); growl(o, t + 0.65, 0.5, 160, 120, 0.2, 10, 1000); return; // Big Red: the mech powers up
+    // Foods: crunches and swallows, then each one's flavour.
+    case 80: munch(o, t, 4, 1100); chime(o, t + 0.45, [72, 76, 79, 84, 88]); return; // Kaiju Cookies: a big happy heal
+    case 81: munch(o, t, 3, 1500); for (let k = 0; k < 3; k++) voice(o, t + 0.35 + k * 0.07, 600 + k * 120, 0.05, "sine", 0.08, 1200); return; // Bubble Crab Chips: crisp, and bubbles
+    case 82: munch(o, t, 3, 700); tone(o, t + 0.35, midi(76), 0.5, "sine", 0.07, { from: midi(70), vib: 0.4 }); return; // Howler Bar: a little howl
+    case 83: hiss(o, t, 0.4, 0.15, 2500, "bandpass", 1); munch(o, t + 0.3, 2); hiss(o, t + 0.55, 0.5, 0.15, 3500, "highpass"); return; // Spicy Swoodlez: a slurp, the sizzle of spice
+    case 84: munch(o, t, 3, 600); [60, 64, 67, 72].forEach((m, k) => voice(o, t + 0.35 + k * 0.05, midi(m), 0.12, "square", 0.07)); return; // Shroom Burger: a power-up
+    case 85: munch(o, t, 2); hiss(o, t + 0.25, 0.3, 0.2, 900, "lowpass"); voice(o, t + 0.5, midi(84), 0.2, "triangle", 0.15); return; // Clown Shark Taiyaki: a splash
+    case 86: hiss(o, t, 0.5, 0.12, 4000, "highpass"); munch(o, t + 0.3, 4, 1000); chime(o, t + 0.75, [67, 72, 76, 79, 84], 0.07, "square", 0.07); return; // Fried Bubble Crab: the fryer, a fanfare
+    // Items.
+    case 87: tone(o, t, 300, 0.35, "saw", 0.05, { from: 120 }); drum(o, "metal", t + 0.35); voice(o, t + 0.36, 120, 0.2, "square", 0.15, 70); return; // Ralph's Arm: servos and a clank
+    case 88: for (let k = 0; k < 2; k++) voice(o, t + k * 0.2, 1000, 0.08, "square", 0.08); hiss(o, t + 0.45, 0.15, 0.15, 3000, "bandpass", 1); return; // Med-kit: monitor beeps, a zip
+    case 89: growl(o, t, 0.5, 330, 330, 0.18, 30, 3000); return; // Megaphone: a blare
+    case 90: voice(o, t, 200, 0.3, "sine", 0.25, 90); growl(o, t + 0.3, 0.5, 220, 130, 0.2, 10, 1400); return; // Dino Blood: a gulp, a roar
+    case 91: chime(o, t, [91, 95, 98, 103], 0.04, "square", 0.04); drum(o, "metal", t + 0.2); return; // Dragon Scale: scales clink
+    case 92: hiss(o, t, 0.5, 0.2, 5500, "highpass"); return; // Snake Skin: a hiss
+    case 93: drum(o, "kick", t); drum(o, "kick", t + 0.16); drum(o, "kick", t + 0.6); drum(o, "kick", t + 0.76); return; // Strong Heart: a heartbeat
+    case 94: for (let k = 0; k < 4; k++) hiss(o, t + k * 0.1, 0.08, 0.2, 1000, "bandpass", 0.8); return; // Feather Wings: wingbeats
+    case 95: drum(o, "block", t); drum(o, "block", t + 0.12); chime(o, t + 0.3, [67, 71, 74], 0.1, "triangle", 0.12); return; // Grandpa Acorn: knocks and an old tune
+    case 96: hiss(o, t, 0.9, 0.3, 700, "lowpass"); tone(o, t, 600, 0.9, "saw", 0.04, { from: 100 }); return; // Rocket Pack: ignition
+    case 97: tone(o, t, midi(84), 0.6, "sine", 0.08, { from: midi(72), vib: 0.6 }); voice(o, t + 0.2, midi(91), 0.3, "triangle", 0.06); return; // Zoe's Holo Ring: a hologram
+    case 98: drum(o, "metal", t); drum(o, "kick", t); voice(o, t, 150, 0.3, "sine", 0.4, 60); drum(o, "metal", t + 0.2); return; // Dino Gauntlets: clang
+    case 99: hiss(o, t, 0.15, 0.25, 6000, "highpass"); hiss(o, t + 0.18, 0.2, 0.25, 7000, "highpass"); voice(o, t + 0.2, 3000, 0.2, "triangle", 0.05); return; // Chef's Knife: sharpened, shing
+    case 100: voice(o, t, 700, 0.7, "sawtooth", 0.06, 1100); hiss(o, t, 0.7, 0.1, 3500, "bandpass", 2); return; // Saw Blade: a buzzing saw
+    case 101: tone(o, t, midi(84), 0.4, "p25", 0.07, { from: midi(60) }); chime(o, t + 0.4, [96, 91, 88, 84], 0.04, "sine", 0.1); return; // Belmonti's Scepter: a warp
+    case 102: hiss(o, t, 0.5, 0.12, 2500, "bandpass", 0.5); for (let k = 0; k < 5; k++) voice(o, t + 0.1 + k * 0.07, 400 + Math.random() * 600, 0.05, "square", 0.04); return; // Chatterbox: radio chatter
+    case 103: voice(o, t, 300, 0.05, "square", 0.2, 100); hiss(o, t + 0.05, 1.0, 0.25, 1200, "lowpass"); return; // Smoke Shell: a pop, smoke
+    // Events.
+    case 104: [0, 0.4, 0.7, 0.9, 1.05, 1.17].forEach((d) => drum(o, "kick", t + d)); tone(o, t + 0.5, midi(84), 0.7, "p25", 0.06, { from: midi(60) }); return; // Adrenaline Rush: the heart races
+    case 105: for (let k = 0; k < 3; k++) hiss(o, t + k * 0.12, 0.08, 0.15, 3000, "bandpass", 1); for (let k = 0; k < 6; k++) voice(o, t + 0.4 + k * 0.05, midi(84 + ((k * 7) % 12)), 0.04, "square", 0.04); return; // Rampant Research: pages, typing
+    case 106: tone(o, t, 80, 1.0, "saw", 0.06, { from: 1200 }); chime(o, t, [96, 91, 86, 79, 74], 0.15, "sine", 0.06); drum(o, "kick", t + 1.0); hiss(o, t + 1.0, 0.6, 0.3, 300, "lowpass"); return; // Cosmic Banishment: a portal swallows
+    case 107: hiss(o, t, 0.06, 0.4, 2000, "bandpass", 0.8); hiss(o, t + 0.2, 0.3, 0.2, 1500, "bandpass", 1); chime(o, t + 0.35, [72, 79], 0.1, "square", 0.08); return; // Tag Team: a high five, a swap
+    // Sectors: the place's own sound when its line fires.
+    case 108: chime(o, t, [81, 84, 88, 93], 0.08, "sine", 0.1); return;
+    case 109: for (let k = 0; k < 4; k++) voice(o, t + k * 0.06, midi(84 + ((k * 5) % 12)), 0.05, "square", 0.05); return;
+    case 110: hiss(o, t, 0.05, 0.15, 4000, "bandpass", 2); voice(o, t + 0.06, midi(96), 0.6, "triangle", 0.12); return;
+    case 111: drum(o, "metal", t); drum(o, "metal", t + 0.15); return;
+    case 112: hiss(o, t, 0.25, 0.2, 2000, "bandpass", 2); hiss(o, t + 0.25, 0.1, 0.3, 6000, "highpass"); return;
+    case 113: for (let k = 0; k < 5; k++) voice(o, t + k * 0.05, 2500 + Math.random() * 1500, 0.05, "triangle", 0.05); return;
+    case 114: hiss(o, t, 0.8, 0.08, 1200, "bandpass", 0.6); chime(o, t + 0.2, [65, 69, 72], 0.12, "triangle", 0.12); return;
+    case 115: voice(o, t, 700, 0.5, "sawtooth", 0.05, 1000); drum(o, "block", t + 0.5); return;
+    case 116: hiss(o, t, 0.08, 0.35, 4000, "highpass"); hiss(o, t + 0.05, 1.2, 0.3, 180, "lowpass"); voice(o, t + 0.05, 55, 0.9, "sine", 0.25, 32); return;
+    case 117: voice(o, t, 140, 0.09, "square", 0.08, 110); voice(o, t + 0.13, 150, 0.09, "square", 0.08, 115); hiss(o, t + 0.25, 0.3, 0.1, 600, "lowpass"); return;
+    case 118: growl(o, t, 0.6, 70, 60, 0.12, 28, 400); hiss(o, t + 0.4, 0.1, 0.2, 5000, "highpass"); return;
+    case 119: chime(o, t, [84, 91, 88, 96], 0.12, "sine", 0.08); return;
+    case 120: for (let k = 0; k < 4; k++) voice(o, t + k * 0.05, 2600 + Math.random() * 1200, 0.05, "triangle", 0.05); for (let k = 0; k < 2; k++) voice(o, t + 0.3 + k * 0.18, 1900, 0.14, "triangle", 0.05, 1300); return;
+    case 121: voice(o, t, midi(88), 1.2, "sine", 0.08); for (let k = 0; k < 3; k++) voice(o, t + 0.2 + k * 0.1, 500, 0.06, "sine", 0.06, 1100); return;
+    case 122: hiss(o, t, 0.1, 0.4, 1200, "bandpass", 0.6); hiss(o, t + 0.1, 0.5, 0.25, 800, "lowpass"); return;
+    case 123: tone(o, t, midi(84), 0.4, "tri", 0.12, { from: midi(96) }); voice(o, t + 0.4, 3000, 0.1, "square", 0.04); return;
+    case 124: hiss(o, t, 0.1, 0.4, 5000, "highpass"); voice(o, t, 2600, 0.4, "triangle", 0.06, 1800); return;
+    case 125: hiss(o, t, 1.0, 0.3, 200, "lowpass"); for (let k = 0; k < 4; k++) voice(o, t + k * 0.13, 90 - k * 10, 0.2, "sine", 0.3, 50); return;
+    case 126: hiss(o, t, 0.08, 0.4, 4500, "highpass"); for (let k = 0; k < 6; k++) voice(o, t + k * 0.03, 800 + Math.random() * 1600, 0.03, "square", 0.06); hiss(o, t + 0.1, 1.0, 0.3, 160, "lowpass"); return;
+    case 127: hiss(o, t, 1.0, 0.1, 600, "bandpass", 4); for (let k = 0; k < 4; k++) drum(o, "block", t + 0.2 + k * 0.08, k % 2 === 0); return;
+    case 128: chime(o, t, [88, 95, 100, 107], 0.05, "sine", 0.08); return;
+    case 129: voice(o, t, 2400, 0.06, "square", 0.08, 1200); voice(o, t + 0.1, 220, 0.35, "square", 0.06, 800); return;
+    case 130: for (let k = 0; k < 14; k++) hiss(o, t + k * 0.022, 0.015, 0.12, 7000, "highpass"); hiss(o, t + 0.35, 0.4, 0.15, 5500, "highpass"); return;
+  }
+  // The characters: a cry in their own voice.
+  const st = attackStyle(cardId);
+  const p = pitchOf(cardId);
+  switch (st.kind) {
+    case "bite": case "slash": case "tackle": case "punch":
+      growl(o, t, 0.3, 260 * p, 180 * p, 0.14, 10, 1500);
+      break;
+    case "zap": case "beam": case "shot":
+      [0, 4, 7, 12].forEach((d, k) => voice(o, t + k * 0.04, midi(72 + d) * p, 0.06, "square", 0.06));
+      break;
+    case "flame":
+      hiss(o, t, 0.35, 0.2, 800, "lowpass");
+      growl(o, t, 0.3, 150 * p, 110 * p, 0.12, 16, 900);
+      break;
+    case "wave":
+      for (let k = 0; k < 3; k++) voice(o, t + k * 0.07, (500 + k * 160) * p, 0.06, "sine", 0.12, 1000 * p);
+      break;
+    case "frost":
+      chime(o, t, [88, 93, 98].map((m) => m + Math.round(12 * Math.log2(p))), 0.05, "triangle", 0.08);
+      break;
+    case "magic":
+      chime(o, t, [76, 81, 84, 88].map((m) => m + Math.round(12 * Math.log2(p))), 0.05, "sine", 0.1);
+      break;
+    case "sting":
+      growl(o, t, 0.35, 220 * p, 260 * p, 0.06, 45, 2500);
+      break;
+    case "quake":
+      voice(o, t, 80 * p, 0.4, "sine", 0.4, 45);
+      hiss(o, t, 0.3, 0.2, 220, "lowpass");
+      break;
+    case "sonic":
+      voice(o, t, 1400 * p, 0.12, "square", 0.06, 2600 * p);
+      break;
+    case "wail":
+      tone(o, t, 600 * p, 0.5, "sine", 0.09, { from: 800 * p, vib: 0.6 });
+      break;
+  }
+  if (st.boss) growl(o, t + 0.2, 0.6, 140, 70, 0.2, 7, 900);
+}

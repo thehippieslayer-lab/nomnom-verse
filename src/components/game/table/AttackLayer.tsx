@@ -5,6 +5,8 @@
  * matter. A KO'd card has left the board by the time it is drawn: where it stood is remembered from the frame before.
  */
 import { faceImage, CARD_BY_ID } from "@/data/cards";
+import { GENE_RULE } from "@/data/geneRules";
+import { geneIcon } from "@/components/game/icons";
 import { useLayoutEffect, useState, type CSSProperties } from "react";
 import { attackStyle } from "./attackFx";
 import { placeOf } from "./Arrows";
@@ -15,12 +17,22 @@ const centre = (r: DOMRect): Pt => ({ x: r.left + r.width / 2, y: r.top + r.heig
 
 /** Where every card on the board stood at the last frame (for a KO, drawn after the card has gone). */
 const lastSeen = new Map<string, DOMRect>();
+/** The Sector each card's marker stood beside at the last frame (a Bugadon's bomb goes off there). */
+const lastSector = new Map<string, DOMRect>();
 export function rememberPlaces() {
   lastSeen.clear();
+  lastSector.clear();
+  const sectors = [...document.querySelectorAll<HTMLElement>('[data-key^="sector:"]')].map((el) => el.getBoundingClientRect());
   for (const el of document.querySelectorAll<HTMLElement>('[data-key^="inst:"][data-kind="marker"], [data-key^="inst:"][data-kind="card"]')) {
     const id = el.getAttribute("data-key")!.slice(5);
+    const r = el.getBoundingClientRect();
     // The card in its slot wins over its marker on the Dungeon: it is large enough to see the fall.
-    if (el.getAttribute("data-kind") === "card" || !lastSeen.has(id)) lastSeen.set(id, el.getBoundingClientRect());
+    if (el.getAttribute("data-kind") === "card" || !lastSeen.has(id)) lastSeen.set(id, r);
+    if (el.getAttribute("data-kind") === "marker" && sectors.length) {
+      const c = centre(r);
+      const near = sectors.reduce((best, x) => (Math.hypot(centre(x).x - c.x, centre(x).y - c.y) < Math.hypot(centre(best).x - c.x, centre(best).y - c.y) ? x : best));
+      lastSector.set(id, near);
+    }
   }
 }
 
@@ -33,13 +45,32 @@ export function AttackLayer({ fx, cardOf, anim }: { fx: Fx[]; cardOf: (instId: s
           <Attack key={f.key} by={f.by} target={f.target} cardId={cardOf(f.by)} />
         ) : f.kind === "ko" && f.target ? (
           <Fall key={f.key} target={f.target} cardId={f.cardId} />
+        ) : f.kind === "gene" && f.target && f.gene ? (
+          <GenePop key={f.key} target={f.target} gene={f.gene} />
+        ) : f.kind === "slayer" && f.target ? (
+          <Slayer key={f.key} target={f.target} seed={f.key} />
         ) : null,
       )}
     </svg>
   );
 }
 
-function Attack({ by, target, cardId }: { by: string; target: string; cardId?: string }) {
+function Attack(props: { by: string; target: string; cardId?: string }) {
+  const [at, setAt] = useState<Pt | null>(null);
+  useLayoutEffect(() => {
+    const eb = placeOf(`inst:${props.target}`, "card");
+    if (eb) setAt(centre(eb.getBoundingClientRect()));
+  }, [props.target]);
+  const blast = props.cardId ? attackStyle(props.cardId).blast : false;
+  return (
+    <>
+      <AttackDrawn {...props} />
+      {blast && at && <Explosion at={at} size={1.1} delay={480} seed={props.by.length * 7 + props.target.length} />}
+    </>
+  );
+}
+
+function AttackDrawn({ by, target, cardId }: { by: string; target: string; cardId?: string }) {
   const [pts, setPts] = useState<{ a: Pt; b: Pt } | null>(null);
   useLayoutEffect(() => {
     // Card to card, as the Attack arrow runs: the markers on a Sector stand too close together to see it between them.
@@ -198,13 +229,26 @@ function Burst({ at, color, delay = 0, size = 1, star = false }: { at: Pt; color
 }
 
 /** A card KO'd: its face where it stood, falling the way it falls. */
-function Fall({ target, cardId }: { target: string; cardId?: string }) {
-  const [at, setAt] = useState<DOMRect | null>(null);
+/**
+ * Where a card stood, read once as its drawing is made: the table forgets the places of cards gone from the board on
+ * its next frame (and in development React runs each effect twice, so an effect would read them already forgotten).
+ */
+function useStoodAt(target: string, prefer: "live" | "remembered" = "remembered"): DOMRect | null {
+  const [first] = useState<DOMRect | null>(() => (prefer === "remembered" ? (lastSeen.get(target) ?? null) : null));
+  const [at, setAt] = useState<DOMRect | null>(first);
   useLayoutEffect(() => {
-    setAt(lastSeen.get(target) ?? placeOf(`inst:${target}`, "card")?.getBoundingClientRect() ?? null);
-  }, [target]);
+    if (first) return;
+    setAt(placeOf(`inst:${target}`, "card")?.getBoundingClientRect() ?? lastSeen.get(target) ?? null);
+  }, [target, first]);
+  return at;
+}
+
+function Fall({ target, cardId }: { target: string; cardId?: string }) {
+  const at = useStoodAt(target);
+  const [sector] = useState<DOMRect | null>(() => lastSector.get(target) ?? null);
   if (!at || !cardId) return null;
   const st = attackStyle(cardId);
+  if (st.death === "bomb") return <Bomb target={target} cardId={cardId} at={sector ?? at} />;
   const size = Math.max(80, Math.min(150, 1.6 * Math.max(at.width, at.height)));
   const p = centre(at);
   const img = faceImage(CARD_BY_ID[cardId]);
@@ -242,6 +286,156 @@ function Fall({ target, cardId }: { target: string; cardId?: string }) {
       <text y={size * 0.62} textAnchor="middle" className="nn-pixel" fontSize={12} fill="#ff5d8f" stroke="#000" strokeWidth={3} paintOrder="stroke" style={{ animation: "nn-pop-fade 1000ms ease-out both" }}>
         KO
       </text>
+    </g>
+  );
+}
+
+/** A little random from a seed, the same every time it is drawn. */
+function rnd(seed: number) {
+  let x = seed * 9301 + 49297;
+  return () => ((x = (x * 9301 + 49297) % 233280) / 233280);
+}
+
+/**
+ * An explosion: a white flash, a fireball, a shockwave, flying debris and smoke (owner, 2026-12-05: Zoe's and Alpha
+ * Bugadon's attacks; a Bugadon's KO, bigger, is a bomb going off in the Sector).
+ */
+function Explosion({ at, size = 1, delay = 0, seed = 1, boom = false }: { at: Pt; size?: number; delay?: number; seed?: number; boom?: boolean }) {
+  const r = rnd(seed);
+  const R = 60 * size;
+  const a = (name: string, ms: number, d = 0, ease = "ease-out"): CSSProperties => ({ animation: `${name} ${ms}ms ${ease} ${delay + d}ms both`, transformBox: "fill-box", transformOrigin: "center" });
+  return (
+    <g transform={`translate(${at.x} ${at.y})`}>
+      <circle r={R * 1.3} fill="#fff" style={a("nn-flash", 260)} />
+      <circle r={R} fill="#ff5a1f" style={a("nn-boom", 750, 40)} />
+      <circle r={R * 0.75} fill="#ffb02e" style={a("nn-boom", 650, 60)} />
+      <circle r={R * 0.45} fill="#fff4c0" style={a("nn-boom", 500, 80)} />
+      <circle r={R * 1.1} fill="none" stroke="#fff" strokeWidth={6} style={a("nn-ring", 600, 60)} />
+      <circle r={R * 1.4} fill="none" stroke="#ffb02e" strokeWidth={4} style={a("nn-ring", 800, 140)} />
+      {Array.from({ length: 14 }, (_, k) => {
+        const ang = (k / 14) * Math.PI * 2 + r() * 0.4;
+        const d = R * (1.4 + r() * 1.4);
+        const w = 4 + r() * 6;
+        return (
+          <g key={`d${k}`} style={{ ["--dx" as string]: `${Math.cos(ang) * d}px`, ["--dy" as string]: `${Math.sin(ang) * d}px`, ...a("nn-debris", 800 + r() * 400, 60) }}>
+            <rect x={-w / 2} y={-w / 2} width={w} height={w} fill={k % 3 ? "#5a3a2a" : "#ffd34a"} />
+          </g>
+        );
+      })}
+      {Array.from({ length: 6 }, (_, k) => (
+        <g key={`s${k}`} transform={`translate(${(r() - 0.5) * R * 1.2} ${(r() - 0.5) * R * 0.6})`}>
+          <circle r={R * (0.35 + r() * 0.25)} fill={k % 2 ? "#4a4a58" : "#6a6a78"} style={{ ["--dx" as string]: `${(r() - 0.5) * 40}px`, ...a("nn-smoke", 1400, 300 + k * 60, "ease-out") }} />
+        </g>
+      ))}
+      {boom && (
+        <text y={-R * 0.2} textAnchor="middle" className="nn-pixel" fontSize={Math.round(18 * size)} fill="#ffd34a" stroke="#3a0a00" strokeWidth={5} paintOrder="stroke" style={a("nn-gene-pop", 1400, 120)}>
+          BOOM!
+        </text>
+      )}
+    </g>
+  );
+}
+
+/** A Bugadon KO'd: a bomb goes off in its Sector, the card's face blown away in it. */
+function Bomb({ target, cardId, at }: { target: string; cardId: string; at: DOMRect }) {
+  const where = at;
+  const p = centre(where);
+  const size = Math.max(1.6, Math.min(3, Math.max(where.width, where.height) / 55));
+  const img = faceImage(CARD_BY_ID[cardId]);
+  const half = 40;
+  return (
+    <g>
+      <Explosion at={p} size={size} seed={target.length * 13 + 7} boom />
+      <g transform={`translate(${p.x} ${p.y})`}>
+        <image href={img} x={-half} y={-half} width={half * 2} height={half * 2} style={{ ["--sx" as string]: "0px", ["--sy" as string]: "-90px", animation: "nn-shard 700ms ease-in both", transformBox: "fill-box", transformOrigin: "center" }} />
+      </g>
+    </g>
+  );
+}
+
+const GENE_COLOR: Record<string, string> = {
+  "tough-skin": "#c8d0e0", siphon: "#ff4a8a", "defense-mechanism": "#ffb02e", "quick-reflexes": "#5fe3ff", focus: "#ffe14d", hunter: "#8bd448",
+  boost: "#8bd448", imposing: "#ff5a3c", digger: "#c08a4a", genius: "#bff4ff", flying: "#e0f0ff", reach: "#b9a6ff", "long-range": "#ff7a4a", nimble: "#9aff6a",
+};
+
+/** A gene taking effect: its icon and name pop up over the card, with a ring in its colour. */
+function GenePop({ target, gene }: { target: string; gene: string }) {
+  const at = useStoodAt(target, "live");
+  if (!at) return null;
+  const p = centre(at);
+  const c = GENE_COLOR[gene] ?? "#ffffff";
+  const name = (GENE_RULE.get(gene)?.name ?? gene).toUpperCase();
+  const icon = geneIcon(gene as never);
+  const a = (n: string, ms: number, d = 0): CSSProperties => ({ animation: `${n} ${ms}ms ease-out ${d}ms both`, transformBox: "fill-box", transformOrigin: "center" });
+  return (
+    <g transform={`translate(${p.x} ${p.y - at.height * 0.25})`}>
+      <circle r={34} fill="none" stroke={c} strokeWidth={4} style={a("nn-ring", 700)} />
+      <g style={a("nn-gene-pop", 1600, 60)}>
+        {icon && <image href={icon} x={-22} y={-46} width={44} height={44} />}
+        <text y={16} textAnchor="middle" className="nn-pixel" fontSize={14} fill={c} stroke="#000" strokeWidth={5} paintOrder="stroke">
+          {name}!
+        </text>
+      </g>
+    </g>
+  );
+}
+
+/**
+ * SLAYER (owner, 2026-12-05: "dramatic slash marks and blood splatters"): three great claw slashes torn across the
+ * KO'd card, blood sprayed and dripping, a red flash over the table, and SLAYER!
+ */
+function Slayer({ target, seed }: { target: string; seed: number }) {
+  const at = useStoodAt(target);
+  if (!at) return null;
+  const p = centre(at);
+  const S = Math.max(90, Math.min(200, 1.9 * Math.max(at.width, at.height)));
+  const r = rnd(seed);
+  const a = (n: string, ms: number, d = 0, ease = "ease-out"): CSSProperties => ({ animation: `${n} ${ms}ms ${ease} ${d}ms both`, transformBox: "fill-box", transformOrigin: "center" });
+  const blood = "#b0001a";
+  return (
+    <g>
+      <rect x={0} y={0} width="100%" height="100%" fill="url(#nn-slayer-flash)" style={a("nn-flash", 700, 330)} />
+      <defs>
+        <radialGradient id="nn-slayer-flash">
+          <stop offset="40%" stopColor="#ff0020" stopOpacity={0} />
+          <stop offset="100%" stopColor="#8a0010" stopOpacity={0.55} />
+        </radialGradient>
+      </defs>
+      <g transform={`translate(${p.x} ${p.y})`}>
+        {/* Blood: splats, a spray of drops, and drips running down. */}
+        {Array.from({ length: 9 }, (_, k) => {
+          const x = (r() - 0.5) * S * 1.1;
+          const y = (r() - 0.5) * S * 0.9;
+          const rr = 6 + r() * 16;
+          return <circle key={`b${k}`} cx={x} cy={y} r={rr} fill={k % 3 ? blood : "#7a0010"} style={a("nn-splat", 1700, 330 + k * 25)} />;
+        })}
+        {Array.from({ length: 18 }, (_, k) => {
+          const ang = r() * Math.PI * 2;
+          const d = S * (0.35 + r() * 0.5);
+          return <circle key={`s${k}`} cx={Math.cos(ang) * d} cy={Math.sin(ang) * d} r={1.5 + r() * 3} fill={blood} style={a("nn-splat", 1600, 360 + k * 10)} />;
+        })}
+        {Array.from({ length: 5 }, (_, k) => {
+          const x = (r() - 0.5) * S * 0.8;
+          const y = (r() - 0.3) * S * 0.4;
+          return <rect key={`d${k}`} x={x} y={y} width={3 + r() * 3} height={18 + r() * 30} rx={2} fill={blood} style={{ ...a("nn-drip", 1700, 500 + k * 60, "ease-in"), transformOrigin: "top" }} />;
+        })}
+        {/* The slashes: three long tapered streaks torn across. */}
+        <g transform="rotate(-38)">
+          {[-1, 0, 1].map((k) => {
+            const y = k * S * 0.16;
+            const L = S * 0.75;
+            return (
+              <g key={k}>
+                <path d={`M ${-L} ${y} Q 0 ${y - 7} ${L} ${y}`} fill="none" stroke="#fff" strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray="1" style={{ ...a("nn-slash", 1300, k * 90 + 90), filter: "drop-shadow(0 0 6px #ff2040)" }} />
+                <path d={`M ${-L} ${y} Q 0 ${y - 7} ${L} ${y}`} fill="none" stroke="#ff2040" strokeWidth={4} strokeLinecap="round" pathLength={1} strokeDasharray="1" style={a("nn-slash", 1300, k * 90 + 90)} />
+              </g>
+            );
+          })}
+        </g>
+        <text y={S * 0.62} textAnchor="middle" className="nn-pixel" fontSize={16} fill="#ff2040" stroke="#000" strokeWidth={5} paintOrder="stroke" style={a("nn-gene-pop", 1700, 380)}>
+          SLAYER!
+        </text>
+      </g>
     </g>
   );
 }

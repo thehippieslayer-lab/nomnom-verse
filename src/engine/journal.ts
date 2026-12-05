@@ -10,7 +10,7 @@
  * A consumer that applies every action's events in order to an empty board ends with the board of the state
  * (`replayBoard`). Events carry nothing hidden but a face-down card's id before the reveal, which a view hides.
  */
-import type { GameState, Inst } from "./types.ts";
+import type { GameState, GeneticId, Inst } from "./types.ts";
 
 /** A card in play as the table draws it. */
 export type CardShown = Pick<Inst, "id" | "cardId" | "owner" | "loc" | "slot" | "space" | "damage" | "level" | "resting" | "stunned" | "ap"> & {
@@ -24,6 +24,12 @@ export type GameEvent =
   | { type: "damage"; target: string; amount: number; source?: string; kind: string }
   | { type: "heal"; target: string; amount: number }
   | { type: "ko"; target: string; cardId: string; killer: 0 | 1 | null }
+  /** A gene took effect on `who` (owner, 2026-12-05: a sound for each activated and triggered gene). */
+  | { type: "gene"; gene: GeneticId; who: string }
+  /** A card's printed line started to resolve (a trigger, an Activate, an Event), for its own sound. */
+  | { type: "ability"; cardId: string; who: string; on: string }
+  /** A SLAYER line triggered: `by` KO'd `target`. */
+  | { type: "slayer"; by: string; target: string }
   /** A card entered play, or one in play changed (moved, was damaged, levelled, Rested, …): its whole shown state. */
   | { type: "card"; card: CardShown }
   /** A card left play (KO'd, Released, Returned, Transformed away). */

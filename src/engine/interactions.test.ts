@@ -111,3 +111,30 @@ test("a Resting Champion can be leveled up, and the lock onto another Ally does 
   assert.equal(get(after, "ralph").level, 1);
   assert.equal(get(after, "ralph").resting, true, "still Resting");
 });
+
+test("Leo Draxis slays a Bugadon: the KO and the SLAYER are in the journal for the table to show (owner, 2026-12-05)", () => {
+  let s = scenario(scenarioNamed("Leo Draxis slays a Bugadon"));
+  s = choose(s, /^Attack Bugadon with Leo Draxis/);
+  const seen: string[] = (s.events ?? []).map((e) => e.type);
+  for (let k = 0; k < 40 && s.inst.some((i) => i.id === "bug"); k++) {
+    const opts = Kernel.legal(s);
+    const pass = opts.find((a) => a.type === "pass_response" || a.type === "pass_combat") ?? opts[0]!;
+    s = Kernel.apply(s, pass);
+    seen.push(...(s.events ?? []).map((e) => e.type));
+  }
+  assert.ok(!s.inst.some((i) => i.id === "bug"), "the Bugadon is KO'd");
+  assert.ok(seen.includes("ko"), "a KO event");
+  assert.ok(seen.includes("slayer"), "a SLAYER event");
+});
+
+test("Tough Skin at work is in the journal as a gene event (owner, 2026-12-05: a sound and a mark for each gene)", () => {
+  let s = scenario(scenarioNamed("Tough Skin takes the edge off"));
+  s = choose(s, /^Attack Tankylosaurus with Ralph Branch/);
+  const seen: { type: string; gene?: string }[] = [...(s.events ?? [])];
+  for (let k = 0; k < 20 && s.combat; k++) {
+    const opts = Kernel.legal(s);
+    s = Kernel.apply(s, opts.find((a) => a.type === "pass_response" || a.type === "pass_combat") ?? opts[0]!);
+    seen.push(...(s.events ?? []));
+  }
+  assert.ok(seen.some((e) => e.type === "gene" && e.gene === "tough-skin"), "Tough Skin is heard");
+});

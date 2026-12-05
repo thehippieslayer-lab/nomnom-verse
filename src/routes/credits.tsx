@@ -1,5 +1,7 @@
 import "@/components/game/table/retro.css";
 import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
+import { CARD_BY_ID } from "@/data/cards";
+import { FULL_ART_NUMBERS, fullArt } from "@/data/fullArt";
 import { allFaces } from "@/data/faces";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
@@ -68,6 +70,43 @@ function Credits() {
               </li>
             ))}
           </ul>
+        </section>
+        <section className="nn-panel p-4">
+          <p className="nn-pixel nn-neon-acid !text-[10px]">FULL ART ALLEY</p>
+          <p className="mt-1 text-sm text-muted">
+            Textless full art of 41 cards, from{" "}
+            <a href="https://thenomnomicon.com/artist-gallery/" className="underline hover:text-[#f3973a]">
+              the NomNomicon's Full Art Alley
+            </a>
+            , credited as the gallery credits it. The table shows it in the card slots, beside a card's face and on the title screen.
+          </p>
+          <ul className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {FULL_ART_NUMBERS.slice()
+              .sort((x, y) => x - y)
+              .map((n) => {
+                const c = CARD_BY_ID[`ks-bs-${n}`];
+                const fa = c && fullArt(c);
+                if (!c || !fa) return null;
+                return (
+                  <li key={n} className="flex flex-col gap-1">
+                    <img src={fa.src} alt={c.label ?? c.name} loading="lazy" className="aspect-[5/7] w-full rounded-[6px] object-cover" />
+                    <span className="truncate text-[11px] leading-tight">{c.label ?? c.name}</span>
+                    <span className="truncate text-[10px] leading-tight text-muted">{fa.artist}</span>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+        <section className="nn-panel p-4 text-sm">
+          <p className="nn-pixel nn-neon-acid !text-[10px]">LORE</p>
+          <p className="mt-1">
+            The <Link to="/lore" search={{ e: undefined }} className="underline hover:text-[#f3973a]">lore codex</Link> is the 29 lore posts of{" "}
+            <a href="https://thenomnomicon.com/category/lore/" className="underline hover:text-[#f3973a]">
+              the NomNomicon
+            </a>
+            , with their pictures: lore the NomNom team shared on Discord and social media, art by the artists credited there (among them @SenpaiSlik and
+            @tyranitessa).
+          </p>
         </section>
         <section className="nn-panel p-4 text-sm">
           <p className="nn-pixel nn-neon-acid !text-[10px]">THIS TABLE</p>

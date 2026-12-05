@@ -45,12 +45,14 @@ export function useRemoteMatch(conn: Connection, first: StateMsg) {
           if (e.type === "ko") return [{ key, kind: "ko", target: e.target, cardId: e.cardId }];
           if (e.type === "roll") return [{ key, kind: "roll", amount: e.value }];
           if (e.type === "attack") return [{ key, kind: "attack", target: e.target, by: e.attacker }];
+        if (e.type === "gene") return [{ key, kind: "gene", target: e.who, gene: e.gene }];
+        if (e.type === "slayer") return [{ key, kind: "slayer", target: e.target, by: e.by }];
           return [];
         });
         if (marks.length) {
           setFx((f) => [...f, ...marks]);
           const keys = new Set(marks.map((x) => x.key));
-          setTimeout(() => setFx((f) => f.filter((x) => !keys.has(x.key))), 1600);
+          setTimeout(() => setFx((f) => f.filter((x) => !keys.has(x.key))), 2200);
         }
       }),
     [conn],

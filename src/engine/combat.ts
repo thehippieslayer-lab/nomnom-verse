@@ -61,10 +61,12 @@ export function applyDamage(
     for (const e of s.effects) if (e.target === t.id && e.bonusFrom && names.some((n) => sameName(n, e.bonusFrom!.named)) && e.bonusFrom.except !== source.id) raw += e.bonusFrom.amount;
   }
   const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
+  if (!why && n < raw && !piercing && genesOf(s, t).includes("tough-skin")) note(s, { type: "gene", gene: "tough-skin", who: t.id });
   t.damage += n;
   note(s, { type: "damage", target: t.id, amount: n, kind, ...(source ? { source: source.id } : {}) });
   // Siphon heals only on Damage dealt to an Enemy (p.iv; owner ruling 2026-12-05). A Relic is not an Enemy.
   if (source && t.owner !== source.owner && t.loc !== "relic" && siphonHeal(genesOf(s, source), n) > 0) {
+    note(s, { type: "gene", gene: "siphon", who: source.id });
     source.damage -= healTaken(s, source, 1);
   }
   log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
@@ -148,6 +150,7 @@ export function advanceCombat(s: GameState) {
         if (r % 2 === 0) cbt.reflect = true;
       } else if (tr === "defense-mechanism") {
         // Serpent's Ruins: "Defense Mechanism will deal 2 Damage when triggered, while Local."
+        note(s, { type: "gene", gene: "defense-mechanism", who: def.id });
         applyDamage(s, atk, hasKeyword(s, def, "dm-two") ? 2 : defenseMechanismDamage(genesOf(s, def)), false, def);
         // Owner ruling 2026-12-02: a Defense Mechanism kill gives its XP Prize but triggers no SLAYER.
         if (currentHearts(s, atk) <= 0) {
@@ -160,6 +163,7 @@ export function advanceCombat(s: GameState) {
         const qr = evens ? 2 : roll(s);
         const reflex = quickReflexTiming(genesOf(s, def), qr, quiet);
         if (reflex) {
+          note(s, { type: "gene", gene: "quick-reflexes", who: def.id });
           log(s, evens ? "Quick Reflex: automatically evens." : `Quick Reflex rolls ${qr}.`);
           if (reflex === "before") applyDamage(s, atk, powerOf(s, def), false, def);
           else cbt.qrAfter = true;
@@ -180,6 +184,7 @@ export function advanceCombat(s: GameState) {
     const pow = focusPower(powerOf(s, atk, def), genesOf(s, atk), focusRoll);
     atk.attacksDeclared += 1;
     if (focusRoll) log(s, `Focus rolls ${focusRoll}.`);
+    if (focusRoll === 6) note(s, { type: "gene", gene: "focus", who: atk.id });
     const piercing = hasKeyword(s, atk, "piercing");
     // Volley from Above: the Attack Damage lands as AOE Damage on the target and the other cards in its Sector.
     const volley = hasKeyword(s, atk, "volley");

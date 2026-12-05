@@ -1,0 +1,251 @@
+{
+ "about": "The NomNomicon's Full Art Alley (thenomnomicon.com/artist-gallery/): textless full art of 41 cards, each with its artist as the gallery credits it. Matched to cards by name and, for alt arts and the three Game Ghosts, by colour against the printed face and by eye. Owner, 2026-12-05: credit the artists and use the art in play and around the table. scripts/full-art.py makes public/fullart/<card file>.webp from these.",
+ "art": [
+  {
+   "n": 1,
+   "gallery": "Ralph Branch",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Ralph-Branch.png"
+  },
+  {
+   "n": 2,
+   "gallery": "Mugi",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Mugi.png"
+  },
+  {
+   "n": 3,
+   "gallery": "Amos Saurus",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Amos-Saurus.png"
+  },
+  {
+   "n": 6,
+   "gallery": "Zoe Branch",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Zoe-Branch.png"
+  },
+  {
+   "n": 8,
+   "gallery": "Belmonti",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Belmonti.png"
+  },
+  {
+   "n": 9,
+   "gallery": "Chickenhead",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Chikinhead.png"
+  },
+  {
+   "n": 13,
+   "gallery": "Zara Deena",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Zara-Deena.png"
+  },
+  {
+   "n": 17,
+   "gallery": "Asterex",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Asterex.png"
+  },
+  {
+   "n": 23,
+   "gallery": "Peanut",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Peanut.jpeg"
+  },
+  {
+   "n": 25,
+   "gallery": "Bell Dragon",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Bell-Dragon.png"
+  },
+  {
+   "n": 28,
+   "gallery": "Rain Master",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Rain-Master.png"
+  },
+  {
+   "n": 30,
+   "gallery": "Swordhead",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Swordhead.png"
+  },
+  {
+   "n": 31,
+   "gallery": "Beta 3",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Beta-3.png"
+  },
+  {
+   "n": 33,
+   "gallery": "Gamma Bat",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Gamma-Bat.png"
+  },
+  {
+   "n": 34,
+   "gallery": "Tsunamigator",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Tsunamigator.png"
+  },
+  {
+   "n": 36,
+   "gallery": "Kangoroh",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Kangoroh.png"
+  },
+  {
+   "n": 37,
+   "gallery": "Voltaraptor",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Voltaraptor.png"
+  },
+  {
+   "n": 40,
+   "gallery": "Bugadon",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Bugadon.png"
+  },
+  {
+   "n": 41,
+   "gallery": "Hammerdactyl",
+   "artist": "Tessa Jones",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Hammerdactyl.png"
+  },
+  {
+   "n": 42,
+   "gallery": "Cactaurnasaur",
+   "artist": "Emily Nancy",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Cactaurnasaur.png"
+  },
+  {
+   "n": 50,
+   "gallery": "Kuku Goblin",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Kuku-Goblin.png"
+  },
+  {
+   "n": 53,
+   "gallery": "Pohm",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Pohm.jpeg"
+  },
+  {
+   "n": 59,
+   "gallery": "Crocopossum",
+   "artist": "Emily Nancy",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2024/02/image-4.png"
+  },
+  {
+   "n": 66,
+   "gallery": "Catana",
+   "artist": "Kevin Campos",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Catana.jpeg"
+  },
+  {
+   "n": 71,
+   "gallery": "Golden Fish",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Golden-Fish.jpeg"
+  },
+  {
+   "n": 75,
+   "gallery": "Golden Turtle",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Golden-Turtle.png"
+  },
+  {
+   "n": 79,
+   "gallery": "Big Red",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Big-Read.png"
+  },
+  {
+   "n": 82,
+   "gallery": "Howler Bar",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Howler-Bar.png"
+  },
+  {
+   "n": 83,
+   "gallery": "Spicy Swoodlez",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Spicy-Swoodlez.png"
+  },
+  {
+   "n": 84,
+   "gallery": "Shroom Burger",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Shroom-Burger.png"
+  },
+  {
+   "n": 85,
+   "gallery": "Clown Shark Tayaki",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Clown-Shark-tayaki.png"
+  },
+  {
+   "n": 144,
+   "gallery": "Game Ghost",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Game-Ghost-3.png"
+  },
+  {
+   "n": 145,
+   "gallery": "Game Ghost",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Game-Ghost-2.png"
+  },
+  {
+   "n": 146,
+   "gallery": "Game Ghost",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Game-Ghost.png"
+  },
+  {
+   "n": 147,
+   "gallery": "Game Ghost Volt",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Game-Ghost-Voltaraptor.png"
+  },
+  {
+   "n": 148,
+   "gallery": "Game Ghost BDB",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Game-Ghost-BDB.png"
+  },
+  {
+   "n": 149,
+   "gallery": "Doka",
+   "artist": "Victor Larson",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2025/01/Doka.png"
+  },
+  {
+   "n": 154,
+   "gallery": "Kangoroh",
+   "artist": "Sebastian Botello",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2024/05/IMG_2477.png"
+  },
+  {
+   "n": 155,
+   "gallery": "Peanut, The Runt",
+   "artist": "Isaac Sky Lee",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2024/05/IMG_2475.png"
+  },
+  {
+   "n": 158,
+   "gallery": "Truth Seeker",
+   "artist": "Wafalo",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2024/05/IMG_2474.png"
+  },
+  {
+   "n": 163,
+   "gallery": "Smandergeist",
+   "artist": "AJ Uchoa",
+   "source": "https://thenomnomicon.com/wp-content/uploads/2024/05/IMG_2476.png"
+  }
+ ]
+}
