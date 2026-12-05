@@ -156,7 +156,7 @@ look like a bomb blew up in the sector; when SLAYER triggers make dramatic slash
 - **Every card** (`cardSound`): Items, Foods, Events, Relics, Big Red and the Sectors each have a sound written for
   them (Kaiju Cookies crunch into a happy jingle, Fried Bubble Crab sizzles into a fanfare, Ralph's Arm whirs and
   clanks, the Megaphone blares, Strong Heart beats, Rocket Pack ignites, Cosmic Banishment opens a portal, The Last 3
-  Acorns knock three times…); the characters cry in their own voice. It plays when the card is Called or Played and
+  Acorns knock three times…); the characters cry in their own voice (`voices.ts`, below). It plays when the card is Called or Played and
   when one of its lines starts to resolve (the engine's `ability` event).
 - **SLAYER**: three great slashes torn across the KO'd card, blood sprayed and dripping, a red flash over the table,
   SLAYER!, and a blade drawn three times into a heavy blow.
@@ -174,7 +174,28 @@ gives every Champion, Nomster, Boss and Transformation its own attack, chosen fr
 - **its colour;**
 - **how it falls when KO'd:** shatters, poofs, fades up as a ghost, wilts, explodes, or melts away.
 
-A card's number shifts its sound's pitch a little, so no two sound alike. The Bosses' signatures:
+The drawn styles also include a **rocket** (Zoe), a **chainsaw** (Ralph) and **banjo notes** in the rain (Rain Master).
+
+## Each character's voice (2026-12-05)
+
+Owner, 2026-12-05: "the sound effects are bland and generic. Does each card have its own unique sound effects that
+match the vibe of the card? Look at what each card's art is and what it does. Zoe has a rocket launcher, Ralph has a
+chainsaw sword, Rain Maker plays a banjo, Voltaraptor is an electric dinosaur." `src/components/game/table/voices.ts`
+gives all 90 characters (and their alternate arts) two sounds of their own, written from the face: an **attack** and a
+**cry** (when Called, or when one of its lines resolves). A few:
+- **Ralph Branch:** the pull cord, a chainsaw revving and biting; the idle putter as his cry.
+- **Zoe Branch:** the launch tube's thump, the rocket's fizz and whistle, then the blast on the target; a reload and a
+  lock-on beep.
+- **Rain Master:** a banjo lick, rain, thunder for Rainsong; a banjo strum and a ribbit.
+- **Voltaraptor:** crackling jaws and an electric arc. **Voltaraptor Amos:** a crackling roar and a lightning strike.
+- **Kangoroh:** a one-two and the ring bell. **Gamma Bat:** screeching shockwaves. **Bell Dragon:** its great bell.
+- **Televine:** static and channel clicks. **Game Ghost:** handheld-console blips; its Kaiju Hunter art a combo and a 1-up.
+- **Big Daddy Battleship:** three cannon blasts after its roar and fog horn. **King Regulos:** blue breath charging into fire.
+- **Döka the Wild:** a tribal drum call, a whistle and the Dino's answer. **Sir Nameless:** a cape, a blade, a fanfare.
+The synth parts (a gated "chop" for engines, drills and wings; plucked strings; crackle; growls) are in `audio.ts`;
+`attackfx.test.ts` checks every character has a voice and no two sound the same.
+
+The Bosses' signatures (played before their attack):
 - **Big Daddy Battleship:** a roar and a fog horn;
 - **Asterex:** a rex roar and a stomp;
 - **King Regulos:** a thunder roar with crackling;

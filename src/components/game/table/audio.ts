@@ -12,6 +12,7 @@
 import type { RegionId } from "@/data/regions";
 import { attackStyle, pitchOf, type AttackKind, type BossSound, type DeathKind } from "./attackFx";
 import { REGION_SONG, SONGS, TITLE_SONG, arrangement, type DrumKey, type FxKey, type Song, type Wave } from "./songs";
+import { voiceOf, type Kit } from "./voices";
 
 type Settings = { music: number; sfx: number };
 const KEY = "nn-audio";
@@ -966,7 +967,52 @@ export function attackSound(cardId: string) {
   const st = attackStyle(cardId);
   const t = ctx.currentTime + 0.01;
   if (st.boss) bossSound(sfxGain, t, st.boss);
-  kindSound(sfxGain, t + (st.boss ? 0.15 : 0), st.kind, pitchOf(cardId));
+  const v = voiceOf(cardId);
+  if (v) v.attack(kitFor(sfxGain), t + (st.boss ? 0.15 : 0));
+  else kindSound(sfxGain, t + (st.boss ? 0.15 : 0), st.kind, pitchOf(cardId));
+}
+
+/** A sawtooth gated `rate` times a second through a low-pass: an engine, a chainsaw, a drill, wings. */
+function chop(out: AudioNode, at: number, dur: number, f0: number, f1: number, rate: number, vol: number, cutoff = 2000) {
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(f0, at);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + dur);
+  const gate = ctx.createOscillator();
+  gate.type = "square";
+  gate.frequency.value = rate;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.5;
+  const g = ctx.createGain();
+  g.gain.value = 0.5;
+  gate.connect(depth).connect(g.gain);
+  const f = ctx.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = cutoff;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(vol, at + 0.02);
+  env.gain.setValueAtTime(vol, at + dur * 0.75);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(f).connect(env).connect(out);
+  o.start(at);
+  gate.start(at);
+  o.stop(at + dur + 0.05);
+  gate.stop(at + dur + 0.05);
+}
+
+/** The synth kit the characters' voices are played on (voices.ts), bound to an output. */
+function kitFor(o: AudioNode): Kit {
+  return {
+    m: midi,
+    v: (at, f, dur, wave, vol, to) => voice(o, at, f, dur, wave, vol, to),
+    n: (at, dur, vol, freq, type, q) => hiss(o, at, dur, vol, freq, type, q),
+    g: (at, dur, f0, f1, vol, wobble, cutoff) => growl(o, at, dur, f0, f1, vol, wobble, cutoff),
+    t: (at, f, dur, wave, vol, opt) => tone(o, at, f, dur, wave, vol, opt),
+    d: (kind, at, hard) => drum(o, kind, at, hard),
+    chop: (at, dur, f0, f1, rate, vol, cutoff) => chop(o, at, dur, f0, f1, rate, vol, cutoff),
+  };
 }
 
 /** A card KO'd, by how it falls. */
@@ -1002,7 +1048,7 @@ if (import.meta.env?.DEV && typeof window !== "undefined") {
   const w = window as unknown as Record<string, unknown>;
   w.__nnMusic = setMusic;
   // And the sounds: __nnSfx.gene("tough-skin"), __nnSfx.card("ks-bs-80"), __nnSfx.slayer(), __nnSfx.bomb().
-  queueMicrotask(() => (w.__nnSfx = { gene: geneSound, card: cardSound, slayer: slayerSound, bomb: bombSound, blast: blastSound }));
+  queueMicrotask(() => (w.__nnSfx = { gene: geneSound, card: cardSound, attack: attackSound, death: deathSound, slayer: slayerSound, bomb: bombSound, blast: blastSound }));
 }
 
 // ---- Genes, card abilities, SLAYER, the Bugadon bomb ----
@@ -1156,8 +1202,7 @@ const chime = (o: AudioNode, t: number, notes: number[], gap = 0.06, wave: Oscil
 /**
  * Each card's own sound, when it is Called or Played or one of its lines resolves (owner, 2026-12-05: "read every card
  * and make custom chiptune sound effects for each one"). Items, Foods, Events, Relics, the Transformation and the
- * Sectors each have theirs, from what the card is and does; the characters cry in their own voice (their attack's
- * style, at their own pitch).
+ * Sectors each have theirs, from what the card is and does; the characters cry in their own voice (voices.ts).
  */
 export function cardSound(cardId: string) {
   if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
@@ -1175,7 +1220,6 @@ export function cardSound(cardId: string) {
     case 77: hiss(o, t, 0.06, 0.3, 3000, "highpass"); hiss(o, t + 0.1, 0.06, 0.3, 2600, "highpass"); [60, 67, 72, 79].forEach((m) => voice(o, t + 0.25, midi(m), 1.2, "sine", 0.1)); return; // Egg of Aeons: a crack, an ancient chord
     case 78: voice(o, t, 60, 1.0, "sawtooth", 0.06); voice(o, t + 0.5, 2000, 0.4, "square", 0.04, 4000); return; // Glaring Obelisk: a hum, a glare
     case 160: for (let k = 0; k < 3; k++) drum(o, "block", t + k * 0.14); chime(o, t + 0.45, [84, 88, 91, 96]); return; // The Last 3 Acorns: knock, knock, knock
-    case 79: tone(o, t, 600, 0.6, "saw", 0.06, { from: 80 }); drum(o, "metal", t + 0.6); drum(o, "kick", t + 0.62); growl(o, t + 0.65, 0.5, 160, 120, 0.2, 10, 1000); return; // Big Red: the mech powers up
     // Foods: crunches and swallows, then each one's flavour.
     case 80: munch(o, t, 4, 1100); chime(o, t + 0.45, [72, 76, 79, 84, 88]); return; // Kaiju Cookies: a big happy heal
     case 81: munch(o, t, 3, 1500); for (let k = 0; k < 3; k++) voice(o, t + 0.35 + k * 0.07, 600 + k * 120, 0.05, "sine", 0.08, 1200); return; // Bubble Crab Chips: crisp, and bubbles
@@ -1232,7 +1276,12 @@ export function cardSound(cardId: string) {
     case 129: voice(o, t, 2400, 0.06, "square", 0.08, 1200); voice(o, t + 0.1, 220, 0.35, "square", 0.06, 800); return;
     case 130: for (let k = 0; k < 14; k++) hiss(o, t + k * 0.022, 0.015, 0.12, 7000, "highpass"); hiss(o, t + 0.35, 0.4, 0.15, 5500, "highpass"); return;
   }
-  // The characters: a cry in their own voice.
+  // The characters: a cry in their own voice (voices.ts).
+  const cry = voiceOf(cardId);
+  if (cry) {
+    cry.cry(kitFor(o), t);
+    return;
+  }
   const st = attackStyle(cardId);
   const p = pitchOf(cardId);
   switch (st.kind) {
