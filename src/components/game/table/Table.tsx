@@ -6,6 +6,7 @@
  * or one of its buttons. Decisions the kernel asks come up as prompts with the cards shown. The table reads the
  * human's view (K12) and each action's events (K13); the other seat is the AI (A1).
  */
+import { downloadText } from "@/data/aiLog";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
@@ -66,26 +67,6 @@ function frontline(s: GameState, who: 0 | 1): { region: RegionId; sector: string
   if (rules.virtual === "hidden") return null;
   const region = regionOfSynergy(rules.synergy);
   return region ? { region, sector: card(at.cardId).name } : null;
-}
-
-/** The AI log as a text file: every decision, why, the plan, and what it passed over. */
-function downloadAiLog(notes: AiNote[], names: [string, string]) {
-  const lines = [`# AI log: ${names[0]} v ${names[1]}`, ""];
-  let turn = -1;
-  for (const n of notes) {
-    if (n.turn !== turn) {
-      turn = n.turn;
-      lines.push(`## Turn ${turn}`);
-    }
-    lines.push(`- **${names[n.who]} (${n.level}): ${n.did}.** ${n.why.join("; ")}.${n.next ? ` Then: ${n.next}.` : ""}`);
-    if (n.passed.length) lines.push(`  - Passed over: ${n.passed.map((p) => `${p.did} (${p.by > 0.05 ? `−${p.by}` : "as good"})`).join(", ")}`);
-  }
-  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "text/markdown" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `nomnom-ai-log-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.md`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function Table({
@@ -666,10 +647,15 @@ export function Table({
                   {label.toUpperCase()}
                 </button>
               ))}
-              {logMode === "ai" && m.notes.length > 0 && (
-                <button type="button" className="ml-auto text-[10px] text-muted underline" onClick={() => downloadAiLog(m.notes, [state.players[0]!.name, state.players[1]!.name])} title="Save the AI log as a text file">
-                  Save
-                </button>
+              {logMode === "ai" && ("aiLog" in m && m.aiLog.current) && (
+                <span className="ml-auto flex gap-2">
+                  <button type="button" className="text-[10px] text-muted underline" onClick={() => { const l = "aiLog" in m ? m.aiLog.current : null; if (!l) return; downloadText(`nomnom-ai-log ${l.title}.md`, l.text()); }} title="Save this match's full AI log (every move, why, and the game's lines) as a text file">
+                    Save
+                  </button>
+                  <a href="/ai-logs" target="_blank" rel="noreferrer" className="text-[10px] text-muted underline" title="Every match's AI log, kept on this device">
+                    All logs
+                  </a>
+                </span>
               )}
             </div>
             {logMode === "genes" ? (

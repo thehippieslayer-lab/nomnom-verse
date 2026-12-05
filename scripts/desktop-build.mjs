@@ -31,6 +31,8 @@ await build({
   outfile: "electron/app/main.cjs",
   logLevel: "warning",
 });
+// The page's one door into the app (the AI logs); a sandboxed preload is a single plain file.
+cpSync("electron/preload.cjs", "electron/app/preload.cjs");
 writeFileSync(
   "electron/app/package.json",
   JSON.stringify(

@@ -10,7 +10,7 @@
  *   ./update-token.json at build time from the UPDATE_TOKEN secret (owner's choice, 2026-12-03). Without it the app
  *   runs but cannot update.
  */
-const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, shell, ipcMain } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const { autoUpdater } = require("electron-updater");
@@ -21,6 +21,28 @@ const REPO = "nomnom-verse";
 const WEB = path.join(__dirname, "web");
 
 let win = null;
+
+/**
+ * The AI logs (owner, 2026-12-04): one file a match, in the app's own folder (Windows: %APPDATA%/NomNom Verse/ai-logs).
+ * The page sends a file name and its text; only a plain name is accepted, and only inside that folder. The oldest
+ * files go once there are more than 200.
+ */
+const aiLogsDir = () => path.join(app.getPath("userData"), "ai-logs");
+ipcMain.handle("nn:ai-log", (_e, name, text) => {
+  const safe = String(name).replace(/[^A-Za-z0-9 _.-]/g, "").slice(0, 120);
+  if (!safe.endsWith(".md") || typeof text !== "string" || text.length > 20_000_000) return false;
+  const dir = aiLogsDir();
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, safe), text, "utf8");
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
+  for (const old of files.slice(0, Math.max(0, files.length - 200))) fs.rmSync(path.join(dir, old), { force: true });
+  return true;
+});
+ipcMain.handle("nn:open-ai-logs", () => {
+  fs.mkdirSync(aiLogsDir(), { recursive: true });
+  return shell.openPath(aiLogsDir());
+});
+ipcMain.handle("nn:ai-logs-folder", () => aiLogsDir());
 
 function setStatus(text) {
   if (win && !win.isDestroyed()) win.setTitle(text ? `NomNom Verse ${app.getVersion()} — ${text}` : `NomNom Verse ${app.getVersion()}`);
@@ -85,7 +107,7 @@ function menu() {
     Menu.buildFromTemplate([
       { label: "Game", submenu: [{ label: "Title screen", click: () => win?.loadURL(`${base}/`) }, { label: "Play", click: () => win?.loadURL(`${base}/play`) }, { label: "Tutorial", click: () => win?.loadURL(`${base}/play?tutorial=1`) }, { label: "Two players (hot-seat)", click: () => win?.loadURL(`${base}/play?hotseat=1`) }, { label: "Online", click: () => win?.loadURL(`${base}/online`) }, { label: "Decks", click: () => win?.loadURL(`${base}/decks`) }, { label: "Train the AI", click: () => win?.loadURL(`${base}/train`) }, { label: "Replays", click: () => win?.loadURL(`${base}/replay`) }, { label: "Card sandbox", click: () => win?.loadURL(`${base}/sandbox`) }, { label: "Rules", click: () => win?.loadURL(`${base}/rules`) }, { type: "separator" }, { role: "quit" }] },
       { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
-      { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { label: `Version ${app.getVersion()}`, enabled: false }] },
+      { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Open the AI logs folder", click: () => (fs.mkdirSync(aiLogsDir(), { recursive: true }), shell.openPath(aiLogsDir())) }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { label: `Version ${app.getVersion()}`, enabled: false }] },
     ]),
   );
 }
@@ -103,7 +125,7 @@ async function start() {
     backgroundColor: "#0a1f14",
     title: `NomNom Verse ${app.getVersion()}`,
     autoHideMenuBar: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, "preload.cjs") },
   });
   // The page's own title would replace the window's: keep the version showing.
   win.on("page-title-updated", (e) => e.preventDefault());

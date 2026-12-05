@@ -5,6 +5,8 @@
 import { autoStep } from "@/engine/autoplay";
 import { decide, decider, setWeights, type AiNote, type Level, type Weights } from "@/engine/ai";
 import { trainedWeights } from "@/data/training";
+import { MatchLog } from "@/data/aiLog";
+import { logLine } from "@/engine/query";
 import { describeAction } from "@/engine/debug";
 import type { GameEvent } from "@/engine/journal";
 import { Kernel } from "@/engine/kernel";
@@ -35,6 +37,17 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
   const seq = useRef(0);
+  // The full AI log, kept all the time (owner, 2026-12-04): every move, the AI's with its reasons, and the game's lines.
+  const matchLog = useRef<MatchLog | null>(null);
+  const pending = useRef<AiNote | null>(null);
+  if (!matchLog.current && (ai || watch)) {
+    const p = state.players;
+    matchLog.current = new MatchLog({
+      players: [p[0]?.name ?? "Explorer 1", p[1]?.name ?? "Explorer 2"],
+      ai: watch ? `${level}, both seats` : `${level}, seat ${human === 0 ? 2 : 1}`,
+      stage: ["", "Basics", "Sectors", "Full rules"][state.stage ?? 3] ?? "Full rules",
+    });
+  }
   // The weights trained on the /train page (read once the page is live), for the AI and for its fallback on the page.
   const weights = useRef<Partial<Record<1 | 2 | 3, Weights>>>({});
   useEffect(() => {
@@ -90,8 +103,20 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         const keys = new Set(marks.map((m) => m.key));
         setTimeout(() => setFx((f) => f.filter((m) => !keys.has(m.key))), 1600);
       }
+      const did = describeAction(cur, a);
+      const ml = matchLog.current;
+      if (ml) {
+        // The log lines this action added (the log keeps its last 80): as the human's seat may read them.
+        let k = Math.min(cur.log.length, next.log.length);
+        while (k > 0 && cur.log.slice(cur.log.length - k).join("\n") !== next.log.slice(0, k).join("\n")) k--;
+        const added = next.log.slice(k).map((l) => logLine(l, human));
+        const note = pending.current && pending.current.who === who ? pending.current : null;
+        pending.current = null;
+        ml.add({ turn: cur.turn, who: cur.players[who]?.name ?? `Explorer ${who + 1}`, did, note, events: added });
+        if (next.winner !== null && cur.winner === null) ml.end(`${next.players[next.winner]?.name ?? "?"} wins on turn ${next.turn}.`);
+      }
       if (a.type !== "pass_combat" && a.type !== "pass_response") {
-        const text = describeAction(cur, a);
+        const text = did;
         setBeats((b) => [...b.slice(-30), { key: ++seq.current, who, text }]);
       }
       return true;
@@ -124,7 +149,10 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
     let timer: ReturnType<typeof setTimeout> | undefined;
     const play = (a: GameAction | null, note?: AiNote | null) => {
       if (!a || id !== asked.current) return;
-      if (note) setNotes((n) => [...n.slice(-199), note]);
+      if (note) {
+        pending.current = note;
+        if (!note.routine) setNotes((n) => [...n.slice(-199), note]);
+      }
       const quick = !SLOW.includes(a.type);
       const busy = state.combat || state.window || state.stack.length;
       const wait = Math.max(0, (busy ? 650 : quick ? 220 : 750) / speed - (Date.now() - started));
@@ -167,5 +195,18 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
     };
   }, [state, legal, human, act, paused, speed, ai, level, watch]);
 
-  return { state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
+  // Keep the log when the page is hidden or left mid-match.
+  useEffect(() => {
+    const save = () => matchLog.current?.save();
+    const onHide = () => document.visibilityState === "hidden" && save();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", save);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, []);
+
+  return { aiLog: matchLog, state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
 }
