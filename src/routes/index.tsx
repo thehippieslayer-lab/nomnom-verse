@@ -133,16 +133,18 @@ function Title() {
       <RegionBackdrop region={regionOf(sector)} sector={sector} />
       <Showcase />
       <main className="nn-layer mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 p-4">
-        <h1 className="nn-chrome text-center text-[clamp(28px,9vw,56px)] leading-[1.05]" aria-label="NomNom Verse">
-          NOMNOM
-          <br />
-          VERSE
+        {/* The logo, as NomNom writes it: fat red comic letters, VERSE! in a burst (owner, 2026-12-05: the vibe). */}
+        <h1 className="mb-6 mt-4 flex -rotate-[4deg] flex-col items-center leading-[0.85]" aria-label="NomNom Verse">
+          <span className="nn-chrome text-[clamp(64px,13vw,128px)]">NOMNOM</span>
+          <span className="nn-burst mt-3 rotate-[6deg]">
+            <span className="nn-shout block text-[clamp(28px,5vw,52px)]">VERSE!</span>
+          </span>
         </h1>
         <p className="nn-pixel nn-neon-acid !text-[9px]">STAGE ▸ {(REGIONS.find((r) => r.id === regionOf(sector))?.name ?? "").toUpperCase()} · {(CARD_BY_ID[`ks-bs-${sector}`]?.name ?? "").toUpperCase()}</p>
         <LoreWhisper />
 
         <section className="nn-panel nn-hot flex w-full flex-col gap-2 p-4" aria-label="Play against the AI">
-          <p className="nn-pixel nn-neon-acid !text-[11px]">1 PLAYER</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[11px]">1 PLAYER</p>
           <label className="flex items-center gap-2 text-sm">
             <span className="w-16 shrink-0">You</span>
             <select value={mine} onChange={(e) => setMine(e.target.value)} className={select} aria-label="Your deck">
@@ -199,7 +201,7 @@ function Title() {
         </section>
 
         <section className="nn-panel flex w-full flex-col gap-2 p-4" aria-label="Learn to play">
-          <p className="nn-pixel nn-neon-acid !text-[11px]">LEARN TO PLAY</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[11px]">LEARN TO PLAY</p>
           <ol className="flex flex-col gap-1.5">
             {LESSONS.map((l) => {
               const next = l.n === Math.min(3, (done.length ? Math.max(...done) : 0) + 1) && !done.includes(l.n);

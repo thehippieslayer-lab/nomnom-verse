@@ -32,6 +32,20 @@ consumes all in its path", and The Dawn Tree "is her child and she will protect 
 go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu** owns The Dockside Kraken; money is
 **Nomicrons**; explorers are **Hunters** ("Luck is with us today, Hunters").
 
+## The look, in the world's voice (2026-12-05)
+
+Owner, 2026-12-05: "now that you have a better understanding of the vibe of NomNom, update the GUI to match it better".
+The cards and the lore read as an 80s/90s cartoon in comic-book print: bold outlines, bubbly shouting letters ("NOM
+NOM VERSE!", "ARE YOU READY!? Press Start!!!"), kaiju hunters licensed by KAIJU Corp., and the cards' own frame (navy
+plates, thick orange outlines, green orbs). So (`retro.css`, `nn-*` classes):
+- **Comic shouts** in Bangers (SIL OFL) for the big moments, the pixel faces for the interface: the logo (fat red
+  letters, black keyline, yellow outline, VERSE! in a starburst), the turn banner as a burst ("FIGHT!", "YOUR HUNT!",
+  "AMOS'S HUNT!"), a played Event ("RALPH PLAYS TAG TEAM!"), the end ("HUNT COMPLETE!" / "GAME OVER").
+- **Panels** are the cards' plates: green orbs riveted in the corners, a faint halftone print, their titles on label
+  plates with an orb.
+- **KAIJU Corp.**: a hazard stripe under the top bar and round a Boss's hearts (a threat gauge); each explorer's
+  counts as a Kaiju Hunter licence, XP as a five-segment meter.
+
 ## The lore (2026-12-05)
 
 Owner, 2026-12-05: "for more NomNom vibe: read all the lore and pull images" from thenomnomicon.com/category/lore/. The

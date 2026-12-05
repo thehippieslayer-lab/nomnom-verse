@@ -422,11 +422,16 @@ export function Table({
   useEffect(() => {
     if (state.turn !== lastTurn.current && state.turn > 0) {
       lastTurn.current = state.turn;
-      setBanner(state.turn === 1 ? "Fight!" : state.active === HUMAN ? "Your turn" : `${state.players[state.active]!.name}'s turn`);
-      const t = setTimeout(() => setBanner(null), 1300);
-      return () => clearTimeout(t);
+      setBanner(state.turn === 1 ? "Fight!" : state.active === HUMAN ? "Your hunt!" : `${state.players[state.active]!.name}'s hunt!`);
     }
   }, [state.turn, state.active, state.players]);
+  // The banner leaves on its own clock: a timer in the effect above was cancelled by every board change, which left
+  // the finished banner standing (invisible) and the next turns' banners never animating.
+  useEffect(() => {
+    if (!banner) return;
+    const t = setTimeout(() => setBanner(null), 1400);
+    return () => clearTimeout(t);
+  }, [banner]);
 
   const owner = turnOwner(state);
   // Hot-seat: the next decision is the other person's, and it is a real choice (a lone pass plays itself).
@@ -598,7 +603,9 @@ export function Table({
       )}
       {/* One slim bar (owner, 2026-12-05: "all of this needs to be condensed so the top area can go to the playmat"): the
           other explorer's counts and Boss on one line, Pause, and everything else under Menu. */}
-      <header style={{ zIndex: 60 }} className="nn-layer flex h-10 items-center gap-2 border-b-2 border-[#f3973a] bg-[#0f1730]/90 px-2 shadow-[0_2px_0_#06120d] sm:gap-3 sm:px-3">
+      <header style={{ zIndex: 60 }} className="nn-layer relative flex h-10 items-center gap-2 border-b-2 border-[#f3973a] bg-[#0f1730]/90 px-2 shadow-[0_2px_0_#06120d] sm:gap-3 sm:px-3">
+        {/* KAIJU Corp.'s hazard stripe along the bottom of the bar. */}
+        <span aria-hidden className="nn-hazard pointer-events-none absolute inset-x-0 -bottom-[6px] h-[4px] opacity-90" />
         <p className={`flex min-w-0 items-baseline gap-2 truncate text-[13px] tabular-nums ${owner !== HUMAN && state.winner === null ? "nn-hot rounded px-1.5" : ""}`}>
           <span className="nn-pixel nn-neon-cyan !text-[11px]">
             {owner !== HUMAN && state.winner === null ? "▶ " : ""}
@@ -701,7 +708,7 @@ export function Table({
           <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
           <div className="flex flex-col gap-1">{controls}</div>
           <div className="nn-panel flex min-h-0 flex-1 flex-col p-2">
-            <p className="nn-pixel mb-1.5 !text-[10px] text-[#f2c47a]">YOUR HAND · {me.hand.length}</p>
+            <p className="nn-plate nn-pixel mb-1.5 !text-[10px] text-[#f2c47a]">YOUR HAND · {me.hand.length}</p>
             <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
               <HandList cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
             </div>
@@ -730,8 +737,12 @@ export function Table({
           {"played" in m && m.played && (
             <div key={m.played.key} className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center" role="status" aria-live="polite">
               <div className="nn-played pointer-events-auto flex flex-col items-center gap-2" onClick={m.dismissPlayed} title="Click to close">
-                <p className={`nn-pixel border-2 border-black px-3 py-2 !text-[11px] shadow-[3px_3px_0_#000] ${m.played.who === HUMAN ? "bg-sky-300 text-[#06120d]" : "bg-[#ff5d8f] text-[#06120d]"}`}>
-                  {(state.players[m.played.who]?.name ?? "").toUpperCase()} PLAYS {(card(m.played.cardId).label ?? card(m.played.cardId).name).toUpperCase()}
+                <p className="nn-burst -rotate-3">
+                  <span className="nn-shout block text-center text-[clamp(22px,3vw,34px)]">
+                    {(state.players[m.played.who]?.name ?? "").toUpperCase()} PLAYS
+                    <br />
+                    {(card(m.played.cardId).label ?? card(m.played.cardId).name).toUpperCase()}!
+                  </span>
                 </p>
                 <img src={cardImage(card(m.played.cardId), "md")} alt={card(m.played.cardId).label ?? card(m.played.cardId).name} className="w-[min(300px,60vw)] rounded-[12px] shadow-[0_0_40px_rgba(243,151,58,0.7)] ring-4 ring-[#f3973a]" draggable={false} />
               </div>
@@ -854,9 +865,10 @@ export function Table({
             </button>
           )}
           {banner && (
-            <div className="pointer-events-none absolute inset-x-0 top-1/2 flex -translate-y-1/2 justify-center">
-              <span className="nn-banner animate-[nn-float_1.3s_ease-out_forwards] px-16 py-4">
-                {banner.toUpperCase()}
+            <div className="pointer-events-none absolute inset-x-0 top-1/2 z-40 flex -translate-y-1/2 justify-center">
+              {/* A comic burst (owner, 2026-12-05: the GUI in NomNom's vibe): the hunters' world, shouted. */}
+              <span key={`${state.turn}-${banner}`} className="nn-burst animate-[nn-float_1.3s_ease-out_forwards]">
+                <span className="nn-shout block text-[clamp(34px,6vw,72px)]">{banner.toUpperCase()}</span>
               </span>
             </div>
           )}
@@ -948,7 +960,10 @@ export function Table({
 
           {state.winner !== null && (
             <div className="nn-panel nn-hot p-3 text-center">
-              <p className={`nn-pixel !text-[16px] ${state.winner === HUMAN ? "nn-neon-acid" : "nn-neon-pink"}`}>{state.winner === HUMAN ? "YOU WIN!" : "GAME OVER"}</p>
+              <p className="nn-burst mx-auto inline-block">
+                <span className="nn-shout block text-[34px]">{state.winner === HUMAN ? "HUNT COMPLETE!" : "GAME OVER"}</span>
+              </p>
+              {state.winner === HUMAN && <p className="nn-pixel nn-neon-acid mt-1 !text-[11px]">YOU WIN!</p>}
               {state.winner !== HUMAN && <p className="mt-1 text-sm">{state.players[state.winner]!.name} wins.</p>}
               <p className="mt-1 text-xs text-muted">{logFor(state, HUMAN).slice(-1)[0]}</p>
               {recorded && (
@@ -1140,11 +1155,14 @@ function BossBar({ name, left, max, narrowHide = false, inline = false }: { name
   const lit = Math.round((left / Math.max(1, max)) * n);
   return (
     <div className={`shrink-0 gap-0.5 ${inline ? "items-center gap-2" : "flex-col"} ${narrowHide ? "hidden sm:flex" : "flex"}`} title={`${name}: ${left} of ${max} hearts`}>
-      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}{inline ? ` ${left}♥` : ""}</p>
-      <div key={left} className="flex animate-[nn-pop_0.4s_ease-out] gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">⚠ BOSS ▸ {name.toUpperCase()}{inline ? ` ${left}♥` : ""}</p>
+      {/* The Boss's life as a KAIJU Corp. threat gauge: hearts in blocks, in a hazard-striped frame. */}
+      <div key={left} className="nn-hazard flex w-fit animate-[nn-pop_0.4s_ease-out] p-[3px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
+        <div className="flex gap-[2px] bg-[#06120d] p-[2px]">
         {Array.from({ length: n }, (_, k) => (
           <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />
         ))}
+        </div>
       </div>
     </div>
   );
@@ -1153,15 +1171,20 @@ function BossBar({ name, left, max, narrowHide = false, inline = false }: { name
 /** One explorer's counts: XP, free DP, deck, Discard, and their Boss's hearts. */
 function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp: number; dp: number; deck: number; discard: number; boss: number | null; active: boolean }) {
   return (
-    <div className={`flex shrink-0 flex-col px-2 py-1 ${active ? "nn-panel nn-hot" : ""}`}>
-      <p className="nn-pixel nn-neon-cyan !text-[11px]">
+    // A Kaiju Hunter's licence (the lore's KAIJU Corp. licenses its hunters): name on a plate, XP as a lit meter.
+    <div className={`flex shrink-0 flex-col gap-0.5 px-4 py-1.5 ${active ? "nn-panel nn-hot" : ""}`}>
+      <p className="nn-pixel !text-[6px] tracking-[0.15em] text-[#f2c47a]">KAIJU HUNTER LICENCE</p>
+      <p className="nn-plate nn-pixel nn-neon-cyan !text-[10px]">
         {active ? "▶ " : ""}
         {name.toUpperCase()}
       </p>
-      <p className="flex gap-2 text-[14px] tabular-nums text-muted">
-        <span key={`xp${xp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#8bd448]" title="XP (maximum 5)">
-          {xp}/5 XP
+      <p className="flex items-center gap-2 text-[14px] tabular-nums text-muted">
+        <span key={`xp${xp}`} className="nn-meter animate-[nn-pop_0.5s_ease-out]" title={`XP ${xp} of 5`}>
+          {Array.from({ length: 5 }, (_, k) => (
+            <i key={k} className={k < xp ? "on" : ""} />
+          ))}
         </span>
+        <span className="text-[#8bd448]">{xp} XP</span>
         <span key={`dp${dp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#ff5a1f]" title="Free DP">
           {dp} DP
         </span>

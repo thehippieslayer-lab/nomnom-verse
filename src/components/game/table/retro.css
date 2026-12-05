@@ -6,6 +6,7 @@
  */
 @import "@fontsource/press-start-2p/400.css";
 @import "@fontsource/vt323/400.css";
+@import "@fontsource/bangers/400.css";
 
 .nn-retro {
   --nn-ink: #06120d;
@@ -49,27 +50,103 @@
   line-height: 1.5;
 }
 
-/* The title, carved like a jungle-temple sign: sand, lava and a hard shadow. */
+/*
+ * The logo and page titles, as NomNom writes its own name: fat red comic letters with a black keyline, a yellow outline
+ * and a hard black drop (owner, 2026-12-05: "update the GUI to match the vibe": 80s/90s cartoons, comics, Heavy Metal).
+ */
 .nn-retro .nn-chrome {
-  font-family: "Press Start 2P", monospace;
-  background: linear-gradient(180deg, #fff6c9 0%, var(--nn-sand) 35%, var(--nn-frame) 55%, var(--nn-lava) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(2px 2px 0 var(--nn-ink)) drop-shadow(-1px -1px 0 var(--nn-ink)) drop-shadow(0 0 6px rgba(255, 90, 31, 0.45));
+  font-family: "Bangers", "Press Start 2P", cursive;
+  letter-spacing: 0.04em;
+  color: #ff3b2f;
+  -webkit-text-stroke: 0.07em #1a0a08;
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.06em 0 #ffd23a, 0.12em 0.12em 0 #1a0a08;
 }
+/* Comic shouts: the turn banner, a played Event, the end of a match. */
+.nn-retro .nn-shout {
+  font-family: "Bangers", "Press Start 2P", cursive;
+  letter-spacing: 0.05em;
+  color: #ffd23a;
+  -webkit-text-stroke: 0.08em #1a0a08;
+  paint-order: stroke fill;
+  text-shadow: 0.06em 0.06em 0 #ff3b2f, 0.11em 0.11em 0 #1a0a08;
+  line-height: 1;
+}
+/* A comic starburst behind a shout: jagged, red into orange, printed with halftone dots; drawn behind and larger than
+   its words, so they are never cut by its points. */
+.nn-retro .nn-burst {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.5em 1em;
+}
+.nn-retro .nn-burst::before {
+  content: "";
+  position: absolute;
+  inset: -45% -18%;
+  z-index: -1;
+  background:
+    radial-gradient(rgba(26, 10, 8, 0.28) 22%, transparent 24%) 0 0 / 9px 9px,
+    radial-gradient(circle at 50% 50%, #ffb02e 0%, #ff5a1f 50%, #c4161c 75%);
+  clip-path: polygon(50% 0%, 57% 12%, 68% 3%, 70% 17%, 84% 10%, 80% 25%, 96% 22%, 87% 36%, 100% 42%, 88% 50%, 100% 58%, 87% 64%, 96% 78%, 80% 75%, 84% 90%, 70% 83%, 68% 97%, 57% 88%, 50% 100%, 43% 88%, 32% 97%, 30% 83%, 16% 90%, 20% 75%, 4% 78%, 13% 64%, 0% 58%, 12% 50%, 0% 42%, 13% 36%, 4% 22%, 20% 25%, 16% 10%, 30% 17%, 32% 3%, 43% 12%);
+  filter: drop-shadow(4px 4px 0 #1a0a08);
+}
+/* KAIJU Corp.'s hazard stripe: yellow and black, along the top bar and round a Boss's hearts. */
+.nn-retro .nn-hazard {
+  background: repeating-linear-gradient(-45deg, #ffd23a 0 7px, #1a0a08 7px 14px);
+}
+/* A label plate, as a card prints its name: navy, an orange outline, a green orb before it. */
+.nn-retro .nn-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: #0f1730;
+  border: 2px solid var(--nn-frame);
+  border-radius: 999px !important;
+  padding: 3px 10px 3px 4px;
+  box-shadow: 2px 2px 0 #000;
+}
+.nn-retro .nn-plate::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+  background: radial-gradient(circle at 35% 30%, #e8ffc0 0 18%, var(--nn-orb) 30%, var(--nn-orb-dark) 80%);
+  box-shadow: 0 0 0 2px #1a0a08;
+}
+/* A hunter's XP: five segments, lit green. */
+.nn-retro .nn-meter { display: inline-flex; gap: 2px; }
+.nn-retro .nn-meter > i { width: 9px; height: 10px; background: #0b1020; box-shadow: inset 0 0 0 1px #3a4670; }
+.nn-retro .nn-meter > i.on { background: linear-gradient(180deg, #c6ff7e, var(--nn-orb) 55%, var(--nn-orb-dark)); box-shadow: inset 0 0 0 1px #1a0a08, 0 0 5px rgba(139, 212, 72, 0.8); }
 
-/* Panels: a Sector card's label plate. Navy, a thick orange outline, a dark keyline inside. */
+/*
+ * Panels: a Sector card's label plate. Navy, a thick orange outline, a dark keyline inside, a comic print's halftone
+ * dots, and a green orb riveted in each corner as the cards have them.
+ */
 .nn-retro .nn-panel {
   border-radius: 8px !important;
   border: 3px solid var(--nn-frame) !important;
-  background: linear-gradient(180deg, rgba(27, 37, 66, 0.97), rgba(15, 23, 48, 0.97)) !important;
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.4px) 0 0 / 6px 6px,
+    linear-gradient(180deg, rgba(27, 37, 66, 0.97), rgba(15, 23, 48, 0.97)) !important;
   box-shadow:
     inset 0 0 0 2px var(--nn-ink),
     inset 0 0 0 3px rgba(243, 151, 58, 0.25),
     0 3px 0 0 var(--nn-frame-dark),
     0 6px 0 0 var(--nn-ink),
     0 10px 24px rgba(0, 0, 0, 0.55) !important;
+}
+.nn-retro .nn-panel:where(:not(.absolute, .fixed, .sticky)) { position: relative; }
+.nn-retro .nn-panel::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 0;
+  --o: radial-gradient(circle at 50% 50%, #e8ffc0 0 1.5px, var(--nn-orb) 2.5px, var(--nn-orb-dark) 4px, #1a0a08 4.6px, transparent 5.2px);
+  background: var(--o) left top / 11px 11px no-repeat, var(--o) right top / 11px 11px no-repeat, var(--o) left bottom / 11px 11px no-repeat, var(--o) right bottom / 11px 11px no-repeat;
 }
 /* The panel that wants an answer glows like a lit orb. */
 .nn-retro .nn-panel.nn-hot {

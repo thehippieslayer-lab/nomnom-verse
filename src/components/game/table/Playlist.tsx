@@ -35,7 +35,7 @@ export function PlaylistPanel({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4" onClick={onClose} onContextMenu={(e) => (e.preventDefault(), onClose())}>
       <div className="nn-panel flex max-h-[86vh] w-full max-w-lg flex-col gap-3 p-4 text-[13px]" role="dialog" aria-label="Playlist" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="nn-pixel !text-[11px] text-[#f3973a]">PLAYLIST</h2>
+          <h2 className="nn-plate nn-pixel !text-[11px] text-[#f3973a]">PLAYLIST</h2>
           <button type="button" className="nn-pixel !text-[9px] hover:text-[#f3973a]" onClick={onClose} aria-label="Close">
             ✕
           </button>
