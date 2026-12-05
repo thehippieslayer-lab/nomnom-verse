@@ -431,7 +431,7 @@ export function askBottom(s: GameState, who: 0 | 1, left: number): void {
   ask(
     s,
     who,
-    `Mulligan: put which card on the bottom of your deck? (${left} to go)`,
+    `New hand drawn (mulligan ${s.players[who]!.mulligans}). Put which card on the bottom of your deck? (${left} to go; then keep or mulligan again)`,
     unique(hand).map((id) => ({ label: `Bottom ${card(id).name}`, value: id })),
     { do: "bottom", ctx: { who, left } },
   );
