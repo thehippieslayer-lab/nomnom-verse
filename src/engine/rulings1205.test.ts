@@ -116,3 +116,57 @@ test("Pass needs a successful Attack: the Nomster is marked when the hit lands, 
   const bug = s.inst.find((i) => i.id === "bug");
   assert.ok(!bug || bug.attackedThisTurn, "hit");
 });
+
+test("Hunter counts every Enemy KO the card makes, not only its own Attack's (p.iii; ruling 2026-12-05)", async () => {
+  const { ko } = await import("./turn.ts");
+  const s = board({
+    name: "hunter credit",
+    turn: "B",
+    phase: "nomster",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S5" }, { card: "Mugi", id: "mugi" }], xp: 0 },
+    B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S5" }] },
+  });
+  // A KO the card makes outside its own Attack (a Quick Reflex or Defense Mechanism kill, ability damage).
+  ko(s, s.inst.find((i) => i.id === "bug")!, 0, undefined, s.inst.find((i) => i.id === "ralph")!);
+  const { card } = await import("../data/cards.ts");
+  assert.equal(s.players[0].xp, 1 + (card("ks-bs-40").xpWhenKilled ?? 0), "Hunter +1, and the Prize (outside Combat, at once)");
+  assert.ok(s.log.some((l) => l === "Hunter: +1 XP."));
+});
+
+test("The XP Prize is paid at the end of Combat, not at the KO (p.14; ruling 2026-12-05)", async () => {
+  const { attackWith } = await import("./playkit.ts");
+  let s = board({
+    name: "prize at end",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Mugi", id: "mugi", at: "B S2" }], xp: 0 },
+    B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S2", damage: 1 }] },
+  });
+  s = attackWith(s, "mugi", "bug");
+  let seenKo = false;
+  for (let n = 0; n < 10 && s.combat; n++) {
+    s = Kernel.apply(s, { type: "pass_combat" });
+    if (!s.inst.some((i) => i.id === "bug") && s.combat) {
+      seenKo = true;
+      assert.equal(s.players[0].xp, 0, "KO'd, Combat not over: no Prize yet");
+    }
+  }
+  assert.ok(seenKo, "the KO came before the end of Combat");
+  assert.ok(s.players[0].xp > 0, "paid when Combat ends");
+});
+
+test("Siphon heals only on Damage to an Enemy (p.iv; ruling 2026-12-05)", async () => {
+  const { applyDamage } = await import("./combat.ts");
+  const s = board({
+    name: "siphon",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Vincen", id: "vin", damage: 2 }, { card: "Mugi", id: "mugi" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  });
+  const vin = s.inst.find((i) => i.id === "vin")!;
+  applyDamage(s, s.inst.find((i) => i.id === "mugi")!, 1, false, vin, "aoe");
+  assert.equal(vin.damage, 2, "an Ally hit: no heal");
+  applyDamage(s, s.inst.find((i) => i.id === "amos")!, 1, false, vin, "attack");
+  assert.equal(vin.damage, 1, "an Enemy hit: heals 1");
+});

@@ -52,13 +52,15 @@ test("Yokey attached: deals 1 Damage at each Rest, cannot be unattached, and lea
   assert.ok(s.players[0]!.discard.includes("ks-bs-2"));
 });
 
-test("triggers resolve in the active explorer's order first: Sir Nameless Releases before Yokey's Rest damage", () => {
+test("triggers of both explorers at once: the active explorer orders them all (owner ruling 2026-12-05); Sir Nameless Releases before Yokey's Rest damage", () => {
   const s0 = fight(
     inst({ id: "sir", cardId: "ks-bs-165", owner: 0, hearts: 10, ap: 1, attached: ["ks-bs-70"] }),
     inst({ id: "d", cardId: "ks-bs-45", owner: 1, loc: "nomster", space: 9, hearts: 4, ap: 0 }),
   );
   s0.inst.push(inst({ id: "b", cardId: "ks-bs-1", owner: 0, slot: 1, space: 0, ap: 0 }));
-  const s = act(s0, { type: "rest", instId: "sir" });
+  let s = act(s0, { type: "rest", instId: "sir" });
+  assert.equal(s.queue[0]?.who, 0, "the active explorer orders both explorers' triggers");
+  s = act(s, { type: "choose", index: s.queue[0]!.options.findIndex((o) => o.label.startsWith("Sir Nameless")) });
   assert.equal(by(s, "sir"), undefined);
   assert.ok(s.players[0]!.discard.includes("ks-bs-165"));
   assert.ok(s.players[1]!.discard.includes("ks-bs-70"));

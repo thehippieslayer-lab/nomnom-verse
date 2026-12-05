@@ -40,6 +40,8 @@ export function cardCount(s: GameState): number {
   // Cards revealed and waiting on a decision ("place up to 1 … and the rest back in any order") are held in it.
   const held = (v: unknown) => (typeof v === "string" && v ? v.split(",").length : 0);
   for (const q of s.queue) n += q.then.do === "reveal-order" ? held(q.then.ctx.rest) + held(q.then.ctx.placed) : held(q.then.ctx.cards);
+  // An Event on the stack, resolving: it goes to the Discard after (owner ruling 2026-12-05).
+  for (const j of s.stack) if (j.event === "EVENT") n += 1;
   // A Token (The Poji King's) is not a card.
   for (const i of s.inst) if (i.loc !== "boss") n += (card(i.cardId).virtual ? 0 : 1) + i.gear.length + (i.under?.length ?? 0);
   return n;

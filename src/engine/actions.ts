@@ -254,11 +254,11 @@ export function run(s: GameState, a: GameAction) {
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
       p.xp -= c.callingCost ?? 0;
-      p.discard.push(a.cardId);
       log(s, `${p.name} plays ${c.name}.`);
-      // The Event's text resolves now. It has no body, so its job speaks from a blank card.
+      // The Event's text resolves now, then it goes to the Discard (drain). It has no body, so its job speaks from a blank card.
       const line = (c.abilities ?? []).find((x) => x.kind === "event");
-      if (line?.kind === "event") {
+      if (line?.kind !== "event") p.discard.push(a.cardId);
+      else {
         const nobody: Inst = {
           id: "", cardId: a.cardId, owner: p.id, loc: "discard", slot: -1, space: -1, hearts: 0, damage: 0, ap: 0,
           resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false,

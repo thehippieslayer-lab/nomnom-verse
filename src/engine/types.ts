@@ -740,6 +740,8 @@ export type Combat = {
   reflect?: boolean;
   /** Responses made in this window, oldest first. They resolve last in, first out, all in one go (owner rulings 2026-12-01). */
   pending?: Job[][];
+  /** XP Prizes earned in this Combat, paid when it ends (rulebook p.14; owner ruling 2026-12-05). */
+  prizes?: { who: 0 | 1; xp: number }[];
 };
 
 /**
