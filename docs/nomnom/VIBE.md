@@ -120,7 +120,15 @@ no licence to track and nothing to download.
   keygen music": so it is mixed as the cracktro trackers did: a compressor gluing it, brighter, a stereo ping-pong echo
   timed to each song (three sixteenths), leads doubled and detuned left and right with vibrato, held chords played as
   tracker arpeggios (one voice racing through the chord fifty times a second), a rolling octave bass in the faster
-  songs (the calm ones keep a held bass), and a punchier kick. In development, `__nnMusic("sector:116:jungle")` in the console plays a
+  songs (the calm ones keep a held bass), and a punchier kick.
+  Then (owner, 2026-12-05: "read the lore and the flavor text of cards, think about the vibe of NomNom and rework all
+  the songs"): NomNom is loud and defiant ("Quitting isn't in my vocabulary!", "Dino's in my blood", "I'm here to kick
+  nomsters and chew bubblegum..."), its hunters rock Mt. City the way Phoebe Dragonsong does, and its wild places are
+  hungry, mythic and funny. So every song has a chorus of its own (a second melody over its own chords, for the middle
+  part, with the full beat), the hunting grounds run faster (Lightning Jaw Chasm 156, Rockslide Pass 140, Rain
+  Master's Canopy 132, the Kraken 164), the songs without a backing layer have a keygen arpeggio, and the calm places
+  stay calm (Restful Bonfire, Grove of Silence, The Dark and Deep, Whispering Swamplands, Hush Street Alley). The title
+  is a new anthem, A minor at 138, its chorus climbing over VI, VII, i. In development, `__nnMusic("sector:116:jungle")` in the console plays a
   song; `src/engine/songs.test.ts` checks every Sector has one and each is well formed.
 - **Backdrops** (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"): a
   pixel scene painted for each Sector from its illustration, 320x180, side-on like a console stage, with its set pieces

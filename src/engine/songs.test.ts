@@ -12,6 +12,12 @@ function check(where: string, s: Song) {
   const per = s.steps ?? 16;
   assert.equal(eighths(s.melody), (per / 2) * 8, `${where}: the melody fills eight bars`);
   assert.equal(s.chords.length, 8, `${where}: a chord for each of eight bars`);
+  // Owner, 2026-12-05: "rework all the songs": each has a chorus of its own, eight bars over its own chords.
+  assert.ok(s.melodyB && s.chordsB, `${where} has a chorus`);
+  assert.equal(eighths(s.melodyB!), (per / 2) * 8, `${where}: the chorus fills eight bars`);
+  assert.equal(s.chordsB!.length, 8, `${where}: the chorus has a chord for each bar`);
+  for (const tok of s.melodyB!.split(/\s+/).filter((t) => t && t !== "|"))
+    for (const p of tok.split(":")) assert.match(p, /^(_|\.|-?\d+[#b]?)$/, `${where} chorus: "${p}" is a note, a hold or a rest`);
   assert.equal(s.bass.pattern.length, per, `${where}: the bass pattern is one bar`);
   for (const L of s.layers ?? []) if (L.pattern) assert.equal(L.pattern.length, per, `${where}: a ${L.kind} pattern is one bar`);
   for (const [d, p] of Object.entries(s.kit)) assert.equal(p!.length, per, `${where}: the ${d} pattern is one bar`);

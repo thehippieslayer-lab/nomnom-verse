@@ -491,18 +491,21 @@ function chipChord(out: AudioNode, at: number, dur: number, freqs: number[], wav
 
 /** A song's melody read once into notes: start step, length in steps, scale degree and accidental. */
 type Note = { step: number; len: number; deg: number; acc: number };
-const melodies = new Map<Song, Note[]>();
+const melodies = new Map<string, Note[]>();
+const songKey = new Map<Song, number>();
 function degreeMidi(song: Song, deg: number, acc: number, octave: number): number {
   const n = song.scale.length;
   const d = ((deg % n) + n) % n;
   return song.root + 12 * (octave + Math.floor(deg / n)) + song.scale[d]! + acc;
 }
-function melodyOf(song: Song): Note[] {
-  const hit = melodies.get(song);
+function melodyOf(song: Song, chorus = false): Note[] {
+  if (!songKey.has(song)) songKey.set(song, songKey.size);
+  const key = `${songKey.get(song)}:${chorus}`;
+  const hit = melodies.get(key);
   if (hit) return hit;
   const notes: Note[] = [];
   let step = 0;
-  for (const tok of song.melody.split(/\s+/).filter((t) => t && t !== "|")) {
+  for (const tok of (chorus && song.melodyB ? song.melodyB : song.melody).split(/\s+/).filter((t) => t && t !== "|")) {
     const parts = tok.split(":");
     const each = 2 / parts.length;
     for (const p of parts) {
@@ -516,7 +519,7 @@ function melodyOf(song: Song): Note[] {
       step += each;
     }
   }
-  melodies.set(song, notes);
+  melodies.set(key, notes);
   return notes;
 }
 
@@ -589,14 +592,17 @@ function playStep(song: Song, k: number, at0: number) {
   // Swing: the off eighths come late.
   const at = song.swing && s % 4 === 2 ? at0 + six * song.swing * 2 : at0;
   // The middle part moves a fourth up; the outro fades.
-  const shift = section === "B" ? 3 : 0;
-  const amp = section === "outro" ? 1 - bar * 0.18 : section === "B" ? 0.9 : 1;
-  const chord = song.chords[bar % song.chords.length]! + shift;
+  // The chorus: the song's own, or else the theme a fourth up.
+  const chorus = section === "B" && !!song.melodyB;
+  const shift = section === "B" && !chorus ? 3 : 0;
+  const amp = section === "outro" ? 1 - bar * 0.18 : section === "B" && !chorus ? 0.9 : 1;
+  const chords = chorus && song.chordsB ? song.chordsB : song.chords;
+  const chord = chords[bar % chords.length]! + shift;
   const tones = chordTones(chord);
   const pitch = (deg: number, octave: number) => midi(degreeMidi(song, deg, 0, octave));
   const lead = section === "A" || section === "A2" || section === "B" || section === "outro";
   const layers = section !== "break" && !(section === "intro" && bar < 2);
-  const light = section === "intro" || section === "B" || section === "outro";
+  const light = section === "intro" || (section === "B" && !chorus) || section === "outro";
 
   // Drums: all of them in the theme and the break; only the accents in the intro, middle part and outro.
   for (const [name, pat] of Object.entries(song.kit) as [Drum, string][]) {
@@ -648,11 +654,11 @@ function playStep(song: Song, k: number, at0: number) {
   // The lead: the theme; again with a voice an octave under it; a fourth up on another voice in the middle; its last
   // four bars in the outro.
   if (lead) {
-    const notes = melodyOf(song);
+    const notes = melodyOf(song, chorus);
     const mbar = section === "outro" ? bar + 4 : bar;
     const local = mbar * per + s;
     const oct = song.lead.oct ?? 2;
-    const wave: Wave = section === "B" ? (song.lead.wave === "tri" || song.lead.wave === "sine" ? "p25" : "tri") : song.lead.wave;
+    const wave: Wave = section === "B" && !chorus ? (song.lead.wave === "tri" || song.lead.wave === "sine" ? "p25" : "tri") : song.lead.wave;
     const vol = (section === "B" && (wave === "tri") ? song.lead.vol * 1.8 : song.lead.vol) * amp;
     for (let i = 0; i < notes.length; i++) {
       const n = notes[i]!;
