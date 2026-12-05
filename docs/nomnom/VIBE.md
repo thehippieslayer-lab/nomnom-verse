@@ -69,7 +69,10 @@ no licence to track and nothing to download.
 - **Music** (owner, 2026-12-05: "make a chiptune song that matches the vibe of each sector and its art"): a song for
   every Sector, each written by hand in `src/components/game/table/songs.ts` from its illustration, its flavor line
   and the lore (thenomnomicon.com), with its own tempo, mode, instruments, beat, melody and the sounds of the place;
-  the table plays the Sector where the fighting is. Some of them: Belmonti's Arcanum a music-box waltz over clockwork;
+  each runs 90 to 120 seconds (an intro, the theme, the theme in harmony, a middle part a fourth up, a drum break,
+  the theme again, an outro). In a match the songs play one after another from the playlist (Menu > Playlist: what is
+  playing, skip, shuffle or in order, each song on or off, moved up or down, or played now; kept on this device), and
+  the backdrop shows the Sector of the song playing. Some of them: Belmonti's Arcanum a music-box waltz over clockwork;
   Dino Mart a shop jingle with the till; Hush Street Alley swung noir with a blue note; Restful Bonfire a campfire
   lullaby; Rain Master's Canopy banjo rolls in the rain; Whispering Swamplands frogs and whispers; Dock City Market and
   The Dockside Kraken sea shanties in 6/8; The Dark and Deep sonar and a heartbeat; Northstar Barrier a march with the
