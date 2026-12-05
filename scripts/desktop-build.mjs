@@ -9,6 +9,7 @@
 import { execSync } from "node:child_process";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { build } from "esbuild";
+import { cardsId, shellId, stamp } from "./desktop-ids.mjs";
 
 const run = (cmd, env = {}) => execSync(cmd, { stdio: "inherit", env: { ...process.env, ...env } });
 const root = JSON.parse(readFileSync("package.json", "utf8"));
@@ -43,6 +44,10 @@ writeFileSync(
       description: root.description,
       author: root.author,
       main: "main.cjs",
+      // When it was made and what a patch must match (electron/patch.cjs).
+      nnBuilt: process.env.NN_BUILT || stamp(),
+      nnShell: shellId(),
+      nnCards: cardsId("electron/app/web"),
     },
     null,
     2,

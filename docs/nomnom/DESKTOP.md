@@ -1,6 +1,6 @@
 # The desktop app (Windows)
 
-NomNom Verse as a Windows program: an installer (`NomNom-Verse-Setup-<version>.exe`) that puts the game on the PC,
+NomNom Verse as a Windows program: an installer (`NomNom-Verse-Setup-<date>.exe`, labelled by when it was made, UTC, e.g. `2026-12-05_0041`) that puts the game on the PC,
 with a Start-menu shortcut, and keeps itself up to date from this repository's GitHub Releases. The whole app updates,
 the rules kernel with it.
 
@@ -16,7 +16,7 @@ the rules kernel with it.
 
 Inside the app the game is served from a private local address (127.0.0.1) and opens on the table. Links out of the
 game open in the browser. Menu: Game (Play, Card sandbox, Rules), View (zoom, full screen), Help (Check for updates,
-the version).
+Install a patch…, Remove the patch, when this build was made and the patch in use).
 
 ## Updates
 
@@ -38,20 +38,43 @@ The repository is private, so the app reads its Releases with a token baked into
 
 A build without the secret runs normally but cannot update (Help > Check for updates says so).
 
+## Patches (early builds)
+
+Owner, 2026-12-05: "This is still an early build: make a patcher for updates that goes in the artifacts, labelled by
+date created instead of build." Every change to `main` builds a **patch**: the game itself without the card pictures,
+about 6 MB zipped (`scripts/desktop-patch.mjs`, `electron/patch.cjs`).
+
+1. Actions > the newest **desktop** run on `main` > Artifacts > **NomNom-Verse-Patch-<date>** (kept 30 days).
+2. In the app: Help > **Install a patch…**, pick the downloaded zip as it is. The app checks it and restarts into it;
+   the window title shows the patch's date.
+3. Help > **Remove the patch** goes back to the game the app was installed with.
+
+The patch goes in the app's data folder (Windows: `%APPDATA%/NomNom Verse/patch`); the installed files are never
+changed. The app's local server reads the patch first, then its own files (the card pictures).
+
+A patch carries only the game. It says what it fits, as two hashes (`scripts/desktop-ids.mjs`): the **shell** (the
+Electron side: `electron/main.cjs`, `preload.cjs`, `serve.cjs`, `patch.cjs`, and the Electron, updater and zip
+versions) and the **card pictures**. When either has changed since the installer, the app refuses the patch and says to
+install a full installer made on or after the patch's date. An installer newer than the patch replaces it.
+
+Full installers (**NomNom-Verse-Setup-<date>**) are built for a pull request that touches the desktop app, and from
+Actions > desktop > Run workflow (which also builds a patch). The first installer with Install a patch… is the one built
+2026-12-05; one installed before that has to be replaced once.
+
 ## Publishing a version
 
 1. Merge the work into `main`.
 2. Tag the commit with the next version and push the tag, for example `v0.1.1`:
    `git tag v0.1.1 && git push origin v0.1.1`.
 3. The desktop workflow builds the installer on Windows and publishes the Release `v0.1.1` with
-   `NomNom-Verse-Setup-0.1.1.exe`, its `.blockmap` and `latest.yml`. Installed apps pick it up at their next launch.
+   the installer (named by its date), its `.blockmap` and `latest.yml`. Installed apps pick it up at their next launch.
 
 Each version must be higher than the one before (`0.1.0`, `0.1.1`, `0.2.0`, ...). The tag sets the version; the
 `version` in `package.json` is the one a build without a tag gets.
 
 ## First install
 
-Download `NomNom-Verse-Setup-<version>.exe` from the Release (or, for a pull request, from the workflow run's
+Download `NomNom-Verse-Setup-<date>.exe` from the Release (or, for a pull request, from the workflow run's
 Artifacts) and run it. The installer is not code-signed, so Windows SmartScreen warns the first time: **More info >
 Run anyway**. A code-signing certificate would remove the warning (later, if the game is distributed).
 

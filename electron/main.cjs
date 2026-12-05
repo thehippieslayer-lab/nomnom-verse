@@ -15,12 +15,79 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { autoUpdater } = require("electron-updater");
 const { serve } = require("./serve.cjs");
+const patches = require("./patch.cjs");
 
 const OWNER = "thehippieslayer-lab";
 const REPO = "nomnom-verse";
 const WEB = path.join(__dirname, "web");
 
 let win = null;
+
+/** This build: when it was made, and what a patch must match (scripts/desktop-build.mjs writes them). */
+const BUILD = (() => {
+  try {
+    const p = JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8"));
+    return { built: p.nnBuilt ?? "", shell: p.nnShell ?? "", cards: p.nnCards ?? "" };
+  } catch {
+    return { built: "", shell: "", cards: "" };
+  }
+})();
+const patchRoot = () => path.join(app.getPath("userData"), "patch");
+let patch = null;
+
+/** Help > Install a patch…: the zip from Actions > Artifacts (NomNom-Verse-Patch-<date>.zip), as downloaded. */
+async function installPatch() {
+  const { canceled, filePaths } = await dialog.showOpenDialog(win, {
+    title: "Install a NomNom Verse patch",
+    buttonLabel: "Install",
+    filters: [{ name: "NomNom Verse patch", extensions: ["zip"] }],
+    properties: ["openFile"],
+  });
+  if (canceled || !filePaths[0]) return;
+  let p;
+  try {
+    p = patches.readPatch(fs.readFileSync(filePaths[0]));
+  } catch (err) {
+    return dialog.showMessageBox(win, { type: "warning", message: "That file cannot be installed.", detail: String(err?.message ?? err) });
+  }
+  const why = patches.misfit(p.manifest, BUILD);
+  if (why) return dialog.showMessageBox(win, { type: "warning", message: "This patch does not fit this app.", detail: why });
+  const have = patch?.manifest.built ?? BUILD.built;
+  if (p.manifest.built <= have) {
+    const { response } = await dialog.showMessageBox(win, {
+      type: "question",
+      buttons: ["Cancel", "Install anyway"],
+      defaultId: 0,
+      message: "This patch is not newer than what you have.",
+      detail: `The patch was made ${patches.shown(p.manifest.built)}; you have the game from ${patches.shown(have)}.`,
+    });
+    if (response !== 1) return;
+    // An older patch than the installer: it would be dropped at the next start, so it cannot go back that far.
+    if (p.manifest.built <= BUILD.built) return dialog.showMessageBox(win, { type: "info", message: "The app's own game is newer than this patch, so the patch would not be used." });
+  }
+  try {
+    patches.install(patchRoot(), p);
+  } catch (err) {
+    return dialog.showMessageBox(win, { type: "error", message: "The patch could not be written.", detail: String(err?.message ?? err) });
+  }
+  await dialog.showMessageBox(win, { type: "info", message: `Patch from ${patches.shown(p.manifest.built)} installed.`, detail: "NomNom Verse restarts now to use it. A match in progress is not kept." });
+  app.relaunch();
+  app.exit(0);
+}
+
+async function removePatch() {
+  const { response } = await dialog.showMessageBox(win, {
+    type: "question",
+    buttons: ["Cancel", "Remove and restart"],
+    defaultId: 0,
+    message: "Go back to the game this app was installed with?",
+    detail: `The patch from ${patches.shown(patch?.manifest.built)} is removed; the game from ${patches.shown(BUILD.built)} is used.`,
+  });
+  if (response !== 1) return;
+  patches.remove(patchRoot());
+  app.relaunch();
+  app.exit(0);
+}
 
 /**
  * The AI logs (owner, 2026-12-04): one file a match, in the app's own folder (Windows: %APPDATA%/NomNom Verse/ai-logs).
@@ -44,8 +111,9 @@ ipcMain.handle("nn:open-ai-logs", () => {
 });
 ipcMain.handle("nn:ai-logs-folder", () => aiLogsDir());
 
+const label = () => `NomNom Verse ${app.getVersion()}${patch ? ` (patch ${patch.manifest.built.slice(0, 10)})` : ""}`;
 function setStatus(text) {
-  if (win && !win.isDestroyed()) win.setTitle(text ? `NomNom Verse ${app.getVersion()} — ${text}` : `NomNom Verse ${app.getVersion()}`);
+  if (win && !win.isDestroyed()) win.setTitle(text ? `${label()} — ${text}` : label());
 }
 
 /** The read-only token baked in at build time, if any. */
@@ -107,7 +175,7 @@ function menu() {
     Menu.buildFromTemplate([
       { label: "Game", submenu: [{ label: "Title screen", click: () => win?.loadURL(`${base}/`) }, { label: "Play", click: () => win?.loadURL(`${base}/play`) }, { label: "Tutorial", click: () => win?.loadURL(`${base}/play?tutorial=1`) }, { label: "Two players (hot-seat)", click: () => win?.loadURL(`${base}/play?hotseat=1`) }, { label: "Online", click: () => win?.loadURL(`${base}/online`) }, { label: "Decks", click: () => win?.loadURL(`${base}/decks`) }, { label: "Train the AI", click: () => win?.loadURL(`${base}/train`) }, { label: "Replays", click: () => win?.loadURL(`${base}/replay`) }, { label: "Card sandbox", click: () => win?.loadURL(`${base}/sandbox`) }, { label: "Rules", click: () => win?.loadURL(`${base}/rules`) }, { type: "separator" }, { role: "quit" }] },
       { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
-      { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Open the AI logs folder", click: () => (fs.mkdirSync(aiLogsDir(), { recursive: true }), shell.openPath(aiLogsDir())) }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { label: `Version ${app.getVersion()}`, enabled: false }] },
+      { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Open the AI logs folder", click: () => (fs.mkdirSync(aiLogsDir(), { recursive: true }), shell.openPath(aiLogsDir())) }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { type: "separator" }, { label: "Install a patch…", click: installPatch }, { label: "Remove the patch", enabled: !!patch, click: removePatch }, { label: `Version ${app.getVersion()}, built ${patches.shown(BUILD.built)}`, enabled: false }, ...(patch ? [{ label: `Patched: ${patches.shown(patch.manifest.built)}`, enabled: false }] : [])] },
     ]),
   );
 }
@@ -115,7 +183,12 @@ function menu() {
 let base = "";
 
 async function start() {
-  const port = await serve(WEB);
+  try {
+    patch = patches.current(patchRoot(), BUILD);
+  } catch {
+    patch = null;
+  }
+  const port = await serve(patch ? [patch.web, WEB] : WEB);
   base = `http://127.0.0.1:${port}`;
   win = new BrowserWindow({
     width: 1440,
@@ -123,7 +196,7 @@ async function start() {
     minWidth: 1100,
     minHeight: 700,
     backgroundColor: "#0a1f14",
-    title: `NomNom Verse ${app.getVersion()}`,
+    title: label(),
     autoHideMenuBar: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, "preload.cjs") },
   });

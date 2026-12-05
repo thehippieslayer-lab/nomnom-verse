@@ -27,27 +27,34 @@ const TYPES = {
 /** The game's files, from inside the app. Any path that is not a file is a page of the app: its shell answers. */
 /** The request handler alone, for a server that also does other work (the online server). */
 function handler(WEB) {
-  const SHELL = path.join(WEB, "_shell.html");
+  // Several folders: the first with the file answers (a desktop patch, then the app's own files).
+  const roots = (Array.isArray(WEB) ? WEB : [WEB]).map((r) => path.resolve(r));
+  const isFile = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
   return (req, res) => {
-      let rel;
-      try {
-        rel = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
-      } catch {
-        res.writeHead(400).end();
-        return;
-      }
-      const file = path.normalize(path.join(WEB, rel));
+    let rel;
+    try {
+      rel = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname);
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
+    let target = null;
+    for (const root of roots) {
+      const file = path.normalize(path.join(root, rel));
       // Never outside the game's folder.
-      const inside = file.startsWith(WEB + path.sep) || file === WEB;
-      const isFile = (f) => fs.existsSync(f) && fs.statSync(f).isFile();
-      // A file; else a page pre-rendered to its own folder; else the app's shell.
+      if (!(file.startsWith(root + path.sep) || file === root)) continue;
+      // A file; else a page pre-rendered to its own folder.
       const page = path.join(file, "index.html");
-      const target = !inside ? SHELL : isFile(file) ? file : isFile(page) ? page : SHELL;
-      res.writeHead(200, {
-        "Content-Type": TYPES[path.extname(target).toLowerCase()] ?? "application/octet-stream",
-        "Cache-Control": target.endsWith(".html") ? "no-cache" : "max-age=31536000, immutable",
-      });
-      fs.createReadStream(target).pipe(res);
+      target = isFile(file) ? file : isFile(page) ? page : null;
+      if (target) break;
+    }
+    // Else the app's shell.
+    target ??= roots.map((r) => path.join(r, "_shell.html")).find(isFile) ?? path.join(roots[0], "_shell.html");
+    res.writeHead(200, {
+      "Content-Type": TYPES[path.extname(target).toLowerCase()] ?? "application/octet-stream",
+      "Cache-Control": target.endsWith(".html") ? "no-cache" : "max-age=31536000, immutable",
+    });
+    fs.createReadStream(target).pipe(res);
   };
 }
 
