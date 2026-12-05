@@ -48,7 +48,11 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
     note(s, { type: "ko", target: t.id, cardId: t.cardId, killer });
     jobs.push(...collect(s, "KO", t));
     // Owner ruling 2026-12-02: SLAYER is only for KOs of Enemies (not an Ally, not a Relic, which is neither).
-    if (by && by !== t && s.inst.includes(by) && t.owner !== by.owner && t.loc !== "relic") jobs.push(...collect(s, "SLAYER", by, t));
+    if (by && by !== t && s.inst.includes(by) && t.owner !== by.owner && t.loc !== "relic") {
+      const slay = collect(s, "SLAYER", by, t);
+      if (slay.length) note(s, { type: "slayer", by: by.id, target: t.id });
+      jobs.push(...slay);
+    }
     if (t.loc === "boss") {
       s.winner = (t.owner ^ 1) as 0 | 1;
       s.phase = "game_over";
@@ -59,10 +63,12 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
       const g = genesOf(s, credit);
       const xp = hunterXp(g);
       if (xp) {
+        note(s, { type: "gene", gene: "hunter", who: credit.id });
         const k = s.players[credit.owner]!;
         k.xp = Math.min(MAX_XP, k.xp + xp);
         log(s, "Hunter: +1 XP.");
       }
+      if (boostAp(g)) note(s, { type: "gene", gene: "boost", who: credit.id });
       credit.ap += boostAp(g);
     }
     // Rulebook p.14: the XP Prize is only live in the Nomster Lane, and is given at the end of Combat (owner ruling

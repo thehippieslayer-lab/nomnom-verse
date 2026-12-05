@@ -91,6 +91,29 @@ no licence to track and nothing to download.
 - **Sound** in the table's top bar: Music and Effects volumes, Mute all; kept on this device. Nothing plays until the
   page is first touched (browsers require it).
 
+## Genes, cards, SLAYER and bombs (2026-12-05)
+
+Owner, 2026-12-05: "read every card and make custom chiptune sound effects for each one; start with activated and
+triggered genetics; for Zoe and Alpha Bugadon make explosion animations for their attacks; when a Bugadon dies make it
+look like a bomb blew up in the sector; when SLAYER triggers make dramatic slash marks and blood splatters."
+
+- **Genes** (`geneSound` in `audio.ts`; the engine notes a `gene` event where each takes effect): Tough Skin a glancing
+  tink and clank; Siphon a slurp rising into a heal chime; Defense Mechanism spikes springing and a zap back; Quick
+  Reflex a blur and a snapping counter; Focus a charge-up and a critical ding; Hunter the hunter's horn and an XP coin;
+  Boost a power-up; Imposing a menacing growl and a stomp; Digger claws scraping into the earth; Genius a light bulb
+  and a bleep; Flying wingbeats; Reach a long stretch; Long Range a sniper's ping echoing down the Lane; Nimble quick
+  footsteps. Each also pops its icon and name over the card.
+- **Every card** (`cardSound`): Items, Foods, Events, Relics, Big Red and the Sectors each have a sound written for
+  them (Kaiju Cookies crunch into a happy jingle, Fried Bubble Crab sizzles into a fanfare, Ralph's Arm whirs and
+  clanks, the Megaphone blares, Strong Heart beats, Rocket Pack ignites, Cosmic Banishment opens a portal, The Last 3
+  Acorns knock three times…); the characters cry in their own voice. It plays when the card is Called or Played and
+  when one of its lines starts to resolve (the engine's `ability` event).
+- **SLAYER**: three great slashes torn across the KO'd card, blood sprayed and dripping, a red flash over the table,
+  SLAYER!, and a blade drawn three times into a heavy blow.
+- **Zoe and Alpha Bugadon**: their Attacks end in an explosion on the target.
+- **Bugadons** ("they detonate when threatened", lore): a KO is a bomb going off in their Sector: a flash, a fireball,
+  a shockwave, debris, smoke, BOOM!, the board shaking, a fuse and a blast.
+
 ## Attacks and falls (2026-12-05)
 
 Owner, 2026-12-05: "attack and death animations based on each card, a unique attack for each character; Bosses a

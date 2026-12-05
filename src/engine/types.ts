@@ -369,6 +369,10 @@ export type Job = {
   /** A Sector's own line: which Sector it is ("in-sector" picks from it). */
   sector?: { owner: 0 | 1; index: number };
   ordered?: boolean;
+  /** Set once its first effect has run (the table hears it start). */
+  started?: boolean;
+  /** A gene's own job (Imposing), heard as the gene. */
+  gene?: GeneticId;
 };
 
 export type Ability = AbilityGate &

@@ -7,6 +7,7 @@ import type { Effect, Gear, GameState, Inst, Job, TriggerOn } from "./types.ts";
 import { ask } from "./choices.ts";
 import { runEffect } from "./primitives.ts";
 import { ON_BOARD, clone, currentHearts, genesOf, lines } from "./query.ts";
+import { note } from "./journal.ts";
 
 /**
  * A card was Called into play (owner ruling 2026-12-02: "calling counts as entering the Sector"). On a space of the
@@ -153,6 +154,10 @@ export function drain(s: GameState): void {
         if (j.event === "EVENT") s.players[j.owner]!.discard.push(j.cardId);
         continue;
       }
+      if (!j.started) {
+        j.started = true;
+        note(s, j.gene ? { type: "gene", gene: j.gene, who: j.self } : { type: "ability", cardId: j.cardId, who: j.self, on: j.event });
+      }
       runEffect(s, j, eff);
     }
   } finally {
@@ -180,5 +185,5 @@ export function describe(j: Job, t: Inst | undefined): string {
  */
 export function imposingJobs(s: GameState, i: Inst): Job[] {
   if (!s.inst.includes(i) || currentHearts(s, i) <= 0 || !genesOf(s, i).includes("imposing")) return [];
-  return [job(s, i.owner, i.cardId, "ACTIVATE", i, [{ do: "damage", who: "other-locals", amount: 1, aoe: true }])];
+  return [{ ...job(s, i.owner, i.cardId, "ACTIVATE", i, [{ do: "damage", who: "other-locals", amount: 1, aoe: true }]), gene: "imposing" }];
 }

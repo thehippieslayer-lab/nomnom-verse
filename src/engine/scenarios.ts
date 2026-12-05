@@ -129,6 +129,18 @@ export const SCENARIOS: Scenario[] = [
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S2", damage: 1 }], hand: ["Alpha Bugadon"] },
   },
   {
+    name: "Tough Skin takes the edge off",
+    about: "Tankylosaurus has Tough Skin (p.24): each instance of Damage to it is reduced by 1. The table shows the gene at work (owner, 2026-12-05).",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S2" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Tankylosaurus", id: "tank", at: "B S2" }] },
+  },
+  {
+    name: "Leo Draxis slays a Bugadon",
+    about: "Leo Draxis (132) SLAYER: Local Allies gain +3 power. A Bugadon KO'd goes off like a bomb in its Sector (owner, 2026-12-05: the table's SLAYER slashes and the Bugadon bomb).",
+    A: { party: [{ card: "Leo Draxis", id: "leo", at: "B S2" }, { card: "Ralph Branch", id: "ralph", at: "B S2" }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S2", damage: 2 }] },
+  },
+  {
     name: "Alpha Bugadon about to fall",
     about: "Alpha Bugadon (140) KO'd: Deal 4 AOE Damage to All Local and Adjacent cards. (B S2 is Dino Mart: +1 Heart for a Dino.)",
     A: { party: [{ card: "Zoe Branch", id: "zoe", at: "B S2", level: 1 }, { card: "Ralph Branch", id: "ralph", at: "B S1" }, { card: "Mugi", id: "mugi", at: "B S4" }] },

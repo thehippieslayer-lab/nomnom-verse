@@ -450,6 +450,13 @@ export function Table({
   const shaken = useRef(0);
   useEffect(() => {
     if (!anim) return;
+    // A Bugadon's bomb shakes the board hardest.
+    const bomb = m.fx.find((f) => f.kind === "ko" && f.cardId && f.key > shaken.current && attackStyle(f.cardId).death === "bomb");
+    if (bomb) {
+      shaken.current = Math.max(...m.fx.map((f) => f.key));
+      boardRef.current?.animate([{ transform: "translate(0,0)" }, { transform: "translate(-12px,6px)" }, { transform: "translate(10px,-8px)" }, { transform: "translate(-8px,5px)" }, { transform: "translate(6px,-3px)" }, { transform: "translate(0,0)" }], { duration: 700, delay: 300 });
+      return;
+    }
     const hit = m.fx.find((f) => f.kind === "attack" && f.by && f.key > shaken.current);
     if (!hit) return;
     shaken.current = Math.max(...m.fx.map((f) => f.key));
