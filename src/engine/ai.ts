@@ -215,8 +215,14 @@ export function setWeights(stage: 1 | 2 | 3, w: Weights | null) {
   if (w) inUse[stage] = { ...DEFAULT_WEIGHTS, ...w };
   else delete inUse[stage];
 }
+/**
+ * Weights learned by self-play (owner, 2026-12-05: "train the AI to play with these decks also"): the AI against itself
+ * on every built-in deck, full rules (scripts/ai-selfplay.ts, record in docs/nomnom/selfplay.json). Used for a stage
+ * when nothing else is set there, and only once they beat the hand-set weights. Weights the owner trains on /train win.
+ */
+export const SELF_PLAY_WEIGHTS: Partial<Record<1 | 2 | 3, Readonly<Weights>>> = {};
 export function weightsFor(stage: 1 | 2 | 3 | undefined): Readonly<Weights> {
-  return inUse[stage ?? 3] ?? DEFAULT_WEIGHTS;
+  return inUse[stage ?? 3] ?? SELF_PLAY_WEIGHTS[stage ?? 3] ?? DEFAULT_WEIGHTS;
 }
 
 /** The position as `me` sees it: higher is better for `me`. */

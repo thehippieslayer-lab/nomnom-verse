@@ -13,6 +13,7 @@
 import { ALT_OF } from "./abilities.ts";
 import { CARDS, card } from "./cards.ts";
 import { AMOS_BOSS, AMOS_DECK, AMOS_SECTORS, RALPH_BOSS, RALPH_DECK, RALPH_SECTORS } from "./decks.ts";
+import { OWNER_DECKS } from "./ownerDecks.ts";
 
 export type Deck = {
   id: string;
@@ -36,6 +37,8 @@ export const SECTORS = 5;
 export const STARTER_DECKS: Deck[] = [
   { id: "starter-ralph", name: "Ralph Branch starter", cards: [...RALPH_DECK], sectors: [...RALPH_SECTORS], boss: RALPH_BOSS, builtIn: true, style: "champions" },
   { id: "starter-amos", name: "Amos Saurus starter", cards: [...AMOS_DECK], sectors: [...AMOS_SECTORS], boss: AMOS_BOSS, builtIn: true, style: "nomsters" },
+  // The owner's decks (2026-12-05), built in as the starters are.
+  ...OWNER_DECKS.map(({ about: _about, ...d }) => ({ ...d, cards: [...d.cards], sectors: [...d.sectors], builtIn: true })),
 ];
 
 /** The card number printed on a face ("ks-bs-150-alt" → 150). */

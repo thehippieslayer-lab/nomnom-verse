@@ -1,0 +1,140 @@
+{
+ "date": "2026-12-05",
+ "decks": [
+  "Ralph Branch starter",
+  "Amos Saurus starter",
+  "Alpha Horned Fly",
+  "King Regulos",
+  "Big Daddy Battleship",
+  "Asterex"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changed": [
+    "riskMine 1→1.12",
+    "partyBase 14→11.23",
+    "hand 1→1.19"
+   ],
+   "won": 11,
+   "lost": 9,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 5.5
+  },
+  {
+   "round": 2,
+   "changed": [
+    "partyPower 1.5→2.17",
+    "partyHearts 1.2→1.61"
+   ],
+   "won": 11,
+   "lost": 9,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 9.1
+  },
+  {
+   "round": 3,
+   "changed": [
+    "nomBase 5→6.58",
+    "partyBase 14→13.72",
+    "xp 1.2→1.61"
+   ],
+   "won": 4,
+   "lost": 15,
+   "unfinished": 1,
+   "kept": false,
+   "minutes": 13
+  },
+  {
+   "round": 4,
+   "changed": [
+    "gear 1→1.29",
+    "nomHearts 0.8→1.11"
+   ],
+   "won": 9,
+   "lost": 11,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 17.7
+  },
+  {
+   "round": 5,
+   "changed": [
+    "nomHearts 0.8→0.7",
+    "partyHearts 1.2→1.34"
+   ],
+   "won": 13,
+   "lost": 7,
+   "unfinished": 0,
+   "kept": true,
+   "minutes": 19.6
+  },
+  {
+   "round": 6,
+   "changed": [
+    "gear 1→0.83",
+    "smallParty 1→0.78"
+   ],
+   "won": 7,
+   "lost": 13,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 22.9
+  }
+ ],
+ "weights": {
+  "partyBase": 14,
+  "level": 3,
+  "partyPower": 1.5,
+  "partyHearts": 1.34,
+  "gear": 1,
+  "progress": 6,
+  "restingCost": 0.5,
+  "bossHearts": 4,
+  "nomBase": 5,
+  "nomPower": 1.2,
+  "nomHearts": 0.7,
+  "nomGear": 1,
+  "xp": 1.2,
+  "dp": 0.6,
+  "hand": 1,
+  "riskMine": 1,
+  "riskTheirs": 1,
+  "smallParty": 1
+ },
+ "final": {
+  "games": 32,
+  "trainedWon": 14,
+  "handSetWon": 18,
+  "unfinished": 0,
+  "deckRecord": {
+   "Alpha Horned Fly": {
+    "won": 5,
+    "lost": 8
+   },
+   "Amos Saurus starter": {
+    "won": 3,
+    "lost": 1
+   },
+   "Big Daddy Battleship": {
+    "won": 10,
+    "lost": 5
+   },
+   "Asterex": {
+    "won": 5,
+    "lost": 6
+   },
+   "Ralph Branch starter": {
+    "won": 3,
+    "lost": 9
+   },
+   "King Regulos": {
+    "won": 6,
+    "lost": 3
+   }
+  }
+ },
+ "minutes": 33.4
+}
