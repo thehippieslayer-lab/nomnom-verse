@@ -23,7 +23,7 @@ import { Arrows, placeOf } from "./Arrows";
 import { CardBack } from "./CardBack";
 import { chainOf, emptyChain, turnOwner, type Chain } from "./chain";
 import { ChainView } from "./ChainView";
-import { Hand } from "./Hand";
+import { Hand, HandList } from "./Hand";
 import { intents, targetsOf, type Intent } from "./intents";
 import { useMatch } from "./useMatch";
 import type { RemoteMatch } from "./useRemoteMatch";
@@ -154,7 +154,7 @@ export function Table({
   const [inspect, setInspect] = useState<string | null>(null);
   const [debug, setDebug] = useState(false);
   // The side panel's list: the play so far, the full log, or the AI's log (each of its decisions and why).
-  const [logMode, setLogMode] = useState<"play" | "log" | "ai">("play");
+  const [logMode, setLogMode] = useState<"play" | "log" | "ai" | "genes">("play");
   const showLog = logMode === "log";
   const [hover, setHover] = useState<string | null>(null);
   /** On a phone the side panel is a sheet, open or closed. */
@@ -243,7 +243,15 @@ export function Table({
     }
     return out;
   }, [sel, view, targets, HUMAN]);
-  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey, why };
+  const onKeys = (keys: string[]) => {
+    setLook(null);
+    const list = keys.flatMap((k) => targets.get(k) ?? []);
+    if (list.length === 1) {
+      act(list[0]!.action);
+      setSelected(null);
+    } else if (list.length) setMenu(list);
+  };
+  const pick = { sources: all.sources, targets: new Set(targets.keys()), selected: sel, onKey, onKeys, why };
   const anchor = sel ? (pressed.current?.getAttribute("data-key") === sel && pressed.current.isConnected ? pressed.current : placeOf(sel, "card")) : null;
 
   // The chain: shown while anything is being responded to or waits; kept a moment after it resolves.
@@ -334,6 +342,23 @@ export function Table({
       : sel?.startsWith("sector:")
         ? view.players[Number(sel.split(":")[1]) as 0 | 1]!.sectors[Number(sel.split(":")[2])]
         : undefined;
+
+  // Moving on: Next phase, what blocks it, the Rest a spent card needs (beside the board on a wide screen, in the bottom
+  // row on a phone).
+  const controls = (
+    <>
+      {pass && (
+        <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
+          {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
+        </Button>
+      )}
+      {!mine && state.winner === null && <p className="nn-blink nn-neon-pink text-center text-xs">{state.players[decider(state)]!.name.toUpperCase()} IS PLAYING…</p>}
+      {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
+      {mine && !pass && restIt && (
+        <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
+      )}
+    </>
+  );
 
   return (
     <HoverCard.Provider value={setHover}>
@@ -426,15 +451,28 @@ export function Table({
         </div>
       </header>
 
-      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
+        {/* Wide screens (owner, 2026-12-04): the person's side beside the board, so the board can use the full height:
+            their Boss and counts, moving on, and the hand as a readable list. */}
+        <div className="hidden min-h-0 flex-col gap-2 lg:flex">
+          {myBoss && <BossBar name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
+          <Seat name={me.name} xp={me.xp} dp={me.dpFree} deck={me.deck.length} discard={me.discard.length} boss={myBoss ? heartsLeft(view, myBoss) : null} active={owner === HUMAN && state.winner === null} />
+          <div className="flex flex-col gap-1">{controls}</div>
+          <div className="nn-panel flex min-h-0 flex-1 flex-col p-2">
+            <p className="nn-pixel mb-1.5 !text-[10px] text-[#f2c47a]">YOUR HAND · {me.hand.length}</p>
+            <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
+              <HandList cards={me.hand} sources={all.sources} selected={sel} onKey={onKey} onInspect={onLook} />
+            </div>
+          </div>
+        </div>
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative flex min-h-0 items-center justify-center overflow-auto">
-          <div ref={matsRef} className="nn-mats flex flex-col gap-1" style={{ width: "min(100%, calc((100dvh - 250px) * 0.845))" }}>
+          <div ref={matsRef} className="nn-mats flex w-[min(100%,calc((100dvh_-_250px)*0.845))] flex-col gap-1 lg:w-[min(100%,calc((100dvh_-_86px)*0.845))]">
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
           {rolls.length > 0 && (
-            <div className="pointer-events-none absolute right-[250px] top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
+            <div className="pointer-events-none absolute right-4 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
               {rolls.map((r) => (
                 <span key={r.key} className="flex h-14 w-14 animate-[nn-roll_0.5s_ease-out] items-center justify-center rounded-[10px] border-2 border-black bg-white text-3xl font-bold text-black shadow-2xl">
                   {r.amount}
@@ -444,21 +482,9 @@ export function Table({
           )}
           {/* The stage: the region where the fighting is, named like an arcade level. */}
           {/* Beside the board where there is room (it would cover the far Boss on the mat); on a small screen the backdrop says it. */}
-          <div className="nn-panel pointer-events-none absolute left-2 top-2 z-10 hidden max-w-[240px] px-3 py-1 xl:block">
+          <div className="nn-panel pointer-events-none absolute left-2 top-2 z-10 hidden max-w-[240px] px-3 py-1">
             <p className="nn-pixel nn-neon-acid !text-[8px]">STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}</p>
             {place.sector && <p className="text-[11px] leading-none text-muted">{place.sector}</p>}
-          </div>
-          {/* Reminders along the edge of the playmat: what the Genetics in play do. */}
-          <div className="absolute bottom-2 right-2 top-2 z-10 hidden flex-col justify-start lg:flex">
-            {view.stage && view.stage < 3 ? (
-              <div className="nn-panel w-[min(230px,30vw)] p-3 text-[11px] leading-snug" aria-label="Rules in this match">
-                <p className="nn-pixel nn-neon-acid !text-[9px]">RULES · {STAGE_NAME[view.stage].toUpperCase()}</p>
-                <p className="mt-1.5">Genetics are off: cards have no Genes{view.stage === 1 ? ", and Sectors have no effects (each is just its spaces)" : ""}.</p>
-                <p className="mt-1 text-muted">{view.stage === 1 ? "Move, Attack, Rest, Call, Level up, Items, Events and card text." : "Sector effects are on: tap a Sector to read what it does to its Locals."}</p>
-              </div>
-            ) : (
-              <GeneStrip inPlay={genesInPlay} lit={lit} />
-            )}
           </div>
           {/* The lesson's coach, step by step; each step ticks when the board shows it done. */}
           {coach && (() => {
@@ -483,7 +509,7 @@ export function Table({
           })()}
           {/* The chain: what is being responded to, the Responses on it, the triggers waiting. */}
           {(!emptyChain(chain) || kept) && state.winner === null && (
-            <div className="absolute left-2 top-2 z-20 xl:top-[4.25rem] max-sm:bottom-1 max-sm:left-1 max-sm:top-auto max-sm:origin-bottom-left max-sm:scale-[0.62]">
+            <div className="absolute left-2 top-2 z-20 lg:hidden max-sm:bottom-1 max-sm:left-1 max-sm:top-auto max-sm:origin-bottom-left max-sm:scale-[0.62]">
               <ChainView
                 chain={emptyChain(chain) ? kept! : chain}
                 resolved={emptyChain(chain)}
@@ -566,20 +592,37 @@ export function Table({
             );
           })()}
           <div>
-            <p className="text-xs uppercase tracking-wide text-muted">
+            <p className="text-[13px] uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
             </p>
-            <div className="mt-1 flex gap-1">
+            <div className="mt-1 grid grid-cols-3 gap-1">
               {PHASES.map((p) => (
                 <span
                   key={p.id}
-                  className={`nn-pixel flex-1 px-0.5 py-1 text-center !text-[7px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
+                  className={`nn-pixel flex-1 px-0.5 py-1.5 text-center !text-[9px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
                 >
                   {p.label}
                 </span>
               ))}
             </div>
-            {mine && owner === HUMAN && emptyChain(chain) && HINT[state.phase] && !front && <p className="mt-1 text-xs text-muted">{HINT[state.phase]}</p>}
+            <p className="nn-pixel nn-neon-acid mt-1.5 !text-[9px]">
+              STAGE ▸ {REGION.get(place.region)!.name.toUpperCase()}
+              {place.sector && <span className="ml-1 font-sans text-[12px] normal-case text-muted">· {place.sector}</span>}
+            </p>
+            {(!emptyChain(chain) || kept) && state.winner === null && (
+              <div className="mt-2 hidden lg:block">
+                <ChainView
+                  chain={emptyChain(chain) ? kept! : chain}
+                  resolved={emptyChain(chain)}
+                  names={[state.players[0]!.name, state.players[1]!.name]}
+                  human={HUMAN}
+                  myChance={mine && !!respondPass}
+                  onPass={respondPass ? () => act(respondPass.action) : undefined}
+                  passLabel="Pass (no Response)"
+                />
+              </div>
+            )}
+            {mine && owner === HUMAN && emptyChain(chain) && HINT[state.phase] && !front && <p className="mt-1 text-[13px] text-muted">{HINT[state.phase]}</p>}
           </div>
 
           {state.winner !== null && (
@@ -608,6 +651,7 @@ export function Table({
                 [
                   ["play", "Play"],
                   ["log", "Full log"],
+                  ["genes", view.stage && view.stage < 3 ? "Rules" : "Genes"],
                   ...(!hotseat && !remote ? ([["ai", "AI log"]] as const) : []),
                 ] as const
               ).map(([id, label]) => (
@@ -617,7 +661,7 @@ export function Table({
                   role="tab"
                   aria-selected={logMode === id}
                   onClick={() => setLogMode(id)}
-                  className={`nn-pixel px-1.5 py-1 !text-[7px] ${logMode === id ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}
+                  className={`nn-pixel px-2 py-1.5 !text-[9px] ${logMode === id ? "bg-[#f3973a] text-[#06120d]" : "bg-[#17203a] text-muted"}`}
                 >
                   {label.toUpperCase()}
                 </button>
@@ -628,8 +672,20 @@ export function Table({
                 </button>
               )}
             </div>
-            {logMode === "ai" ? (
-              <ul className="min-h-0 flex-1 overflow-auto text-xs" aria-label="The AI's decisions and why">
+            {logMode === "genes" ? (
+              <div className="min-h-0 flex-1 overflow-auto">
+                {view.stage && view.stage < 3 ? (
+                  <div className="p-1 text-[13px] leading-snug" aria-label="Rules in this match">
+                    <p className="nn-pixel nn-neon-acid !text-[10px]">RULES · {STAGE_NAME[view.stage].toUpperCase()}</p>
+                    <p className="mt-1.5">Genetics are off: cards have no Genes{view.stage === 1 ? ", and Sectors have no effects (each is just its spaces)" : ""}.</p>
+                    <p className="mt-1 text-muted">{view.stage === 1 ? "Move, Attack, Rest, Call, Level up, Items, Events and card text." : "Sector effects are on: tap a Sector to read what it does to its Locals."}</p>
+                  </div>
+                ) : (
+                  <GeneStrip inPlay={genesInPlay} lit={lit} />
+                )}
+              </div>
+            ) : logMode === "ai" ? (
+              <ul className="min-h-0 flex-1 overflow-auto text-[13px]" aria-label="The AI's decisions and why">
                 {m.notes.length === 0 && <li className="py-1 text-muted">The AI's moves will show here, each with why it made it and what it passed over.</li>}
                 {[...m.notes].reverse().map((n, k) => (
                   <li key={m.notes.length - k} className="border-b border-line/50 py-1">
@@ -637,7 +693,7 @@ export function Table({
                       <span className="text-muted">T{n.turn} · </span>
                       <span className="font-semibold text-red-200">{n.did}</span>
                     </p>
-                    <ul className="ml-2 text-[11px] leading-snug">
+                    <ul className="ml-2 text-[12px] leading-snug">
                       {n.why.map((w) => (
                         <li key={w}>• {w}</li>
                       ))}
@@ -648,7 +704,7 @@ export function Table({
                 ))}
               </ul>
             ) : (
-            <ul className="min-h-0 flex-1 overflow-auto text-xs">
+            <ul className="min-h-0 flex-1 overflow-auto text-[13px] leading-snug">
               {(showLog ? logFor(state, HUMAN).slice(-80).reverse().map((t, k) => ({ key: k, who: null as 0 | 1 | null, text: t })) : [...m.beats].reverse()).map((b) => (
                 <li key={b.key} className={`border-b border-line/50 py-0.5 ${b.who === HUMAN ? "text-sky-200" : b.who === null ? "text-muted" : "text-red-200"}`}>
                   {b.who !== null && <span className="font-semibold">{state.players[b.who]!.name}: </span>}
@@ -663,7 +719,7 @@ export function Table({
 
       {/* The human: counts, hand, and moving on. */}
       {/* On a phone two rows: the counts and the buttons, then the hand across the width. Wider, one row. */}
-      <footer className="nn-layer flex h-[clamp(170px,26dvh,190px)] flex-col gap-1 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-2 pb-2 pt-1 shadow-[0_-3px_0_#06120d] sm:h-[clamp(120px,20dvh,190px)] sm:flex-row sm:items-end sm:gap-3 sm:px-3 sm:pt-0">
+      <footer className="nn-layer flex lg:hidden h-[clamp(170px,26dvh,190px)] flex-col gap-1 border-t-[3px] border-[#f3973a] bg-gradient-to-b from-[#0f1730]/40 to-[#0f1730]/85 px-2 pb-2 pt-1 shadow-[0_-3px_0_#06120d] sm:h-[clamp(120px,20dvh,190px)] sm:flex-row sm:items-end sm:gap-3 sm:px-3 sm:pt-0">
         <div className="flex items-start gap-1.5 sm:contents">
         <div className="relative z-20 flex shrink-0 flex-col gap-1 sm:order-1">
           {myBoss && <BossBar narrowHide name={card(myBoss.cardId).name} left={heartsLeft(view, myBoss)} max={stat(view, myBoss, "hearts")} />}
@@ -676,16 +732,7 @@ export function Table({
               {panel ? "Close" : "Log"}
             </button>
           </div>
-          {pass && (
-            <Button onClick={() => (act(pass.action), setSelected(null))} title="Pass the phase">
-              {state.phase === "last_call" || state.phase === "end" ? "End turn" : "Next phase"} →
-            </Button>
-          )}
-          {!mine && state.winner === null && <p className="nn-blink nn-neon-pink text-center text-xs">{state.players[decider(state)]!.name.toUpperCase()} IS PLAYING…</p>}
-          {mine && !pass && !front && !state.window && !state.combat && blocker && <p className="text-center text-xs text-amber-200">{blocker}</p>}
-          {mine && !pass && restIt && (
-            <Button onClick={() => (act(restIt.action), setSelected(null))}>Rest {card(tired!.cardId).name}</Button>
-          )}
+          {controls}
         </div>
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-x-clip sm:order-2 sm:h-full">
@@ -780,11 +827,11 @@ function BossBar({ name, left, max, narrowHide = false }: { name: string; left: 
 function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp: number; dp: number; deck: number; discard: number; boss: number | null; active: boolean }) {
   return (
     <div className={`flex shrink-0 flex-col px-2 py-1 ${active ? "nn-panel nn-hot" : ""}`}>
-      <p className="nn-pixel nn-neon-cyan !text-[10px]">
+      <p className="nn-pixel nn-neon-cyan !text-[11px]">
         {active ? "▶ " : ""}
         {name.toUpperCase()}
       </p>
-      <p className="flex gap-2 text-xs tabular-nums text-muted">
+      <p className="flex gap-2 text-[14px] tabular-nums text-muted">
         <span key={`xp${xp}`} className="inline-block animate-[nn-pop_0.5s_ease-out] text-[#8bd448]" title="XP (maximum 5)">
           {xp}/5 XP
         </span>
@@ -793,7 +840,7 @@ function Seat({ name, xp, dp, deck, discard, boss, active }: { name: string; xp:
         </span>
         {boss !== null && <span title="Boss hearts">Boss {boss}♥</span>}
       </p>
-      <p className="text-[11px] tabular-nums text-subtle">
+      <p className="text-[12px] tabular-nums text-subtle">
         Deck {deck} · Discard {discard}
       </p>
     </div>
