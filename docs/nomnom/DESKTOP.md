@@ -57,8 +57,8 @@ Electron side: `electron/main.cjs`, `preload.cjs`, `serve.cjs`, `patch.cjs`, and
 versions) and the **card pictures**. When either has changed since the installer, the app refuses the patch and says to
 install a full installer made on or after the patch's date. An installer newer than the patch replaces it.
 
-Full installers (**NomNom-Verse-Setup-<date>**) are built for a pull request that touches the desktop app, and from
-Actions > desktop > Run workflow (which also builds a patch). The first installer with Install a patch… is the one built
+Full installers (**NomNom-Verse-Setup-<date>**) are built on every change to `main` (beside its patch), for a pull
+request that touches the desktop app, and from Actions > desktop > Run workflow. Where to find them: `DOWNLOAD.md`. The first installer with Install a patch… is the one built
 2026-12-05; one installed before that has to be replaced once.
 
 ## Publishing a version

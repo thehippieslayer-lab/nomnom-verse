@@ -11,7 +11,7 @@ Studio, to use as they see fit.
 | Way | How |
 |---|---|
 | In a browser, on this computer | `npm ci`, then `npm run dev`, then open http://localhost:8080 |
-| The Windows app | GitHub Actions builds the installer on every pull request (Actions > the "desktop" run > Artifacts); a version tag (`v0.1.0`…) publishes a Release the installed app updates from. See `docs/nomnom/DESKTOP.md`. |
+| The Windows app | **[DOWNLOAD.md](DOWNLOAD.md)**: the newest installer and patch, built on every change to `main`. See `docs/nomnom/DESKTOP.md`. |
 | Online, two players on two devices | `npm run online:build && npm run online` (a server for the lobby and matches; a `Dockerfile` to host it). See `docs/nomnom/ONLINE.md`. |
 
 Needs Node.js 22 or newer.
