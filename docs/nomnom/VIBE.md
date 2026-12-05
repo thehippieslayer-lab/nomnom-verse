@@ -66,15 +66,17 @@ Owner, 2026-12-05: our own music and sound effects, no outside packs. `src/compo
 chiptune synth in the browser (Web Audio: square, triangle and noise voices); every note is written there, so there is
 no licence to track and nothing to download.
 
-- **Music** (owner, 2026-12-05: "more upbeat and tribal: the Eyewitness theme meets dino hunters meets kaiju slayers
-  meets jungle beats"): a loop for every Sector, following the fighting as the backdrop does, and a theme for the
-  title screen. Each track has a tribal kit (kick, three toms, conga, shaker, clave, claps), a syncopated bass, a
-  marimba-like ostinato, and a hook that calls and answers with an echo, with a tom fill and now and then a chant at
-  the end of each eight bars. Each region has its groove: The Hunger (jungle beats, 128 bpm, pentatonic, rain),
-  Mt. City (a drum-machine backbeat with congas, dorian), Sunken Harbor (kalimba, surf, lydian), Northern Frost (war
-  drums, bells, wind), The Spine (kaiju slayers: half-time toms, power fifths), Lost Sands (darbuka, a snake-charmer
-  lead). Each Sector plays its region's groove in its own key, tempo, chords and hook. The title theme is a heroic
-  hunt in mixolydian with its own hook. In development, `__nnMusic("sector:116:jungle")` in the console plays a track.
+- **Music** (owner, 2026-12-05: "make a chiptune song that matches the vibe of each sector and its art"): a song for
+  every Sector, each written by hand in `src/components/game/table/songs.ts` from its illustration, its flavor line
+  and the lore (thenomnomicon.com), with its own tempo, mode, instruments, beat, melody and the sounds of the place;
+  the table plays the Sector where the fighting is. Some of them: Belmonti's Arcanum a music-box waltz over clockwork;
+  Dino Mart a shop jingle with the till; Hush Street Alley swung noir with a blue note; Restful Bonfire a campfire
+  lullaby; Rain Master's Canopy banjo rolls in the rain; Whispering Swamplands frogs and whispers; Dock City Market and
+  The Dockside Kraken sea shanties in 6/8; The Dark and Deep sonar and a heartbeat; Northstar Barrier a march with the
+  Mist Howlers; Lightning Jaw Chasm heavy metal and thunder; Spiny Gardens a comic western; Serpent's Ruins a snake
+  charmer. The title screen has a heroic hunt of its own. The voices are NES-like: 12.5%/25%/50% pulses, triangle,
+  saw and noise, with vibrato, slides and echo. In development, `__nnMusic("sector:116:jungle")` in the console plays a
+  song; `src/engine/songs.test.ts` checks every Sector has one and each is well formed.
 - **Backdrops** (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"): a
   pixel scene painted for each Sector from its illustration, 320x180, side-on like a console stage, with its set pieces
   and colours (the Arcanum's shelves and crystal, the Kraken's tentacles and ship, Drakkenspear's skull peak, the
