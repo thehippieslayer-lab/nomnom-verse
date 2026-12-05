@@ -70,7 +70,7 @@ function swapsIn(id: string): boolean {
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true, reflex: true, chain: true, holdTag: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true, reflex: true, chain: true, holdTag: true, urgent: false, phaseAhead: true };
 
 /**
  * How the AI's own deck wins (the owner, 2026-12-04: "the Amos deck has tankier, slower Champions and fast Nomsters;
@@ -285,7 +285,9 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
       const push = s.stage === 1 && TUNE.bold ? 1 + (BOLD_PUSH - 1) * ready : 1;
       // The road grows in worth as the match goes on, up to 3× (unbounded, by turn 100 every Move outweighed a level or a
       // Rest, and stalled games never ended; scripts/ai-why.ts, 2026-12-04).
-      const late = TUNE.bold && s.stage === 1 ? Math.min(3, 1 + s.turn / URGENCY) : 1 + s.turn / URGENCY;
+      // Urgent (owner, 2026-12-05: a Basics game at the table runs 10 to 30 turns; the AI's ran 70 as Ralph, its Party
+      // camped a step short of the enemy Nomsters Resting for XP it could not hold): the road gains worth faster, to 6×.
+      const late = TUNE.bold && s.stage === 1 ? (TUNE.urgent ? Math.min(6, 1 + s.turn / 10) : Math.min(3, 1 + s.turn / URGENCY)) : 1 + s.turn / URGENCY;
       v += (push * W.progress * late * (i.space + 1)) / Math.max(1, end + 1);
       fa?.("progress", (sign * push * late * (i.space + 1)) / Math.max(1, end + 1));
       if (i.resting) {
@@ -338,7 +340,15 @@ export function evaluate(s: GameState, me: 0 | 1, parts?: Map<string, number>, f
   // Only cards that can still act in this phase (the Party in the Party phase, Nomsters in the Nomster phase; a Boss in
   // either): AP left after the phase has moved on can KO nobody. (Counting it made enemies look half-dead when nothing
   // could finish them, and the AI stopped pulling hurt Champions back; found by scripts/ai-why.ts, 2026-12-04.)
-  const acts = (c: Inst) => (s.phase === "party" ? c.loc === "party" || c.loc === "boss" : s.phase === "nomster" ? c.loc === "nomster" || c.loc === "boss" : false);
+  // In the Party phase the Nomsters still have their phase to come this turn: they count too. (Leaving them out made
+  // passing the Party phase look like it made the Nomsters safer, so a Party with all its AP passed and camped: the
+  // owner's 2026-12-05 Basics games ran 70+ turns as Ralph; found with scripts/ai-diag.ts.)
+  const acts = (c: Inst) =>
+    s.phase === "party"
+      ? c.loc === "party" || c.loc === "boss" || (TUNE.phaseAhead && c.loc === "nomster")
+      : s.phase === "nomster"
+        ? c.loc === "nomster" || c.loc === "boss"
+        : false;
   if (reachThreat && TUNE.clear)
     for (const c of s.inst) {
       if (c.owner !== s.active || !BODY.has(c.loc) || !acts(c) || c.resting || c.ap <= 0 || c.digging || currentHearts(s, c) <= 0) continue;

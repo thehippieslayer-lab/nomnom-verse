@@ -242,16 +242,24 @@ function sweep() {
 
 // ---- The server ----
 
-export function startServer(port = PORT, web = WEB) {
-  const require = createRequire(import.meta.url);
-  const { handler } = require("../electron/serve.cjs") as { handler: (dir: string) => (req: unknown, res: unknown) => void };
-  const pages = existsSync(web) ? handler(web) : null;
+type Handler = (dir: string | string[]) => (req: unknown, res: unknown) => void;
+
+/**
+ * `opts.handler`: the page server to use (the desktop app passes its own, with any patch first); `opts.host`: the
+ * address to listen on (all of the computer's by default, so others on the network can reach it).
+ */
+export function startServer(port = PORT, web: string | string[] = WEB, opts: { handler?: Handler; host?: string } = {}) {
+  const handler = opts.handler ?? (createRequire(import.meta.url)("../electron/serve.cjs") as { handler: Handler }).handler;
+  const dirs = Array.isArray(web) ? web : [web];
+  const pages = dirs.some((d) => existsSync(d)) ? handler(web) : null;
   const server = createServer((req, res) => {
     if (req.url === "/health") return void res.writeHead(200, { "Content-Type": "text/plain" }).end("ok");
     if (pages) return pages(req, res);
     res.writeHead(404, { "Content-Type": "text/plain" }).end("The game's pages are not built here (npm run desktop builds them).");
   });
   const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 64 * 1024 });
+  // The WebSocket server repeats the HTTP server's errors (a port in use): answered by the listen promise below.
+  wss.on("error", () => undefined);
   wss.on("connection", (ws) => {
     const c: Conn = { room: null, seat: null };
     ws.on("message", (data) => {
@@ -271,8 +279,14 @@ export function startServer(port = PORT, web = WEB) {
   });
   const timer = setInterval(sweep, 60_000);
   server.on("close", () => clearInterval(timer));
-  return new Promise<{ port: number; close: () => void }>((resolve) =>
-    server.listen(port, () => {
+  return new Promise<{ port: number; close: () => void }>((resolve, reject) => {
+    // A port in use (another copy hosting) is an error the caller can answer (the desktop app tries another).
+    server.once("error", (e) => {
+      clearInterval(timer);
+      wss.close();
+      reject(e);
+    });
+    server.listen({ port, host: opts.host }, () => {
       const p = (server.address() as { port: number }).port;
       resolve({
         port: p,
@@ -282,8 +296,8 @@ export function startServer(port = PORT, web = WEB) {
           server.close();
         },
       });
-    }),
-  );
+    });
+  });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

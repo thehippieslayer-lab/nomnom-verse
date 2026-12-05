@@ -16,6 +16,8 @@ const path = require("node:path");
 const { autoUpdater } = require("electron-updater");
 const { serve } = require("./serve.cjs");
 const patches = require("./patch.cjs");
+const os = require("node:os");
+const { startServer } = require("../server/online.ts");
 
 const OWNER = "thehippieslayer-lab";
 const REPO = "nomnom-verse";
@@ -111,7 +113,7 @@ ipcMain.handle("nn:open-ai-logs", () => {
 });
 ipcMain.handle("nn:ai-logs-folder", () => aiLogsDir());
 
-const label = () => `NomNom Verse ${app.getVersion()}${patch ? ` (patch ${patch.manifest.built.slice(0, 10)})` : ""}`;
+const label = () => `NomNom Verse ${app.getVersion()}${patch ? ` (patch ${patch.manifest.built.slice(0, 10)})` : ""}${hosting ? ` · hosting on port ${hosting.port}` : ""}`;
 function setStatus(text) {
   if (win && !win.isDestroyed()) win.setTitle(text ? `${label()} — ${text}` : label());
 }
@@ -174,6 +176,15 @@ function menu() {
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
       { label: "Game", submenu: [{ label: "Title screen", click: () => win?.loadURL(`${base}/`) }, { label: "Play", click: () => win?.loadURL(`${base}/play`) }, { label: "Tutorial", click: () => win?.loadURL(`${base}/play?tutorial=1`) }, { label: "Two players (hot-seat)", click: () => win?.loadURL(`${base}/play?hotseat=1`) }, { label: "Online", click: () => win?.loadURL(`${base}/online`) }, { label: "Decks", click: () => win?.loadURL(`${base}/decks`) }, { label: "Train the AI", click: () => win?.loadURL(`${base}/train`) }, { label: "Replays", click: () => win?.loadURL(`${base}/replay`) }, { label: "Card sandbox", click: () => win?.loadURL(`${base}/sandbox`) }, { label: "Rules", click: () => win?.loadURL(`${base}/rules`) }, { type: "separator" }, { role: "quit" }] },
+      {
+        label: "Online",
+        submenu: [
+          { label: hosting ? `Hosting on port ${hosting.port}: show the address` : "Host a game (this network, or online)…", click: hostGame },
+          { label: "Stop hosting", enabled: !!hosting, click: stopHosting },
+          { type: "separator" },
+          { label: "Join a game…", click: () => win?.loadURL(`${base}/online`) },
+        ],
+      },
       { label: "View", submenu: [{ role: "reload" }, { role: "togglefullscreen" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "toggleDevTools" }] },
       { label: "Help", submenu: [{ label: "Check for updates", click: checkNow }, { label: "Open the AI logs folder", click: () => (fs.mkdirSync(aiLogsDir(), { recursive: true }), shell.openPath(aiLogsDir())) }, { label: "Credits", click: () => win?.loadURL(`${base}/credits`) }, { type: "separator" }, { label: "Install a patch…", click: installPatch }, { label: "Remove the patch", enabled: !!patch, click: removePatch }, { label: `Version ${app.getVersion()}, built ${patches.shown(BUILD.built)}`, enabled: false }, ...(patch ? [{ label: `Patched: ${patches.shown(patch.manifest.built)}`, enabled: false }] : [])] },
     ]),
@@ -181,6 +192,56 @@ function menu() {
 }
 
 let base = "";
+
+/**
+ * Hosting (owner, 2026-12-05: "local host and hosting online play"): the online server (server/online.ts) runs inside
+ * the app, on port 8787 of every address this computer has. Players on the same network open the address it shows, in
+ * a browser or the app (Online > Join a game). Players elsewhere reach it only if the router forwards that port to this
+ * computer. The rules engine runs here, as on any server: each player sees only their own view.
+ */
+let hosting = null;
+const HOST_PORT = 8787;
+function lanAddresses() {
+  const out = [];
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list ?? []) if (a.family === "IPv4" && !a.internal) out.push(a.address);
+  return out;
+}
+async function hostGame() {
+  if (!hosting) {
+    const pages = patch ? [patch.web, WEB] : WEB;
+    try {
+      hosting = await startServer(HOST_PORT, pages, { handler: require("./serve.cjs").handler });
+    } catch {
+      try {
+        hosting = await startServer(0, pages, { handler: require("./serve.cjs").handler });
+      } catch (err) {
+        return dialog.showMessageBox(win, { type: "error", message: "Could not start hosting.", detail: String(err?.message ?? err) });
+      }
+    }
+    menu();
+    setStatus("hosting");
+  }
+  const addrs = lanAddresses().map((a) => `http://${a}${hosting.port === 80 ? "" : `:${hosting.port}`}`);
+  await dialog.showMessageBox(win, {
+    type: "info",
+    message: `Hosting on port ${hosting.port}.`,
+    detail: [
+      addrs.length ? `Players on this network open:\n${addrs.join("\n")}\n(in a browser, or in the app: Online > Join a game, then that address)` : "This computer is on no network.",
+      "",
+      `Players elsewhere: forward port ${hosting.port} (TCP) on your router to this computer, then share your public address with the port.`,
+      "",
+      "Windows may ask whether to let NomNom Verse use the network: allow it on private networks.",
+      "Hosting stops when the app closes, or from Online > Stop hosting.",
+    ].join("\n"),
+  });
+  win?.loadURL(`${base}/online?server=${encodeURIComponent(`ws://127.0.0.1:${hosting.port}/ws`)}`);
+}
+function stopHosting() {
+  hosting?.close();
+  hosting = null;
+  setStatus("");
+  menu();
+}
 
 async function start() {
   try {
