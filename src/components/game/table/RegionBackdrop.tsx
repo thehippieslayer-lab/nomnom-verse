@@ -360,8 +360,8 @@ function Scene({ id, on }: { id: RegionId; on: boolean }) {
 
 /**
  * Every region painted once; the one in play shows, and the change fades. With a Sector, that Sector's own 8-bit
- * picture lies over it (owner, 2026-12-05: "use every sector as the vibe for the backgrounds"): its illustration cut
- * down to 32 colours (public/backdrops, made by scripts/sector-backdrops.py), drifting slowly.
+ * scene lies over it (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"):
+ * painted from its illustration (public/backdrops, drawn by scripts/sector-scenes.py), drifting slowly.
  */
 export function RegionBackdrop({ region, sector = null }: { region: RegionId; sector?: number | null }) {
   const [seen, setSeen] = useState<number[]>([]);

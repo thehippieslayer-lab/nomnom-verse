@@ -75,8 +75,11 @@ no licence to track and nothing to download.
   drums, bells, wind), The Spine (kaiju slayers: half-time toms, power fifths), Lost Sands (darbuka, a snake-charmer
   lead). Each Sector plays its region's groove in its own key, tempo, chords and hook. The title theme is a heroic
   hunt in mixolydian with its own hook. In development, `__nnMusic("sector:116:jungle")` in the console plays a track.
-- **Backdrops:** each Sector's illustration cut down to 32 colours and 192 pixels wide (`public/backdrops/<number>.png`,
-  `scripts/sector-backdrops.py`), drifting slowly behind the table; the title screen walks through all of them.
+- **Backdrops** (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"): a
+  pixel scene painted for each Sector from its illustration, 320x180, side-on like a console stage, with its set pieces
+  and colours (the Arcanum's shelves and crystal, the Kraken's tentacles and ship, Drakkenspear's skull peak, the
+  Serpent's statue…), drawn by `scripts/sector-scenes.py` into `public/backdrops/<number>.png`. The table shows the
+  Sector where the fighting is, drifting slowly; the title screen walks through all of them.
 - **Effects**, in the same voice: a Move is two bongo steps, a Call a war horn and a drum, a KO a double chomp (NOM)
   and an arcade fall, a heal a munch and a sparkle, the dice a rattling gourd, a Level-up a drum roll into a fanfare,
   a win a victory dance on the toms; hits land with a kick drum.
