@@ -90,22 +90,6 @@ export function turnActions(s: GameState): GameAction[] {
     }
   }
 
-  if (s.phase === "last_call") {
-    for (const id of unique(p.hand)) {
-      const c = card(id);
-      if (c.type === "item" && encoded(c) && (c.callingCost ?? 99) <= p.xp && !keyTaken(s, me, c)) {
-        for (const t of partyOf(s, me)) {
-          if (!mayEquip(s, t, c)) continue;
-          acts.push({ type: "attach", cardId: id, targetId: t.id });
-        }
-      }
-      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
-        acts.push({ type: "call_event", cardId: id });
-      }
-    }
-    return acts;
-  }
-
   const bosses = s.inst.filter((i) => i.owner === me && i.loc === "boss" && currentHearts(s, i) > 0);
   const allies =
     s.phase === "party"
@@ -114,81 +98,82 @@ export function turnActions(s: GameState): GameAction[] {
         ? [...nomsOf(s, me), ...bosses]
         : [];
 
-  if (s.phase === "party" || s.phase === "nomster") {
-    for (const id of unique(p.hand)) {
-      const c = card(id);
-      if (s.phase === "party") {
-        if (
-          (c.type === "champion" || isPathfinder(c)) &&
-          hasBody(c) &&
-          c.callingCost != null &&
-          c.callingCost <= p.xp &&
-          !keyTaken(s, me, c)
-        ) {
-          for (let slot = 0; slot < PARTY_SLOTS; slot++) {
-            const sitting = partyOf(s, me).find((i) => i.slot === slot);
-            if (!sitting) acts.push({ type: "call", cardId: id, dest: "party", slot });
-            if (sitting && printsKeyword(id, "call-return-ally")) {
-              acts.push({ type: "call", cardId: id, dest: "party", slot, returnAlly: sitting.id });
-            }
-          }
-        }
-        if (c.type === "item" && encoded(c) && c.callingCost != null && !keyTaken(s, me, c)) {
-          for (const t of partyOf(s, me)) {
-            if (!mayEquip(s, t, c) || attachCost(s, c, t) > p.xp) continue;
-            acts.push({ type: "attach", cardId: id, targetId: t.id });
-          }
-        }
-        // "You may Call this card into play Attached to a Party Ally."
-        if (printsKeyword(id, "companion") && c.callingCost != null && !keyTaken(s, me, c)) {
-          for (const t of partyOf(s, me)) {
-            if (roomForCompanion(s, t) && attachCost(s, c, t) <= p.xp) acts.push({ type: "attach", cardId: id, targetId: t.id });
-          }
-        }
-        // Rulebook p.11: a Relic slides under a Sector. Any of the ten, and any number per Sector (owner rulings 2026-11-30).
-        if (c.type === "relic" && encoded(c) && hasBody(c) && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
-          for (const sectorOwner of [0, 1] as const) {
-            for (let index = 0; index < s.players[sectorOwner]!.sectors.length; index++) {
-              acts.push({ type: "call_relic", cardId: id, sectorOwner, index });
-            }
-          }
-        }
-        // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
-        if (c.type === "transformation" && c.callingColor !== "red" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
-          for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
-        }
-      }
-      // Rulebook p.7: Events may be Called in the Party, Nomster or Last Call phase.
-      if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
-        acts.push({ type: "call_event", cardId: id });
-      }
-      if (s.phase === "nomster") {
-        // Rulebook p.11: a Nomster's Transformation spends the Nomster action. It holds the form's DP: it pays the
-        // difference, within Maximum DP (reading).
-        if (c.type === "transformation" && c.callingColor === "red" && !s.nomsterCalled && !keyTaken(s, me, c)) {
-          for (const t of transformOnto(s, me, c)) if (transformDp(t, c) <= p.dpFree) acts.push({ type: "transform", cardId: id, targetId: t.id });
-        }
-        if (
-          (c.type === "nomster" || isPathfinder(c)) &&
-          hasBody(c) &&
-          c.baseAP != null &&
-          (c.dp ?? c.callingCost) != null &&
-          (c.dp ?? c.callingCost ?? 99) <= p.dpFree &&
-          !s.nomsterCalled &&
-          !keyTaken(s, me, c)
-        ) {
-          let slot = -1;
-          for (let n = 0; n < NOMSTER_SLOTS && slot < 0; n++) {
-            if (!nomsOf(s, me).some((i) => i.slot === n)) slot = n;
-          }
-          if (slot >= 0) {
-            for (const space of callSpaces(s, me, id)) {
-              acts.push({ type: "call", cardId: id, dest: "nomster", slot, space });
-            }
+  // Cards from hand. Only Champions and Nomsters are tied to a phase (owner ruling 2026-12-05): Champions are Called
+  // in the Party phase, Nomsters in the Nomster phase; every other card may be played in the Party, Nomster or Last
+  // Call phase.
+  for (const id of unique(p.hand)) {
+    const c = card(id);
+    if (s.phase === "party") {
+      if ((c.type === "champion" || isPathfinder(c)) && hasBody(c) && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+        for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+          const sitting = partyOf(s, me).find((i) => i.slot === slot);
+          if (!sitting) acts.push({ type: "call", cardId: id, dest: "party", slot });
+          if (sitting && printsKeyword(id, "call-return-ally")) {
+            acts.push({ type: "call", cardId: id, dest: "party", slot, returnAlly: sitting.id });
           }
         }
       }
     }
+    // An Item, at its cost after any cut (Genius, Zoe's Holo Ring, Cliffview Labs), in any of the three phases.
+    if (c.type === "item" && encoded(c) && c.callingCost != null && !keyTaken(s, me, c)) {
+      for (const t of partyOf(s, me)) {
+        if (!mayEquip(s, t, c) || attachCost(s, c, t) > p.xp) continue;
+        acts.push({ type: "attach", cardId: id, targetId: t.id });
+      }
+    }
+    // "You may Call this card into play Attached to a Party Ally."
+    if (printsKeyword(id, "companion") && c.callingCost != null && !keyTaken(s, me, c)) {
+      for (const t of partyOf(s, me)) {
+        if (roomForCompanion(s, t) && attachCost(s, c, t) <= p.xp) acts.push({ type: "attach", cardId: id, targetId: t.id });
+      }
+    }
+    // Rulebook p.11: a Relic slides under a Sector. Any of the ten, and any number per Sector (owner rulings 2026-11-30).
+    if (c.type === "relic" && encoded(c) && hasBody(c) && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+      for (const sectorOwner of [0, 1] as const) {
+        for (let index = 0; index < s.players[sectorOwner]!.sectors.length; index++) {
+          acts.push({ type: "call_relic", cardId: id, sectorOwner, index });
+        }
+      }
+    }
+    // Rulebook p.11: a Champion's Transformation is Called by paying its Calling Cost, on top of the target.
+    if (c.type === "transformation" && c.callingColor !== "red" && c.callingCost != null && c.callingCost <= p.xp && !keyTaken(s, me, c)) {
+      for (const t of transformOnto(s, me, c)) acts.push({ type: "transform", cardId: id, targetId: t.id });
+    }
+    // Rulebook p.11: a Nomster's Transformation spends the turn's Nomster Call. It holds the form's DP: it pays the
+    // difference, within Maximum DP (reading).
+    if (c.type === "transformation" && c.callingColor === "red" && !s.nomsterCalled && !keyTaken(s, me, c)) {
+      for (const t of transformOnto(s, me, c)) if (transformDp(t, c) <= p.dpFree) acts.push({ type: "transform", cardId: id, targetId: t.id });
+    }
+    if (c.type === "event" && eventReady(s, me, c) && (c.callingCost ?? 99) <= p.xp) {
+      acts.push({ type: "call_event", cardId: id });
+    }
+    // One regular Nomster Call a turn (owner ruling 2026-12-05).
+    if (s.phase === "nomster") {
+      if (
+        (c.type === "nomster" || isPathfinder(c)) &&
+        hasBody(c) &&
+        c.baseAP != null &&
+        (c.dp ?? c.callingCost) != null &&
+        (c.dp ?? c.callingCost ?? 99) <= p.dpFree &&
+        !s.nomsterCalled &&
+        !keyTaken(s, me, c)
+      ) {
+        let slot = -1;
+        for (let n = 0; n < NOMSTER_SLOTS && slot < 0; n++) {
+          if (!nomsOf(s, me).some((i) => i.slot === n)) slot = n;
+        }
+        if (slot >= 0) {
+          for (const space of callSpaces(s, me, id)) {
+            acts.push({ type: "call", cardId: id, dest: "nomster", slot, space });
+          }
+        }
+      }
+    }
+  }
+
+  if (s.phase === "last_call") {
+    releases(s, me, acts);
+    return acts;
   }
 
   // Digger (p.23; owner rulings 2026-12-02): a card may Dig before its first Action of the turn. It is free and
@@ -197,6 +182,11 @@ export function turnActions(s: GameState): GameAction[] {
     if (!a.resting && !a.digging && !a.actedThisTurn && genesOf(s, a).includes("digger")) acts.push({ type: "dig", instId: a.id });
   }
 
+  // Rest is an Explorer Ability, not an Action (rulebook p.11; owner ruling 2026-12-05): the lock onto one Ally never
+  // stops another Ally from Resting.
+  for (const a of allies) {
+    if (!a.resting && !(a.loc === "party" && a.space < 0)) acts.push({ type: "rest", instId: a.id });
+  }
   for (const a of allies) {
     if (s.activeAlly && s.activeAlly !== a.id && !a.resting) continue;
     if (a.resting) continue;
@@ -228,9 +218,6 @@ export function turnActions(s: GameState): GameAction[] {
         acts.push({ type: "swap", instId: a.id, cardId: g.cardId, to });
       }
     }
-    if (!(a.loc === "party" && a.space < 0)) {
-      acts.push({ type: "rest", instId: a.id });
-    }
     const seen = new Set<string>();
     // Stun turns off card actions, Activate included (rulebook p.vii; owner ruling 2026-11-29).
     const acts_ = cardActions ? lines(s, a, "activate") : [];
@@ -256,26 +243,37 @@ export function turnActions(s: GameState): GameAction[] {
   // Level-Up is an explorer ability, not a card action (rulebook p.15): a Resting Champion can be leveled up (owner
   // ruling, 2026-12-04), and the lock onto one Ally (p.14, card actions) does not stop it.
   for (const a of allies) {
+    if (a.loc !== "party") continue;
     const c = defOf(a);
-    if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp) {
+    // Level-Up is for Party Members (rulebook p.11; owner ruling 2026-12-05). Only a card that prints level lines levels up (owner ruling 2026-12-05: "Peanut has no level up; the only
+    // Champions that can level up are ones with level text").
+    if (c.type === "champion" && a.level < MAX_LEVEL && (c.callingCost ?? 99) <= p.xp && (c.abilities ?? []).some((l) => l.level != null)) {
       acts.push({ type: "level_up", instId: a.id });
     }
   }
-  if (s.phase === "party" || s.phase === "nomster") {
-    for (const body of s.inst) {
-      if (body.owner !== me) continue;
-      if (body.loc !== "party" && body.loc !== "nomster") continue;
-      const ownPhase = (s.phase === "party" && body.loc === "party") || (s.phase === "nomster" && body.loc === "nomster");
-      if (ownPhase) acts.push({ type: "release", instId: body.id });
-      const seenRel = new Set<string>();
-      for (const g of releasable(body, me)) {
-        if (seenRel.has(g.cardId)) continue;
-        seenRel.add(g.cardId);
-        acts.push({ type: "release", instId: body.id, cardId: g.cardId });
-      }
+  if (s.phase === "party" || s.phase === "nomster") releases(s, me, acts);
+  return acts;
+}
+
+/**
+ * Release is an Explorer Ability, not an Action (rulebook p.11): in the Party, Nomster and Last Call phases, a card of
+ * the phase's own lane, and any Item, Equipped or Packed (owner ruling 2026-12-05). Never the last Party member
+ * (owner ruling 2026-12-05).
+ */
+function releases(s: GameState, me: 0 | 1, acts: GameAction[]) {
+  const party = partyOf(s, me);
+  for (const body of s.inst) {
+    if (body.owner !== me) continue;
+    if (body.loc !== "party" && body.loc !== "nomster") continue;
+    const ownPhase = (s.phase === "party" && body.loc === "party") || (s.phase === "nomster" && body.loc === "nomster");
+    if (ownPhase && !(body.loc === "party" && party.length <= 1)) acts.push({ type: "release", instId: body.id });
+    const seenRel = new Set<string>();
+    for (const g of releasable(body, me)) {
+      if (seenRel.has(g.cardId)) continue;
+      seenRel.add(g.cardId);
+      acts.push({ type: "release", instId: body.id, cardId: g.cardId });
     }
   }
-  return acts;
 }
 
 export function mustRestLocked(s: GameState): boolean {

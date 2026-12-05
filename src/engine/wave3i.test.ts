@@ -257,10 +257,13 @@ test("Alpha Bugadon (140) Transforms a Bugadon in the Nomster phase: it spends t
   assert.ok(genesOf(s, b).includes("long-range") && genesOf(s, b).includes("digger"));
 });
 
-test("Alpha Bugadon (140) is only for Bugadon, and not in the Party phase", () => {
+test("Alpha Bugadon (140) is only for Bugadon; as a card that is not a Champion or Nomster it may be played in the Party phase too, spending the turn's Nomster Call (owner ruling 2026-12-05: only Champions and Nomsters are phase-locked)", () => {
   const s = load("Bugadon ready to become Alpha Bugadon");
   s.phase = "party";
-  assert.ok(!Kernel.legal(s).some((a) => a.type === "transform"));
+  const t = Kernel.legal(s).filter((a) => a.type === "transform");
+  assert.ok(t.length > 0 && t.every((a) => a.type === "transform" && a.targetId === "bug"));
+  s.nomsterCalled = true;
+  assert.ok(!Kernel.legal(s).some((a) => a.type === "transform"), "not once the Nomster Call is spent");
 });
 
 test("Alpha Bugadon (140) KO'd: 4 AOE Damage to every Local and Adjacent card, either side, and nobody gains XP from it", () => {

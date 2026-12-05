@@ -82,9 +82,9 @@ export function returnToHand(s: GameState, ally: Inst): { slot: number; space: n
   return { slot: ally.slot, space: ally.space };
 }
 
-/** Attached cards an explorer may Release: their own, in use, and not "cannot be unattached". */
+/** Attached cards an explorer may Release: their own, Equipped or Packed (owner ruling 2026-12-05), and not "cannot be unattached". */
 export function releasable(body: Inst, who: 0 | 1): Gear[] {
-  return body.gear.filter((g) => g.owner === who && g.role !== "packed" && !printsKeyword(g.cardId, "cannot-unattach"));
+  return body.gear.filter((g) => g.owner === who && !printsKeyword(g.cardId, "cannot-unattach"));
 }
 
 /** Take a card off the board to its owner's Discard (or onto `attachTo`), with its gear. */

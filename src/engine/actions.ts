@@ -424,9 +424,11 @@ export function run(s: GameState, a: GameAction) {
       i.ap = 0;
       i.stunned = false;
       rested(s, i.id);
-      s.activeAlly = null;
+      // Resting another Ally leaves the lock where it is (owner ruling 2026-12-05).
+      if (s.activeAlly === i.id) s.activeAlly = null;
       const c = defOf(i);
-      if (isChampion(c) || (isPathfinder(c) && i.loc === "party")) {
+      // Only a Party member makes XP on Rest: a Pathfinder Called as a Nomster is a Nomster (p.9, p.13; owner ruling 2026-12-05).
+      if (i.loc === "party" && (isChampion(c) || isPathfinder(c))) {
         const gain = c.callingCost ?? 0;
         p.xp = Math.min(MAX_XP, p.xp + gain);
         log(s, `${c.name} rests. +${gain} XP (pool ${p.xp}).`);

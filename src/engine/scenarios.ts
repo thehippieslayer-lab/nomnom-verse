@@ -154,7 +154,7 @@ export const SCENARIOS: Scenario[] = [
   {
     name: "Döka the Wild meets a Dino",
     about: "Döka the Wild (149): once per game in the Party phase, pay XP equal to a Dino's Calling Cost in its Sector to take it as a Companion; +X hearts and power, X its Calling Cost.",
-    A: { party: [{ card: "Döka the Wild", id: "doka", at: "B S1" }], xp: 4 },
+    A: { party: [{ card: "Döka the Wild", id: "doka", at: "B S1" }, { card: "Mugi", id: "mugi" }], xp: 4 },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Cactuarnasaur", id: "cactus", at: "B S1" }] },
   },
   {

@@ -117,7 +117,8 @@ export function keyTaken(s: GameState, who: 0 | 1, c: CardDef): boolean {
   // "You may only have 1 card named 'Game Ghost' under your control."
   const lim = (c.abilities ?? []).find((a) => a.kind === "limit");
   if (lim?.kind === "limit" && s.inst.some((i) => i.owner === who && card(i.cardId).name.includes(lim.named))) return true;
-  if (!c.unique) return false;
+  // All Relics are Unique, key printed or not (owner ruling 2026-12-05; rulebook p.11).
+  if (!c.unique && c.type !== "relic") return false;
   return s.inst.some(
     (i) =>
       (i.owner === who && (i.cardId === c.id || (i.under ?? []).includes(c.id))) ||

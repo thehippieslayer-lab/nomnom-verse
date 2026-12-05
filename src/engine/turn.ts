@@ -127,6 +127,8 @@ export function advance(s: GameState) {
   const ix = order.indexOf(s.phase);
   if (ix >= 0 && ix < order.length - 1) {
     s.phase = order[ix + 1]!;
+    // The lock onto one active Ally ends with the phase (owner ruling 2026-12-05).
+    s.activeAlly = null;
     // Belmonti's Arcanum: "Discard 1 at the end of your turn": its owner, once for each such Sector.
     if (s.phase === "end") {
       const n = p.sectors.filter((_, k) => (card(sectorRules(s, p.id, k)).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === "end-discard")).length;
