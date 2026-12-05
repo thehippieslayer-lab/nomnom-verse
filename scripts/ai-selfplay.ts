@@ -2,7 +2,7 @@
 // every built-in deck (the starters and the owner's four), full rules, seats swapped. Each round a few weights are
 // nudged; the nudged AI plays the current one; the change is kept only if it wins clearly. At the end the result plays
 // the hand-set weights on fresh games, and everything is written to docs/nomnom/selfplay.json.
-//   node --experimental-strip-types scripts/ai-selfplay.ts [rounds=8] [games=20] [final=40]
+//   [OUT=<name>] node --experimental-strip-types scripts/ai-selfplay.ts [rounds=8] [games=20] [final=40]   (writes docs/nomnom/<name>.json)
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { writeFileSync } from "node:fs";
 import { cpus } from "node:os";
@@ -53,7 +53,7 @@ if (!isMainThread) {
       };
       workers.forEach(feed);
     });
-  let x = 12345;
+  let x = Number(process.env.SEED ?? 12345);
   const rnd = () => ((x = (x * 16807) % 2147483647) / 2147483647);
   const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
   const n = STARTER_DECKS.length;
@@ -62,7 +62,7 @@ if (!isMainThread) {
       const a = Math.floor(rnd() * n);
       let b = Math.floor(rnd() * (n - 1));
       if (b >= a) b++;
-      return { seed: 70000 + round * 1000 + g, a, b, cand, inc, candSeat: (g % 2) as 0 | 1 };
+      return { seed: Number(process.env.SEED ?? 0) * 100000 + 70000 + round * 1000 + g, a, b, cand, inc, candSeat: (g % 2) as 0 | 1 };
     });
   const keys = Object.keys(DEFAULT_WEIGHTS) as (keyof W)[];
   let best: W = { ...DEFAULT_WEIGHTS };
@@ -79,7 +79,8 @@ if (!isMainThread) {
     const res = await run(pairs(r, GAMES, cand, best));
     const won = res.filter((z) => z.cand === true).length;
     const lost = res.filter((z) => z.cand === false).length;
-    const kept = won >= 12 && won > lost;
+    // Kept only on a clear win: at least 60% of the round (12 of 20, 18 of 30).
+    const kept = won >= Math.ceil(GAMES * 0.6) && won > lost;
     if (kept) best = cand;
     const line = { round: r + 1, changed, won, lost, unfinished: res.length - won - lost, kept, minutes: Math.round((Date.now() - t0) / 6000) / 10 };
     log.push(line);
@@ -98,7 +99,7 @@ if (!isMainThread) {
     }
   }
   const summary = { date: new Date().toISOString().slice(0, 10), decks: STARTER_DECKS.map((d: { name: string }) => d.name), rounds: log, weights: best, final: { games: FINAL, trainedWon: fw, handSetWon: fl, unfinished: FINAL - fw - fl, deckRecord: byDeck }, minutes: Math.round((Date.now() - t0) / 6000) / 10 };
-  writeFileSync(new URL("../docs/nomnom/selfplay.json", import.meta.url), JSON.stringify(summary, null, 1));
+  writeFileSync(new URL(`../docs/nomnom/${process.env.OUT ?? "selfplay"}.json`, import.meta.url), JSON.stringify(summary, null, 1));
   console.log(JSON.stringify(summary.final));
   console.log(JSON.stringify(best));
   for (const w of workers) await w.terminate();

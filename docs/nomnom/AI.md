@@ -60,6 +60,23 @@ Train the AI):
 `train.test.ts`: a teacher with secretly bolder weights (progress ×2) is learned from: agreement rises and the progress
 weight goes up.
 
+## Self-play on every deck (2026-12-05)
+
+Owner, 2026-12-05: "train the AI to play with these decks also" (the owner's four decks, built in beside the starters).
+`npm run ai-selfplay` (`scripts/ai-selfplay.ts`): the AI plays itself on all six built-in decks, full rules, random
+pairs, seats swapped, four games at a time. Each round nudges two or three weights; the nudged AI plays the current one
+and the change is kept only on a clear win (60% of the round). The result then plays the hand-set weights on fresh
+games. Weights that win go in `SELF_PLAY_WEIGHTS` (`ai.ts`), used for a stage when nothing else is set there; weights
+trained on /train come first.
+
+| Run | Rounds × games | Kept | Final against hand-set | Record |
+|---|---|---|---|---|
+| 1 | 6 × 20 | 1 (Champion hearts 1.2→1.34, Nomster hearts 0.8→0.7; 13–7) | 14–18: not better, nothing changed | `selfplay-run1.json` |
+
+Run 1 shows twenty games a round cannot tell a real gain from luck (its one kept change lost 14–18 on fresh games), and
+that the hand-set weights hold up (one nudge in six looked better). Its decks over the 32 final games: Big Daddy
+Battleship 10–5, King Regulos 6–3, Amos starter 3–1, Asterex 5–6, Alpha Horned Fly 5–8, Ralph starter 3–9.
+
 ## Why a change lost, and the fix (2026-12-04)
 
 The owner: "Don't just switch off a setting; figure out why it did worse." `npm run ai-why` (scripts/ai-why.ts) replays
