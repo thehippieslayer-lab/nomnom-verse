@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-05",
+ "decks": [
+  "Ralph Branch starter",
+  "Amos Saurus starter",
+  "Alpha Horned Fly",
+  "King Regulos",
+  "Big Daddy Battleship",
+  "Asterex"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changed": [
+    "gear 1→1.42",
+    "bossHearts 4→2.48"
+   ],
+   "won": 10,
+   "lost": 20,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 6.5
+  },
+  {
+   "round": 2,
+   "changed": [
+    "partyBase 14→11.02",
+    "level 3→3.31"
+   ],
+   "won": 14,
+   "lost": 15,
+   "unfinished": 1,
+   "kept": false,
+   "minutes": 12.5
+  },
+  {
+   "round": 3,
+   "changed": [
+    "xp 1.2→2.08",
+    "progress 6→6.23"
+   ],
+   "won": 12,
+   "lost": 18,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 18.2
+  },
+  {
+   "round": 4,
+   "changed": [
+    "partyHearts 1.2→1.36",
+    "riskMine 1→0.97"
+   ],
+   "won": 17,
+   "lost": 13,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 24.8
+  },
+  {
+   "round": 5,
+   "changed": [
+    "nomHearts 0.8→0.66",
+    "partyBase 14→22.48"
+   ],
+   "won": 11,
+   "lost": 18,
+   "unfinished": 1,
+   "kept": false,
+   "minutes": 33.5
+  },
+  {
+   "round": 6,
+   "changed": [
+    "riskTheirs 1→0.9",
+    "partyBase 14→16.66"
+   ],
+   "won": 16,
+   "lost": 14,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 40.3
+  },
+  {
+   "round": 7,
+   "changed": [
+    "level 3→2.23",
+    "nomHearts 0.8→1.64",
+    "partyBase 14→13.29"
+   ],
+   "won": 11,
+   "lost": 19,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 47.4
+  },
+  {
+   "round": 8,
+   "changed": [
+    "xp 1.2→1.77",
+    "restingCost 0.5→0.3"
+   ],
+   "won": 18,
+   "lost": 11,
+   "unfinished": 1,
+   "kept": true,
+   "minutes": 56.4
+  },
+  {
+   "round": 9,
+   "changed": [
+    "riskTheirs 1→0.79",
+    "riskMine 1→0.9"
+   ],
+   "won": 16,
+   "lost": 14,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 61.8
+  },
+  {
+   "round": 10,
+   "changed": [
+    "nomPower 1.2→0.81",
+    "nomBase 5→8.37",
+    "smallParty 1→0.96"
+   ],
+   "won": 12,
+   "lost": 18,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 68.9
+  },
+  {
+   "round": 11,
+   "changed": [
+    "level 3→2.2",
+    "partyPower 1.5→2.43"
+   ],
+   "won": 13,
+   "lost": 17,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 76.1
+  },
+  {
+   "round": 12,
+   "changed": [
+    "xp 1.77→2.26",
+    "smallParty 1→1.06",
+    "dp 0.6→0.6"
+   ],
+   "won": 12,
+   "lost": 17,
+   "unfinished": 1,
+   "kept": false,
+   "minutes": 81.8
+  },
+  {
+   "round": 13,
+   "changed": [
+    "partyPower 1.5→2.55",
+    "nomBase 5→6.32"
+   ],
+   "won": 15,
+   "lost": 15,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 89.3
+  },
+  {
+   "round": 14,
+   "changed": [
+    "partyBase 14→14.25",
+    "xp 1.77→1.25",
+    "gear 1→1.59"
+   ],
+   "won": 11,
+   "lost": 19,
+   "unfinished": 0,
+   "kept": false,
+   "minutes": 94.3
+  }
+ ],
+ "weights": {
+  "partyBase": 14,
+  "level": 3,
+  "partyPower": 1.5,
+  "partyHearts": 1.2,
+  "gear": 1,
+  "progress": 6,
+  "restingCost": 0.3,
+  "bossHearts": 4,
+  "nomBase": 5,
+  "nomPower": 1.2,
+  "nomHearts": 0.8,
+  "nomGear": 1,
+  "xp": 1.77,
+  "dp": 0.6,
+  "hand": 1,
+  "riskMine": 1,
+  "riskTheirs": 1,
+  "smallParty": 1
+ },
+ "final": {
+  "games": 60,
+  "trainedWon": 27,
+  "handSetWon": 33,
+  "unfinished": 0,
+  "deckRecord": {
+   "Asterex": {
+    "won": 8,
+    "lost": 9
+   },
+   "Alpha Horned Fly": {
+    "won": 8,
+    "lost": 12
+   },
+   "Big Daddy Battleship": {
+    "won": 17,
+    "lost": 5
+   },
+   "King Regulos": {
+    "won": 5,
+    "lost": 11
+   },
+   "Amos Saurus starter": {
+    "won": 14,
+    "lost": 14
+   },
+   "Ralph Branch starter": {
+    "won": 8,
+    "lost": 9
+   }
+  }
+ },
+ "minutes": 106.2
+}

@@ -72,10 +72,17 @@ trained on /train come first.
 | Run | Rounds × games | Kept | Final against hand-set | Record |
 |---|---|---|---|---|
 | 1 | 6 × 20 | 1 (Champion hearts 1.2→1.34, Nomster hearts 0.8→0.7; 13–7) | 14–18: not better, nothing changed | `selfplay-run1.json` |
+| 2 | 14 × 30 | 1 (XP 1.2→1.77, the cost of Resting 0.5→0.3; 18–11) | 27–33: not better, nothing changed | `selfplay-run2.json` |
 
 Run 1 shows twenty games a round cannot tell a real gain from luck (its one kept change lost 14–18 on fresh games), and
 that the hand-set weights hold up (one nudge in six looked better). Its decks over the 32 final games: Big Daddy
 Battleship 10–5, King Regulos 6–3, Amos starter 3–1, Asterex 5–6, Alpha Horned Fly 5–8, Ralph starter 3–9.
+
+Run 2, bigger and stricter, says the same: of 14 nudges one cleared 60%, and it lost 27–33 on 60 fresh games. Nudging the
+weights does not make A1 better: the hand-set weights sit where this way of scoring a board does best. Better play on
+these decks has to come from what the AI knows (the owner's teaching, the cards' timing) or from the owner's own games on
+/train. The decks over run 2's 60 final games: Big Daddy Battleship 17–5, Amos starter 14–14, Asterex 8–9, Ralph
+starter 8–9, Alpha Horned Fly 8–12, King Regulos 5–11 (between equal players, so a sign of the decks' strength).
 
 ## Why a change lost, and the fix (2026-12-04)
 
