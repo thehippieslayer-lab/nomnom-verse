@@ -3,7 +3,9 @@
 const at = (p: string) => new URL("../src/" + p, import.meta.url).href;
 const { Kernel } = await import(at("engine/kernel.ts"));
 const { randomSetup } = await import(at("engine/invariants.ts"));
-const { pickAi, pickBasic, decider } = await import(at("engine/ai.ts"));
+const { pickAi, pickBasic, decider, TUNE } = await import(at("engine/ai.ts"));
+// OFF=urgent,bold: those TUNE switches off for A1.
+for (const k of (process.env.OFF ?? "").split(",").filter(Boolean)) (TUNE as Record<string, boolean>)[k] = false;
 const { bossOf, currentHearts, partyOf } = await import(at("engine/query.ts"));
 const N = Number(process.argv[2] ?? 20);
 const OFF = Number(process.argv[3] ?? 0);
