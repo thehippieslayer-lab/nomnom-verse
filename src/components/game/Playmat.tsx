@@ -9,7 +9,7 @@ import { genes, stat } from "@/engine/stats";
 import { GENE_RULE } from "@/data/geneRules";
 import { geneIcon } from "@/components/game/icons";
 import type { GameState, Inst } from "@/engine/types";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 /**
  * T3: what the board may be touched for. `sources` start an action, `targets` are where the selected one lands
@@ -28,6 +28,22 @@ export type Pick = {
 
 /** The card under the pointer, for the table's large preview. */
 export const HoverCard = createContext<(cardId: string | null) => void>(() => undefined);
+
+/**
+ * The card in play under the pointer, by instance (owner, 2026-12-05: "when you hover over a card in play its pip needs
+ * to glow to show where it is on the board"): its pip glows on the Lane, and the other way round.
+ */
+let pointed: string | null = null;
+const pointedWatchers = new Set<() => void>();
+export function pointAt(instId: string | null) {
+  if (pointed === instId) return;
+  pointed = instId;
+  for (const w of pointedWatchers) w();
+}
+const watchPointed = (w: () => void) => (pointedWatchers.add(w), () => void pointedWatchers.delete(w));
+function usePointed(instId: string): boolean {
+  return useSyncExternalStore(watchPointed, () => pointed === instId, () => false);
+}
 
 /** The ring a card or space wears: selected, a target, able to act, caught in the last Attack. */
 function ring(key: string, pick?: Pick, focus?: Set<string>): string {
@@ -82,11 +98,42 @@ const SECTOR_Y = [8, 97, 185, 273, 361] as const;
 // A Sector lies sideways and shows its whole face (owner, 2026-12-05: "don't crop sectors down, keep them full card
 // face"): 101 wide by 72 tall is a card on its side; the Lanes either side take the rest.
 const SECTOR: Box[] = SECTOR_Y.map((y) => [360, y + 4, 101, 72] as const);
-const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [308, y, 50, 80] as const);
-const LANE_NOM: Box[] = SECTOR_Y.map((y) => [463, y, 50, 80] as const);
-/** The whole length of each Lane strip, behind its spaces. */
-const STRIP_TOP = 4;
-const STRIP_BOTTOM = 474;
+/** Each Sector's stretch of a Lane: as wide as the mat's gap allows, its full share of the column's height. */
+const LANE_W = 52;
+const LANE_H = 84;
+const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [306, y, LANE_W, LANE_H] as const);
+const LANE_NOM: Box[] = SECTOR_Y.map((y) => [463, y, LANE_W, LANE_H] as const);
+/**
+ * A Sector's band (owner, 2026-12-05: "the lane is still unclear who's in what sector"): one frame in its region's
+ * colours around its Party Lane spaces, the Sector and its Nomster Lane spaces, so a space plainly belongs to it.
+ */
+const BAND: Box[] = SECTOR_Y.map((y) => [304, y - 1, 213, LANE_H + 2] as const);
+/** Inside a Lane's stretch: its padding and the gap between spaces, in the mat's pixels. */
+const LANE_PAD = 3;
+const SPACE_GAP = 3;
+
+/**
+ * How the pips on one stretch of a Lane are laid out (owner, 2026-12-05: "the pips are too small and auto-fit the space,
+ * distorting the face; with more than one on a space make sure they all display clearly"): every pip is a square face,
+ * never squeezed or covered by another. A space with several takes height from the empty spaces beside it and lays them
+ * two to a row; a single one shows its slot, hearts and Power beside it when there is room.
+ */
+function stretchLayout(counts: number[]): { grow: number; size: number; stats: boolean }[] {
+  const inner = LANE_H - 2 * LANE_PAD - SPACE_GAP * (counts.length - 1);
+  const w = LANE_W - 2 * LANE_PAD - 2;
+  const shape = counts.map((n) => {
+    const cols = n > 1 ? 2 : 1;
+    const rows = Math.max(1, Math.ceil(n / cols));
+    return { n, cols, rows, grow: n === 0 ? 0.45 : rows };
+  });
+  const total = shape.reduce((t, x) => t + x.grow, 0);
+  return shape.map(({ n, cols, rows, grow }) => {
+    const h = (inner * grow) / total - 2;
+    const side = Math.min(h / rows, w / cols) - (n > 1 ? 1 : 0);
+    return { grow, size: (side / h) * 100, stats: n === 1 && w - side >= 16 };
+  });
+}
+
 const ENTRANCE: Box = [352, 448, 116, 24];
 /** N1–N6: N1 N3 N5 across the top row, N2 N4 N6 under them. */
 const NOMSTER: Box[] = [517, 618, 719].flatMap((x) => [ROWS[0], ROWS[1]].map((y) => [x, y, SLOT_W, SLOT_H] as const));
@@ -174,18 +221,19 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
   const hurt = left < max;
   const gs = hidden ? [] : genes(state, inst);
   const status = [inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ");
+  const lit = usePointed(inst.id);
   return (
     <>
       <button
         type="button"
-        onMouseEnter={() => hover(hidden ? null : inst.cardId)}
-        onMouseLeave={() => hover(null)}
+        onMouseEnter={() => (hover(hidden ? null : inst.cardId), pointAt(inst.id))}
+        onMouseLeave={() => (hover(null), pointAt(null))}
         onClick={() => (live ? pick!.onKey(key) : onInspect(inst.cardId))}
         title={hidden ? "Face-down card" : `${c.label ?? c.name}${status ? ` (${status})` : ""}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
         data-inst={inst.id}
         data-key={key}
         data-kind="card"
-        className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-sky-200/80" : "border-red-300/80"} ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
+        className={`relative h-full w-full rounded-[6px] border-2 transition-transform ${inst.owner === 0 ? "border-sky-200/80" : "border-red-300/80"} ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)} ${lit ? "nn-lit" : ""}`}
       >
         {/* A Resting card turns sideways, as on the table (tapped); it straightens when it wakes. */}
         <span
@@ -257,45 +305,45 @@ function WhyNot({ text, small = false }: { text: string; small?: boolean }) {
   );
 }
 
-/**
- * A Lane's background: each Sector's stretch in its region's colours (ground over sky), blending into the next across
- * the gap between them, and a faint texture of the land; before the reveal, plain.
- */
-function laneBackground(sectors: string[]): string {
-  const span = STRIP_BOTTOM - STRIP_TOP;
-  const stops: string[] = [];
-  sectors.forEach((sid, k) => {
-    const c = CARD_BY_ID[sid];
-    const r = c && c.virtual !== "hidden" ? REGION.get(regionOfSynergy(c.synergy) ?? "city") : undefined;
-    const ground = r ? r.colours.ground : "#1a2240";
-    const sky = r ? r.colours.sky : "#10162c";
-    const accent = r ? r.colours.accent : "#3a4a8a";
-    const y0 = ((SECTOR_Y[k]! + 10 - STRIP_TOP) / span) * 100;
-    const y1 = ((SECTOR_Y[k]! + 70 - STRIP_TOP) / span) * 100;
-    const mid = (y0 + y1) / 2;
-    // Sky above, the region's own colour glowing through the middle, its ground below; the gaps between Sectors blend.
-    stops.push(
-      `${sky} ${y0.toFixed(1)}%`,
-      `color-mix(in srgb, ${accent} 38%, ${sky}) ${mid.toFixed(1)}%`,
-      `color-mix(in srgb, ${ground} 80%, ${accent}) ${y1.toFixed(1)}%`,
-    );
-  });
-  return `repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 9px), linear-gradient(to bottom, ${stops.join(", ")})`;
+/** A Sector's band: its region's sky, colour and ground, a faint texture of the land, and its accent for the frame. */
+function bandLook(sid: string): { background: string; accent: string } {
+  const c = CARD_BY_ID[sid];
+  const r = c && c.virtual !== "hidden" ? REGION.get(regionOfSynergy(c.synergy) ?? "city") : undefined;
+  const ground = r ? r.colours.ground : "#1a2240";
+  const sky = r ? r.colours.sky : "#10162c";
+  const accent = r ? r.colours.accent : "#3a4a8a";
+  return {
+    background: `repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 9px), linear-gradient(to bottom, ${sky}, color-mix(in srgb, ${accent} 38%, ${sky}) 50%, color-mix(in srgb, ${ground} 80%, ${accent}))`,
+    accent,
+  };
 }
 
-/** A location marker on a Sector space: whose card and which slot it stands for. */
-function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, compact = false }: { inst: Inst; state: GameState; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string; compact?: boolean }) {
+/**
+ * A location marker (a pip) on a Sector space: the face of the card it stands for, a square never squeezed (`size`: its
+ * height as a share of the space's). Its slot, hearts and Power beside it when there is room, else under it on the
+ * pointer. It glows while its card is pointed at, on the Lane or in its slot.
+ */
+function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, size = 100, stats = true }: { inst: Inst; state: GameState; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string; size?: number; stats?: boolean }) {
   const key = `inst:${inst.id}`;
   const live = pick && (pick.sources.has(key) || pick.targets.has(key));
   const c = card(inst.cardId);
   const hover = useContext(HoverCard);
-  const hearts = c.virtual === "hidden" ? null : heartsLeft(state, inst);
-  const power = c.virtual === "hidden" ? 0 : stat(state, inst, "power");
+  const lit = usePointed(inst.id);
+  const hidden = c.virtual === "hidden";
+  const hearts = hidden ? null : heartsLeft(state, inst);
+  const power = hidden ? 0 : stat(state, inst, "power");
+  const info = (
+    <>
+      <span className="text-white/70">{slotName(inst)}</span>
+      {!hidden && hearts !== null && <span className="text-[#ff8fa3]">{hearts}♥</span>}
+      {power > 0 && <span className="text-[#ffe14d]"><Sword />{power}</span>}
+    </>
+  );
   return (
     <button
       type="button"
-      onMouseEnter={() => hover(c.virtual === "hidden" ? null : inst.cardId)}
-      onMouseLeave={() => hover(null)}
+      onMouseEnter={() => (hover(hidden ? null : inst.cardId), pointAt(inst.id))}
+      onMouseLeave={() => (hover(null), pointAt(null))}
       onClick={(e) => {
         e.stopPropagation();
         const spaceTarget = !!spaceKey && !!pick?.targets.has(spaceKey);
@@ -308,23 +356,28 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, co
         else if (spaceTarget) pick!.onKey(spaceKey!);
         else onInspect(inst.cardId);
       }}
-      title={c.virtual === "hidden" ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
+      title={hidden ? "Face-down card" : `${c.label ?? c.name} (${slotName(inst)}: ${hearts} hearts, Power ${power})${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
-      className={`group pointer-events-auto relative flex h-full min-h-[14px] min-w-0 max-w-full items-stretch ${compact ? "w-full" : ""} overflow-hidden rounded-[5px] border-2 leading-none shadow transition-transform duration-100 hover:z-30 hover:scale-[1.9] ${
-        inst.owner === 0 ? "border-sky-300 bg-[#10305a]" : "border-red-400 bg-[#5a1020]"
-      } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
+      style={{ height: `${size}%` }}
+      className={`group pointer-events-auto relative flex shrink-0 items-stretch leading-none transition-[transform,margin] duration-150 hover:z-40 hover:scale-[1.8] ${
+        upright ? "rotate-180" : ""
+      } ${lit ? "nn-lit z-40 scale-[1.35]" : ""}`}
     >
-      {/* The face, clean (owner, 2026-12-05: "the overlay shouldn't block the art"); slot, hearts and Power beside it. */}
-      <span className={`relative block h-full min-w-0 shrink overflow-hidden ${compact ? "flex-1" : "aspect-square"}`}>
-        {c.art && c.virtual !== "hidden" ? <img src={faceImage(c)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CardBack />}
+      {/* The face, clean and square (owner, 2026-12-05: "the overlay shouldn't block the art"). */}
+      <span className={`relative block aspect-square h-full overflow-hidden rounded-[5px] border-2 shadow-[1px_1px_0_#000] ${inst.owner === 0 ? "border-sky-300 bg-[#10305a]" : "border-red-400 bg-[#5a1020]"} ${ring(key, pick, focus)}`}>
+        {c.art && !hidden ? <img src={faceImage(c)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CardBack />}
+        {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       </span>
-      <span className={`${compact ? "hidden group-hover:flex" : "flex"} shrink-0 flex-col items-center justify-center gap-[1px] px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.42vw,7px)] text-white`} title={c.virtual === "hidden" ? undefined : `${slotName(inst)}: ${hearts} hearts, Power ${power}`}>
-        <span className="text-white/70">{slotName(inst)}</span>
-        {c.virtual !== "hidden" && hearts !== null && <span className="text-[#ff8fa3]">{hearts}♥</span>}
-        {power > 0 && <span className="text-[#ffe14d]"><Sword />{power}</span>}
-      </span>
-      {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
+      {stats ? (
+        <span className="flex shrink-0 flex-col items-center justify-center gap-[1px] px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.42vw,7px)] text-white">{info}</span>
+      ) : (
+        !hidden && (
+          <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-[1px] hidden -translate-x-1/2 gap-[2px] whitespace-nowrap rounded-[2px] bg-black/90 px-[2px] py-[1px] font-['Press_Start_2P',monospace] text-[4px] text-white group-hover:flex">
+            {info}
+          </span>
+        )
+      )}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
   );
@@ -415,19 +468,29 @@ export function Playmat({
         );
       })}
 
-      {/* The Lane strips: each stretch takes the look of its Sector's region and blends into the next, like the landscape
-          changing along the road (owner, 2026-12-05). */}
-      {([
-        [308, 50],
-        [463, 50],
-      ] as const).map(([x, w]) => (
-        <div
-          key={x}
-          aria-hidden
-          className="pointer-events-none absolute rounded-[6px] shadow-[inset_0_0_8px_rgba(0,0,0,0.6)]"
-          style={{ ...at([x, STRIP_TOP, w, STRIP_BOTTOM - STRIP_TOP]), backgroundImage: laneBackground(p.sectors) }}
-        />
-      ))}
+      {/* Each Sector's band: its Party Lane spaces, the Sector and its Nomster Lane spaces in one frame of its region's
+          colours, with its number on both Lanes (owner, 2026-12-05: "unclear who's in what sector"). */}
+      {p.sectors.map((sid, index) => {
+        const look = bandLook(sid);
+        return (
+          <div
+            key={`band${index}`}
+            aria-hidden
+            className="pointer-events-none absolute rounded-[7px] border-2 shadow-[inset_0_0_10px_rgba(0,0,0,0.65),0_0_0_1px_#000]"
+            style={{ ...at(BAND[index]!), backgroundImage: look.background, borderColor: look.accent }}
+          >
+            {(["left-[0.6%]", "right-[0.6%]"] as const).map((side) => (
+              <span
+                key={side}
+                className={`absolute ${side} ${up ? "bottom-0 translate-y-1/2 rotate-180" : "top-0 -translate-y-1/2"} z-[1] rounded-[2px] border border-black px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.42vw,7px)] leading-[1.3] text-black`}
+                style={{ background: look.accent }}
+              >
+                S{index + 1}
+              </span>
+            ))}
+          </div>
+        );
+      })}
       {p.sectors.map((sid, index) => {
         const box = SECTOR[index];
         if (!box) return null;
@@ -508,24 +571,24 @@ export function Playmat({
               { spaces: nomSpaces, lane: enemy, box: LANE_NOM[index]!, side: "n" },
             ].map(({ spaces, lane, box, side }) => (
               <div key={side} style={at(box)} className="pointer-events-none absolute flex flex-col gap-[3px] p-[3px]">
-                {spaces.map((sp) => {
+                {spaces.map((sp, j, all) => {
                   const key = `space:${lane}:${sp}`;
                   const target = pick?.targets.has(key);
+                  const here = on(lane as 0 | 1, sp);
+                  const lay = stretchLayout(all.map((x) => on(lane as 0 | 1, x).length))[j]!;
                   return (
                     <div
                       key={sp}
                       data-space={`${lane}:${sp}`}
                       data-key={key}
                       onClick={target ? () => pick!.onKey(key) : undefined}
-                      className={`min-h-0 flex-1 rounded-[4px] border ${
-                        // One marker: its face and stats side by side. More: faces only, two across (stats on hover).
-                        on(lane as 0 | 1, sp).length > 1 ? "grid auto-rows-fr grid-cols-2 gap-[2px] p-[1px]" : "flex items-center justify-center"
-                      } ${
-                        target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-white/35 bg-black/15"
+                      style={{ flex: `${lay.grow} 1 0` }}
+                      className={`relative flex min-h-0 flex-wrap content-center items-center justify-center gap-[1px] rounded-[4px] border hover:z-30 ${
+                        target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-white/35 bg-black/25"
                       }`}
                     >
-                      {on(lane as 0 | 1, sp).map((b, _, all) => (
-                        <Marker key={b.id} inst={b} state={state} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} compact={all.length > 1} />
+                      {here.map((b) => (
+                        <Marker key={b.id} inst={b} state={state} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} size={lay.size} stats={lay.stats} />
                       ))}
                     </div>
                   );

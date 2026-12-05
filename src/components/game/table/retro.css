@@ -278,3 +278,9 @@
 @keyframes nn-drip { 0% { transform: scaleY(0); opacity: 1; } 30% { transform: scaleY(1); } 85% { opacity: 1; } 100% { transform: scaleY(1.3); opacity: 0; } }
 @keyframes nn-slash { 0% { stroke-dashoffset: 1; opacity: 1; } 25% { stroke-dashoffset: 0; } 80% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes nn-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }
+
+/* A card in play pointed at, in its slot or on the Lane (owner, 2026-12-05: "its pip needs to glow to show where it is"). */
+.nn-lit { animation: nn-lit 0.9s ease-in-out infinite alternate; }
+.nn-lit > span:first-child, button.nn-lit[data-kind="card"] { outline: 3px solid #ffe14d; outline-offset: 1px; }
+@keyframes nn-lit { from { filter: drop-shadow(0 0 3px #ffe14d) drop-shadow(0 0 6px #ffe14d); } to { filter: drop-shadow(0 0 7px #ffe14d) drop-shadow(0 0 14px #f3973a); } }
+.nn-still .nn-lit { animation: none; filter: drop-shadow(0 0 6px #ffe14d); }

@@ -175,6 +175,20 @@ gives every Champion, Nomster, Boss and Transformation its own attack, chosen fr
 - **how it falls when KO'd:** shatters, poofs, fades up as a ghost, wilts, explodes, or melts away.
 
 The drawn styles also include a **rocket** (Zoe), a **chainsaw** (Ralph) and **banjo notes** in the rain (Rain Master).
+Every other character also draws its **emblem** into its Attack (owner, 2026-12-05: "did you do this for all cards?"),
+from its art: Kangoroh's 🥊, Bell Dragon's 🔔, Televine's 📺, Nomkey's 🔑, Peanut's 🦴 bone club, King Regulos's flame
+turned blue. It is thrown at the target from afar, or lands on it up close (`TOKENS` in `attackFx.ts`).
+
+## The Lanes and the pips (2026-12-05)
+
+Owner, 2026-12-05: "the lane is still unclear who's in what sector; the pips are too small and auto-fit the space,
+distorting the face; with more than one on a space make sure they all display clearly; when you hover over a card in
+play its pip needs to glow". In `Playmat.tsx`:
+- **Each Sector is a band:** its Party Lane spaces, the card and its Nomster Lane spaces in one frame of its region's
+  colours, numbered on both Lanes.
+- **Pips are square faces:** never squeezed, as large as the space allows. A space holding several takes height from
+  the empty spaces beside it and shows them two to a row, none covering another.
+- **Pointing at a card in play** (in its slot or on the Lane) makes its pip and its card glow gold.
 
 ## Each character's voice (2026-12-05)
 
