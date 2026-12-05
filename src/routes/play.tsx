@@ -20,12 +20,14 @@ import { useState } from "react";
  * screen, no AI (`vs` is then the second player's deck); `tutorial=1|2|3` is a lesson (1 Basics, 2 Sectors, 3 Genetics),
  * whose New game deals a whole match at that lesson's rules; `rules=1|2|3` plays a match with that much of the game on
  * (1 Basics: no Sector effects, no Genetics; 2 Sectors; 3, the default, Full);
+ * `seed=<n>` deals the first match from that seed (to see one deal again; otherwise every match is shuffled anew);
  * `skip=<n>` lets the AI play the first n actions for both seats (to look at a match under way); `watch=1` lets the AI
  * play both seats throughout (watch the bots).
  */
 export const Route = createFileRoute("/play")({
   component: Play,
-  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; watch?: boolean; tutorial?: 1 | 2 | 3; rules?: RulesStage; skip?: number } => ({
+  validateSearch: (search: Record<string, unknown>): { scenario?: string; stage?: RegionId; seat?: "A" | "B"; paused?: boolean; deck?: string; vs?: string; hotseat?: boolean; watch?: boolean; tutorial?: 1 | 2 | 3; rules?: RulesStage; skip?: number; seed?: number } => ({
+    ...(Number.isInteger(Number(search.seed)) && search.seed !== undefined && search.seed !== "" ? { seed: Number(search.seed) } : {}),
     ...([1, 2, 3].includes(Number(search.rules)) ? { rules: Number(search.rules) as RulesStage } : {}),
     ...(Number(search.skip) > 0 ? { skip: Math.min(3000, Math.floor(Number(search.skip))) } : {}),
     ...(search.seat === "A" || search.seat === "B" ? { seat: search.seat } : {}),
@@ -83,7 +85,7 @@ function Play() {
   const search = Route.useSearch();
   const [live, setLive] = useState(false);
   useEffect(() => setLive(true), []);
-  const { scenario: named, stage, seat, paused, deck, vs, hotseat, watch, tutorial, rules, skip } = live ? search : ({} as typeof search);
+  const { scenario: named, stage, seat, paused, deck, vs, hotseat, watch, tutorial, rules, skip, seed: dealt } = live ? search : ({} as typeof search);
   // Decks live on this device: read them once the page is in the browser. Yours, and the AI's (a starter by default).
   const [chosen, setChosen] = useState<[Deck, Deck] | null>(null);
   useEffect(() => {
@@ -92,10 +94,15 @@ function Play() {
     const theirs = findDeck(vs) ?? (mine.id === "starter-amos" ? STARTER_DECKS[0]! : STARTER_DECKS[1]!);
     if (checkDeck(mine).ok && checkDeck(theirs).ok) setChosen([mine, theirs]);
   }, [deck, vs]);
-  // The first match takes the address's scenario or tutorial; New game deals a fresh one with a new seed.
-  const FIRST = 20260917;
-  const [seed, setSeed] = useState<number>(FIRST);
-  const first = seed === FIRST;
+  // The first match takes the address's scenario or tutorial; New game deals a fresh one with a new seed. Every match
+  // is shuffled anew (owner, 2026-12-05: "the decks don't shuffle, I draw the same opening hand every time"): the
+  // pre-built page deals from a fixed seed, and the live page from a random one, or the address's `seed`.
+  const [round, setRound] = useState(0);
+  const [seed, setSeed] = useState<number>(20260917);
+  useEffect(() => {
+    if (live) setSeed(dealt ?? Math.floor(Math.random() * 2 ** 31));
+  }, [live, dealt]);
+  const first = round === 0;
   const sc = first && named ? SCENARIOS.find((x) => x.name === named) : undefined;
   // A lesson's first match is its board and coach; its New game is a whole match at the lesson's rules.
   const course = tutorial ? LESSONS[tutorial - 1] : undefined;
@@ -106,7 +113,10 @@ function Play() {
       key={[live, skip, seed, sc?.name ?? "", lesson?.n ?? "", rulesStage ?? "", hotseat, watch, seat, paused, chosen ? chosen[0].id + chosen[1].id : ""].join("|")}
       initial={() => played(lesson ? lesson.state() : sc ? scenario(sc) : newMatch(seed, chosen ?? undefined, rulesStage), first ? (skip ?? 0) : 0)}
       coach={lesson?.coach}
-      onNewGame={() => setSeed(Math.floor(Math.random() * 2 ** 31))}
+      onNewGame={() => {
+        setRound((r) => r + 1);
+        setSeed(Math.floor(Math.random() * 2 ** 31));
+      }}
       stage={stage}
       seat={seat === "B" ? 1 : 0}
       paused={paused}

@@ -16,7 +16,7 @@ import { decider, type AiNote, type Level } from "@/engine/ai";
 import { heartsLeft } from "@/engine/engine";
 import { logFor } from "@/engine/view";
 import type { GameState } from "@/engine/types";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CardPopover } from "./CardPopover";
 import { GeneStrip } from "./GeneStrip";
 import { genes as genesOf, stat } from "@/engine/stats";
@@ -38,6 +38,12 @@ import { REGION, regionOfSynergy, type RegionId } from "@/data/regions";
 import { laneSectors, sectorOf, sectorRules } from "@/engine/board";
 import { whyNotTarget } from "@/engine/reach";
 
+
+/** How far the board zooms: 1 fits it whole. */
+const ZOOM_MIN = 0.6;
+const ZOOM_MAX = 4;
+/** The two mats together, width over height. */
+const MATS_RATIO = 0.845;
 
 const PHASES: { id: GameState["phase"]; label: string }[] = [
   { id: "start", label: "Start" },
@@ -159,6 +165,120 @@ export function Table({
       return !on;
     });
   const matsRef = useRef<HTMLDivElement>(null);
+  // Zoom (owner, 2026-12-05: "add a scaling zoom in and out so you can look closely at what is happening; scroll wheel
+  // for zoom"): 1 fits the whole board; the wheel zooms about the pointer, a drag on the board pans. Remembered here.
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [zoom, setZoomState] = useState(1);
+  // The first time: as large as the board's column is wide (owner, 2026-12-05: "the board larger, by default"), seen
+  // from the middle, where the two sides meet; after that, the zoom last chosen.
+  useLayoutEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    let z = NaN;
+    try {
+      z = Number(localStorage.getItem("nn-zoom") ?? NaN);
+    } catch {
+      /* none kept */
+    }
+    if (!(z >= ZOOM_MIN && z <= ZOOM_MAX)) {
+      const fit = Math.min(el.clientWidth, el.clientHeight * MATS_RATIO);
+      z = fit > 0 ? Math.min(1.6, Math.max(1, Math.floor((el.clientWidth / fit) * 0.97 * 20) / 20)) : 1;
+    }
+    setZoomState(z);
+    requestAnimationFrame(() => {
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    });
+  }, []);
+  const zoomAt = useRef<{ x: number; y: number; cx: number; cy: number; from: number } | null>(null);
+  const setZoom = (to: number, at?: { clientX: number; clientY: number }) => {
+    const el = boardRef.current;
+    setZoomState((from) => {
+      const z = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, to)) * 100) / 100;
+      if (el && z !== from) {
+        const r = el.getBoundingClientRect();
+        const cx = at ? at.clientX - r.left : el.clientWidth / 2;
+        const cy = at ? at.clientY - r.top : el.clientHeight / 2;
+        zoomAt.current = { x: el.scrollLeft + cx, y: el.scrollTop + cy, cx, cy, from };
+      }
+      try {
+        localStorage.setItem("nn-zoom", String(z));
+      } catch {
+        /* a private window */
+      }
+      return z;
+    });
+  };
+  // Keep the point under the pointer still while zooming.
+  useLayoutEffect(() => {
+    const el = boardRef.current;
+    const a = zoomAt.current;
+    if (!el || !a) return;
+    zoomAt.current = null;
+    const k = zoom / a.from;
+    el.scrollLeft = a.x * k - a.cx;
+    el.scrollTop = a.y * k - a.cy;
+  }, [zoom]);
+  // The board's width when it fits whole (zoom 1): as wide as its column, or as tall as it, whichever is less.
+  const [fitW, setFitW] = useState(0);
+  useLayoutEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const measure = () => setFitW(Math.floor(Math.min(el.clientWidth, el.clientHeight * MATS_RATIO) - 2));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  useEffect(() => {
+    const el = boardRef.current;
+    if (!el) return;
+    const wheel = (e: WheelEvent) => {
+      // Over a list that scrolls (a pop-up), the wheel scrolls it.
+      if ((e.target as Element | null)?.closest?.("[data-popover], [role=dialog]")) return;
+      e.preventDefault();
+      setZoom(zoomRef.current * Math.pow(1.0015, -e.deltaY * (e.deltaMode === 1 ? 30 : 1)), e);
+    };
+    // A drag on the board pans it (past a few pixels, so a click stays a click).
+    let drag: { x: number; y: number; l: number; t: number; moved: boolean } | null = null;
+    const down = (e: PointerEvent) => {
+      if (e.button !== 0 && e.button !== 1) return;
+      drag = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop, moved: false };
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      if (!drag.moved && el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight) return;
+      drag.moved = true;
+      el.style.cursor = "grabbing";
+      el.scrollLeft = drag.l - dx;
+      el.scrollTop = drag.t - dy;
+    };
+    const up = () => {
+      if (drag?.moved) {
+        // The click that ends a drag is not a click on what it ended over.
+        const eat = (ev: MouseEvent) => (ev.stopPropagation(), ev.preventDefault());
+        window.addEventListener("click", eat, { capture: true, once: true });
+        setTimeout(() => window.removeEventListener("click", eat, true), 0);
+      }
+      el.style.cursor = "";
+      drag = null;
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** The decision pop-up set aside to look at the board. */
   const [peek, setPeek] = useState(false);
   // The place the player last pressed: the selected card's pop-up and arrow start there.
@@ -343,7 +463,22 @@ export function Table({
 
   return (
     <HoverCard.Provider value={setHover}>
-    <div className={`nn-retro flex h-dvh flex-col overflow-clip ${anim ? "" : "nn-still"}`}>
+    <div
+      className={`nn-retro flex h-dvh flex-col overflow-clip ${anim ? "" : "nn-still"}`}
+      onContextMenu={(e) => {
+        // Right-click closes what a click opened (owner, 2026-12-05): the card read up close, a card's pop-up, a
+        // selection and its menu, the decision pop-up (set aside to see the board), the phone's side panel.
+        if ((e.target as Element).closest("input, textarea, select")) return;
+        e.preventDefault();
+        if (inspect) setInspect(null);
+        else if (look || sel || menu) {
+          setLook(null);
+          setMenu(null);
+          setSelected(null);
+        } else if (panel) setPanel(false);
+        else setPeek(true);
+      }}
+    >
       <RegionBackdrop region={place.region} />
       <div className="nn-crt" aria-hidden />
       {/* P1: between two people at one screen, a curtain hides the table until the next player is looking. */}
@@ -432,7 +567,7 @@ export function Table({
         </div>
       </header>
 
-      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
+      <div className="nn-layer grid min-h-0 flex-1 grid-cols-1 gap-2 p-1 sm:p-2 lg:grid-cols-[200px_minmax(0,1fr)_260px] 2xl:grid-cols-[240px_minmax(0,1fr)_300px]">
         {/* Wide screens (owner, 2026-12-04): the person's side beside the board, so the board can use the full height:
             their Boss and counts, moving on, and the hand as a readable list. */}
         <div className="hidden min-h-0 flex-col gap-2 lg:flex">
@@ -447,10 +582,23 @@ export function Table({
           </div>
         </div>
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
-        <div className="relative flex min-h-0 items-center justify-center overflow-auto">
-          <div ref={matsRef} className="nn-mats flex w-[min(100%,calc((100dvh_-_250px)*0.845))] flex-col gap-1 lg:w-[min(100%,calc((100dvh_-_86px)*0.845))]">
+        <div className="relative min-h-0">
+        <div ref={boardRef} className="nn-board absolute inset-0 flex overflow-auto" aria-label="The board: wheel to zoom, drag to move around">
+          <div ref={matsRef} style={{ zoom, width: fitW || undefined }} className="nn-mats m-auto flex w-full shrink-0 flex-col gap-1">
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
+          </div>
+        </div>
+          <div className="nn-panel absolute bottom-2 right-2 z-20 flex items-center gap-1 px-1 py-1" aria-label="Zoom">
+            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(zoom / 1.25)} title="Zoom out (or the mouse wheel)" aria-label="Zoom out">
+              −
+            </button>
+            <button type="button" className="nn-pixel h-7 min-w-[52px] bg-[#17203a] px-1 !text-[9px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(1)} title="Fit the whole board" aria-label="Fit the board">
+              {zoom === 1 ? "FIT" : `${Math.round(zoom * 100)}%`}
+            </button>
+            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(zoom * 1.25)} title="Zoom in (or the mouse wheel)" aria-label="Zoom in">
+              +
+            </button>
           </div>
           {rolls.length > 0 && (
             <div className="pointer-events-none absolute right-4 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">

@@ -102,6 +102,16 @@ function PixelHeart({ hurt }: { hurt: boolean }) {
   );
 }
 
+/** A small pixel sword: Power, the damage an Attack deals. */
+function Sword() {
+  return (
+    <svg viewBox="0 0 8 8" className="mr-[1px] inline-block h-[1em] w-[1em] align-[-0.1em]" shapeRendering="crispEdges" aria-hidden>
+      <path d="M6 0h2v2h-1v1h-1v1h-1v1h-1v-1h-1v-1h1v-1h1v-1h1z" fill="currentColor" />
+      <path d="M1 4h1v1h1v1h1v1h-1v-1h-1v1h-1v1h-1v-1h1v-1h-1v-1h1z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** AP as pips: lit for AP left, dark for AP spent (up to the card's AP this turn). */
 function Pips({ left, max }: { left: number; max: number }) {
   const n = Math.max(left, max);
@@ -125,6 +135,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
   const left = heartsLeft(state, inst);
   const max = hidden ? 0 : stat(state, inst, "hearts");
   const apMax = hidden ? 0 : stat(state, inst, "ap");
+  const power = hidden ? 0 : stat(state, inst, "power");
   const hurt = left < max;
   const gs = hidden ? [] : genes(state, inst);
   const status = [inst.resting && "Resting", inst.stunned && "Stunned", inst.digging && "Digging"].filter(Boolean).join(" · ");
@@ -134,10 +145,6 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       onMouseEnter={() => hover(hidden ? null : inst.cardId)}
       onMouseLeave={() => hover(null)}
       onClick={() => (live ? pick!.onKey(key) : onInspect(inst.cardId))}
-      onContextMenu={(e) => {
-        e.preventDefault();
-        onInspect(inst.cardId);
-      }}
       title={hidden ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-inst={inst.id}
       data-key={key}
@@ -161,21 +168,27 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       </span>
       {!hidden && (
         <>
-          {/* Hearts: what is left, and the maximum when it is hurt. */}
+          {/* Hearts and damage, big enough to read at a glance (owner, 2026-12-05: "I can't tell how many hearts a unit
+              has or how much damage it does"): the hearts left in a heart, "of" the maximum when hurt, and its Power. */}
           <span
-            className="absolute -bottom-[7%] -left-[9%] flex aspect-[9/8] w-[50%] items-center justify-center font-['Press_Start_2P',monospace] leading-none text-white [filter:drop-shadow(1px_1px_0_#000)_drop-shadow(-1px_-1px_0_#000)]"
+            className="absolute -bottom-[8%] -left-[10%] z-[1] flex aspect-[9/8] w-[56%] items-center justify-center font-['Press_Start_2P',monospace] leading-none text-white [filter:drop-shadow(1px_1px_0_#000)_drop-shadow(-1px_-1px_0_#000)]"
             title={`${left} of ${max} hearts`}
           >
             <PixelHeart hurt={hurt} />
-            <span className="relative -mt-[12%] flex items-baseline">
-              <span className="text-[clamp(6px,0.85vw,11px)] [text-shadow:1px_1px_0_#000]">{left}</span>
-            </span>
+            <span className="relative -mt-[12%] text-[clamp(8px,1.15vw,15px)] [text-shadow:1px_1px_0_#000]">{left}</span>
           </span>
-          {hurt && (
-            <span className="absolute -bottom-[3%] left-[38%] bg-black/85 px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.5vw,7px)] text-[#ffb3c1]" title={`of ${max}`}>
-              /{max}
-            </span>
-          )}
+          <span className="absolute -bottom-[4%] left-[42%] z-[1] flex flex-col items-start gap-[1px] font-['Press_Start_2P',monospace] leading-none">
+            {hurt && (
+              <span className="bg-black/85 px-[2px] py-[1px] text-[clamp(5px,0.6vw,8px)] text-[#ffb3c1]" title={`${left} of ${max} hearts`}>
+                /{max}♥
+              </span>
+            )}
+            {power > 0 && (
+              <span className="border border-black bg-[#ffe14d] px-[3px] py-[2px] text-[clamp(6px,0.8vw,10px)] text-black shadow-[1px_1px_0_#000]" title={`Power ${power}: the damage its Attack deals`}>
+                <Sword />{power}
+              </span>
+            )}
+          </span>
           {/* AP pips. */}
           <span className="absolute -bottom-[3%] right-[3%] rounded-full bg-black/85 px-[4px] py-[2px] shadow">
             <Pips left={inst.ap} max={apMax} />
@@ -220,11 +233,13 @@ function WhyNot({ text, small = false }: { text: string; small?: boolean }) {
 }
 
 /** A location marker on a Sector space: whose card and which slot it stands for. */
-function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst: Inst; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string }) {
+function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey }: { inst: Inst; state: GameState; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string }) {
   const key = `inst:${inst.id}`;
   const live = pick && (pick.sources.has(key) || pick.targets.has(key));
   const c = card(inst.cardId);
   const hover = useContext(HoverCard);
+  const hearts = c.virtual === "hidden" ? null : heartsLeft(state, inst);
+  const power = c.virtual === "hidden" ? 0 : stat(state, inst, "power");
   return (
     <button
       type="button"
@@ -251,6 +266,12 @@ function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst:
     >
       {c.art && c.virtual !== "hidden" ? <img src={cardImage(c, "art")} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
       <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
+      {c.virtual !== "hidden" && hearts !== null && (
+        <span className="absolute inset-x-0 bottom-0 flex justify-between bg-black/75 px-[1px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.45vw,7px)] leading-[1.3] text-white" title={`${hearts} hearts, Power ${power}`}>
+          <span className="text-[#ff8fa3]">{hearts}♥</span>
+          {power > 0 && <span className="text-[#ffe14d]"><Sword />{power}</span>}
+        </span>
+      )}
       {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
@@ -426,7 +447,7 @@ export function Playmat({
                       }`}
                     >
                       {on(lane as 0 | 1, sp).map((b) => (
-                        <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} />
+                        <Marker key={b.id} inst={b} state={state} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={key} />
                       ))}
                     </div>
                   );
@@ -445,7 +466,7 @@ export function Playmat({
         onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
       >
         {on(owner, -1).map((b) => (
-          <Marker key={b.id} inst={b} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={`space:${owner}:-1`} />
+          <Marker key={b.id} inst={b} state={state} upright={up} pick={pick} fx={fx} focus={focus} onInspect={onInspect} spaceKey={`space:${owner}:-1`} />
         ))}
       </div>
 
