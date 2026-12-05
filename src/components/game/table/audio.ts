@@ -10,6 +10,7 @@
  * - Volumes for each, kept on this device; nothing plays until the person has touched the page (browsers require it).
  */
 import type { RegionId } from "@/data/regions";
+import { attackStyle, pitchOf, type AttackKind, type BossSound, type DeathKind } from "./attackFx";
 
 type Settings = { music: number; sfx: number };
 const KEY = "nn-audio";
@@ -293,18 +294,189 @@ function playStep(th: Theme, k: number, at: number) {
  * The sounds of one applied action, from its events as `viewer` saw them: Moves, Calls, Level-ups and Events by their
  * action; Attacks, hits, blocks, heals, KOs and dice by what happened; the end of the match.
  */
-export function soundsFor(action: { type: string } | null, events: { type: string; amount?: number; target?: string }[], bossIds: Set<string>, winner: 0 | 1 | null, viewer: 0 | 1, wasOver: boolean) {
+export function soundsFor(action: { type: string } | null, events: { type: string; amount?: number; target?: string; attacker?: string; cardId?: string }[], bossIds: Set<string>, winner: 0 | 1 | null, viewer: 0 | 1, wasOver: boolean, cardOf: (instId: string) => string | undefined = () => undefined) {
   if (action) {
     if (action.type === "move" || action.type === "warp") sfx("move");
     else if (action.type === "call" || action.type === "attach" || action.type === "transform" || action.type === "call_relic") sfx("call");
     else if (action.type === "level_up") sfx("level");
   }
   for (const e of events) {
-    if (e.type === "attack") sfx("attack");
+    if (e.type === "attack") {
+      const c = e.attacker ? cardOf(e.attacker) : undefined;
+      if (c) attackSound(c);
+      else sfx("attack");
+    }
     else if (e.type === "roll") sfx("roll");
     else if (e.type === "heal") sfx("heal");
-    else if (e.type === "ko") sfx("ko");
+    else if (e.type === "ko") (e.cardId ? deathSound(e.cardId) : sfx("ko"));
     else if (e.type === "damage") sfx(!e.amount ? "block" : e.target && bossIds.has(e.target) ? "boss" : "hit", e.amount ?? 1);
   }
   if (!wasOver && winner !== null) sfx(winner === viewer ? "win" : "lose");
+}
+
+// ---- Each card's own attack and fall ----
+
+/** A sawtooth through a low-pass with a wobble: a roar, a growl, a horn. */
+function growl(out: AudioNode, at: number, dur: number, f0: number, f1: number, vol: number, wobble = 6, cutoff = 900) {
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(f0, at);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + dur);
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = wobble;
+  const lg = ctx.createGain();
+  lg.gain.value = f0 * 0.06;
+  lfo.connect(lg).connect(o.frequency);
+  const f = ctx.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = cutoff;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(vol, at + Math.min(0.25, dur / 4));
+  g.gain.setValueAtTime(vol, at + dur * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(f).connect(g).connect(out);
+  o.start(at);
+  lfo.start(at);
+  o.stop(at + dur + 0.05);
+  lfo.stop(at + dur + 0.05);
+}
+
+function bossSound(o: AudioNode, t: number, b: BossSound) {
+  switch (b) {
+    case "battleship":
+      // A monster's roar, then the fog horn: two low tones, long.
+      growl(o, t, 1.1, 260, 90, 0.5, 9, 1400);
+      hiss(o, t, 1.0, 0.25, 700, "bandpass", 1.5);
+      growl(o, t + 0.9, 1.6, 73, 70, 0.45, 0.8, 500);
+      growl(o, t + 0.9, 1.6, 110, 106, 0.3, 0.8, 600);
+      break;
+    case "rex":
+      // The king dino: a rising then falling roar and a stomp.
+      growl(o, t, 0.5, 180, 320, 0.45, 12, 1600);
+      growl(o, t + 0.45, 0.8, 320, 70, 0.5, 8, 1200);
+      voice(o, t + 1.1, 60, 0.4, "sine", 0.7, 30);
+      hiss(o, t + 1.1, 0.3, 0.3, 200, "lowpass");
+      break;
+    case "kaiju":
+      // A thunderous roar with crackling electricity.
+      growl(o, t, 1.2, 140, 60, 0.55, 5, 1000);
+      for (let k = 0; k < 8; k++) hiss(o, t + 0.1 + k * 0.09, 0.05, 0.25, 4000 + Math.random() * 3000, "highpass");
+      voice(o, t + 0.2, 50, 0.9, "sine", 0.4, 30);
+      break;
+    case "plant":
+      // A hiss and snapping jaws.
+      hiss(o, t, 0.6, 0.35, 3000, "highpass");
+      for (let k = 0; k < 3; k++) voice(o, t + 0.5 + k * 0.12, 220, 0.06, "square", 0.25, 80);
+      growl(o, t + 0.4, 0.5, 200, 120, 0.3, 14, 900);
+      break;
+    case "tree":
+      // Creaking wood and a deep choir chord.
+      growl(o, t, 0.7, 90, 60, 0.25, 22, 500);
+      [48, 55, 60, 64].forEach((n) => voice(o, t + 0.3, midi(n), 1.6, "sine", 0.18));
+      voice(o, t + 0.3, midi(72), 1.6, "triangle", 0.08);
+      break;
+    case "swarm":
+      // A swarm's buzz rising.
+      for (let k = 0; k < 4; k++) growl(o, t + k * 0.05, 1.0, 180 + k * 23, 260 + k * 30, 0.12, 40 + k * 7, 2500);
+      break;
+  }
+}
+
+function kindSound(o: AudioNode, t: number, kind: AttackKind, p: number) {
+  switch (kind) {
+    case "slash":
+      for (let k = 0; k < 3; k++) hiss(o, t + k * 0.06, 0.09, 0.3, 3500 * p, "highpass");
+      break;
+    case "bite":
+      voice(o, t, 300 * p, 0.05, "square", 0.25, 90);
+      voice(o, t + 0.12, 260 * p, 0.07, "square", 0.3, 60);
+      hiss(o, t + 0.12, 0.08, 0.3, 1200, "lowpass");
+      break;
+    case "zap":
+      for (let k = 0; k < 6; k++) voice(o, t + k * 0.03, (600 + Math.random() * 900) * p, 0.03, "square", 0.12);
+      hiss(o, t, 0.25, 0.2, 5000, "highpass");
+      break;
+    case "beam":
+      voice(o, t, 300 * p, 0.45, "sawtooth", 0.12, 1400 * p);
+      voice(o, t, 302 * p, 0.45, "square", 0.06, 1410 * p);
+      break;
+    case "shot":
+      for (let k = 0; k < 3; k++) voice(o, t + k * 0.09, 1300 * p, 0.08, "square", 0.12, 250);
+      break;
+    case "punch":
+      voice(o, t, 150 * p, 0.18, "sine", 0.6, 50);
+      hiss(o, t, 0.1, 0.35, 900, "lowpass");
+      break;
+    case "tackle":
+      hiss(o, t, 0.2, 0.2, 1200, "bandpass", 0.6);
+      voice(o, t + 0.18, 110 * p, 0.2, "sine", 0.55, 45);
+      break;
+    case "flame":
+      hiss(o, t, 0.55, 0.4, 700, "lowpass");
+      growl(o, t, 0.5, 90 * p, 60, 0.2, 18, 700);
+      break;
+    case "wave":
+      hiss(o, t, 0.5, 0.3, 900, "lowpass");
+      for (let k = 0; k < 5; k++) voice(o, t + 0.1 + k * 0.06, (500 + k * 90) * p, 0.05, "sine", 0.18, 900 * p);
+      break;
+    case "frost":
+      [88, 91, 95, 100].forEach((n, k) => voice(o, t + k * 0.05, midi(n) * p, 0.25, "triangle", 0.12));
+      hiss(o, t, 0.2, 0.15, 6000, "highpass");
+      break;
+    case "magic":
+      [72, 76, 79, 84, 88].forEach((n, k) => voice(o, t + k * 0.05, midi(n) * p, 0.18, "sine", 0.14));
+      break;
+    case "sting":
+      voice(o, t, 2400 * p, 0.07, "square", 0.12, 800);
+      voice(o, t + 0.08, 180, 0.08, "sine", 0.3, 80);
+      break;
+    case "quake":
+      voice(o, t, 55, 0.6, "sine", 0.7, 35);
+      hiss(o, t, 0.5, 0.35, 220, "lowpass");
+      break;
+    case "sonic":
+      for (let k = 0; k < 3; k++) voice(o, t + k * 0.1, 900 * p, 0.12, "square", 0.1, 1800 * p);
+      break;
+    case "wail":
+      growl(o, t, 0.7, 500 * p, 300 * p, 0.12, 5, 2200);
+      voice(o, t, 700 * p, 0.7, "sine", 0.12, 420 * p);
+      break;
+  }
+}
+
+/** The attacking card's own sound; a Boss adds its signature (a roar, a fog horn…). */
+export function attackSound(cardId: string) {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const st = attackStyle(cardId);
+  const t = ctx.currentTime + 0.01;
+  if (st.boss) bossSound(sfxGain, t, st.boss);
+  kindSound(sfxGain, t + (st.boss ? 0.15 : 0), st.kind, pitchOf(cardId));
+}
+
+/** A card KO'd, by how it falls. */
+export function deathSound(cardId: string) {
+  if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
+  const o = sfxGain;
+  const t = ctx.currentTime + 0.01;
+  const d: DeathKind = attackStyle(cardId).death;
+  const p = pitchOf(cardId);
+  if (d === "explode") {
+    hiss(o, t, 0.9, 0.55, 400, "lowpass");
+    voice(o, t, 70, 0.8, "sine", 0.6, 30);
+  } else if (d === "ghost") {
+    voice(o, t, 900 * p, 0.8, "sine", 0.15, 200);
+    voice(o, t, 905 * p, 0.8, "triangle", 0.08, 210);
+  } else if (d === "wilt") {
+    [72, 70, 67, 63, 60].forEach((n, k) => voice(o, t + k * 0.09, midi(n) * p, 0.14, "triangle", 0.15));
+  } else if (d === "splash") {
+    hiss(o, t, 0.4, 0.35, 900, "lowpass");
+    for (let k = 0; k < 4; k++) voice(o, t + k * 0.07, (800 - k * 120) * p, 0.06, "sine", 0.15);
+  } else if (d === "poof") {
+    hiss(o, t, 0.35, 0.3, 1500, "bandpass", 0.5);
+    voice(o, t, 600 * p, 0.12, "triangle", 0.15, 1200);
+  } else {
+    sfx("ko");
+  }
 }

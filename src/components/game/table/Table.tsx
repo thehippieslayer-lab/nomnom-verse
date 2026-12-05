@@ -7,6 +7,8 @@
  * human's view (K12) and each action's events (K13); the other seat is the AI (A1).
  */
 import { downloadText } from "@/data/aiLog";
+import { AttackLayer, rememberPlaces } from "./AttackLayer";
+import { attackStyle } from "./attackFx";
 import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio } from "./audio";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
@@ -439,6 +441,20 @@ export function Table({
     if (nowId) setReadId(nowId);
   }, [nowId]);
   const stageSectorId = place.sector ? (Object.values(CARD_BY_ID).find((c) => c.type === "sector" && c.name === place.sector)?.id ?? null) : null;
+  // Where each card stood, for the next frame's KO animations; a Boss's attack, or a quake, shakes the board.
+  useLayoutEffect(() => {
+    rememberPlaces();
+  });
+  const shaken = useRef(0);
+  useEffect(() => {
+    if (!anim) return;
+    const hit = m.fx.find((f) => f.kind === "attack" && f.by && f.key > shaken.current);
+    if (!hit) return;
+    shaken.current = Math.max(...m.fx.map((f) => f.key));
+    const c = view.inst.find((x) => x.id === hit.by)?.cardId;
+    const st = c ? attackStyle(c) : null;
+    if (st && (st.boss || st.kind === "quake")) boardRef.current?.animate([{ transform: "translate(0,0)" }, { transform: "translate(-7px,3px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(0,0)" }], { duration: st.boss ? 600 : 380, delay: st.boss ? 150 : 250 });
+  }, [m.fx, anim]); // eslint-disable-line react-hooks/exhaustive-deps
   // The music follows the fighting (owner, 2026-12-05: our own chiptune), from the first touch of the page.
   useEffect(() => {
     setMusic(place.region);
@@ -1018,6 +1034,7 @@ export function Table({
           onClose={() => setLook(null)}
         />
       )}
+      <AttackLayer fx={m.fx} anim={anim} cardOf={(id) => view.inst.find((x) => x.id === id)?.cardId} />
       <Arrows
         source={anchor}
         targets={pick.targets}

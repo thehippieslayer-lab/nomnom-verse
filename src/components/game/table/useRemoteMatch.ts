@@ -33,15 +33,16 @@ export function useRemoteMatch(conn: Connection, first: StateMsg) {
         // Who just acted: whoever was deciding before this state.
         const who = decider(last.current.view);
         const wasOver = last.current.view.winner !== null;
+        const prevInst = last.current.view.inst;
         last.current = m;
-        soundsFor(null, m.view.events ?? [], new Set(m.view.inst.filter((i) => i.loc === "boss").map((i) => i.id)), m.view.winner, m.seat, wasOver);
+        soundsFor(null, m.view.events ?? [], new Set(m.view.inst.filter((i) => i.loc === "boss").map((i) => i.id)), m.view.winner, m.seat, wasOver, (id) => (m.view.inst.find((i) => i.id === id) ?? prevInst.find((i) => i.id === id))?.cardId);
         setMsg(m);
         if (m.log.length) setBeats((b) => [...b, ...m.log.map((text) => ({ key: ++seq.current, who, text }))].slice(-30));
         const marks = (m.view.events ?? []).flatMap((e: GameEvent): Fx[] => {
           const key = ++seq.current;
           if (e.type === "damage") return [{ key, kind: "damage", target: e.target, amount: e.amount }];
           if (e.type === "heal") return [{ key, kind: "heal", target: e.target, amount: e.amount }];
-          if (e.type === "ko") return [{ key, kind: "ko", target: e.target }];
+          if (e.type === "ko") return [{ key, kind: "ko", target: e.target, cardId: e.cardId }];
           if (e.type === "roll") return [{ key, kind: "roll", amount: e.value }];
           if (e.type === "attack") return [{ key, kind: "attack", target: e.target, by: e.attacker }];
           return [];

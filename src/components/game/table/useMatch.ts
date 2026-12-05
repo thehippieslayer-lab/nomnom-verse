@@ -15,7 +15,7 @@ import type { GameAction, GameState } from "@/engine/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** A floating mark on the board from one event: damage, a heal, a KO, a die. */
-export type Fx = { key: number; kind: "damage" | "heal" | "ko" | "roll" | "attack"; target?: string; amount?: number; by?: string };
+export type Fx = { key: number; kind: "damage" | "heal" | "ko" | "roll" | "attack"; target?: string; amount?: number; by?: string; cardId?: string };
 
 /** An Event just played, shown large over the board for a moment (owner, 2026-12-05: "I didn't see that Tag Team was played"). */
 export type Played = { key: number; who: 0 | 1; cardId: string };
@@ -104,7 +104,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         const key = ++seq.current;
         if (e.type === "damage") return [{ key, kind: "damage", target: e.target, amount: e.amount }];
         if (e.type === "heal") return [{ key, kind: "heal", target: e.target, amount: e.amount }];
-        if (e.type === "ko") return [{ key, kind: "ko", target: e.target }];
+        if (e.type === "ko") return [{ key, kind: "ko", target: e.target, cardId: e.cardId }];
         if (e.type === "roll") return [{ key, kind: "roll", amount: e.value }];
         if (e.type === "attack") return [{ key, kind: "attack", target: e.target, by: e.attacker }];
         return [];
@@ -114,7 +114,7 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         const keys = new Set(marks.map((m) => m.key));
         setTimeout(() => setFx((f) => f.filter((m) => !keys.has(m.key))), 1600);
       }
-      soundsFor(a.type === "call_event" ? null : a, seen, new Set(next.inst.filter((i) => i.loc === "boss").map((i) => i.id)), next.winner, human, cur.winner !== null);
+      soundsFor(a.type === "call_event" ? null : a, seen, new Set(next.inst.filter((i) => i.loc === "boss").map((i) => i.id)), next.winner, human, cur.winner !== null, (id) => (next.inst.find((i) => i.id === id) ?? cur.inst.find((i) => i.id === id))?.cardId);
       if (a.type === "call_event") {
         sfx("event");
         const key = ++seq.current;
