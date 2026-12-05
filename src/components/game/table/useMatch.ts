@@ -6,6 +6,7 @@ import { autoStep } from "@/engine/autoplay";
 import { decide, decider, setWeights, type AiNote, type Level, type Weights } from "@/engine/ai";
 import { trainedWeights } from "@/data/training";
 import { MatchLog } from "@/data/aiLog";
+import { sfx, soundsFor } from "./audio";
 import { logLine } from "@/engine/query";
 import { describeAction } from "@/engine/debug";
 import type { GameEvent } from "@/engine/journal";
@@ -113,7 +114,9 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         const keys = new Set(marks.map((m) => m.key));
         setTimeout(() => setFx((f) => f.filter((m) => !keys.has(m.key))), 1600);
       }
+      soundsFor(a.type === "call_event" ? null : a, seen, new Set(next.inst.filter((i) => i.loc === "boss").map((i) => i.id)), next.winner, human, cur.winner !== null);
       if (a.type === "call_event") {
+        sfx("event");
         const key = ++seq.current;
         setPlayed({ key, who, cardId: a.cardId });
         holdUntil.current = Date.now() + PLAYED_MS / speedRef.current;

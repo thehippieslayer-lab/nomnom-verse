@@ -59,3 +59,18 @@ go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu**
   life bars, "FIGHT!" to open, "CONTINUE?" at the end.
 - Each region has its own backdrop (`src/components/game/table/RegionBackdrop.tsx`); the table shows the region of
   the Sector the active Party leads in, through any rewrite. `/play?stage=<region>` pins one.
+
+## Sound (2026-12-05)
+
+Owner, 2026-12-05: our own music and sound effects, no outside packs. `src/components/game/table/audio.ts` is a small
+chiptune synth in the browser (Web Audio: square, triangle and noise voices); every note is written there, so there is
+no licence to track and nothing to download.
+
+- **Music:** an ambient loop for each region, following the fighting as the backdrop does, changing at the end of a
+  bar: City (dorian, a steady pulse), Jungle (pentatonic, a hand drum, rain), Water (lydian, slow, bells, surf), Tundra
+  (minor, sparse bells, wind), Mountain (power fifths, a low drum, wind), Desert (phrygian dominant, a snake-charmer
+  lead). The melody wanders the scale, so the loop is never quite the same twice.
+- **Effects:** Move, Call, Level-up, Event (with its pop-up), Attack, hit (bigger for more damage), blocked hit, Boss
+  hit, heal, KO, dice, win and lose.
+- **Sound** in the table's top bar: Music and Effects volumes, Mute all; kept on this device. Nothing plays until the
+  page is first touched (browsers require it).
