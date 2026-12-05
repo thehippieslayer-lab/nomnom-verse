@@ -3,6 +3,7 @@ import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
 import { STARTER_DECKS, checkDeck, loadDecks, type Deck } from "@/data/deckbook";
 import { REGIONS, regionOfSynergy, type RegionId } from "@/data/regions";
 import { CARD_BY_ID } from "@/data/cards";
+import { FULL_ART_NUMBERS, fullArt } from "@/data/fullArt";
 import { setMusic, unlockAudio } from "@/components/game/table/audio";
 import { LESSONS, STAGE_NAME, lessonsDone } from "@/components/game/table/tutorial";
 import type { RulesStage } from "@/engine/types";
@@ -24,6 +25,42 @@ const LEVELS: { id: Level; label: string; about: string }[] = [
  * at one screen, online, and the rest of the game's pages. The backdrop tours the six regions. (All 167 card faces,
  * which this page used to list, are browsed at /decks.)
  */
+/**
+ * Full art from the NomNomicon's Full Art Alley either side of the menu on a wide screen (owner, 2026-12-05: "use them
+ * here and there as visual assets"), changing every few seconds, each with its card and artist.
+ */
+function Showcase() {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    setK(Math.floor(Math.random() * FULL_ART_NUMBERS.length));
+    const t = setInterval(() => setK((x) => x + 1), 7000);
+    return () => clearInterval(t);
+  }, []);
+  const at = (i: number) => {
+    const n = FULL_ART_NUMBERS[(((k * 2 + i) % FULL_ART_NUMBERS.length) + FULL_ART_NUMBERS.length) % FULL_ART_NUMBERS.length]!;
+    const c = Object.values(CARD_BY_ID).find((x) => x.id === `ks-bs-${n}`);
+    return c ? { c, fa: fullArt(c)! } : null;
+  };
+  return (
+    <>
+      {[0, 1].map((side) => {
+        const a = at(side);
+        if (!a) return null;
+        return (
+          <figure key={side} style={{ position: "fixed", zIndex: 1 }} className={`pointer-events-none top-1/2 hidden w-[clamp(180px,18vw,300px)] -translate-y-1/2 flex-col items-center gap-2 xl:flex ${side ? "right-[4vw] rotate-[3deg]" : "left-[4vw] -rotate-[3deg]"}`}>
+            <img key={a.fa.src} src={a.fa.src} alt={a.c.label ?? a.c.name} className="w-full animate-[nn-pop_0.7s_ease-out] rounded-[14px] border-4 border-[#f3973a] shadow-[0_0_40px_rgba(243,151,58,0.45),8px_8px_0_#000]" />
+            <figcaption className="nn-pixel text-center !text-[8px] leading-relaxed text-[#f4ead2] [text-shadow:2px_2px_0_#000]">
+              {(a.c.label ?? a.c.name).toUpperCase()}
+              <br />
+              <span className="text-[#f2c47a]">ART BY {a.fa.artist.toUpperCase()}</span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </>
+  );
+}
+
 function regionOf(n: number): RegionId {
   const c = CARD_BY_ID[`ks-bs-${n}`];
   return (c && regionOfSynergy(c.synergy)) || "jungle";
@@ -75,6 +112,7 @@ function Title() {
   return (
     <div className="nn-retro flex min-h-dvh flex-col overflow-clip">
       <RegionBackdrop region={regionOf(sector)} sector={sector} />
+      <Showcase />
       <main className="nn-layer mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 p-4">
         <h1 className="nn-chrome text-center text-[clamp(28px,9vw,56px)] leading-[1.05]" aria-label="NomNom Verse">
           NOMNOM

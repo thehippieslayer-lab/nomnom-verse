@@ -3,6 +3,7 @@ import type { Fx } from "@/components/game/table/useMatch";
 import { CARD_BY_ID, card, cardImage, faceImage } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { REGION, regionOfSynergy } from "@/data/regions";
+import { fullArt } from "@/data/fullArt";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
 import { GENE_RULE } from "@/data/geneRules";
@@ -191,7 +192,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
           className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.6] saturate-50" : inst.stunned ? "brightness-75 hue-rotate-[200deg]" : ""}`}
           style={{ transform: inst.resting ? "rotate(90deg) scale(0.7)" : "none", transition: "transform 320ms ease, filter 320ms" }}
         >
-          {hidden ? <CardBack /> : <FullArt src={cardImage(c, "art")} alt={c.label ?? c.name} />}
+          {hidden ? <CardBack /> : fullArt(c) ? <img src={fullArt(c)!.src} alt={c.label ?? c.name} draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <FullArt src={cardImage(c, "art")} alt={c.label ?? c.name} />}
         </span>
         {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} />}
         <Marks id={inst.id} fx={fx} upright={false} />
