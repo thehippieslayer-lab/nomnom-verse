@@ -3,6 +3,8 @@
  * WebSocket open, reconnects after a drop (and asks for its seat back), and hands each message to whoever listens.
  */
 import type { GameAction, GameState } from "@/engine/types";
+import { normalizeServer } from "./address";
+export { normalizeServer };
 
 export type LobbyRoom = { code: string; name: string; host: string };
 export type ServerMsg =
@@ -35,6 +37,7 @@ export function serverUrl(): string {
   return `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
 }
 export function setServerUrl(url: string) {
+  url = normalizeServer(url);
   try {
     if (url.trim()) localStorage.setItem(KEY, url.trim());
     else localStorage.removeItem(KEY);

@@ -36,7 +36,12 @@ function Online() {
   useEffect(() => setLive(true), []);
   const [url, setUrl] = useState("");
   useEffect(() => {
-    if (live) setUrl(serverUrl());
+    if (live) {
+      // The desktop app's "Host a game" opens this page with its own server (?server=).
+      const given = new URLSearchParams(location.search).get("server");
+      if (given) setServerUrl(given);
+      setUrl(serverUrl());
+    }
   }, [live]);
   const [conn, setConn] = useState<Connection | null>(null);
   useEffect(() => {
@@ -252,11 +257,13 @@ function ServerSetting({ url, onChange, status }: { url: string; onChange: (u: s
         <button className="underline" onClick={() => (setV(url), setEdit(true))}>
           change
         </button>
+        <br />
+        On the same wifi as a friend hosting from the desktop app (Online &gt; Host a game): change this to the address their app shows.
       </p>
     );
   return (
     <div className="flex items-center gap-2 text-xs">
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="wss://example.com/ws" className="flex-1 border-2 border-[#f3973a] bg-[#17203a] px-2 py-1 text-[#f4ead2]" />
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder="192.168.1.5 (the host's address) or wss://example.com/ws" className="flex-1 border-2 border-[#f3973a] bg-[#17203a] px-2 py-1 text-[#f4ead2]" />
       <Button onClick={() => (onChange(v), setEdit(false))}>Save</Button>
       <Button variant="ghost" onClick={() => (onChange(""), setEdit(false))}>
         Default
