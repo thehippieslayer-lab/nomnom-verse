@@ -2,6 +2,7 @@ import { CardBack } from "@/components/game/table/CardBack";
 import type { Fx } from "@/components/game/table/useMatch";
 import { CARD_BY_ID, card, cardImage, faceImage } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
+import { REGION, regionOfSynergy } from "@/data/regions";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
 import { GENE_RULE } from "@/data/geneRules";
@@ -70,7 +71,19 @@ const SLOT_W = 83;
 const SLOT_H = 117;
 const ITEMS: Box[] = ROWS.map((y) => [23, y, 178, SLOT_H] as const);
 const PARTY: Box[] = ROWS.map((y) => [221, y, SLOT_W, SLOT_H] as const);
-const SECTOR: Box[] = [8, 97, 185, 273, 361].map((y) => [352, y, 116, 80] as const);
+const SECTOR_Y = [8, 97, 185, 273, 361] as const;
+/**
+ * The Sector cards stand narrower than the mat prints them, so each Lane has a strip of its own beside them (owner,
+ * 2026-12-05: "don't stack the character pips on top of the Sectors, put them to the side, that's the lane area"): the
+ * mat owner's Party Lane on the left, their Nomster Lane (where the enemy Party walks) on the right, each space level
+ * with its Sector.
+ */
+const SECTOR: Box[] = SECTOR_Y.map((y) => [374, y, 72, 80] as const);
+const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [308, y, 63, 80] as const);
+const LANE_NOM: Box[] = SECTOR_Y.map((y) => [449, y, 64, 80] as const);
+/** The whole length of each Lane strip, behind its spaces. */
+const STRIP_TOP = 4;
+const STRIP_BOTTOM = 474;
 const ENTRANCE: Box = [352, 448, 116, 24];
 /** N1–N6: N1 N3 N5 across the top row, N2 N4 N6 under them. */
 const NOMSTER: Box[] = [517, 618, 719].flatMap((x) => [ROWS[0], ROWS[1]].map((y) => [x, y, SLOT_W, SLOT_H] as const));
@@ -232,6 +245,32 @@ function WhyNot({ text, small = false }: { text: string; small?: boolean }) {
   );
 }
 
+/**
+ * A Lane's background: each Sector's stretch in its region's colours (ground over sky), blending into the next across
+ * the gap between them, and a faint texture of the land; before the reveal, plain.
+ */
+function laneBackground(sectors: string[]): string {
+  const span = STRIP_BOTTOM - STRIP_TOP;
+  const stops: string[] = [];
+  sectors.forEach((sid, k) => {
+    const c = CARD_BY_ID[sid];
+    const r = c && c.virtual !== "hidden" ? REGION.get(regionOfSynergy(c.synergy) ?? "city") : undefined;
+    const ground = r ? r.colours.ground : "#1a2240";
+    const sky = r ? r.colours.sky : "#10162c";
+    const accent = r ? r.colours.accent : "#3a4a8a";
+    const y0 = ((SECTOR_Y[k]! + 10 - STRIP_TOP) / span) * 100;
+    const y1 = ((SECTOR_Y[k]! + 70 - STRIP_TOP) / span) * 100;
+    const mid = (y0 + y1) / 2;
+    // Sky above, the region's own colour glowing through the middle, its ground below; the gaps between Sectors blend.
+    stops.push(
+      `${sky} ${y0.toFixed(1)}%`,
+      `color-mix(in srgb, ${accent} 38%, ${sky}) ${mid.toFixed(1)}%`,
+      `color-mix(in srgb, ${ground} 80%, ${accent}) ${y1.toFixed(1)}%`,
+    );
+  });
+  return `repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 3px, transparent 3px 9px), linear-gradient(to bottom, ${stops.join(", ")})`;
+}
+
 /** A location marker on a Sector space: whose card and which slot it stands for. */
 function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey }: { inst: Inst; state: GameState; upright: boolean; pick?: Pick; fx?: Fx[]; focus?: Set<string>; onInspect: (id: string) => void; spaceKey?: string }) {
   const key = `inst:${inst.id}`;
@@ -364,15 +403,22 @@ export function Playmat({
         );
       })}
 
+      {/* The Lane strips: each stretch takes the look of its Sector's region and blends into the next, like the landscape
+          changing along the road (owner, 2026-12-05). */}
+      {([
+        [308, 63],
+        [449, 64],
+      ] as const).map(([x, w]) => (
+        <div
+          key={x}
+          aria-hidden
+          className="pointer-events-none absolute rounded-[6px] shadow-[inset_0_0_8px_rgba(0,0,0,0.6)]"
+          style={{ ...at([x, STRIP_TOP, w, STRIP_BOTTOM - STRIP_TOP]), backgroundImage: laneBackground(p.sectors) }}
+        />
+      ))}
       {p.sectors.map((sid, index) => {
         const box = SECTOR[index];
         if (!box) return null;
-        const own = ownLane.find((x) => x.owner === owner && x.index === index);
-        const nom = nomLane.find((x) => x.owner === owner && x.index === index);
-        const n = own?.spaces ?? 1;
-        // Party half: walking order runs bottom to top. Nomster half: top to bottom.
-        const partySpaces = own ? Array.from({ length: n }, (_, j) => own.first + j).reverse() : [];
-        const nomSpaces = nom ? Array.from({ length: nom.spaces }, (_, j) => nom.first + j) : [];
         const c = CARD_BY_ID[sid];
         return (
           <div key={`s${index}`} className="absolute" style={at(box)}>
@@ -399,18 +445,18 @@ export function Playmat({
                   alt={c.label ?? c.name}
                   draggable={false}
                   // Basics (rules stage 1): a Sector is only its spaces, its effect off: drawn faded.
-                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[69.5%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : "opacity-80"} ${up ? "rotate-90" : "-rotate-90"}`}
+                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[111%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : "opacity-80"} ${up ? "rotate-90" : "-rotate-90"}`}
                 />
               )}
             </button>
             {/* The Sector's name, across it the right way up (owner, 2026-12-05: "the Sectors are impossible to read"); its
                 whole face shows in the side panel when it is pointed at. */}
-            <span className={`pointer-events-none absolute inset-x-[27%] z-[1] line-clamp-2 rounded-[3px] bg-[#0f1730]/90 px-[2px] text-center text-[clamp(6px,0.58vw,10px)] font-semibold leading-[1.15] text-[#f4ead2] ${up ? "bottom-[1%] rotate-180" : "top-[1%]"}`}>
+            <span className={`pointer-events-none absolute inset-x-[3%] z-[1] line-clamp-2 rounded-[3px] bg-[#0f1730]/90 px-[2px] text-center text-[clamp(6px,0.58vw,10px)] font-semibold leading-[1.15] text-[#f4ead2] ${up ? "bottom-[1%] rotate-180" : "top-[1%]"}`}>
               S{index + 1}
               {c && c.virtual !== "hidden" ? ` ${c.label ?? c.name}` : ""}
             </span>
             {/* Relics lie under the Sector (rulebook p.11): shown between the two Lanes. */}
-            <div className="pointer-events-none absolute inset-x-[34%] bottom-[4%] flex flex-col items-center gap-[4%]">
+            <div className="pointer-events-none absolute inset-x-[10%] bottom-[4%] flex flex-col items-center gap-[4%]">
               {state.inst
                 .filter((r) => r.loc === "relic" && r.sector?.owner === owner && r.sector.index === index)
                 .map((r) => (
@@ -435,11 +481,23 @@ export function Playmat({
                   </button>
                 ))}
             </div>
+          </div>
+        );
+      })}
+      {/* The Lanes' spaces, beside their Sectors. */}
+      {p.sectors.map((_, index) => {
+        const own = ownLane.find((x) => x.owner === owner && x.index === index);
+        const nom = nomLane.find((x) => x.owner === owner && x.index === index);
+        // Party Lane: walking order runs bottom to top. Nomster Lane: top to bottom.
+        const partySpaces = own ? Array.from({ length: own.spaces }, (_, j) => own.first + j).reverse() : [];
+        const nomSpaces = nom ? Array.from({ length: nom.spaces }, (_, j) => nom.first + j) : [];
+        return (
+          <div key={`l${index}`}>
             {[
-              { spaces: partySpaces, lane: owner, side: "left-0" },
-              { spaces: nomSpaces, lane: enemy, side: "right-0" },
-            ].map(({ spaces, lane, side }) => (
-              <div key={side} className={`pointer-events-none absolute ${side} top-0 flex h-full w-[36%] flex-col gap-[3%] p-[2%]`}>
+              { spaces: partySpaces, lane: owner, box: LANE_PARTY[index]!, side: "p" },
+              { spaces: nomSpaces, lane: enemy, box: LANE_NOM[index]!, side: "n" },
+            ].map(({ spaces, lane, box, side }) => (
+              <div key={side} style={at(box)} className="pointer-events-none absolute flex flex-col gap-[3px] p-[3px]">
                 {spaces.map((sp) => {
                   const key = `space:${lane}:${sp}`;
                   const target = pick?.targets.has(key);
@@ -449,8 +507,8 @@ export function Playmat({
                       data-space={`${lane}:${sp}`}
                       data-key={key}
                       onClick={target ? () => pick!.onKey(key) : undefined}
-                      className={`flex min-h-0 flex-1 items-center justify-center gap-[4%] rounded-[3px] border ${
-                        target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-fg/50 bg-bg/45"
+                      className={`flex min-h-0 flex-1 items-center justify-center gap-[4%] rounded-[4px] border ${
+                        target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-white/35 bg-black/15"
                       }`}
                     >
                       {on(lane as 0 | 1, sp).map((b) => (
