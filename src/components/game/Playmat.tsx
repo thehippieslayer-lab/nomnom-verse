@@ -1,6 +1,6 @@
 import { CardBack } from "@/components/game/table/CardBack";
 import type { Fx } from "@/components/game/table/useMatch";
-import { CARD_BY_ID, card, cardImage } from "@/data/cards";
+import { CARD_BY_ID, card, cardImage, faceImage } from "@/data/cards";
 import { laneOf, laneSectors } from "@/engine/board";
 import { heartsLeft } from "@/engine/engine";
 import { genes, stat } from "@/engine/stats";
@@ -264,8 +264,9 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey }: 
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
-      {c.art && c.virtual !== "hidden" ? <img src={cardImage(c, "art")} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-top opacity-90" /> : null}
-      <span className="relative rounded-[2px] bg-black/60 px-[1px] text-white">{slotName(inst)}</span>
+      {c.art && c.virtual !== "hidden" ? <img src={faceImage(c)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : null}
+      {/* Which slot it stands for, in a corner, off the face. */}
+      <span className="absolute left-0 top-0 rounded-br-[3px] bg-black/70 px-[2px] text-[clamp(5px,0.5vw,8px)] leading-tight text-white">{slotName(inst)}</span>
       {c.virtual !== "hidden" && hearts !== null && (
         <span className="absolute inset-x-0 bottom-0 flex justify-between bg-black/75 px-[1px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.45vw,7px)] leading-[1.3] text-white" title={`${hearts} hearts, Power ${power}`}>
           <span className="text-[#ff8fa3]">{hearts}♥</span>

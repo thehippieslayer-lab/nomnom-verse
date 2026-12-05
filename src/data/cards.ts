@@ -3777,10 +3777,19 @@ export function quietSector(id: string): string {
  * uses copies made by scripts/card-images.py: `art` the illustration (400x317), `sm` the whole face small (320 wide),
  * `md` the whole face readable (760 wide); `full` is the original. Empty for a card with no picture.
  */
-export function cardImage(c: Pick<CardDef, "art"> | undefined, size: "art" | "sm" | "md" | "full"): string {
+export function cardImage(c: Pick<CardDef, "art"> | undefined, size: "art" | "sm" | "md" | "full" | "face"): string {
   const a = c?.art ?? "";
   if (!a || size === "full" || !a.startsWith("/cards/") || !a.endsWith(".png")) return a;
   return `/cards/${size}/${a.slice("/cards/".length, -4)}.webp`;
+}
+
+/**
+ * A character's face, cropped from its illustration (owner, 2026-12-05: the markers on the Sectors show each
+ * character's face): Champions, Nomsters and Bosses, made by scripts/face-crops.py from docs/nomnom/face-crops.json.
+ * Other cards have none: their illustration stands in.
+ */
+export function faceImage(c: Pick<CardDef, "art" | "type"> | undefined): string {
+  return c && (c.type === "champion" || c.type === "nomster" || c.type === "boss") ? cardImage(c, "face") : cardImage(c, "art");
 }
 
 // The starter decks are in src/data/decks.ts.
