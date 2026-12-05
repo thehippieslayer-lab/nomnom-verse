@@ -7,6 +7,7 @@
  * human's view (K12) and each action's events (K13); the other seat is the AI (A1).
  */
 import { downloadText } from "@/data/aiLog";
+import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio } from "./audio";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
@@ -414,6 +415,23 @@ export function Table({
   const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
   if (fighting) lastPlace.current = fighting;
   const place = stage ? { region: stage, sector: null } : lastPlace.current;
+  // The music follows the fighting (owner, 2026-12-05: our own chiptune), from the first touch of the page.
+  useEffect(() => {
+    setMusic(place.region);
+  }, [place.region]);
+  useEffect(() => {
+    const go = () => unlockAudio();
+    window.addEventListener("pointerdown", go);
+    window.addEventListener("keydown", go);
+    return () => {
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("keydown", go);
+      setMusic(null);
+    };
+  }, []);
+  const [sound, setSound] = useState(audioSettings);
+  useEffect(() => onAudioSettings(setSound), []);
+  const [soundOpen, setSoundOpen] = useState(false);
   const litInst = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : look?.instId ? view.inst.find((i) => i.id === look.instId) : undefined;
   const lit = new Set<string>(hover ? card(hover).genetics : litInst ? genesOf(view, litInst) : look ? card(look.cardId).genetics : []);
   const me = view.players[HUMAN]!;
@@ -491,7 +509,7 @@ export function Table({
         </div>
       )}
       {/* The other explorer: name, counts, hand face down. */}
-      <header className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
+      <header style={{ zIndex: 60 }} className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
         <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
         {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
         <a href="/" className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse: the title screen" title="Title screen">
@@ -534,6 +552,24 @@ export function Table({
               </Button>
             </>
           )}
+          <span className="relative hidden sm:inline-flex">
+            <Button variant="ghost" onClick={() => setSoundOpen((v) => !v)} title="Music and sound volume" aria-expanded={soundOpen}>
+              {sound.music + sound.sfx === 0 ? "Sound off" : "Sound"}
+            </Button>
+            {soundOpen && (
+              <div className="nn-panel absolute right-0 top-full z-50 mt-1 flex w-56 flex-col gap-2 p-3 text-[13px]" role="dialog" aria-label="Sound">
+                {(["music", "sfx"] as const).map((k) => (
+                  <label key={k} className="flex items-center gap-2">
+                    <span className="w-14">{k === "music" ? "Music" : "Effects"}</span>
+                    <input type="range" min={0} max={1} step={0.05} value={sound[k]} onChange={(e) => setAudio({ [k]: Number(e.target.value) })} className="flex-1 accent-[#f3973a]" />
+                  </label>
+                ))}
+                <button type="button" className="self-start text-[12px] underline text-muted" onClick={() => setAudio(sound.music + sound.sfx === 0 ? { music: 0.35, sfx: 0.6 } : { music: 0, sfx: 0 })}>
+                  {sound.music + sound.sfx === 0 ? "Turn sound on" : "Mute all"}
+                </button>
+              </div>
+            )}
+          </span>
           <Button variant="ghost" className="hidden sm:inline-flex" onClick={toggleAnim} title="Animations on or off">
             {anim ? "Anim on" : "Anim off"}
           </Button>

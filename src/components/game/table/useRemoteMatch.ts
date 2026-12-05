@@ -3,6 +3,7 @@
  * state is this seat's view as the server sends it, the legal actions are the server's, and an action is sent, not
  * applied here. Nothing plays itself but a pass with nothing else to choose.
  */
+import { soundsFor } from "./audio";
 import type { Connection, ServerMsg } from "@/components/online/net";
 import { decider, type AiNote } from "@/engine/ai";
 import type { GameEvent } from "@/engine/journal";
@@ -31,7 +32,9 @@ export function useRemoteMatch(conn: Connection, first: StateMsg) {
         setOpponentOnline(m.opponentOnline);
         // Who just acted: whoever was deciding before this state.
         const who = decider(last.current.view);
+        const wasOver = last.current.view.winner !== null;
         last.current = m;
+        soundsFor(null, m.view.events ?? [], new Set(m.view.inst.filter((i) => i.loc === "boss").map((i) => i.id)), m.view.winner, m.seat, wasOver);
         setMsg(m);
         if (m.log.length) setBeats((b) => [...b, ...m.log.map((text) => ({ key: ++seq.current, who, text }))].slice(-30));
         const marks = (m.view.events ?? []).flatMap((e: GameEvent): Fx[] => {
