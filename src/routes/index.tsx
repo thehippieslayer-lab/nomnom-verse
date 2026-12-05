@@ -1,7 +1,9 @@
 import "@/components/game/table/retro.css";
 import { RegionBackdrop } from "@/components/game/table/RegionBackdrop";
 import { STARTER_DECKS, checkDeck, loadDecks, type Deck } from "@/data/deckbook";
-import { REGIONS, type RegionId } from "@/data/regions";
+import { REGIONS, regionOfSynergy, type RegionId } from "@/data/regions";
+import { CARD_BY_ID } from "@/data/cards";
+import { setMusic, unlockAudio } from "@/components/game/table/audio";
 import { LESSONS, STAGE_NAME, lessonsDone } from "@/components/game/table/tutorial";
 import type { RulesStage } from "@/engine/types";
 import { createFileRoute } from "@tanstack/react-router";
@@ -22,6 +24,11 @@ const LEVELS: { id: Level; label: string; about: string }[] = [
  * at one screen, online, and the rest of the game's pages. The backdrop tours the six regions. (All 167 card faces,
  * which this page used to list, are browsed at /decks.)
  */
+function regionOf(n: number): RegionId {
+  const c = CARD_BY_ID[`ks-bs-${n}`];
+  return (c && regionOfSynergy(c.synergy)) || "jungle";
+}
+
 function Title() {
   // Decks and the level are kept on this device: read once the page is live (the pre-built page has the starters).
   const [decks, setDecks] = useState<Deck[]>(STARTER_DECKS);
@@ -30,7 +37,8 @@ function Title() {
   const [level, setLevel] = useState<Level>("normal");
   const [rules, setRules] = useState<RulesStage>(3);
   const [done, setDone] = useState<number[]>([]);
-  const [region, setRegion] = useState<RegionId>("jungle");
+  // The backdrop walks through every Sector of the set (owner, 2026-12-05: "use every sector as the vibe").
+  const [sector, setSector] = useState(116);
   useEffect(() => {
     setDecks(loadDecks().filter((d) => checkDeck(d).ok));
     setDone(lessonsDone());
@@ -40,8 +48,18 @@ function Title() {
     } catch {
       /* Normal */
     }
-    const t = setInterval(() => setRegion((r) => REGIONS[(REGIONS.findIndex((x) => x.id === r) + 1) % REGIONS.length]!.id), 9000);
-    return () => clearInterval(t);
+    const t = setInterval(() => setSector((n) => (n >= 130 ? 108 : n + 1)), 9000);
+    // The title screen's own theme (owner, 2026-12-05: "the main menu needs music"), from the first touch of the page.
+    setMusic("title");
+    const go = () => unlockAudio();
+    window.addEventListener("pointerdown", go);
+    window.addEventListener("keydown", go);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener("pointerdown", go);
+      window.removeEventListener("keydown", go);
+      setMusic(null);
+    };
   }, []);
   const chooseLevel = (v: Level) => {
     setLevel(v);
@@ -56,14 +74,14 @@ function Title() {
   const item = "nn-btn flex w-full items-center justify-center !py-3 text-center";
   return (
     <div className="nn-retro flex min-h-dvh flex-col overflow-clip">
-      <RegionBackdrop region={region} />
+      <RegionBackdrop region={regionOf(sector)} sector={sector} />
       <main className="nn-layer mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 p-4">
         <h1 className="nn-chrome text-center text-[clamp(28px,9vw,56px)] leading-[1.05]" aria-label="NomNom Verse">
           NOMNOM
           <br />
           VERSE
         </h1>
-        <p className="nn-pixel nn-neon-acid !text-[9px]">STAGE ▸ {REGIONS.find((r) => r.id === region)!.name.toUpperCase()}</p>
+        <p className="nn-pixel nn-neon-acid !text-[9px]">STAGE ▸ {(REGIONS.find((r) => r.id === regionOf(sector))?.name ?? "").toUpperCase()} · {(CARD_BY_ID[`ks-bs-${sector}`]?.name ?? "").toUpperCase()}</p>
 
         <section className="nn-panel nn-hot flex w-full flex-col gap-2 p-4" aria-label="Play against the AI">
           <p className="nn-pixel nn-neon-acid !text-[11px]">1 PLAYER</p>

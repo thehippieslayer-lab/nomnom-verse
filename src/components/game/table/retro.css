@@ -133,6 +133,13 @@
 }
 .nn-retro .nn-firefly { animation: nn-firefly 4.5s steps(18) infinite; }
 
+/* A Sector's backdrop pans slowly across its scene. */
+@keyframes nn-drift {
+  0% { transform: scale(1.12) translate(-2.5%, 0); }
+  100% { transform: scale(1.12) translate(2.5%, -1.5%); }
+}
+.nn-drift { animation: nn-drift 40s ease-in-out infinite alternate; }
+
 /* The turn banner: a stage card on a Sector plate. */
 .nn-retro .nn-banner {
   font-family: "Press Start 2P", monospace;
@@ -150,6 +157,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nn-retro .nn-firefly,
+  .nn-drift,
   .nn-retro .nn-blink { animation: none; }
 }
 
