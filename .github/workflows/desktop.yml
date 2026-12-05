@@ -1,4 +1,4 @@
-# The desktop app (Windows), labelled by the date and time it was made (UTC), e.g. 2026-12-05_0041.
+# The desktop app (Windows, and Ubuntu as a .deb), labelled by the date and time it was made (UTC), e.g. 2026-12-05_0041.
 #
 # - Every change to main builds a patch: the game without the card pictures, about 6 MB (Actions > the "desktop" run >
 #   Artifacts > NomNom-Verse-Patch-<date>). In the app, Help > Install a patch… takes the downloaded zip. A patch
@@ -84,4 +84,31 @@ jobs:
         with:
           name: NomNom-Verse-Setup-${{ env.NN_BUILT }}
           path: release/*.exe
+          if-no-files-found: error
+
+  # Ubuntu (owner, 2026-12-05): a .deb package, beside the Windows installer on every build. The same patches fit it.
+  ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: When it was made
+        run: echo "NN_BUILT=$(date -u +%Y-%m-%d_%H%M)" >> "$GITHUB_ENV"
+      - name: Version from the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      - name: Build the app folder
+        run: node scripts/desktop-build.mjs
+        env:
+          NN_UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
+      - name: Build the Ubuntu package
+        run: npx electron-builder --linux deb --publish never '-c.deb.artifactName=NomNom-Verse-Ubuntu-'"$NN_BUILT"'.${ext}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NomNom-Verse-Ubuntu-${{ env.NN_BUILT }}
+          path: release/*.deb
           if-no-files-found: error

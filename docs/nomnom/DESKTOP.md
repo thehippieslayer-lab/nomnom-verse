@@ -1,4 +1,4 @@
-# The desktop app (Windows)
+# The desktop app (Windows and Ubuntu)
 
 NomNom Verse as a Windows program: an installer (`NomNom-Verse-Setup-<date>.exe`, labelled by when it was made, UTC, e.g. `2026-12-05_0041`) that puts the game on the PC,
 with a Start-menu shortcut, and keeps itself up to date from this repository's GitHub Releases. The whole app updates,
@@ -37,6 +37,14 @@ The repository is private, so the app reads its Releases with a token baked into
    value: the token. Never put it in the code, a file in the repository or a chat.
 
 A build without the secret runs normally but cannot update (Help > Check for updates says so).
+
+## Ubuntu (owner, 2026-12-05)
+
+Every build also makes **NomNom-Verse-Ubuntu-<date>.deb** (`electron-builder.yml`, `linux` and `deb`; the `ubuntu` job
+in `.github/workflows/desktop.yml`), for Ubuntu 22.04 and 24.04: install it from the App Center or with
+`sudo apt install ./NomNom-Verse-Ubuntu-<date>.deb`. It is the same app: the same patches fit it, Online > Host a game
+works the same (no firewall prompt), and its data is in `~/.config/NomNom Verse/`. Built and launched on Linux here
+(the title screen draws); not yet tried on a real Ubuntu desktop.
 
 ## Patches (early builds)
 
