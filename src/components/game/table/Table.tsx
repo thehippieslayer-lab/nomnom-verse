@@ -9,7 +9,9 @@
 import { downloadText } from "@/data/aiLog";
 import { AttackLayer, rememberPlaces } from "./AttackLayer";
 import { attackStyle } from "./attackFx";
-import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio, type Track } from "./audio";
+import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio } from "./audio";
+import { PlaylistPanel, useNowPlaying } from "./Playlist";
+import { SONGS } from "./songs";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
 import { HoverCard, Playmat } from "@/components/game/Playmat";
@@ -456,12 +458,16 @@ export function Table({
     if (st && (st.boss || st.kind === "quake")) boardRef.current?.animate([{ transform: "translate(0,0)" }, { transform: "translate(-7px,3px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(0,0)" }], { duration: st.boss ? 600 : 380, delay: st.boss ? 150 : 250 });
   }, [m.fx, anim]); // eslint-disable-line react-hooks/exhaustive-deps
   // The music follows the fighting (owner, 2026-12-05: our own chiptune), from the first touch of the page.
-  // Each Sector has its own track on its region's groove (owner, 2026-12-05).
+  // The songs play from the playlist through the match; the backdrop shows the Sector of the song playing (owner,
+  // 2026-12-05), or before any plays, the Sector where the fighting is.
   const stageNumber = stageSectorId ? Number(/^ks-bs-(\d+)$/.exec(stageSectorId)?.[1] ?? 0) : 0;
-  const track: Track = stageNumber && stageNumber >= 108 && stageNumber <= 130 ? `sector:${stageNumber}:${place.region}` : place.region;
+  const song = useNowPlaying();
+  const backdropSector = song ?? (stageNumber >= 108 && stageNumber <= 130 ? stageNumber : null);
+  const backdropRegion = song !== null ? (regionOfSynergy(CARD_BY_ID[`ks-bs-${song}`]?.synergy) ?? place.region) : place.region;
   useEffect(() => {
-    setMusic(track);
-  }, [track]);
+    setMusic("match");
+  }, []);
+  const [showPlaylist, setShowPlaylist] = useState(false);
   useEffect(() => {
     const go = () => unlockAudio();
     window.addEventListener("pointerdown", go);
@@ -550,7 +556,8 @@ export function Table({
         else setPeek(true);
       }}
     >
-      <RegionBackdrop region={place.region} sector={stageNumber && stageNumber >= 108 && stageNumber <= 130 ? stageNumber : null} />
+      <RegionBackdrop region={backdropRegion} sector={backdropSector} />
+      {showPlaylist && <PlaylistPanel onClose={() => setShowPlaylist(false)} />}
       <div className="nn-crt" aria-hidden />
       {/* P1: between two people at one screen, a curtain hides the table until the next player is looking. */}
       {curtainFor !== null && (
@@ -613,6 +620,10 @@ export function Table({
                     <input type="range" min={0} max={1} step={0.05} value={sound[k]} onChange={(e) => setAudio({ [k]: Number(e.target.value) })} className="flex-1 accent-[#f3973a]" />
                   </label>
                 ))}
+                <button type="button" className="flex justify-between gap-2 text-left hover:text-[#f3973a]" onClick={() => (setShowPlaylist(true), setMenuOpen(false))} title="Songs on and off, shuffle or your own order">
+                  <span>Playlist</span>
+                  <span className="truncate text-[11px] text-muted">{song !== null ? `♪ ${SONGS[song]?.name}` : ""}</span>
+                </button>
                 <button type="button" className="flex justify-between text-left hover:text-[#f3973a]" onClick={toggleAnim}>
                   <span>Animations</span>
                   <span>{anim ? "on" : "off"}</span>

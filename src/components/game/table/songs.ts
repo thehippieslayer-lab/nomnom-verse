@@ -318,3 +318,43 @@ export const TITLE_SONG: Song = {
 
 /** When no Sector is known: a song of the region. */
 export const REGION_SONG: Record<string, number> = { city: 110, jungle: 116, water: 122, tundra: 124, mountain: 127, desert: 130 };
+
+/**
+ * How a song runs from start to end, 90 to 120 seconds (owner, 2026-12-05: "each song needs to be about 90-120 seconds
+ * long"), made from its eight bars: an intro (the beat and the bass), the theme, the theme again in harmony, a middle
+ * part (the theme a fourth up, other chords and a lighter beat), now and then a drum break, the theme again, and an
+ * outro that winds down.
+ */
+export type Section = "intro" | "A" | "A2" | "B" | "break" | "outro";
+export type ArrangedBar = { section: Section; bar: number };
+
+const arranged = new Map<Song, ArrangedBar[]>();
+export function arrangement(song: Song): ArrangedBar[] {
+  const hit = arranged.get(song);
+  if (hit) return hit;
+  const barSec = ((song.steps ?? 16) * 60) / song.bpm / 4;
+  const target = Math.round(100 / barSec);
+  const cycle: [Section, number][] = [["A", 8], ["B", 8], ["A2", 8], ["break", 4], ["A", 8], ["A2", 8], ["B", 8], ["A2", 8]];
+  const out: ArrangedBar[] = [];
+  const add = (section: Section, n: number) => {
+    for (let b = 0; b < n; b++) out.push({ section, bar: b % 8 });
+  };
+  add("intro", 4);
+  for (let k = 0; out.length + 4 < target || k === 0; k++) {
+    const [sec, n] = cycle[k % cycle.length]!;
+    // Never end on a break or a middle part: the theme comes back before the outro.
+    if (out.length + n + 4 >= target && (sec === "break" || sec === "B")) {
+      add("A2", 8);
+      break;
+    }
+    add(sec, n);
+  }
+  add("outro", 4);
+  arranged.set(song, out);
+  return out;
+}
+
+/** A song's length in seconds. */
+export function songSeconds(song: Song): number {
+  return (arrangement(song).length * (song.steps ?? 16) * 60) / song.bpm / 4;
+}

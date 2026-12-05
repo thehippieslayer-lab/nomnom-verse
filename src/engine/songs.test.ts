@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CARDS } from "../data/cards.ts";
-import { SONGS, TITLE_SONG, type Song } from "../components/game/table/songs.ts";
+import { SONGS, TITLE_SONG, arrangement, songSeconds, type Song } from "../components/game/table/songs.ts";
 
 const eighths = (melody: string) =>
   melody.split(/\s+/).filter((t) => t && t !== "|").length;
@@ -32,4 +32,15 @@ test("every Sector of the set has its own song, and every song is well formed", 
   }
   assert.equal(names.size, 23, "no two Sectors share a melody");
   check("the title", TITLE_SONG);
+});
+
+test("every song runs 90 to 120 seconds, from an intro to an outro (owner, 2026-12-05)", () => {
+  for (const s of [...Object.values(SONGS), TITLE_SONG]) {
+    const sec = songSeconds(s);
+    assert.ok(sec >= 90 && sec <= 120, `${s.name}: ${Math.round(sec)} s`);
+    const a = arrangement(s);
+    assert.equal(a[0]!.section, "intro", `${s.name} starts with its intro`);
+    assert.equal(a[a.length - 1]!.section, "outro", `${s.name} ends with its outro`);
+    assert.ok(a.some((b) => b.section === "B"), `${s.name} has a middle part`);
+  }
 });

@@ -11,7 +11,7 @@
  */
 import type { RegionId } from "@/data/regions";
 import { attackStyle, pitchOf, type AttackKind, type BossSound, type DeathKind } from "./attackFx";
-import { REGION_SONG, SONGS, TITLE_SONG, type DrumKey, type FxKey, type Song, type Wave } from "./songs";
+import { REGION_SONG, SONGS, TITLE_SONG, arrangement, type DrumKey, type FxKey, type Song, type Wave } from "./songs";
 
 type Settings = { music: number; sfx: number };
 const KEY = "nn-audio";
@@ -276,13 +276,82 @@ export function sfx(kind: Sfx, amount = 1) {
 
 /**
  * The music: a song for every Sector, written in `songs.ts` (owner, 2026-12-05: "a chiptune song that matches the vibe
- * of each sector and its art"), and the title theme. The table plays the song of the Sector where the fighting is,
- * changing at the end of a bar.
+ * of each sector and its art"), each 90 to 120 seconds, and the title theme. In a match the songs play one after
+ * another from the playlist, shuffled or in the person's own order (owner, 2026-12-05: "songs play randomly during the
+ * match; a playlist in the menu to toggle songs on and off or make a custom order"); the table's backdrop shows the
+ * Sector of the song playing.
  */
-export type Track = "title" | RegionId | `sector:${number}:${RegionId}`;
+export type Track = "title" | "match" | RegionId | `sector:${number}:${RegionId}`;
+
+/** The playlist: every song in the person's order, the ones switched off, and whether to shuffle. Kept on this device. */
+export type Playlist = { order: number[]; off: number[]; shuffle: boolean };
+const PKEY = "nn-playlist";
+const ALL_SONGS = Object.keys(SONGS).map(Number).sort((x, y) => x - y);
+let list: Playlist = { order: ALL_SONGS, off: [], shuffle: true };
+try {
+  const v = typeof localStorage === "undefined" ? null : JSON.parse(localStorage.getItem(PKEY) ?? "null");
+  if (v && Array.isArray(v.order) && Array.isArray(v.off)) {
+    const order = (v.order as number[]).filter((n) => SONGS[n]);
+    list = { order: [...order, ...ALL_SONGS.filter((n) => !order.includes(n))], off: (v.off as number[]).filter((n) => SONGS[n]), shuffle: v.shuffle !== false };
+  }
+} catch {
+  /* the whole set, shuffled */
+}
+const listListeners = new Set<(p: Playlist) => void>();
+export function playlist(): Playlist {
+  return list;
+}
+export function onPlaylist(fn: (p: Playlist) => void): () => void {
+  listListeners.add(fn);
+  return () => listListeners.delete(fn);
+}
+export function setPlaylist(next: Partial<Playlist>) {
+  list = { ...list, ...next };
+  try {
+    localStorage.setItem(PKEY, JSON.stringify(list));
+  } catch {
+    /* this visit only */
+  }
+  for (const fn of listListeners) fn(list);
+}
+
+/** The song playing in a match (its Sector's card number), and listeners for when it changes. */
+let current: number | null = null;
+let queued: number | null = null;
+const nowListeners = new Set<(n: number | null) => void>();
+export function nowPlaying(): number | null {
+  return wanted === "match" ? current : null;
+}
+export function onNowPlaying(fn: (n: number | null) => void): () => void {
+  nowListeners.add(fn);
+  return () => nowListeners.delete(fn);
+}
+function announce() {
+  for (const fn of nowListeners) fn(nowPlaying());
+}
+/** The next song from the playlist: a random one of those switched on (not the one just played), or the next in order. */
+function nextSong(): number {
+  let on = list.order.filter((n) => !list.off.includes(n) && SONGS[n]);
+  if (!on.length) on = list.order.filter((n) => SONGS[n]);
+  if (list.shuffle) {
+    const pool = on.length > 1 ? on.filter((n) => n !== current) : on;
+    return pool[Math.floor(Math.random() * pool.length)]!;
+  }
+  const at = current === null ? -1 : on.indexOf(current);
+  return on[(at + 1) % on.length]!;
+}
+/** Skip to the next song (at the end of the bar). */
+export function skipSong() {
+  queued = nextSong();
+}
+/** Play this song now (at the end of the bar). */
+export function playSong(n: number) {
+  if (SONGS[n]) queued = n;
+}
 
 function songOf(track: Track): Song {
   if (track === "title") return TITLE_SONG;
+  if (track === "match") return SONGS[current ?? ALL_SONGS[0]!]!;
   if (track.startsWith("sector:")) {
     const [, n, region] = track.split(":");
     return SONGS[Number(n)] ?? SONGS[REGION_SONG[region!] ?? 116]!;
@@ -341,8 +410,8 @@ function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave,
   osc.stop(at + dur + 0.05);
 }
 
-/** A song's melody read once into notes: start step, length in steps, pitch (MIDI). */
-type Note = { step: number; len: number; midi: number };
+/** A song's melody read once into notes: start step, length in steps, scale degree and accidental. */
+type Note = { step: number; len: number; deg: number; acc: number };
 const melodies = new Map<Song, Note[]>();
 function degreeMidi(song: Song, deg: number, acc: number, octave: number): number {
   const n = song.scale.length;
@@ -354,7 +423,6 @@ function melodyOf(song: Song): Note[] {
   if (hit) return hit;
   const notes: Note[] = [];
   let step = 0;
-  const oct = song.lead.oct ?? 2;
   for (const tok of song.melody.split(/\s+/).filter((t) => t && t !== "|")) {
     const parts = tok.split(":");
     const each = 2 / parts.length;
@@ -364,7 +432,7 @@ function melodyOf(song: Song): Note[] {
         if (last) last.len += each;
       } else if (p !== ".") {
         const m = /^(-?\d+)([#b]?)$/.exec(p);
-        if (m) notes.push({ step, len: each, midi: degreeMidi(song, Number(m[1]), m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0, oct) });
+        if (m) notes.push({ step, len: each, deg: Number(m[1]), acc: m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0 });
       }
       step += each;
     }
@@ -382,9 +450,11 @@ let timer: ReturnType<typeof setInterval> | null = null;
 let step = 0;
 let nextAt = 0;
 
-/** Play this track (null: silence). It changes at the next bar. */
+/** Play this track (null: silence): "title", "match" (the playlist), or one Sector's song. It changes at the next bar. */
 export function setMusic(track: Track | null) {
   wanted = track;
+  if (track === "match" && current === null) current = nextSong();
+  announce();
   if (!ctx) return;
   if (track && !timer) startScheduler();
   if (!track && timer) stopScheduler();
@@ -407,84 +477,115 @@ function schedule() {
   if (!ctx || !musicGain || !wanted) return;
   if (ctx.state !== "running") return;
   while (nextAt < ctx.currentTime + 0.2) {
-    const cur = songOf(playing ?? wanted);
-    const bar = cur.steps ?? 16;
-    if (step % bar === 0 && playing !== wanted) {
-      playing = wanted;
-      step = 0;
+    const per = songOf(playing ?? wanted).steps ?? 16;
+    if (step % per === 0) {
+      if (playing !== wanted) {
+        playing = wanted;
+        step = 0;
+      }
+      // In a match: the next song when this one ends, or the one asked for.
+      const len = arrangement(songOf(playing)).length * per;
+      if (playing === "match" && (queued !== null || step >= len)) {
+        current = queued ?? nextSong();
+        queued = null;
+        step = 0;
+        announce();
+      } else if (step >= len) step = 0;
     }
     const song = songOf(playing ?? wanted);
-    const per = song.steps ?? 16;
     playStep(song, step, nextAt);
     nextAt += 60 / song.bpm / 4;
-    step = (step + 1) % (per * 8);
+    step++;
   }
 }
 
 function playStep(song: Song, k: number, at0: number) {
   const out = musicGain!;
   const per = song.steps ?? 16;
-  const bar = Math.floor(k / per);
+  const arr = arrangement(song);
+  const { section, bar } = arr[Math.floor(k / per) % arr.length]!;
   const s = k % per;
   const six = 60 / song.bpm / 4;
   // Swing: the off eighths come late.
   const at = song.swing && s % 4 === 2 ? at0 + six * song.swing * 2 : at0;
-  const chord = song.chords[bar % song.chords.length]!;
+  // The middle part moves a fourth up; the outro fades.
+  const shift = section === "B" ? 3 : 0;
+  const amp = section === "outro" ? 1 - bar * 0.18 : section === "B" ? 0.9 : 1;
+  const chord = song.chords[bar % song.chords.length]! + shift;
   const tones = chordTones(chord);
   const pitch = (deg: number, octave: number) => midi(degreeMidi(song, deg, 0, octave));
+  const lead = section === "A" || section === "A2" || section === "B" || section === "outro";
+  const layers = section !== "break" && !(section === "intro" && bar < 2);
+  const light = section === "intro" || section === "B" || section === "outro";
 
-  // Drums.
+  // Drums: all of them in the theme and the break; only the accents in the intro, middle part and outro.
   for (const [name, pat] of Object.entries(song.kit) as [Drum, string][]) {
     const ch = pat[s];
-    if (ch === "x" || ch === "o") drum(out, name, at, ch === "x");
+    if (ch === "x" || (ch === "o" && !light)) {
+      if (section === "outro" && (bar === 3 ? s > 0 : bar === 2 && name !== "kick")) continue;
+      drum(out, name, at, ch === "x");
+    }
   }
-  // A fill into the top of the loop.
-  if (bar === 7 && s >= per - 4 && song.kit.kick) drum(out, s < per - 2 ? "mid" : "low", at, s % 2 === 0);
+  // A fill into each new part.
+  const lastBar = section === "intro" || section === "break" || section === "outro" ? 3 : 7;
+  if (bar === lastBar && section !== "outro" && s >= per - 4) drum(out, s < per - 2 ? "mid" : "low", at, s % 2 === 0);
 
-  // Bass.
+  // Bass (from the intro's second bar).
   const b = song.bass.pattern[s];
-  if (b && b !== ".") {
+  if (b && b !== "." && !(section === "intro" && bar === 0) && !(section === "outro" && bar === 3 && s > 0)) {
     let next = 1;
     while (next < 8 && song.bass.pattern[(s + next) % per] === ".") next++;
     const f = b === "o" ? pitch(chord, 1) : pitch(chord + Number(b), 0);
-    tone(out, at, f, six * next * 0.9, song.bass.wave, song.bass.vol, { pluck: next <= 2 });
+    const last = section === "outro" && bar === 3;
+    tone(out, at, f, last ? six * per : six * next * 0.9, song.bass.wave, song.bass.vol * amp, { pluck: !last && next <= 2 });
   }
 
   // Layers: arpeggios, picked rolls, chord stabs, held pads.
-  for (const L of song.layers ?? []) {
-    const oct = L.oct ?? 1;
-    if (L.kind === "pad") {
-      if (s === 0) for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * per * 0.95, L.wave, L.vol);
-      continue;
-    }
-    const ch = L.pattern?.[s];
-    if (!ch || ch === ".") continue;
-    if (L.kind === "stab") {
-      const v = ch === "o" ? L.vol * 0.6 : L.vol;
-      for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * 0.8, L.wave, v, { pluck: true });
-    } else {
-      const t = tones[Number(ch)] ?? chord;
-      tone(out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol, { pluck: true });
+  if (layers) {
+    for (const L of song.layers ?? []) {
+      const oct = L.oct ?? 1;
+      if (L.kind === "pad") {
+        if (s === 0) for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * per * 0.95, L.wave, L.vol * amp);
+        continue;
+      }
+      const ch = L.pattern?.[s];
+      if (!ch || ch === ".") continue;
+      if (L.kind === "stab") {
+        const v = (ch === "o" ? L.vol * 0.6 : L.vol) * amp;
+        for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * 0.8, L.wave, v, { pluck: true });
+      } else {
+        const t = tones[Number(ch)] ?? chord;
+        tone(out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol * amp, { pluck: true });
+      }
     }
   }
 
-  // The lead.
-  const notes = melodyOf(song);
-  for (let i = 0; i < notes.length; i++) {
-    const n = notes[i]!;
-    if (Math.floor(n.step) !== k) continue;
-    const startAt = at + (n.step - Math.floor(n.step)) * six;
-    const f = midi(n.midi);
-    const prev = notes[i - 1];
-    const len = six * n.len * (song.lead.staccato ? 0.55 : 0.92);
-    const from = song.lead.slide && prev && prev.step + prev.len >= n.step - 0.01 ? midi(prev.midi) : undefined;
-    tone(out, startAt, f, len, song.lead.wave, song.lead.vol, { vib: song.lead.vib, from });
-    if (song.lead.echo) tone(out, startAt + six * 3, f, len, song.lead.wave, song.lead.vol * 0.3, { vib: song.lead.vib });
+  // The lead: the theme; again with a voice an octave under it; a fourth up on another voice in the middle; its last
+  // four bars in the outro.
+  if (lead) {
+    const notes = melodyOf(song);
+    const mbar = section === "outro" ? bar + 4 : bar;
+    const local = mbar * per + s;
+    const oct = song.lead.oct ?? 2;
+    const wave: Wave = section === "B" ? (song.lead.wave === "tri" || song.lead.wave === "sine" ? "p25" : "tri") : song.lead.wave;
+    const vol = (section === "B" && (wave === "tri") ? song.lead.vol * 1.8 : song.lead.vol) * amp;
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i]!;
+      if (Math.floor(n.step) !== local) continue;
+      const startAt = at + (n.step - Math.floor(n.step)) * six;
+      const f = midi(degreeMidi(song, n.deg + shift, n.acc, oct));
+      const prev = notes[i - 1];
+      const len = six * n.len * (song.lead.staccato ? 0.55 : 0.92);
+      const from = song.lead.slide && prev && prev.step + prev.len >= n.step - 0.01 ? midi(degreeMidi(song, prev.deg + shift, prev.acc, oct)) : undefined;
+      tone(out, startAt, f, len, wave, vol, { vib: song.lead.vib, from });
+      if (song.lead.echo) tone(out, startAt + six * 3, f, len, wave, vol * 0.3, { vib: song.lead.vib });
+      if (section === "A2") tone(out, startAt, f / 2, len, "tri", Math.min(0.12, song.lead.vol * 1.6), {});
+    }
   }
 
   // The place's own sounds.
   for (const [fx, every, onBar, atStep] of song.fx ?? []) {
-    if (s === atStep && bar % every === onBar % every) placeSound(out, fx, at, six);
+    if (s === atStep && bar % every === onBar % every && section !== "outro") placeSound(out, fx, at, six);
   }
 }
 
