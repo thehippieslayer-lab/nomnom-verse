@@ -116,7 +116,19 @@ no licence to track and nothing to download.
   The Dockside Kraken sea shanties in 6/8; The Dark and Deep sonar and a heartbeat; Northstar Barrier a march with the
   Mist Howlers; Lightning Jaw Chasm heavy metal and thunder; Spiny Gardens a comic western; Serpent's Ruins a snake
   charmer. The title screen has a heroic hunt of its own. The voices are NES-like: 12.5%/25%/50% pulses, triangle,
-  saw and noise, with vibrato, slides and echo. In development, `__nnMusic("sector:116:jungle")` in the console plays a
+  saw and noise, with vibrato, slides and echo. Owner, 2026-12-05: "the music is a little bland and flat, look at old
+  keygen music": so it is mixed as the cracktro trackers did: a compressor gluing it, brighter, a stereo ping-pong echo
+  timed to each song (three sixteenths), leads doubled and detuned left and right with vibrato, held chords played as
+  tracker arpeggios (one voice racing through the chord fifty times a second), a rolling octave bass in the faster
+  songs (the calm ones keep a held bass), and a punchier kick.
+  Then (owner, 2026-12-05: "read the lore and the flavor text of cards, think about the vibe of NomNom and rework all
+  the songs"): NomNom is loud and defiant ("Quitting isn't in my vocabulary!", "Dino's in my blood", "I'm here to kick
+  nomsters and chew bubblegum..."), its hunters rock Mt. City the way Phoebe Dragonsong does, and its wild places are
+  hungry, mythic and funny. So every song has a chorus of its own (a second melody over its own chords, for the middle
+  part, with the full beat), the hunting grounds run faster (Lightning Jaw Chasm 156, Rockslide Pass 140, Rain
+  Master's Canopy 132, the Kraken 164), the songs without a backing layer have a keygen arpeggio, and the calm places
+  stay calm (Restful Bonfire, Grove of Silence, The Dark and Deep, Whispering Swamplands, Hush Street Alley). The title
+  is a new anthem, A minor at 138, its chorus climbing over VI, VII, i. In development, `__nnMusic("sector:116:jungle")` in the console plays a
   song; `src/engine/songs.test.ts` checks every Sector has one and each is well formed.
 - **Backdrops** (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"): a
   pixel scene painted for each Sector from its illustration, 320x180, side-on like a console stage, with its set pieces
@@ -144,7 +156,7 @@ look like a bomb blew up in the sector; when SLAYER triggers make dramatic slash
 - **Every card** (`cardSound`): Items, Foods, Events, Relics, Big Red and the Sectors each have a sound written for
   them (Kaiju Cookies crunch into a happy jingle, Fried Bubble Crab sizzles into a fanfare, Ralph's Arm whirs and
   clanks, the Megaphone blares, Strong Heart beats, Rocket Pack ignites, Cosmic Banishment opens a portal, The Last 3
-  Acorns knock three times…); the characters cry in their own voice. It plays when the card is Called or Played and
+  Acorns knock three times…); the characters cry in their own voice (`voices.ts`, below). It plays when the card is Called or Played and
   when one of its lines starts to resolve (the engine's `ability` event).
 - **SLAYER**: three great slashes torn across the KO'd card, blood sprayed and dripping, a red flash over the table,
   SLAYER!, and a blade drawn three times into a heavy blow.
@@ -162,7 +174,28 @@ gives every Champion, Nomster, Boss and Transformation its own attack, chosen fr
 - **its colour;**
 - **how it falls when KO'd:** shatters, poofs, fades up as a ghost, wilts, explodes, or melts away.
 
-A card's number shifts its sound's pitch a little, so no two sound alike. The Bosses' signatures:
+The drawn styles also include a **rocket** (Zoe), a **chainsaw** (Ralph) and **banjo notes** in the rain (Rain Master).
+
+## Each character's voice (2026-12-05)
+
+Owner, 2026-12-05: "the sound effects are bland and generic. Does each card have its own unique sound effects that
+match the vibe of the card? Look at what each card's art is and what it does. Zoe has a rocket launcher, Ralph has a
+chainsaw sword, Rain Maker plays a banjo, Voltaraptor is an electric dinosaur." `src/components/game/table/voices.ts`
+gives all 90 characters (and their alternate arts) two sounds of their own, written from the face: an **attack** and a
+**cry** (when Called, or when one of its lines resolves). A few:
+- **Ralph Branch:** the pull cord, a chainsaw revving and biting; the idle putter as his cry.
+- **Zoe Branch:** the launch tube's thump, the rocket's fizz and whistle, then the blast on the target; a reload and a
+  lock-on beep.
+- **Rain Master:** a banjo lick, rain, thunder for Rainsong; a banjo strum and a ribbit.
+- **Voltaraptor:** crackling jaws and an electric arc. **Voltaraptor Amos:** a crackling roar and a lightning strike.
+- **Kangoroh:** a one-two and the ring bell. **Gamma Bat:** screeching shockwaves. **Bell Dragon:** its great bell.
+- **Televine:** static and channel clicks. **Game Ghost:** handheld-console blips; its Kaiju Hunter art a combo and a 1-up.
+- **Big Daddy Battleship:** three cannon blasts after its roar and fog horn. **King Regulos:** blue breath charging into fire.
+- **Döka the Wild:** a tribal drum call, a whistle and the Dino's answer. **Sir Nameless:** a cape, a blade, a fanfare.
+The synth parts (a gated "chop" for engines, drills and wings; plucked strings; crackle; growls) are in `audio.ts`;
+`attackfx.test.ts` checks every character has a voice and no two sound the same.
+
+The Bosses' signatures (played before their attack):
 - **Big Daddy Battleship:** a roar and a fog horn;
 - **Asterex:** a rex roar and a stomp;
 - **King Regulos:** a thunder roar with crackling;

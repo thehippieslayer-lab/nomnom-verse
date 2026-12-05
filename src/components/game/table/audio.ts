@@ -12,6 +12,7 @@
 import type { RegionId } from "@/data/regions";
 import { attackStyle, pitchOf, type AttackKind, type BossSound, type DeathKind } from "./attackFx";
 import { REGION_SONG, SONGS, TITLE_SONG, arrangement, type DrumKey, type FxKey, type Song, type Wave } from "./songs";
+import { voiceOf, type Kit } from "./voices";
 
 type Settings = { music: number; sfx: number };
 const KEY = "nn-audio";
@@ -38,13 +39,22 @@ export function setAudio(next: Partial<Settings>) {
   } catch {
     /* this visit only */
   }
-  if (musicGain && ctx) musicGain.gain.setTargetAtTime(settings.music * 0.5, ctx.currentTime, 0.1);
+  if (musicGain && ctx) musicGain.gain.setTargetAtTime(settings.music * 0.6, ctx.currentTime, 0.1);
   if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(settings.sfx, ctx.currentTime, 0.05);
   for (const fn of listeners) fn(settings);
 }
 
 let ctx: AudioContext | null = null;
 let musicGain: GainNode | null = null;
+let leadBus: GainNode | null = null;
+let echoL: DelayNode | null = null;
+let echoR: DelayNode | null = null;
+/** The echo's time: three sixteenths of the song playing, each side. */
+function setEcho(sec: number) {
+  if (!ctx || !echoL || !echoR) return;
+  echoL.delayTime.setTargetAtTime(sec, ctx.currentTime, 0.05);
+  echoR.delayTime.setTargetAtTime(sec, ctx.currentTime, 0.05);
+}
 let sfxGain: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 
@@ -57,14 +67,50 @@ export function unlockAudio() {
     ctx = new AC();
     const master = ctx.createGain();
     master.gain.value = 0.8;
-    // A gentle low-pass over everything: chiptune, but soft enough to sit under play for hours.
+    // A light low-pass over everything (owner, 2026-12-05: the music was "a little bland and flat": brighter now, like
+    // the keygen and cracktro music of old trackers).
     const tone = ctx.createBiquadFilter();
     tone.type = "lowpass";
-    tone.frequency.value = 6500;
+    tone.frequency.value = 12000;
     master.connect(tone).connect(ctx.destination);
+    // The music glued by a compressor, as a tracker's mixdown.
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = -20;
+    glue.knee.value = 8;
+    glue.ratio.value = 4;
+    glue.attack.value = 0.004;
+    glue.release.value = 0.2;
+    glue.connect(master);
     musicGain = ctx.createGain();
-    musicGain.gain.value = settings.music * 0.5;
-    musicGain.connect(master);
+    musicGain.gain.value = settings.music * 0.6;
+    musicGain.connect(glue);
+    // The lead bus: the melody and the arpeggios, straight into the mix and through a stereo ping-pong echo.
+    leadBus = ctx.createGain();
+    leadBus.connect(musicGain);
+    const send = ctx.createGain();
+    send.gain.value = 0.42;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 350;
+    echoL = ctx.createDelay(2);
+    echoR = ctx.createDelay(2);
+    const fbL = ctx.createGain();
+    const fbR = ctx.createGain();
+    fbL.gain.value = 0.42;
+    fbR.gain.value = 0.42;
+    const damp = ctx.createBiquadFilter();
+    damp.type = "lowpass";
+    damp.frequency.value = 4500;
+    const panL = ctx.createStereoPanner();
+    const panR = ctx.createStereoPanner();
+    panL.pan.value = -0.75;
+    panR.pan.value = 0.75;
+    leadBus.connect(send).connect(hp).connect(echoL);
+    echoL.connect(panL).connect(musicGain);
+    echoL.connect(fbL).connect(damp).connect(echoR);
+    echoR.connect(panR).connect(musicGain);
+    echoR.connect(fbR).connect(echoL);
+    setEcho(0.3);
     sfxGain = ctx.createGain();
     sfxGain.gain.value = settings.sfx;
     sfxGain.connect(master);
@@ -120,7 +166,8 @@ function drum(out: AudioNode, kind: Drum, at: number, hard = true) {
   const v = hard ? 1 : 0.55;
   switch (kind) {
     case "kick":
-      voice(out, at, 150, 0.2, "sine", 0.6 * v, 42);
+      voice(out, at, 190, 0.18, "sine", 0.75 * v, 40);
+      voice(out, at, 1400, 0.012, "square", 0.1 * v, 300);
       break;
     case "low":
       voice(out, at, 115, 0.3, "sine", 0.42 * v, 62);
@@ -374,37 +421,70 @@ function pulse(duty: number): PeriodicWave | null {
   return w;
 }
 
-/** A note of a song's voice: its wave, an envelope, a vibrato and a slide up from the note before. */
-function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave, vol: number, o: { vib?: number; from?: number; pluck?: boolean } = {}) {
+/**
+ * A note of a song's voice: its wave, an envelope, a vibrato, a slide up from the note before; with `uni`, two voices
+ * detuned that many cents apart and spread left and right (a tracker's fat lead).
+ */
+function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave, vol: number, o: { vib?: number; from?: number; pluck?: boolean; uni?: number } = {}) {
+  if (!ctx) return;
+  const voices = o.uni ? [-1, 1] : [0];
+  for (const side of voices) {
+    const osc = ctx.createOscillator();
+    if (wave === "p25" || wave === "p12") {
+      const w = pulse(wave === "p25" ? 0.25 : 0.125);
+      if (w) osc.setPeriodicWave(w);
+    } else osc.type = wave === "sq" ? "square" : wave === "tri" ? "triangle" : wave === "saw" ? "sawtooth" : "sine";
+    if (side) osc.detune.value = side * (o.uni ?? 0);
+    if (o.from) {
+      osc.frequency.setValueAtTime(o.from, at);
+      osc.frequency.exponentialRampToValueAtTime(freq, at + 0.06);
+    } else osc.frequency.setValueAtTime(freq, at);
+    if (o.vib && dur > 0.18) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.5;
+      const depth = ctx.createGain();
+      depth.gain.setValueAtTime(0, at);
+      depth.gain.linearRampToValueAtTime(freq * (Math.pow(2, o.vib / 12) - 1), at + Math.min(0.25, dur * 0.6));
+      lfo.connect(depth).connect(osc.frequency);
+      lfo.start(at);
+      lfo.stop(at + dur + 0.05);
+    }
+    const g = ctx.createGain();
+    const v = side ? vol * 0.7 : vol;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + 0.006);
+    if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    else {
+      g.gain.setValueAtTime(v * 0.8, at + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    }
+    let node: AudioNode = osc.connect(g);
+    if (side) {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = side * 0.8;
+      node = node.connect(pan);
+    }
+    node.connect(out);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+  }
+}
+
+/** A chord as a tracker plays it: one voice racing through its notes fifty times a second. */
+function chipChord(out: AudioNode, at: number, dur: number, freqs: number[], wave: Wave, vol: number) {
   if (!ctx) return;
   const osc = ctx.createOscillator();
   if (wave === "p25" || wave === "p12") {
     const w = pulse(wave === "p25" ? 0.25 : 0.125);
     if (w) osc.setPeriodicWave(w);
   } else osc.type = wave === "sq" ? "square" : wave === "tri" ? "triangle" : wave === "saw" ? "sawtooth" : "sine";
-  if (o.from) {
-    osc.frequency.setValueAtTime(o.from, at);
-    osc.frequency.exponentialRampToValueAtTime(freq, at + 0.06);
-  } else osc.frequency.setValueAtTime(freq, at);
-  let lfo: OscillatorNode | null = null;
-  if (o.vib && dur > 0.18) {
-    lfo = ctx.createOscillator();
-    lfo.frequency.value = 5.5;
-    const depth = ctx.createGain();
-    depth.gain.setValueAtTime(0, at);
-    depth.gain.linearRampToValueAtTime(freq * (Math.pow(2, o.vib / 12) - 1), at + Math.min(0.25, dur * 0.6));
-    lfo.connect(depth).connect(osc.frequency);
-    lfo.start(at);
-    lfo.stop(at + dur + 0.05);
-  }
+  const tick = 1 / 50;
+  for (let t = 0, k = 0; t < dur; t += tick, k++) osc.frequency.setValueAtTime(freqs[k % freqs.length]!, at + t);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + 0.006);
-  if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  else {
-    g.gain.setValueAtTime(vol * 0.8, at + dur * 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  }
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
+  g.gain.setValueAtTime(vol * 0.75, at + dur * 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   osc.connect(g).connect(out);
   osc.start(at);
   osc.stop(at + dur + 0.05);
@@ -412,18 +492,21 @@ function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave,
 
 /** A song's melody read once into notes: start step, length in steps, scale degree and accidental. */
 type Note = { step: number; len: number; deg: number; acc: number };
-const melodies = new Map<Song, Note[]>();
+const melodies = new Map<string, Note[]>();
+const songKey = new Map<Song, number>();
 function degreeMidi(song: Song, deg: number, acc: number, octave: number): number {
   const n = song.scale.length;
   const d = ((deg % n) + n) % n;
   return song.root + 12 * (octave + Math.floor(deg / n)) + song.scale[d]! + acc;
 }
-function melodyOf(song: Song): Note[] {
-  const hit = melodies.get(song);
+function melodyOf(song: Song, chorus = false): Note[] {
+  if (!songKey.has(song)) songKey.set(song, songKey.size);
+  const key = `${songKey.get(song)}:${chorus}`;
+  const hit = melodies.get(key);
   if (hit) return hit;
   const notes: Note[] = [];
   let step = 0;
-  for (const tok of song.melody.split(/\s+/).filter((t) => t && t !== "|")) {
+  for (const tok of (chorus && song.melodyB ? song.melodyB : song.melody).split(/\s+/).filter((t) => t && t !== "|")) {
     const parts = tok.split(":");
     const each = 2 / parts.length;
     for (const p of parts) {
@@ -437,7 +520,7 @@ function melodyOf(song: Song): Note[] {
       step += each;
     }
   }
-  melodies.set(song, notes);
+  melodies.set(key, notes);
   return notes;
 }
 
@@ -493,6 +576,7 @@ function schedule() {
       } else if (step >= len) step = 0;
     }
     const song = songOf(playing ?? wanted);
+    if (step === 0) setEcho((60 / song.bpm / 4) * 3);
     playStep(song, step, nextAt);
     nextAt += 60 / song.bpm / 4;
     step++;
@@ -509,14 +593,17 @@ function playStep(song: Song, k: number, at0: number) {
   // Swing: the off eighths come late.
   const at = song.swing && s % 4 === 2 ? at0 + six * song.swing * 2 : at0;
   // The middle part moves a fourth up; the outro fades.
-  const shift = section === "B" ? 3 : 0;
-  const amp = section === "outro" ? 1 - bar * 0.18 : section === "B" ? 0.9 : 1;
-  const chord = song.chords[bar % song.chords.length]! + shift;
+  // The chorus: the song's own, or else the theme a fourth up.
+  const chorus = section === "B" && !!song.melodyB;
+  const shift = section === "B" && !chorus ? 3 : 0;
+  const amp = section === "outro" ? 1 - bar * 0.18 : section === "B" && !chorus ? 0.9 : 1;
+  const chords = chorus && song.chordsB ? song.chordsB : song.chords;
+  const chord = chords[bar % chords.length]! + shift;
   const tones = chordTones(chord);
   const pitch = (deg: number, octave: number) => midi(degreeMidi(song, deg, 0, octave));
   const lead = section === "A" || section === "A2" || section === "B" || section === "outro";
   const layers = section !== "break" && !(section === "intro" && bar < 2);
-  const light = section === "intro" || section === "B" || section === "outro";
+  const light = section === "intro" || (section === "B" && !chorus) || section === "outro";
 
   // Drums: all of them in the theme and the break; only the accents in the intro, middle part and outro.
   for (const [name, pat] of Object.entries(song.kit) as [Drum, string][]) {
@@ -537,7 +624,11 @@ function playStep(song: Song, k: number, at0: number) {
     while (next < 8 && song.bass.pattern[(s + next) % per] === ".") next++;
     const f = b === "o" ? pitch(chord, 1) : pitch(chord + Number(b), 0);
     const last = section === "outro" && bar === 3;
-    tone(out, at, f, last ? six * per : six * next * 0.9, song.bass.wave, song.bass.vol * amp, { pluck: !last && next <= 2 });
+    // A rolling octave bass, as the trackers played it: a long bass note bounces between its octaves every sixteenth
+    // (not in the calm songs, which keep their held bass).
+    if (!last && song.bpm >= 96 && next >= 4 && section !== "intro") {
+      for (let r = 0; r < next; r++) tone(out, at + r * six, r % 2 ? f * 2 : f, six * 0.85, song.bass.wave, song.bass.vol * amp * (r % 2 ? 0.75 : 1), { pluck: true });
+    } else tone(out, at, f, last ? six * per : six * next * 0.9, song.bass.wave, song.bass.vol * amp, { pluck: !last && next <= 2 });
   }
 
   // Layers: arpeggios, picked rolls, chord stabs, held pads.
@@ -545,7 +636,8 @@ function playStep(song: Song, k: number, at0: number) {
     for (const L of song.layers ?? []) {
       const oct = L.oct ?? 1;
       if (L.kind === "pad") {
-        if (s === 0) for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * per * 0.95, L.wave, L.vol * amp);
+        // The held chord as a tracker's arpeggio chord; soft voices stay soft.
+        if (s === 0) chipChord(leadBus ?? out, at, six * per * 0.95, [0, 1, 2, 3].map((k) => pitch(tones[k]!, oct)), L.wave === "saw" || L.wave === "sq" ? "p25" : L.wave, L.vol * amp * 1.6);
         continue;
       }
       const ch = L.pattern?.[s];
@@ -555,7 +647,7 @@ function playStep(song: Song, k: number, at0: number) {
         for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * 0.8, L.wave, v, { pluck: true });
       } else {
         const t = tones[Number(ch)] ?? chord;
-        tone(out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol * amp, { pluck: true });
+        tone(leadBus ?? out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol * amp, { pluck: true });
       }
     }
   }
@@ -563,11 +655,11 @@ function playStep(song: Song, k: number, at0: number) {
   // The lead: the theme; again with a voice an octave under it; a fourth up on another voice in the middle; its last
   // four bars in the outro.
   if (lead) {
-    const notes = melodyOf(song);
+    const notes = melodyOf(song, chorus);
     const mbar = section === "outro" ? bar + 4 : bar;
     const local = mbar * per + s;
     const oct = song.lead.oct ?? 2;
-    const wave: Wave = section === "B" ? (song.lead.wave === "tri" || song.lead.wave === "sine" ? "p25" : "tri") : song.lead.wave;
+    const wave: Wave = section === "B" && !chorus ? (song.lead.wave === "tri" || song.lead.wave === "sine" ? "p25" : "tri") : song.lead.wave;
     const vol = (section === "B" && (wave === "tri") ? song.lead.vol * 1.8 : song.lead.vol) * amp;
     for (let i = 0; i < notes.length; i++) {
       const n = notes[i]!;
@@ -577,8 +669,9 @@ function playStep(song: Song, k: number, at0: number) {
       const prev = notes[i - 1];
       const len = six * n.len * (song.lead.staccato ? 0.55 : 0.92);
       const from = song.lead.slide && prev && prev.step + prev.len >= n.step - 0.01 ? midi(degreeMidi(song, prev.deg + shift, prev.acc, oct)) : undefined;
-      tone(out, startAt, f, len, wave, vol, { vib: song.lead.vib, from });
-      if (song.lead.echo) tone(out, startAt + six * 3, f, len, wave, vol * 0.3, { vib: song.lead.vib });
+      // The lead fat and wide (two voices detuned, spread), with a little vibrato on held notes, into the echo.
+      const fat = wave === "sq" || wave === "saw" || wave === "p25" || wave === "p12";
+      tone(leadBus ?? out, startAt, f, len, wave, vol * (fat ? 0.85 : 1), { vib: song.lead.vib ?? 0.12, from, uni: fat ? 9 : undefined });
       if (section === "A2") tone(out, startAt, f / 2, len, "tri", Math.min(0.12, song.lead.vol * 1.6), {});
     }
   }
@@ -874,7 +967,52 @@ export function attackSound(cardId: string) {
   const st = attackStyle(cardId);
   const t = ctx.currentTime + 0.01;
   if (st.boss) bossSound(sfxGain, t, st.boss);
-  kindSound(sfxGain, t + (st.boss ? 0.15 : 0), st.kind, pitchOf(cardId));
+  const v = voiceOf(cardId);
+  if (v) v.attack(kitFor(sfxGain), t + (st.boss ? 0.15 : 0));
+  else kindSound(sfxGain, t + (st.boss ? 0.15 : 0), st.kind, pitchOf(cardId));
+}
+
+/** A sawtooth gated `rate` times a second through a low-pass: an engine, a chainsaw, a drill, wings. */
+function chop(out: AudioNode, at: number, dur: number, f0: number, f1: number, rate: number, vol: number, cutoff = 2000) {
+  if (!ctx) return;
+  const o = ctx.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.setValueAtTime(f0, at);
+  o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), at + dur);
+  const gate = ctx.createOscillator();
+  gate.type = "square";
+  gate.frequency.value = rate;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.5;
+  const g = ctx.createGain();
+  g.gain.value = 0.5;
+  gate.connect(depth).connect(g.gain);
+  const f = ctx.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = cutoff;
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, at);
+  env.gain.exponentialRampToValueAtTime(vol, at + 0.02);
+  env.gain.setValueAtTime(vol, at + dur * 0.75);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  o.connect(g).connect(f).connect(env).connect(out);
+  o.start(at);
+  gate.start(at);
+  o.stop(at + dur + 0.05);
+  gate.stop(at + dur + 0.05);
+}
+
+/** The synth kit the characters' voices are played on (voices.ts), bound to an output. */
+function kitFor(o: AudioNode): Kit {
+  return {
+    m: midi,
+    v: (at, f, dur, wave, vol, to) => voice(o, at, f, dur, wave, vol, to),
+    n: (at, dur, vol, freq, type, q) => hiss(o, at, dur, vol, freq, type, q),
+    g: (at, dur, f0, f1, vol, wobble, cutoff) => growl(o, at, dur, f0, f1, vol, wobble, cutoff),
+    t: (at, f, dur, wave, vol, opt) => tone(o, at, f, dur, wave, vol, opt),
+    d: (kind, at, hard) => drum(o, kind, at, hard),
+    chop: (at, dur, f0, f1, rate, vol, cutoff) => chop(o, at, dur, f0, f1, rate, vol, cutoff),
+  };
 }
 
 /** A card KO'd, by how it falls. */
@@ -910,7 +1048,7 @@ if (import.meta.env?.DEV && typeof window !== "undefined") {
   const w = window as unknown as Record<string, unknown>;
   w.__nnMusic = setMusic;
   // And the sounds: __nnSfx.gene("tough-skin"), __nnSfx.card("ks-bs-80"), __nnSfx.slayer(), __nnSfx.bomb().
-  queueMicrotask(() => (w.__nnSfx = { gene: geneSound, card: cardSound, slayer: slayerSound, bomb: bombSound, blast: blastSound }));
+  queueMicrotask(() => (w.__nnSfx = { gene: geneSound, card: cardSound, attack: attackSound, death: deathSound, slayer: slayerSound, bomb: bombSound, blast: blastSound }));
 }
 
 // ---- Genes, card abilities, SLAYER, the Bugadon bomb ----
@@ -1064,8 +1202,7 @@ const chime = (o: AudioNode, t: number, notes: number[], gap = 0.06, wave: Oscil
 /**
  * Each card's own sound, when it is Called or Played or one of its lines resolves (owner, 2026-12-05: "read every card
  * and make custom chiptune sound effects for each one"). Items, Foods, Events, Relics, the Transformation and the
- * Sectors each have theirs, from what the card is and does; the characters cry in their own voice (their attack's
- * style, at their own pitch).
+ * Sectors each have theirs, from what the card is and does; the characters cry in their own voice (voices.ts).
  */
 export function cardSound(cardId: string) {
   if (!ctx || !sfxGain || settings.sfx <= 0 || ctx.state !== "running") return;
@@ -1083,7 +1220,6 @@ export function cardSound(cardId: string) {
     case 77: hiss(o, t, 0.06, 0.3, 3000, "highpass"); hiss(o, t + 0.1, 0.06, 0.3, 2600, "highpass"); [60, 67, 72, 79].forEach((m) => voice(o, t + 0.25, midi(m), 1.2, "sine", 0.1)); return; // Egg of Aeons: a crack, an ancient chord
     case 78: voice(o, t, 60, 1.0, "sawtooth", 0.06); voice(o, t + 0.5, 2000, 0.4, "square", 0.04, 4000); return; // Glaring Obelisk: a hum, a glare
     case 160: for (let k = 0; k < 3; k++) drum(o, "block", t + k * 0.14); chime(o, t + 0.45, [84, 88, 91, 96]); return; // The Last 3 Acorns: knock, knock, knock
-    case 79: tone(o, t, 600, 0.6, "saw", 0.06, { from: 80 }); drum(o, "metal", t + 0.6); drum(o, "kick", t + 0.62); growl(o, t + 0.65, 0.5, 160, 120, 0.2, 10, 1000); return; // Big Red: the mech powers up
     // Foods: crunches and swallows, then each one's flavour.
     case 80: munch(o, t, 4, 1100); chime(o, t + 0.45, [72, 76, 79, 84, 88]); return; // Kaiju Cookies: a big happy heal
     case 81: munch(o, t, 3, 1500); for (let k = 0; k < 3; k++) voice(o, t + 0.35 + k * 0.07, 600 + k * 120, 0.05, "sine", 0.08, 1200); return; // Bubble Crab Chips: crisp, and bubbles
@@ -1140,7 +1276,12 @@ export function cardSound(cardId: string) {
     case 129: voice(o, t, 2400, 0.06, "square", 0.08, 1200); voice(o, t + 0.1, 220, 0.35, "square", 0.06, 800); return;
     case 130: for (let k = 0; k < 14; k++) hiss(o, t + k * 0.022, 0.015, 0.12, 7000, "highpass"); hiss(o, t + 0.35, 0.4, 0.15, 5500, "highpass"); return;
   }
-  // The characters: a cry in their own voice.
+  // The characters: a cry in their own voice (voices.ts).
+  const cry = voiceOf(cardId);
+  if (cry) {
+    cry.cry(kitFor(o), t);
+    return;
+  }
   const st = attackStyle(cardId);
   const p = pitchOf(cardId);
   switch (st.kind) {

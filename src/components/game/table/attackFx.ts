@@ -20,7 +20,10 @@ export type AttackKind =
   | "sting" // a needle-fast jab
   | "quake" // the ground shakes
   | "sonic" // rings of sound
-  | "wail"; // a ghostly wave
+  | "wail" // a ghostly wave
+  | "rocket" // a rocket flies across trailing smoke (Zoe's launcher)
+  | "chainsaw" // a toothed blade grinds across the target, sparks flying (Ralph's chainsaw sword)
+  | "notes"; // music notes fly in on the rain (Rain Master's banjo)
 
 export type DeathKind = "shatter" | "poof" | "ghost" | "wilt" | "explode" | "splash" | "bomb";
 
@@ -33,12 +36,12 @@ const S = (kind: AttackKind, color: string, death: DeathKind = "shatter", boss?:
 
 /** By card number (an alt art shares its card's). */
 const BY_NUMBER: Record<number, AttackStyle> = {
-  1: S("slash", "#ff5a3c"), // Ralph Branch: his giant arm swung
+  1: S("chainsaw", "#7aff4a"), // Ralph Branch: his chainsaw sword (green blades, art)
   2: S("punch", "#ff3b3b"), // Mugi: the armoured suit's fists
   3: S("zap", "#c6ff3a"), // Amos Saurus: crackling energy
   4: S("sting", "#e0e6ff"), // Vincen: thrown blades
   5: S("punch", "#ffd34a"), // Leroy: a brawler's blow
-  6: { ...S("beam", "#4af2ff"), blast: true }, // Zoe Branch: her ray gun, and the target blows up
+  6: { ...S("rocket", "#ff9a3c"), blast: true }, // Zoe Branch: her rocket launcher, and the target blows up
   7: S("quake", "#d77bff"), // Kaya: summoned stone
   8: S("magic", "#b04aff"), // Belmonti: a conjurer's tricks
   9: S("tackle", "#ff9a3c"), // Chikinhead: a flying kick
@@ -60,7 +63,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   25: S("sonic", "#ffd34a"), // Bell Dragon: its bell
   26: S("magic", "#ff8ad5"), // Truth Seeker
   27: S("flame", "#8affea"), // Dragon of Aeons
-  28: S("wave", "#5ad1ff", "splash"), // Rain Master
+  28: S("notes", "#5ad1ff", "splash"), // Rain Master: banjo music on the rain
   29: S("frost", "#e0f6ff"), // Grand Azura
   30: S("slash", "#f2c47a"), // Sword Head
   31: S("beam", "#ff3b3b", "explode"), // Beta 3: mecha laser
@@ -133,8 +136,8 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   157: S("shot", "#ff3b3b", "explode", "battleship"),
   158: S("magic", "#6ad8ff"),
   159: S("tackle", "#ffd34a"),
-  161: S("wave", "#9aff9a", "splash"),
-  162: S("slash", "#ff3b3b"),
+  161: S("notes", "#9aff9a", "splash"), // Rain Master ALT
+  162: S("chainsaw", "#ff3b3b"), // Ralph Branch ALT: the chainsaw on his shoulder
   163: S("wail", "#ff6ab0", "ghost"),
   164: S("sting", "#ff7a2e"),
   165: S("slash", "#ff3b3b"), // Sir Nameless

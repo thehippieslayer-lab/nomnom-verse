@@ -216,6 +216,50 @@ function AttackDrawn({ by, target, cardId }: { by: string; target: string; cardI
       const d = `M ${a.x} ${a.y} ` + Array.from({ length: 6 }, (_, k) => `Q ${a.x + dx * ((k + 0.5) / 6) - (dy / len) * (k % 2 ? 18 : -18)} ${a.y + dy * ((k + 0.5) / 6) + (dx / len) * (k % 2 ? 18 : -18)} ${a.x + dx * ((k + 1) / 6)} ${a.y + dy * ((k + 1) / 6)}`).join(" ");
       return <path d={d} fill="none" stroke={c} strokeWidth={8 * big} opacity={0.6} strokeLinecap="round" pathLength={1} strokeDasharray="1" style={{ ...glow, ...anim("nn-beam", 700) }} />;
     }
+    case "rocket":
+      // The rocket, nose first, with puffs of smoke left behind it; the blast is drawn on the target.
+      return (
+        <g>
+          <g style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, ...anim("nn-fly", 340) }}>
+            <g transform={`translate(${a.x} ${a.y}) rotate(${ang}) scale(${big})`} style={glow}>
+              <path d="M-14 -5 L8 -5 L16 0 L8 5 L-14 5 Z" fill="#e8e8e8" stroke="#222" strokeWidth={1.5} />
+              <path d="M-14 -5 L-19 -10 L-10 -5 Z M-14 5 L-19 10 L-10 5 Z" fill={c} />
+              <path d="M-14 -3 L-26 0 L-14 3 Z" fill="#ffd34a" />
+            </g>
+          </g>
+          {[0.2, 0.4, 0.6, 0.8].map((f, k) => (
+            <circle key={k} cx={a.x + dx * f} cy={a.y + dy * f} r={7 * big} fill="#cfcfcf" opacity={0.7} style={anim("nn-pop-fade", 520, 60 + f * 300)} />
+          ))}
+        </g>
+      );
+    case "chainsaw":
+      // Two passes of a toothed blade, and sparks thrown off.
+      return (
+        <g transform={`translate(${b.x} ${b.y}) rotate(-30) scale(${big})`} style={glow}>
+          {[-8, 8].map((o, k) => (
+            <polyline key={k} points={Array.from({ length: 13 }, (_, i) => `${-36 + i * 6},${o + (i % 2 ? -5 : 5)}`).join(" ")} fill="none" stroke={k ? c : "#fff"} strokeWidth={3.5} strokeLinejoin="miter" pathLength={1} strokeDasharray="1" style={anim("nn-draw", 420, k * 110)} />
+          ))}
+          {Array.from({ length: 7 }, (_, k) => (
+            <g key={`s${k}`} transform={`rotate(${-70 + k * 22})`}>
+              <line x1={0} y1={0} x2={0} y2={-10} stroke="#ffd34a" strokeWidth={2.5} strokeLinecap="round" style={anim("nn-drop", 380, 120 + k * 25)} />
+            </g>
+          ))}
+        </g>
+      );
+    case "notes":
+      // Banjo music: notes fly across, rain falls on the target.
+      return (
+        <g style={glow}>
+          {["♪", "♫", "♪", "♬"].map((ch, k) => (
+            <text key={k} x={a.x} y={a.y + (k % 2 ? -14 : 10)} fontSize={26 * big} fill={k % 2 ? c : "#fff"} stroke="#000" strokeWidth={1} style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, ...anim("nn-fly", 520, k * 90) }}>
+              {ch}
+            </text>
+          ))}
+          {Array.from({ length: 7 }, (_, k) => (
+            <line key={`r${k}`} x1={b.x - 40 + k * 13} y1={b.y - 50} x2={b.x - 46 + k * 13} y2={b.y - 34} stroke={c} strokeWidth={2.5} strokeLinecap="round" style={{ ["--dx" as string]: "-8px", ["--dy" as string]: "60px", ...anim("nn-fly", 520, 300 + (k % 3) * 70) }} />
+          ))}
+        </g>
+      );
   }
 }
 
