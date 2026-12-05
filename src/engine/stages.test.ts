@@ -204,3 +204,17 @@ test("Basics: Level-up text works, it is part of the basics (owner, 2026-12-04: 
   const z3 = up("Zoe Branch", 2);
   assert.ok(hasKeyword(z3, get(z3, "c"), "volley"), "Volley from Above at Lvl.3");
 });
+
+test("the table plays itself where nothing is left to decide (owner, 2026-12-04): a card at 0 AP Rests; a phase with nothing to do passes", async () => {
+  const { autoStep } = await import("./autoplay.ts");
+  // Ralph has spent his AP Attacking: he Rests (p.14: at 0 AP the card must Rest).
+  const spent = scenario({ name: "spent", turn: "A", phase: "party", A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S3", ap: 0, acted: true }] }, B: { party: [{ card: "Amos Saurus", id: "amos" }] } });
+  const a = autoStep(spent, Kernel.legal(spent));
+  assert.deepEqual(a, { type: "rest", instId: "ralph" });
+  // Still AP to spend: nothing plays itself.
+  const fresh = scenario({ name: "fresh", turn: "A", phase: "party", A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S3" }] }, B: { party: [{ card: "Amos Saurus", id: "amos" }] } });
+  assert.equal(autoStep(fresh, Kernel.legal(fresh)), null);
+  // Last Call with nothing to play: the phase passes.
+  const last = scenario({ name: "last", turn: "A", phase: "last_call", A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S3", resting: true }] }, B: { party: [{ card: "Amos Saurus", id: "amos" }] } });
+  assert.equal(autoStep(last, Kernel.legal(last))?.type, "pass_phase", Kernel.legal(last).map((x) => x.type).join(","));
+});

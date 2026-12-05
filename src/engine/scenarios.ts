@@ -180,6 +180,14 @@ export const SCENARIOS: Scenario[] = [
     A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S1" }] },
     B: { party: [{ card: "Amos Saurus", id: "amos" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S1", digging: true }, { card: "Bugadon", id: "bug2", at: "B S2" }] },
   },
+  {
+    name: "A Move onto a shared space",
+    about: "Ralph Branch can Move onto the space where Zoe Branch stands (Party members may share a space, rulebook p.9). Tapping Zoe's marker with Ralph selected Moves him there (owner, 2026-12-04: it used to select Zoe).",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "A S3" }, { card: "Zoe Branch", id: "zoe", at: "A S2", acted: true, ap: 0, resting: true }] },
+    B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+  },
 ];
 
 export const scenarioNamed = (name: string): Scenario => {

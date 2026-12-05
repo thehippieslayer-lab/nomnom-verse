@@ -2,6 +2,7 @@
  * One match at the table: the whole state lives here, the screen reads the human's view (K12) and each action's
  * events (K13). The other seat is the AI (A1), which plays at a pace a person can follow.
  */
+import { autoStep } from "@/engine/autoplay";
 import { decide, decider, setWeights, type AiNote, type Level, type Weights } from "@/engine/ai";
 import { trainedWeights } from "@/data/training";
 import { describeAction } from "@/engine/debug";
@@ -108,6 +109,11 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
       const only = legal.length === 1 ? legal[0]! : null;
       if (only && (only.type === "pass_combat" || only.type === "pass_response")) {
         const t = setTimeout(() => act(only), 250 / speed);
+        return () => clearTimeout(t);
+      }
+      const auto = autoStep(state, legal);
+      if (auto) {
+        const t = setTimeout(() => act(auto), 450);
         return () => clearTimeout(t);
       }
       return;

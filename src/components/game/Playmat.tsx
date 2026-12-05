@@ -18,6 +18,8 @@ export type Pick = {
   targets: Set<string>;
   selected: string | null;
   onKey: (key: string) => void;
+  /** Two places tapped at once (a marker that is a target, standing on a target space): a choice of what lands on either. */
+  onKeys?: (keys: string[]) => void;
   /** Nearby Enemies the selected card cannot Attack, and why ("Digging: can't be Attacked"). */
   why?: Map<string, string>;
 };
@@ -230,15 +232,20 @@ function Marker({ inst, upright, pick, fx, focus, onInspect, spaceKey }: { inst:
       onMouseLeave={() => hover(null)}
       onClick={(e) => {
         e.stopPropagation();
-        if (live) pick!.onKey(key);
-        // A tap on a marker standing on a target space goes to the space (a Move onto a shared space).
-        else if (spaceKey && pick?.targets.has(spaceKey)) pick.onKey(spaceKey);
+        const spaceTarget = !!spaceKey && !!pick?.targets.has(spaceKey);
+        // A card selected and its space a target (a Move onto an occupied space): the space, unless this card is also a
+        // target of the selected one, then a choice of the two (owner, 2026-12-04: a click to Move kept selecting the
+        // card standing there instead).
+        if (pick?.selected && spaceTarget && pick.targets.has(key)) pick.onKeys ? pick.onKeys([key, spaceKey!]) : pick.onKey(key);
+        else if (pick?.selected && spaceTarget) pick.onKey(spaceKey!);
+        else if (live) pick!.onKey(key);
+        else if (spaceTarget) pick!.onKey(spaceKey!);
         else onInspect(inst.cardId);
       }}
       title={c.virtual === "hidden" ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
-      className={`pointer-events-auto relative flex aspect-square h-full max-h-[26px] min-h-[12px] items-center justify-center overflow-hidden rounded-[4px] text-[clamp(6px,0.9vw,10px)] font-semibold leading-none shadow ${
+      className={`pointer-events-auto relative flex aspect-square h-full max-h-[44px] min-h-[18px] items-center justify-center overflow-hidden rounded-[5px] text-[clamp(8px,1vw,12px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
