@@ -752,6 +752,11 @@ export type AiNote = {
   next?: string;
   /** The best moves it did not make, and how much lower it scored them. */
   passed: { did: string; by: number }[];
+  /** The phase, and how many moves it could make. */
+  phase?: string;
+  options?: number;
+  /** A step with nothing to choose (one legal move, a fight step passed): logged in one line. */
+  routine?: true;
 };
 
 /** What it chooses for whoever decides now, at this level, with its reasons. Null when nobody can act. */
@@ -759,6 +764,21 @@ export function decide(level: Level, s: GameState, budgetMs?: number): { action:
   const legal = Kernel.legal(s);
   if (!legal.length) return { action: null, note: null };
   const who = decider(s);
+  const out = decideInner(level, s, legal, who, budgetMs);
+  // Every decision is logged (owner, 2026-12-04: "a full log of what the AI does and why, all the time"); a step with
+  // nothing to choose in one line.
+  if (out.action && !out.note) {
+    const only = legal.length === 1;
+    out.note = { turn: s.turn, who, level, did: describeAction(s, out.action), why: [only ? "The only move" : s.combat ? "A step of the fight" : "Nothing to weigh here"], passed: [], routine: true };
+  }
+  if (out.note) {
+    out.note.phase = s.phase;
+    out.note.options = legal.length;
+  }
+  return out;
+}
+
+function decideInner(level: Level, s: GameState, legal: GameAction[], who: 0 | 1, budgetMs?: number): { action: GameAction | null; note: AiNote | null } {
   // Nothing to explain: one option, or a step of a fight or a Response window passed.
   const routine = legal.length === 1 || (s.combat && legal.every((a) => a.type === "pass_combat" || a.type === "choose"));
   if (level === "easy") {
@@ -770,7 +790,7 @@ export function decide(level: Level, s: GameState, budgetMs?: number): { action:
     const h = hardChoice(s, budgetMs);
     if (!h.action || routine) return { action: h.action, note: null };
     const best = h.tried[0]?.avg ?? 0;
-    const passed = h.tried.filter((t) => t.action !== h.action).slice(0, 3).map((t) => ({ did: describeAction(s, t.action), by: Math.round((best - t.avg) * 10) / 10 }));
+    const passed = h.tried.filter((t) => t.action !== h.action).slice(0, 5).map((t) => ({ did: describeAction(s, t.action), by: Math.round((best - t.avg) * 10) / 10 }));
     const plan = h.ranked?.find((r) => r.action === h.action)?.then;
     const why = explainMove(s, h.action);
     if (h.tried.length) why.push(`Played out its ${h.tried.length} best moves to the end of the next turn: this one came out best`);
@@ -783,7 +803,7 @@ export function decide(level: Level, s: GameState, budgetMs?: number): { action:
   const ranked = scoreActions(s, legal);
   const top = ranked[0]!;
   if (routine) return { action: top.action, note: null };
-  const passed = ranked.slice(1, 4).map((r) => ({ did: describeAction(s, r.action), by: Math.round((top.score - r.score) * 10) / 10 }));
+  const passed = ranked.slice(1, 6).map((r) => ({ did: describeAction(s, r.action), by: Math.round((top.score - r.score) * 10) / 10 }));
   return {
     action: top.action,
     note: { turn: s.turn, who, level, did: describeAction(s, top.action), why: explainMove(s, top.action), ...(top.then ? { next: nextLabel(s, top.action, top.then) } : {}), passed },

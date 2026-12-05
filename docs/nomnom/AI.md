@@ -97,3 +97,21 @@ The two starter decks are uneven in Basics: Amos's wins about 85% between equal 
 ## Record
 
 See the A rows of `ROADMAP.md` for each change and its numbers.
+
+## The AI log, all the time (2026-12-05)
+
+Owner, 2026-12-04: "We need a full log of what the AI player does and why, all the time, so we know what it's getting
+hung up on." Every match with the AI (or watched, `/play?watch=1`) keeps one (`src/data/aiLog.ts`), with no switch to
+turn on. It holds every move in order:
+- the AI's moves, each with its reasons (what it expected to change, with the change in its score), the move it planned
+  next, how many moves it had, and the five best moves it passed over and by how much;
+- its routine steps (a pass with nothing else to do), one line each;
+- the person's moves;
+- under each move, the game's own lines (dice, damage, KOs) as the person's seat may read them.
+
+It is saved every 8 moves, at the end of the match, and when the page is hidden or closed:
+- **The desktop app:** a file for each match, in the app's `ai-logs` folder. Help > Open the AI logs folder opens it.
+  The newest 200 are kept.
+- **A browser:** the last 8 matches on this device, at `/ai-logs`, where they can be read, downloaded or deleted.
+
+The table's AI LOG tab shows the weighed moves; its Save button downloads the whole log.
