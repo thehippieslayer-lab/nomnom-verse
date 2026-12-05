@@ -78,9 +78,11 @@ const SECTOR_Y = [8, 97, 185, 273, 361] as const;
  * mat owner's Party Lane on the left, their Nomster Lane (where the enemy Party walks) on the right, each space level
  * with its Sector.
  */
-const SECTOR: Box[] = SECTOR_Y.map((y) => [374, y, 72, 80] as const);
-const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [308, y, 63, 80] as const);
-const LANE_NOM: Box[] = SECTOR_Y.map((y) => [449, y, 64, 80] as const);
+// A Sector lies sideways and shows its whole face (owner, 2026-12-05: "don't crop sectors down, keep them full card
+// face"): 112 wide by 80 tall is a card on its side; the Lanes either side take the rest.
+const SECTOR: Box[] = SECTOR_Y.map((y) => [354, y, 112, 80] as const);
+const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [308, y, 43, 80] as const);
+const LANE_NOM: Box[] = SECTOR_Y.map((y) => [469, y, 44, 80] as const);
 /** The whole length of each Lane strip, behind its spaces. */
 const STRIP_TOP = 4;
 const STRIP_BOTTOM = 474;
@@ -406,8 +408,8 @@ export function Playmat({
       {/* The Lane strips: each stretch takes the look of its Sector's region and blends into the next, like the landscape
           changing along the road (owner, 2026-12-05). */}
       {([
-        [308, 63],
-        [449, 64],
+        [308, 43],
+        [469, 44],
       ] as const).map(([x, w]) => (
         <div
           key={x}
@@ -445,15 +447,13 @@ export function Playmat({
                   alt={c.label ?? c.name}
                   draggable={false}
                   // Basics (rules stage 1): a Sector is only its spaces, its effect off: drawn faded.
-                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[111%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : "opacity-80"} ${up ? "rotate-90" : "-rotate-90"}`}
+                  className={`absolute left-1/2 top-1/2 aspect-[5/7] w-[71.43%] max-w-none -translate-x-1/2 -translate-y-1/2 ${state.stage === 1 ? "opacity-35 grayscale" : ""} ${up ? "rotate-90" : "-rotate-90"}`}
                 />
               )}
             </button>
-            {/* The Sector's name, across it the right way up (owner, 2026-12-05: "the Sectors are impossible to read"); its
-                whole face shows in the side panel when it is pointed at. */}
-            <span className={`pointer-events-none absolute inset-x-[3%] z-[1] line-clamp-2 rounded-[3px] bg-[#0f1730]/90 px-[2px] text-center text-[clamp(6px,0.58vw,10px)] font-semibold leading-[1.15] text-[#f4ead2] ${up ? "bottom-[1%] rotate-180" : "top-[1%]"}`}>
+            {/* Which Sector it is, in a corner, so the whole face stays in view (its printed name is on it). */}
+            <span className={`pointer-events-none absolute z-[1] rounded-[3px] bg-[#0f1730]/90 px-[3px] text-[clamp(6px,0.58vw,10px)] font-semibold leading-[1.2] text-[#f4ead2] ${up ? "bottom-[2%] right-[2%] rotate-180" : "left-[2%] top-[2%]"}`}>
               S{index + 1}
-              {c && c.virtual !== "hidden" ? ` ${c.label ?? c.name}` : ""}
             </span>
             {/* Relics lie under the Sector (rulebook p.11): shown between the two Lanes. */}
             <div className="pointer-events-none absolute inset-x-[10%] bottom-[4%] flex flex-col items-center gap-[4%]">
