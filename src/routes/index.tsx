@@ -4,11 +4,12 @@ import { STARTER_DECKS, checkDeck, loadDecks, type Deck } from "@/data/deckbook"
 import { REGIONS, regionOfSynergy, type RegionId } from "@/data/regions";
 import { CARD_BY_ID } from "@/data/cards";
 import { FULL_ART_NUMBERS, fullArt } from "@/data/fullArt";
+import { loreLines } from "@/components/lore/LoreBook";
 import { setMusic, unlockAudio } from "@/components/game/table/audio";
 import { LESSONS, STAGE_NAME, lessonsDone } from "@/components/game/table/tutorial";
 import type { RulesStage } from "@/engine/types";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 export const Route = createFileRoute("/")({ component: Title });
 
@@ -58,6 +59,24 @@ function Showcase() {
         );
       })}
     </>
+  );
+}
+
+/** A line of the world's lore under the title, changing now and then, opening its entry (owner, 2026-12-05). */
+function LoreWhisper() {
+  const lines = useMemo(() => loreLines(), []);
+  const [k, setK] = useState(-1);
+  useEffect(() => {
+    setK(Math.floor(Math.random() * lines.length));
+    const t = setInterval(() => setK((x) => (x + 1 + Math.floor(Math.random() * 7)) % lines.length), 9000);
+    return () => clearInterval(t);
+  }, [lines.length]);
+  const l = k >= 0 ? lines[k] : null;
+  if (!l) return <p className="h-10" />;
+  return (
+    <a key={k} href={`/lore?e=${l.slug}`} className="block max-w-xl animate-[nn-pop_0.6s_ease-out] text-center text-[13px] italic leading-snug text-[#f4ead2] [text-shadow:1px_1px_0_#000] hover:text-[#f3973a]">
+      “{l.line}” <span className="not-italic text-[#f2c47a]">— {l.title}</span>
+    </a>
   );
 }
 
@@ -120,6 +139,7 @@ function Title() {
           VERSE
         </h1>
         <p className="nn-pixel nn-neon-acid !text-[9px]">STAGE ▸ {(REGIONS.find((r) => r.id === regionOf(sector))?.name ?? "").toUpperCase()} · {(CARD_BY_ID[`ks-bs-${sector}`]?.name ?? "").toUpperCase()}</p>
+        <LoreWhisper />
 
         <section className="nn-panel nn-hot flex w-full flex-col gap-2 p-4" aria-label="Play against the AI">
           <p className="nn-pixel nn-neon-acid !text-[11px]">1 PLAYER</p>
@@ -213,6 +233,7 @@ function Title() {
           <a href="/rules">RULES</a>
           <a href="/train">TRAIN THE AI</a>
           <a href="/replay">REPLAYS</a>
+          <a href="/lore">LORE</a>
           <a href="/sandbox">SANDBOX</a>
           <a href="/credits">CREDITS</a>
         </nav>

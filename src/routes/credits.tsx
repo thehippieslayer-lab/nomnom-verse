@@ -98,6 +98,17 @@ function Credits() {
           </ul>
         </section>
         <section className="nn-panel p-4 text-sm">
+          <p className="nn-pixel nn-neon-acid !text-[10px]">LORE</p>
+          <p className="mt-1">
+            The <Link to="/lore" search={{ e: undefined }} className="underline hover:text-[#f3973a]">lore codex</Link> is the 29 lore posts of{" "}
+            <a href="https://thenomnomicon.com/category/lore/" className="underline hover:text-[#f3973a]">
+              the NomNomicon
+            </a>
+            , with their pictures: lore the NomNom team shared on Discord and social media, art by the artists credited there (among them @SenpaiSlik and
+            @tyranitessa).
+          </p>
+        </section>
+        <section className="nn-panel p-4 text-sm">
           <p className="nn-pixel nn-neon-acid !text-[10px]">THIS TABLE</p>
           <p className="mt-1">Rules engine, table and AI built from the rulebook (v1.1), the card faces and the owner's rulings.</p>
           <p className="mt-1 text-muted">Pixel fonts: Press Start 2P (CodeMan38) and VT323 (Peter Hull), both under the SIL Open Font License.</p>

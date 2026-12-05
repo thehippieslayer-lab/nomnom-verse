@@ -14,6 +14,7 @@ import { Route as AiLogsRouteImport } from './routes/ai-logs'
 import { Route as CreditsRouteImport } from './routes/credits'
 import { Route as DebugRouteImport } from './routes/debug'
 import { Route as DecksRouteImport } from './routes/decks'
+import { Route as LoreRouteImport } from './routes/lore'
 import { Route as OnlineRouteImport } from './routes/online'
 import { Route as PlayRouteImport } from './routes/play'
 import { Route as ReplayRouteImport } from './routes/replay'
@@ -44,6 +45,11 @@ const DebugRoute = DebugRouteImport.update({
 const DecksRoute = DecksRouteImport.update({
   id: '/decks',
   path: '/decks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoreRoute = LoreRouteImport.update({
+  id: '/lore',
+  path: '/lore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnlineRoute = OnlineRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
   '/decks': typeof DecksRoute
+  '/lore': typeof LoreRoute
   '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
   '/replay': typeof ReplayRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
   '/decks': typeof DecksRoute
+  '/lore': typeof LoreRoute
   '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
   '/replay': typeof ReplayRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/credits': typeof CreditsRoute
   '/debug': typeof DebugRoute
   '/decks': typeof DecksRoute
+  '/lore': typeof LoreRoute
   '/online': typeof OnlineRoute
   '/play': typeof PlayRoute
   '/replay': typeof ReplayRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/debug'
     | '/decks'
+    | '/lore'
     | '/online'
     | '/play'
     | '/replay'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/debug'
     | '/decks'
+    | '/lore'
     | '/online'
     | '/play'
     | '/replay'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/credits'
     | '/debug'
     | '/decks'
+    | '/lore'
     | '/online'
     | '/play'
     | '/replay'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   CreditsRoute: typeof CreditsRoute
   DebugRoute: typeof DebugRoute
   DecksRoute: typeof DecksRoute
+  LoreRoute: typeof LoreRoute
   OnlineRoute: typeof OnlineRoute
   PlayRoute: typeof PlayRoute
   ReplayRoute: typeof ReplayRoute
@@ -208,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/decks'
       fullPath: '/decks'
       preLoaderRoute: typeof DecksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lore': {
+      id: '/lore'
+      path: '/lore'
+      fullPath: '/lore'
+      preLoaderRoute: typeof LoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/online': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   CreditsRoute: CreditsRoute,
   DebugRoute: DebugRoute,
   DecksRoute: DecksRoute,
+  LoreRoute: LoreRoute,
   OnlineRoute: OnlineRoute,
   PlayRoute: PlayRoute,
   ReplayRoute: ReplayRoute,

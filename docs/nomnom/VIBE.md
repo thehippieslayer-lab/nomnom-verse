@@ -32,6 +32,30 @@ consumes all in its path", and The Dawn Tree "is her child and she will protect 
 go rogue (Beta 3); the **Saurus family** made Dino Blood famous; **Gordon Bleu** owns The Dockside Kraken; money is
 **Nomicrons**; explorers are **Hunters** ("Luck is with us today, Hunters").
 
+## The lore (2026-12-05)
+
+Owner, 2026-12-05: "for more NomNom vibe: read all the lore and pull images" from thenomnomicon.com/category/lore/. The
+29 posts, as read that day, are in `docs/nomnom/lore/posts.json`; `scripts/lore.py` makes the table's codex from them
+(`src/data/lore.json`, the pictures in `public/lore/`). The table shows it at `/lore`, from a card's side panel
+("📖 Lore"), from the Menu, and a line of it under the title.
+
+What the lore says about the world, for anything the table writes or draws:
+- **Mt. City** has been attacked by Kaiju weekly for 200 years and survives by the Kaiju Hunting Program of **KAIJU
+  Corp.**; there is a Top Kaiju Hunter List (Mugi and Big Red are Rank 3), Hunting Houses (Zoe's Garage is #037),
+  the Southern Slums, buskers in the plazas, rock concerts in the arenas (Phoebe Dragonsong), MagiCorp. Labs.
+- **Roles**: Hunters ("just built different"), Artificers, Chefs (food is the most celebrated tradition; famous chefs
+  are celebrities), Biologists, Adventurers, Tamers, Justicars (the law).
+- **Races**: Humans; **Slimernauts** (slimes in exo suits: Mugi, Udoni); **Nothings** (never seen, always clothed or
+  in a vessel; the mystical faction, Belmonti, and the mechanical, Ziegler); **Modders** (6–10 ft, honourable leaders:
+  Big Daddy Battleship, Cpt. Kudi of the Harbor District, Suds the tavern owner); **Fishdon** (fish-folk of the coast).
+- **Orphans of circumstance** run through it: Ralph and Zoe (parents lost to a Kaiju), Döka (raised by Dino Dogs),
+  Phoebe. Ralph is vengeful toward Kaiju; Zoe raised him and is "one of the most brilliant artificers".
+- **The wild**: the Hunger is ever-expanding, "swallowing up everything in its path"; the Dawn Tree is life
+  incarnate, beyond the Whispering Swamplands and the Tanglefoot Ravine; Scytheratops are living lumber mills;
+  Lightmarin troops spark in deserted buildings; Agobo worship devices; Bugadon detonate when threatened; Mist
+  Howlers lead the fog over the Northern Frost; Grand Azura guards a frostbitten secret; Asterex fell from the sky
+  as an asteroid; King Regulos bends Kaiju with a roar and blue flame; Sword Head may be from an older age.
+
 ## How it talks
 
 - **Saturday-morning adventure, said out loud.** Exclamations and asides from a crew on the move: "Quitting isn't in
