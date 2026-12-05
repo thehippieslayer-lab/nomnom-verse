@@ -21,7 +21,13 @@ const SEED = 42;
 
 /** A fresh starter match with nothing changed. Scenes are written against it. */
 function base(seed = SEED): GameState {
-  return Kernel.create({ seed, names: ["A", "B"], decks: STARTERS.decks(), sectors: STARTERS.sectors(), bosses: STARTERS.bosses });
+  const s = Kernel.create({ seed, names: ["A", "B"], decks: STARTERS.decks(), sectors: STARTERS.sectors(), bosses: STARTERS.bosses });
+  // Scenes and scenarios name places by Sector (S1–S5): the Sectors stand in the order the starters list them, not
+  // shuffled as a match deals them.
+  const listed = STARTERS.sectors();
+  s.players[0]!.sectors = listed[0];
+  s.players[1]!.sectors = listed[1];
+  return s;
 }
 
 /** The sandbox's empty board: the starter Sectors and Bosses, A's Party phase on turn 1, no hands. */

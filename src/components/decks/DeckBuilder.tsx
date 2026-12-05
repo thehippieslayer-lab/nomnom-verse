@@ -8,7 +8,7 @@ import { geneIcon } from "@/components/game/icons";
 import { GENE_RULES } from "@/data/geneRules";
 import { CARDS, card, cardImage } from "@/data/cards";
 import { faceOf } from "@/data/faces";
-import { DECK_TYPES, checkDeck, deckCode, deleteDeck, loadDecks, newDeckId, readDeckCode, saveDeck, type Deck } from "@/data/deckbook";
+import { DECK_TYPES, checkDeck, limitGroup, roomFor, deckCode, deleteDeck, loadDecks, newDeckId, readDeckCode, saveDeck, type Deck } from "@/data/deckbook";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 
@@ -81,7 +81,16 @@ export function DeckBuilder() {
     const t = card(id).type;
     if (t === "boss") edit((d) => ({ ...d, boss: id }));
     else if (t === "sector") edit((d) => (d.sectors.includes(id) || d.sectors.length >= 5 ? d : { ...d, sectors: [...d.sectors, id] }));
-    else if (DECK_TYPES.has(t)) edit((d) => ({ ...d, cards: [...d.cards, id] }));
+    else if (DECK_TYPES.has(t)) {
+      if (deck && !deck.builtIn) {
+        const r = roomFor(deck.cards, id);
+        if (r.room === 0) {
+          setNote(`${card(id).label ?? card(id).name}: its face allows ${r.limit} per deck${deck.cards.some((x) => x !== id && limitGroup(x) === limitGroup(id)) ? " (an alt art counts as the same card)" : ""}, and the deck has ${r.have}.`);
+          return;
+        }
+      }
+      edit((d) => ({ ...d, cards: [...d.cards, id] }));
+    }
   }
   function removeOne(id: string) {
     edit((d) => {
@@ -222,15 +231,16 @@ export function DeckBuilder() {
         <div className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(110px,1fr))] content-start gap-2 overflow-auto pr-1">
           {shown.map((c) => {
             const n = counts.get(c.id) ?? 0;
+            const full = DECK_TYPES.has(c.type) && !!deck && roomFor(deck.cards, c.id).room === 0;
             const inSectors = deck?.sectors.includes(c.id);
             const isBoss = deck?.boss === c.id;
             return (
               <div key={c.id} className="relative">
                 <button type="button" onClick={() => add(c.id)} onContextMenu={(e) => (e.preventDefault(), setLook(c.id))} title={`${c.label ?? c.name}: tap to add, right-click to read`} className="block w-full">
-                  <img src={cardImage(c, "sm")} alt={c.label ?? c.name} loading="lazy" className={`aspect-[5/7] w-full rounded-[4px] object-cover ${n || inSectors || isBoss ? "ring-2 ring-[#8bd448]" : ""}`} />
+                  <img src={cardImage(c, "sm")} alt={c.label ?? c.name} loading="lazy" className={`aspect-[5/7] w-full rounded-[4px] object-cover ${n || inSectors || isBoss ? "ring-2 ring-[#8bd448]" : ""} ${full ? "opacity-60" : ""}`} />
                 </button>
                 {(n > 0 || inSectors || isBoss) && (
-                  <span className="nn-pixel absolute right-1 top-1 bg-[#8bd448] px-1 !text-[8px] text-[#06120d]">{isBoss ? "BOSS" : inSectors ? "SECTOR" : `×${n}`}</span>
+                  <span className="nn-pixel absolute right-1 top-1 bg-[#8bd448] px-1 !text-[8px] text-[#06120d]">{isBoss ? "BOSS" : inSectors ? "SECTOR" : `×${n}/${roomFor([], c.id).limit}`}</span>
                 )}
                 <button type="button" onClick={() => setLook(c.id)} className="absolute bottom-1 right-1 bg-black/70 px-1 text-[11px] text-[#f2c47a]" aria-label={`Read ${c.name}`}>
                   read
@@ -283,14 +293,14 @@ export function DeckBuilder() {
                       <button type="button" onClick={() => removeOne(id)} className="w-5 bg-[#17203a] text-center" aria-label={`One fewer ${card(id).name}`}>
                         −
                       </button>
-                      <button type="button" onClick={() => add(id)} className="w-5 bg-[#17203a] text-center" aria-label={`One more ${card(id).name}`}>
+                      <button type="button" onClick={() => add(id)} disabled={!!deck && roomFor(deck.cards, id).room === 0} className="w-5 bg-[#17203a] text-center disabled:opacity-30" aria-label={`One more ${card(id).name}`}>
                         +
                       </button>
                       <span className="tabular-nums">{counts.get(id)}×</span>
                       <button type="button" onClick={() => setLook(id)} className="truncate text-left">
                         {card(id).label ?? card(id).name}
                       </button>
-                      <span className="ml-auto text-[11px] text-muted">/{card(id).perDeck}</span>
+                      <span className="ml-auto text-[11px] text-muted">/{deck ? roomFor(deck.cards, id).limit : card(id).perDeck}</span>
                     </div>
                   ))}
                 </div>
