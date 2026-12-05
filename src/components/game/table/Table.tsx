@@ -692,6 +692,25 @@ export function Table({
                     })}
                   </div>
                 ) : (
+                  <>
+                  {/* The hand to keep or not, in the decision itself (owner, 2026-12-05: "I did not get a new hand or the
+                      option to keep"), and why Keep is missing when it is (no card that can start). */}
+                  {state.phase === "mulligan" && (
+                    <div className="flex flex-col gap-2">
+                      <p className="text-[13px] text-muted">
+                        {me.mulligans ? `Mulligans so far: ${me.mulligans}. ` : ""}Your hand of {me.hand.length}:
+                      </p>
+                      <div className="grid grid-cols-[repeat(auto-fill,minmax(64px,1fr))] gap-1.5" aria-label="Your hand">
+                        {me.hand.map((id, k) => (
+                          <img key={`${id}#${k}`} src={cardImage(CARD_BY_ID[id]!, "sm")} alt={card(id).label ?? card(id).name} title={card(id).label ?? card(id).name} className="aspect-[5/7] w-full rounded-[4px] object-cover shadow" onMouseEnter={() => setHover(id)} onMouseLeave={() => setHover(null)} />
+                        ))}
+                      </div>
+                      {!generals.some((g) => g.action.type === "keep_hand") && (
+                        <p className="text-[13px] text-[#ffb08a]">No Champion or Pathfinder in this hand, so it cannot be kept: one must start in your Party. Mulligan to draw again.</p>
+                      )}
+                      <p className="text-[12px] text-muted">A Mulligan shuffles this hand back, draws 8, then puts {(me.mulligans ?? 0) + 1} card{(me.mulligans ?? 0) ? "s" : ""} of your choice on the bottom of the deck.</p>
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     {generals.map((g, k) => (
                       <Button key={k} variant={/^Pass|Mulligan/.test(g.label) ? "ghost" : "primary"} onClick={() => act(g.action)}>
@@ -699,6 +718,7 @@ export function Table({
                       </Button>
                     ))}
                   </div>
+                  </>
                 )}
               </div>
             </div>
