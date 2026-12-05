@@ -9,19 +9,31 @@ import { useLayoutEffect, useRef } from "react";
 const SLIDE_MS = 380;
 
 export function useFlip(container: React.RefObject<HTMLElement | null>, dep: unknown, enabled: boolean) {
-  const last = useRef(new Map<string, DOMRect>());
+  const last = useRef(new Map<string, { left: number; top: number }>());
   useLayoutEffect(() => {
     const root = container.current;
     if (!root) return;
     const els = [...root.querySelectorAll<HTMLElement>("[data-key][data-kind]")];
-    const now = new Map<string, DOMRect>();
+    const now = new Map<string, { left: number; top: number }>();
+    // Places are measured from the board itself, in its own units: scrolling or zooming the view moves nothing, so
+    // nothing slides (owner, 2026-12-05: "the play area jumps around when actions happen").
+    const box = root.getBoundingClientRect();
+    const zoom = Number.parseFloat(getComputedStyle(root).zoom || "1") || 1;
+    // Inside the far mat (turned 180°), or on a card turned to face its owner, a slide runs the other way (an odd number
+    // of half-turns, the card's own included: its own turn applies before the slide).
+    const turns = (el: HTMLElement) => {
+      let n = 0;
+      for (let e: HTMLElement | null = el; e && e !== root; e = e.parentElement) if (e.classList.contains("rotate-180")) n++;
+      return n % 2 ? -1 : 1;
+    };
     const seenBefore = last.current.size > 0;
     for (const el of els) {
       const id = `${el.getAttribute("data-kind")}|${el.getAttribute("data-key")}`;
       // Where it sits now, before any slide is applied.
       el.style.transition = "";
       el.style.transform = "";
-      const r = el.getBoundingClientRect();
+      const v = el.getBoundingClientRect();
+      const r = { left: (v.left - box.left) / zoom, top: (v.top - box.top) / zoom };
       now.set(id, r);
       if (!enabled || !seenBefore) continue;
       const was = last.current.get(id);
@@ -36,8 +48,9 @@ export function useFlip(container: React.RefObject<HTMLElement | null>, dep: unk
         );
         continue;
       }
-      const dx = was.left - r.left;
-      const dy = was.top - r.top;
+      const sign = turns(el);
+      const dx = (was.left - r.left) * sign;
+      const dy = (was.top - r.top) * sign;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
       el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], { duration: SLIDE_MS, easing: "cubic-bezier(.2,.8,.2,1)" });
     }

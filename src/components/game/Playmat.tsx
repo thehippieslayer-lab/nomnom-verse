@@ -260,7 +260,7 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey }: 
       title={c.virtual === "hidden" ? "Face-down card" : `${c.label ?? c.name}${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
-      className={`pointer-events-auto relative flex aspect-square h-full max-h-[44px] min-h-[18px] items-center justify-center overflow-hidden rounded-[5px] text-[clamp(8px,1vw,12px)] font-semibold leading-none shadow ${
+      className={`pointer-events-auto relative flex aspect-square h-full max-h-full min-h-[18px] max-w-full items-center justify-center overflow-hidden rounded-[5px] border-2 border-black/70 transition-transform duration-100 hover:z-30 hover:scale-[1.9] text-[clamp(8px,1vw,12px)] font-semibold leading-none shadow ${
         inst.owner === 0 ? "bg-accent text-accent-fg" : "bg-danger text-fg"
       } ${upright ? "rotate-180" : ""} ${ring(key, pick, focus)}`}
     >
@@ -311,6 +311,7 @@ export function Playmat({
   const ownLane = laneSectors(state, owner);
   const nomLane = laneSectors(state, enemy);
   const up = flipped;
+  const hover = useContext(HoverCard);
 
   return (
     <div
@@ -382,6 +383,8 @@ export function Playmat({
                 else onInspect(sid);
               }}
               title={`${c?.label ?? c?.name ?? ""}${state.stage === 1 ? " (Sector effects are off in Basics)" : ""}`}
+              onMouseEnter={() => hover(c && c.virtual !== "hidden" ? sid : null)}
+              onMouseLeave={() => hover(null)}
               data-key={`sector:${owner}:${index}`}
               className={`absolute inset-0 overflow-hidden rounded-[4px] ${ring(`sector:${owner}:${index}`, pick)}`}
             >
@@ -399,8 +402,11 @@ export function Playmat({
                 />
               )}
             </button>
-            <span className={`pointer-events-none absolute left-[2%] top-[2%] rounded-[3px] bg-bg/80 px-0.5 text-[clamp(6px,0.9vw,10px)] tabular-nums ${up ? "rotate-180" : ""}`}>
+            {/* The Sector's name, across it the right way up (owner, 2026-12-05: "the Sectors are impossible to read"); its
+                whole face shows in the side panel when it is pointed at. */}
+            <span className={`pointer-events-none absolute inset-x-[27%] z-[1] line-clamp-2 rounded-[3px] bg-[#0f1730]/90 px-[2px] text-center text-[clamp(6px,0.58vw,10px)] font-semibold leading-[1.15] text-[#f4ead2] ${up ? "bottom-[1%] rotate-180" : "top-[1%]"}`}>
               S{index + 1}
+              {c && c.virtual !== "hidden" ? ` ${c.label ?? c.name}` : ""}
             </span>
             {/* Relics lie under the Sector (rulebook p.11): shown between the two Lanes. */}
             <div className="pointer-events-none absolute inset-x-[34%] bottom-[4%] flex flex-col items-center gap-[4%]">
@@ -432,7 +438,7 @@ export function Playmat({
               { spaces: partySpaces, lane: owner, side: "left-0" },
               { spaces: nomSpaces, lane: enemy, side: "right-0" },
             ].map(({ spaces, lane, side }) => (
-              <div key={side} className={`pointer-events-none absolute ${side} top-0 flex h-full w-[34%] flex-col gap-[3%] p-[3%]`}>
+              <div key={side} className={`pointer-events-none absolute ${side} top-0 flex h-full w-[36%] flex-col gap-[3%] p-[2%]`}>
                 {spaces.map((sp) => {
                   const key = `space:${lane}:${sp}`;
                   const target = pick?.targets.has(key);
