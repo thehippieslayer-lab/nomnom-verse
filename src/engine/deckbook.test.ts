@@ -68,3 +68,21 @@ test("each side's five Sectors are shuffled every match, apart from the deck (ru
   }
   assert.ok(orders.size >= 10, `${orders.size} different layouts in 12 matches`);
 });
+
+test("the owner's four decks (2026-12-05) are built in, each a legal deck as the owner listed it", async () => {
+  const { OWNER_DECKS } = await import("../data/ownerDecks.ts");
+  const { STARTER_DECKS, checkDeck } = await import("../data/deckbook.ts");
+  const { card } = await import("../data/cards.ts");
+  assert.deepEqual(OWNER_DECKS.map((d) => card(d.boss).name), ["Alpha Horned Fly", "King Regulos", "Big Daddy Battleship", "Asterex"]);
+  for (const d of OWNER_DECKS) {
+    const c = checkDeck(d);
+    assert.ok(c.ok, `${d.name}: ${c.problems.join(" ")}`);
+    assert.ok(STARTER_DECKS.some((x) => x.id === d.id), `${d.name} is offered`);
+  }
+  const count = (id: string, name: string) => OWNER_DECKS.find((d) => d.id === id)!.cards.filter((x) => card(x).name === name).length;
+  assert.equal(count("owner-alpha-horned-fly", "Horned Fly"), 6);
+  assert.equal(count("owner-asterex", "Bugadon"), 8);
+  assert.equal(count("owner-king-regulos", "Televine"), 4, "Chattervine read as Televine (owner, 2026-12-05)");
+  assert.equal(count("owner-king-regulos", "Kangoroh"), 1, "Kangoroh is 1 per deck");
+  assert.equal(count("owner-king-regulos", "Chatterbox"), 2, "the 40th card, a second Chatterbox (owner, 2026-12-05)");
+});
