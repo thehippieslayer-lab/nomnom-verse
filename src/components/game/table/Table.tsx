@@ -470,7 +470,8 @@ export function Table({
         // selection and its menu, the decision pop-up (set aside to see the board), the phone's side panel.
         if ((e.target as Element).closest("input, textarea, select")) return;
         e.preventDefault();
-        if (inspect) setInspect(null);
+        if ("played" in m && m.played) m.dismissPlayed();
+        else if (inspect) setInspect(null);
         else if (look || sel || menu) {
           setLook(null);
           setMenu(null);
@@ -600,6 +601,17 @@ export function Table({
               +
             </button>
           </div>
+          {/* An Event just played: its face, large, over the board for a moment (owner, 2026-12-05). */}
+          {"played" in m && m.played && (
+            <div key={m.played.key} className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center" role="status" aria-live="polite">
+              <div className="nn-played pointer-events-auto flex flex-col items-center gap-2" onClick={m.dismissPlayed} title="Click to close">
+                <p className={`nn-pixel border-2 border-black px-3 py-2 !text-[11px] shadow-[3px_3px_0_#000] ${m.played.who === HUMAN ? "bg-sky-300 text-[#06120d]" : "bg-[#ff5d8f] text-[#06120d]"}`}>
+                  {(state.players[m.played.who]?.name ?? "").toUpperCase()} PLAYS {(card(m.played.cardId).label ?? card(m.played.cardId).name).toUpperCase()}
+                </p>
+                <img src={cardImage(card(m.played.cardId), "md")} alt={card(m.played.cardId).label ?? card(m.played.cardId).name} className="w-[min(300px,60vw)] rounded-[12px] shadow-[0_0_40px_rgba(243,151,58,0.7)] ring-4 ring-[#f3973a]" draggable={false} />
+              </div>
+            </div>
+          )}
           {rolls.length > 0 && (
             <div className="pointer-events-none absolute right-4 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-2">
               {rolls.map((r) => (

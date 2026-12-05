@@ -16,6 +16,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 /** A floating mark on the board from one event: damage, a heal, a KO, a die. */
 export type Fx = { key: number; kind: "damage" | "heal" | "ko" | "roll" | "attack"; target?: string; amount?: number; by?: string };
 
+/** An Event just played, shown large over the board for a moment (owner, 2026-12-05: "I didn't see that Tag Team was played"). */
+export type Played = { key: number; who: 0 | 1; cardId: string };
+
+/** How long a played Event stays up, and holds the AI's next move, at speed 1. */
+const PLAYED_MS = 2600;
+
 /** One line of what just happened, as the table tells it. */
 export type Beat = { key: number; who: 0 | 1; text: string };
 
@@ -34,8 +40,12 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
   const [beats, setBeats] = useState<Beat[]>([]);
   // The AI's log: each of its decisions and why (owner, 2026-12-04).
   const [notes, setNotes] = useState<AiNote[]>([]);
+  const [played, setPlayed] = useState<Played | null>(null);
+  const holdUntil = useRef(0);
   const [paused, setPaused] = useState(startPaused);
   const [speed, setSpeed] = useState(1);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const seq = useRef(0);
   // The full AI log, kept all the time (owner, 2026-12-04): every move, the AI's with its reasons, and the game's lines.
   const matchLog = useRef<MatchLog | null>(null);
@@ -103,6 +113,12 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
         const keys = new Set(marks.map((m) => m.key));
         setTimeout(() => setFx((f) => f.filter((m) => !keys.has(m.key))), 1600);
       }
+      if (a.type === "call_event") {
+        const key = ++seq.current;
+        setPlayed({ key, who, cardId: a.cardId });
+        holdUntil.current = Date.now() + PLAYED_MS / speedRef.current;
+        setTimeout(() => setPlayed((p) => (p?.key === key ? null : p)), PLAYED_MS / speedRef.current);
+      }
       const did = describeAction(cur, a);
       const ml = matchLog.current;
       if (ml) {
@@ -155,7 +171,8 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
       }
       const quick = !SLOW.includes(a.type);
       const busy = state.combat || state.window || state.stack.length;
-      const wait = Math.max(0, (busy ? 650 : quick ? 220 : 750) / speed - (Date.now() - started));
+      // A played Event stays up a moment before the AI moves on.
+      const wait = Math.max(0, (busy ? 650 : quick ? 220 : 750) / speed - (Date.now() - started), holdUntil.current - Date.now());
       timer = setTimeout(() => {
         if (id === asked.current) act(a);
       }, wait);
@@ -208,5 +225,10 @@ export function useMatch(initial: () => GameState, human: 0 | 1 = 0, startPaused
     };
   }, []);
 
-  return { aiLog: matchLog, state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
+  const dismissPlayed = useCallback(() => {
+    setPlayed(null);
+    holdUntil.current = 0;
+  }, []);
+
+  return { aiLog: matchLog, played, dismissPlayed, state, start, view, legal, act, history, fx, beats, notes, turnOf, paused, setPaused, speed, setSpeed };
 }

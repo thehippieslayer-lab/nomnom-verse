@@ -157,3 +157,8 @@
 .nn-retro.nn-still *,
 .nn-retro.nn-still *::before,
 .nn-retro.nn-still *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+
+/* A played Event: in with a pop, held, then out (owner, 2026-12-05). */
+@keyframes nn-played { 0% { transform: scale(0.4) rotate(-8deg); opacity: 0; } 12% { transform: scale(1.08) rotate(2deg); opacity: 1; } 20% { transform: scale(1) rotate(0); } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
+.nn-retro .nn-played { animation: nn-played 2.6s ease-out both; cursor: pointer; }
+.nn-retro.nn-still .nn-played { animation: none; }
