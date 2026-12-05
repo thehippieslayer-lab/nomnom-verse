@@ -4,7 +4,8 @@ import { card } from "../data/cards.ts";
 import { describeSpace, laneOf, local, sectorOf } from "./board.ts";
 import { fits, hasKeyword, printsKeyword } from "./stats.ts";
 import type { GameAction, GameState, Inst, Job, Respond } from "./types.ts";
-import { collect, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
+import { calledInto, collect, emit, imposingJobs, job, noticeEnter, pushJobs } from "./events.ts";
+import { spawn } from "./setup.ts";
 import { releasable } from "./gear.ts";
 import { ON_BOARD, activateLine, currentHearts, lines, log, rival, roll, warpLine } from "./query.ts";
 
@@ -94,6 +95,10 @@ export function declare(s: GameState, a: Respond["action"], actor: 0 | 1): void 
 }
 
 export function resolveDeclared(s: GameState, a: Respond["action"]): void {
+  if (a.type === "call") {
+    placeCall(s, a);
+    return;
+  }
   const i = s.inst.find((x) => x.id === a.instId);
   if (!i) return;
   if (a.type === "move") {
@@ -119,6 +124,25 @@ export function resolveDeclared(s: GameState, a: Respond["action"]): void {
   if (!line) return;
   log(s, `${card(i.cardId).name} uses ${line.a.name ?? card(a.cardId).name}.`);
   pushJobs(s, [job(s, i.owner, a.cardId, "ACTIVATE", i, line.a.do), ...imposingJobs(s, i)]);
+}
+
+/**
+ * A Called Champion or Nomster takes its place once its Response window closes (rulebook p.11: "If no Response is
+ * declared, place the new card"; owner ruling 2026-12-05). It was paid for when it was Called.
+ */
+export function placeCall(s: GameState, a: Extract<GameAction, { type: "call" }>): void {
+  const c = card(a.cardId);
+  const p = s.players[a.dest === "party" ? s.window?.actor ?? s.active : s.window?.actor ?? s.active]!;
+  if (a.dest === "party") {
+    const body = spawn(s, a.cardId, p.id, "party", a.slot, { resting: false, ap: c.baseAP ?? 0, space: a.space ?? -1, level: 0, enteredThisTurn: !a.returnAlly });
+    emit(s, "CALL", body);
+    calledInto(s, body);
+    return;
+  }
+  if (a.space == null) return;
+  const body = spawn(s, a.cardId, p.id, "nomster", a.slot, { resting: false, ap: c.baseAP!, space: a.space });
+  emit(s, "CALL", body);
+  calledInto(s, body);
 }
 
 /**

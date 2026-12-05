@@ -170,3 +170,23 @@ test("Siphon heals only on Damage to an Enemy (p.iv; ruling 2026-12-05)", async 
   applyDamage(s, s.inst.find((i) => i.id === "amos")!, 1, false, vin, "attack");
   assert.equal(vin.damage, 1, "an Enemy hit: heals 1");
 });
+
+test("A Call can be responded to: the card is paid for, a Response window opens, and it takes its place when the window closes (p.11; ruling 2026-12-05)", () => {
+  let s = board({
+    name: "respond to a call",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph" }], hand: ["Mugi"], xp: 2 },
+    B: { party: [{ card: "Amos Saurus", id: "amos", gear: ["Kaiju Cookies"] }] },
+  });
+  s = choose(s, /^Call Mugi/);
+  assert.equal(s.window?.action.type, "call", "the Call waits in a Response window");
+  assert.equal(s.active, 1, "the other explorer's chance first");
+  assert.equal(s.players[0].xp, 0, "paid for");
+  assert.ok(!s.inst.some((i) => i.cardId === "ks-bs-2"), "not placed yet");
+  assert.ok(has(s, /^Release Kaiju Cookies from Amos Saurus$/), "a Response is offered");
+  s = choose(s, /^Pass \(no Response\)$/);
+  assert.equal(s.window, null);
+  assert.ok(s.inst.some((i) => i.cardId === "ks-bs-2" && i.loc === "party"), "placed");
+  assert.equal(s.active, 0);
+});

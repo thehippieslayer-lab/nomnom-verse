@@ -749,7 +749,8 @@ export type Combat = {
  * waits here; it resolves once each explorer has had their one chance (owner ruling 2026-12-01).
  */
 export type Respond = {
-  action: Extract<GameAction, { type: "move" | "activate" }>;
+  /** A Call too (owner ruling 2026-12-05: a Call can be responded to); it is paid for, and placed when the window closes. */
+  action: Extract<GameAction, { type: "move" | "activate" | "call" }>;
   /** Whose action it is; play returns to them. */
   actor: 0 | 1;
   priority: 0 | 1;

@@ -165,42 +165,24 @@ export function run(s: GameState, a: GameAction) {
       return;
     }
     case "call": {
+      // Paid for now; the card takes its place when the Call's Response window closes (owner ruling 2026-12-05).
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
       if (a.dest === "party") {
         let space = -1;
-        let entered = true;
-        if (a.returnAlly) {
-          space = returnToHand(s, mustInst(s, a.returnAlly)).space;
-          entered = false;
-        }
+        if (a.returnAlly) space = returnToHand(s, mustInst(s, a.returnAlly)).space;
         p.xp -= c.callingCost ?? 0;
-        const body = spawn(s, a.cardId, p.id, "party", a.slot, {
-          resting: false,
-          ap: c.baseAP ?? 0,
-          space,
-          level: 0,
-          enteredThisTurn: entered,
-        });
         log(s, `${p.name} calls ${c.name}.`);
-        emit(s, "CALL", body);
-        calledInto(s, body);
+        declare(s, { ...a, space }, p.id);
         return;
-      } else {
-        const cost = c.dp ?? c.callingCost ?? 0;
-        p.dpFree -= cost;
-        const space = a.space ?? callSpaces(s, p.id, a.cardId)[0];
-        if (space == null) return;
-        s.nomsterCalled = true;
-        const body = spawn(s, a.cardId, p.id, "nomster", a.slot, {
-          resting: false,
-          ap: c.baseAP!,
-          space,
-        });
-        log(s, `${p.name} calls ${c.name}.`);
-        emit(s, "CALL", body);
-        calledInto(s, body);
       }
+      const cost = c.dp ?? c.callingCost ?? 0;
+      p.dpFree -= cost;
+      const space = a.space ?? callSpaces(s, p.id, a.cardId)[0];
+      if (space == null) return;
+      s.nomsterCalled = true;
+      log(s, `${p.name} calls ${c.name}.`);
+      declare(s, { ...a, space }, p.id);
       return;
     }
     case "call_relic": {
