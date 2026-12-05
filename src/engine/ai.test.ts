@@ -207,3 +207,24 @@ test("the AI makes the Tag Team play at the Boss (owner, 2026-12-04: a Champion 
     assert.ok(seen.indexOf("call_event") >= 0 && seen.indexOf("attack:boss") > seen.indexOf("call_event"), `stage ${stage}: Tag Team, then the Boss: ${seen.join(", ")}`);
   }
 });
+
+test("the AI keeps Tag Team for a play worth it, not a swap that gains next to nothing (owner, 2026-12-05 game log: a second Tag Team pulled a Champion back home)", () => {
+  for (const stage of [1, 3] as const) {
+    let s = scenario({
+      name: "Tag Team with nothing to gain",
+      about: "Two healthy Champions at home, Tag Team and Vincen in hand, no enemy near.",
+      stage,
+      turn: "A",
+      phase: "party",
+      A: { hand: ["Tag Team", "Vincen"], party: [{ card: "Ralph Branch", id: "ralph", at: "A S5" }, { card: "Zoe Branch", id: "zoe", at: "A S5" }] },
+      B: { party: [{ card: "Amos Saurus", id: "amos" }] },
+    });
+    const seen: string[] = [];
+    for (let n = 0; n < 30 && s.phase === "party" && s.winner === null; n++) {
+      const a = pickAi(s)!;
+      seen.push(a.type);
+      s = Kernel.apply(s, a);
+    }
+    assert.ok(!seen.includes("call_event"), `stage ${stage}: ${seen.join(", ")}`);
+  }
+});
