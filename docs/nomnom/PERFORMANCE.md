@@ -33,6 +33,7 @@ from the faces, kept in the repo:
 |---|---|---|---|
 | `public/cards/art/` | board, hand, markers, Items, the chain | 400×317, the illustration | about 0.5 MB |
 | `public/cards/sm/` | Sectors on the board, the card browser, the sandbox, choices | 320 wide, whole face | about 0.6 MB |
+| `public/cards/face/` | the markers on the Sectors: each Champion's, Nomster's and Boss's face (`scripts/face-crops.py`, crops chosen by eye in `docs/nomnom/face-crops.json`) | 128 square | tiny |
 | `public/cards/md/` | the sidebar (the card under the pointer or selected), the pop-up on a phone | 760 wide, whole face | about 3 MB |
 
 The full PNG is opened only to read a card up close. `cardImage(card, size)` in `src/data/cards.ts` picks the copy.

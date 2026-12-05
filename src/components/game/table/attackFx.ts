@@ -1,0 +1,155 @@
+/**
+ * How each character attacks and falls (owner, 2026-12-05: "attack and death animations based on each card, give each
+ * card a unique attack animation based on the character; Bosses should have a special attack sound, e.g. Big Daddy
+ * Battleship a monster roaring and a fog horn"). Chosen from each card's art, name and kind: a style of attack (what is
+ * drawn between the attacker and its target, and the sound), its colour, and how it goes down when KO'd. A card's number
+ * also shifts the pitch a little, so no two sound quite alike.
+ */
+export type AttackKind =
+  | "slash" // claws or a blade: three streaks across the target
+  | "bite" // jaws snap shut on the target
+  | "zap" // a lightning bolt
+  | "beam" // a glowing beam
+  | "shot" // shots fly across
+  | "punch" // a fist: a star of impact
+  | "tackle" // the attacker throws itself at the target
+  | "flame" // a burst of fire
+  | "wave" // a splash of water
+  | "frost" // ice shards
+  | "magic" // sparkles spiral in
+  | "sting" // a needle-fast jab
+  | "quake" // the ground shakes
+  | "sonic" // rings of sound
+  | "wail"; // a ghostly wave
+
+export type DeathKind = "shatter" | "poof" | "ghost" | "wilt" | "explode" | "splash";
+
+export type BossSound = "battleship" | "rex" | "kaiju" | "plant" | "tree" | "swarm";
+
+export type AttackStyle = { kind: AttackKind; color: string; death: DeathKind; boss?: BossSound };
+
+const S = (kind: AttackKind, color: string, death: DeathKind = "shatter", boss?: BossSound): AttackStyle => ({ kind, color, death, ...(boss ? { boss } : {}) });
+
+/** By card number (an alt art shares its card's). */
+const BY_NUMBER: Record<number, AttackStyle> = {
+  1: S("slash", "#ff5a3c"), // Ralph Branch: his giant arm swung
+  2: S("punch", "#ff3b3b"), // Mugi: the armoured suit's fists
+  3: S("zap", "#c6ff3a"), // Amos Saurus: crackling energy
+  4: S("sting", "#e0e6ff"), // Vincen: thrown blades
+  5: S("punch", "#ffd34a"), // Leroy: a brawler's blow
+  6: S("beam", "#4af2ff"), // Zoe Branch: her ray gun
+  7: S("quake", "#d77bff"), // Kaya: summoned stone
+  8: S("magic", "#b04aff"), // Belmonti: a conjurer's tricks
+  9: S("tackle", "#ff9a3c"), // Chikinhead: a flying kick
+  10: S("bite", "#ff6a9a", "splash"), // Gordon Bleu: a fishdon's jaws
+  11: S("shot", "#ffffff"), // Udoni: kitchen tools thrown
+  12: S("punch", "#c08a4a", "explode"), // Ziegler: robot arms
+  13: S("wave", "#ff6ad5", "splash"), // Zara Deena: bubbles
+  14: S("bite", "#9fd0ff"), // Waggz
+  15: S("bite", "#ffe9f0"), // Lenny: the snake strikes
+  16: S("bite", "#ff4a6a", "wilt", "plant"), // Lily, a Boss: the flower's jaws
+  17: S("bite", "#ffb38a", "explode", "rex"), // Asterex, a Boss: the king dino
+  18: S("shot", "#ff3b3b", "explode", "battleship"), // Big Daddy Battleship, a Boss: its guns, its roar, its fog horn
+  19: S("zap", "#4aa8ff", "explode", "kaiju"), // King Regulos, a Boss: blue lightning
+  20: S("magic", "#ffe68a", "wilt", "tree"), // The Dawn Tree, a Boss: the light of the tree
+  21: S("sting", "#ff3b3b", "shatter", "swarm"), // Alpha Horned Fly, a Boss: the swarm
+  22: S("slash", "#ffd34a"), // Dawntree Guardian: the little knight's sword
+  23: S("quake", "#6a8aff"), // Peanut the Runt: his club
+  24: S("slash", "#c9d6ff"), // Sabregryph: talons
+  25: S("sonic", "#ffd34a"), // Bell Dragon: its bell
+  26: S("magic", "#ff8ad5"), // Truth Seeker
+  27: S("flame", "#8affea"), // Dragon of Aeons
+  28: S("wave", "#5ad1ff", "splash"), // Rain Master
+  29: S("frost", "#e0f6ff"), // Grand Azura
+  30: S("slash", "#f2c47a"), // Sword Head
+  31: S("beam", "#ff3b3b", "explode"), // Beta 3: mecha laser
+  32: S("quake", "#d6a64a"), // Molediga: the drill
+  33: S("sonic", "#ff3b6a"), // Gamma Bat: a sonic screech
+  34: S("wave", "#3ab0ff", "splash"), // Tsunomigator: a tidal wave
+  35: S("tackle", "#aef0ff", "splash"), // Power Porpoise
+  36: S("punch", "#ff2b2b"), // Kangoroh: a boxer
+  37: S("zap", "#dfff3a"), // Voltaraptor
+  38: S("tackle", "#ff4a4a"), // Tankylosaurus: the shell
+  39: S("slash", "#c0c0c0"), // Scytheratops: the scythe horn
+  40: S("bite", "#b9a6ff"), // Bugadon
+  41: S("quake", "#c0d8ff"), // Hammerdactyl: the hammer head
+  42: S("sting", "#ffb02e"), // Cactuarnasaur: spines
+  43: S("bite", "#ff6a3c"), // Dino Wolf
+  44: S("magic", "#8ad8ff"), // Meowdew
+  45: S("tackle", "#ffd34a"), // Nomkey
+  46: S("zap", "#c8ffb0", "wilt"), // Televine: static
+  47: S("bite", "#ff4a6a", "splash"), // Bubble Crab: its claws
+  48: S("quake", "#e0a060", "wilt"), // Sand Turtle
+  49: S("sting", "#9ad94a", "wilt"), // Scorpion Cactus
+  50: S("slash", "#ffffff"), // KuKu Goblin
+  51: S("punch", "#a0a8b8"), // Agobo
+  52: S("slash", "#ff7a4a"), // Traccoon
+  53: S("wail", "#d0f0ff", "ghost"), // Pöhm
+  54: S("tackle", "#ffcf8a"), // Pitterpat
+  55: S("bite", "#9a9ab0"), // Prowlumbra
+  56: S("bite", "#ff5a3c"), // Acorn Hydra: many heads
+  57: S("magic", "#ff9ad5", "wilt"), // Garden Sprites
+  58: S("slash", "#7aff4a"), // Canoppi
+  59: S("bite", "#d8a8a0"), // Crocopossum
+  60: S("frost", "#ffffff", "ghost"), // Misthowler
+  61: S("frost", "#ffd34a", "ghost"), // Misthowler Pack
+  62: S("sting", "#ffcf8a"), // Horned Fly
+  63: S("zap", "#c0e8ff"), // Vox
+  64: S("wail", "#ff6ab0", "ghost"), // Smandergeist
+  65: S("frost", "#8ac8ff"), // Blitzen
+  66: S("slash", "#ffe68a"), // Catana
+  67: S("bite", "#ffb03a"), // Kittersnat
+  68: S("zap", "#6ad0ff"), // Elecko
+  69: S("magic", "#ff4ab0", "wilt"), // Purreocelium: spores
+  70: S("tackle", "#fff04a", "poof"), // Yokey
+  79: S("punch", "#ff3b3b", "explode"), // Big Red
+  131: S("zap", "#ffd34a"), // Light Marin
+  132: S("slash", "#4affd5"), // Leo Draxis
+  133: S("magic", "#b08aff", "splash"), // Cathulhu
+  134: S("sonic", "#4ad8ff"), // Amplicat: its speaker
+  135: S("bite", "#ffd34a"), // Rio
+  136: S("beam", "#9a6aff", "explode"), // Roland-1
+  137: S("shot", "#6ad8ff", "splash"), // Mako
+  138: S("tackle", "#d8b8a0"), // Rocksnout
+  139: S("magic", "#ff4a4a", "wilt"), // Shrompy
+  140: S("quake", "#b9a6ff"), // Alpha Bugadon
+  141: S("tackle", "#ffd34a"), // Nomkey Lord
+  142: S("zap", "#dfff3a"), // Voltaraptor Amos
+  143: S("quake", "#d6a64a"), // Molediga Ralph
+  144: S("wail", "#ff4a4a", "ghost"),
+  145: S("wail", "#4aa8ff", "ghost"),
+  146: S("wail", "#ff4a4a", "ghost"),
+  147: S("zap", "#8affd5", "ghost"), // Game Ghost Volta
+  148: S("shot", "#8affd5", "ghost"), // Game Ghost BDB
+  149: S("bite", "#4ad8ff"), // Döka the Wild
+  150: S("bite", "#b9a6ff"),
+  151: S("beam", "#ff3b3b", "explode"),
+  152: S("sonic", "#9aff3a"),
+  153: S("zap", "#f2ff3a"),
+  154: S("punch", "#ff2b2b"),
+  155: S("quake", "#6a8aff"),
+  156: S("zap", "#dfff3a"),
+  157: S("shot", "#ff3b3b", "explode", "battleship"),
+  158: S("magic", "#6ad8ff"),
+  159: S("tackle", "#ffd34a"),
+  161: S("wave", "#9aff9a", "splash"),
+  162: S("slash", "#ff3b3b"),
+  163: S("wail", "#ff6ab0", "ghost"),
+  164: S("sting", "#ff7a2e"),
+  165: S("slash", "#ff3b3b"), // Sir Nameless
+  166: S("magic", "#9aff6a", "poof"), // The Poji King
+  167: S("tackle", "#ff9a3c"), // Tamer T
+};
+
+const num = (cardId: string) => Number(/ks-bs-(\d+)/.exec(cardId)?.[1] ?? 0);
+
+/** The attack style of a card (a plain one for a card without its own). */
+export function attackStyle(cardId: string): AttackStyle {
+  return BY_NUMBER[num(cardId)] ?? S("tackle", "#ffffff");
+}
+
+/** A small, steady pitch shift for each card (0.85 to 1.2), so no two sound quite alike. */
+export function pitchOf(cardId: string): number {
+  const n = num(cardId);
+  return 0.85 + ((n * 37) % 36) / 100;
+}

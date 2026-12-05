@@ -7,6 +7,8 @@
  * human's view (K12) and each action's events (K13); the other seat is the AI (A1).
  */
 import { downloadText } from "@/data/aiLog";
+import { AttackLayer, rememberPlaces } from "./AttackLayer";
+import { attackStyle } from "./attackFx";
 import { audioSettings, onAudioSettings, setAudio, setMusic, unlockAudio } from "./audio";
 import { FaceText } from "@/components/game/FaceText";
 import { DebugConsole } from "@/components/game/DebugConsole";
@@ -185,41 +187,60 @@ export function Table({
       const fit = Math.min(el.clientWidth, el.clientHeight * MATS_RATIO);
       z = fit > 0 ? Math.min(1.6, Math.max(1, Math.floor((el.clientWidth / fit) * 0.97 * 20) / 20)) : 1;
     }
+    live.current = z;
+    target.current = z;
     setZoomState(z);
     requestAnimationFrame(() => {
       el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
       el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
     });
   }, []);
-  const zoomAt = useRef<{ x: number; y: number; cx: number; cy: number; from: number } | null>(null);
-  const setZoom = (to: number, at?: { clientX: number; clientY: number }) => {
+  // Smooth zoom (owner, 2026-12-05: "the scroll for zooming is rough"): the wheel moves a target, and each frame the
+  // board eases a third of the way toward it, about the pointer, set on the board directly (no redraw of the table);
+  // the table hears of it when it settles.
+  const live = useRef(1);
+  const target = useRef(1);
+  const zoomAnchor = useRef<{ cx: number; cy: number } | null>(null);
+  const raf = useRef(0);
+  const applyZoom = (z: number) => {
     const el = boardRef.current;
-    setZoomState((from) => {
-      const z = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, to)) * 100) / 100;
-      if (el && z !== from) {
-        const r = el.getBoundingClientRect();
-        const cx = at ? at.clientX - r.left : el.clientWidth / 2;
-        const cy = at ? at.clientY - r.top : el.clientHeight / 2;
-        zoomAt.current = { x: el.scrollLeft + cx, y: el.scrollTop + cy, cx, cy, from };
-      }
+    const m = matsRef.current;
+    if (!el || !m) return;
+    const a = zoomAnchor.current ?? { cx: el.clientWidth / 2, cy: el.clientHeight / 2 };
+    const from = live.current;
+    const px = (el.scrollLeft + a.cx) / from;
+    const py = (el.scrollTop + a.cy) / from;
+    live.current = z;
+    m.style.zoom = String(z);
+    el.scrollLeft = px * z - a.cx;
+    el.scrollTop = py * z - a.cy;
+  };
+  const tick = () => {
+    const d = target.current - live.current;
+    if (Math.abs(d) < 0.003) {
+      applyZoom(target.current);
+      raf.current = 0;
+      setZoomState(target.current);
       try {
-        localStorage.setItem("nn-zoom", String(z));
+        localStorage.setItem("nn-zoom", String(Math.round(target.current * 100) / 100));
       } catch {
         /* a private window */
       }
-      return z;
-    });
+      return;
+    }
+    applyZoom(live.current + d * 0.3);
+    raf.current = requestAnimationFrame(tick);
   };
-  // Keep the point under the pointer still while zooming.
-  useLayoutEffect(() => {
+  const setZoom = (to: number, at?: { clientX: number; clientY: number }) => {
     const el = boardRef.current;
-    const a = zoomAt.current;
-    if (!el || !a) return;
-    zoomAt.current = null;
-    const k = zoom / a.from;
-    el.scrollLeft = a.x * k - a.cx;
-    el.scrollTop = a.y * k - a.cy;
-  }, [zoom]);
+    target.current = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, to));
+    if (el && at) {
+      const r = el.getBoundingClientRect();
+      zoomAnchor.current = { cx: at.clientX - r.left, cy: at.clientY - r.top };
+    } else zoomAnchor.current = null;
+    if (!raf.current) raf.current = requestAnimationFrame(tick);
+  };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   // The board's width when it fits whole (zoom 1): as wide as its column, or as tall as it, whichever is less.
   const [fitW, setFitW] = useState(0);
   useLayoutEffect(() => {
@@ -231,8 +252,6 @@ export function Table({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const zoomRef = useRef(zoom);
-  zoomRef.current = zoom;
   useEffect(() => {
     const el = boardRef.current;
     if (!el) return;
@@ -240,7 +259,7 @@ export function Table({
       // Over a list that scrolls (a pop-up), the wheel scrolls it.
       if ((e.target as Element | null)?.closest?.("[data-popover], [role=dialog]")) return;
       e.preventDefault();
-      setZoom(zoomRef.current * Math.pow(1.0015, -e.deltaY * (e.deltaMode === 1 ? 30 : 1)), e);
+      setZoom(target.current * Math.pow(1.0012, -e.deltaY * (e.deltaMode === 1 ? 30 : 1)), e);
     };
     // A drag on the board pans it (past a few pixels, so a click stays a click).
     let drag: { x: number; y: number; l: number; t: number; moved: boolean } | null = null;
@@ -415,6 +434,27 @@ export function Table({
   const lastPlace = useRef<{ region: RegionId; sector: string | null }>({ region: "jungle", sector: null });
   if (fighting) lastPlace.current = fighting;
   const place = stage ? { region: stage, sector: null } : lastPlace.current;
+  // The side panel's card: whatever is pointed at, selected or opened now, else the last one; before any, the Sector
+  // where the fighting is.
+  const nowId = hover ?? (sel?.startsWith("inst:") ? view.inst.find((x) => x.id === sel.slice(5))?.cardId : sel?.startsWith("hand:") ? sel.slice(5) : undefined) ?? look?.cardId ?? null;
+  useEffect(() => {
+    if (nowId) setReadId(nowId);
+  }, [nowId]);
+  const stageSectorId = place.sector ? (Object.values(CARD_BY_ID).find((c) => c.type === "sector" && c.name === place.sector)?.id ?? null) : null;
+  // Where each card stood, for the next frame's KO animations; a Boss's attack, or a quake, shakes the board.
+  useLayoutEffect(() => {
+    rememberPlaces();
+  });
+  const shaken = useRef(0);
+  useEffect(() => {
+    if (!anim) return;
+    const hit = m.fx.find((f) => f.kind === "attack" && f.by && f.key > shaken.current);
+    if (!hit) return;
+    shaken.current = Math.max(...m.fx.map((f) => f.key));
+    const c = view.inst.find((x) => x.id === hit.by)?.cardId;
+    const st = c ? attackStyle(c) : null;
+    if (st && (st.boss || st.kind === "quake")) boardRef.current?.animate([{ transform: "translate(0,0)" }, { transform: "translate(-7px,3px)" }, { transform: "translate(6px,-4px)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(0,0)" }], { duration: st.boss ? 600 : 380, delay: st.boss ? 150 : 250 });
+  }, [m.fx, anim]); // eslint-disable-line react-hooks/exhaustive-deps
   // The music follows the fighting (owner, 2026-12-05: our own chiptune), from the first touch of the page.
   useEffect(() => {
     setMusic(place.region);
@@ -431,7 +471,16 @@ export function Table({
   }, []);
   const [sound, setSound] = useState(audioSettings);
   useEffect(() => onAudioSettings(setSound), []);
-  const [soundOpen, setSoundOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The card the side panel shows: the last one pointed at, selected or opened.
+  const [readId, setReadId] = useState<string | null>(null);
+  // A click anywhere else closes the menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = () => setMenuOpen(false);
+    const t = setTimeout(() => window.addEventListener("click", close), 0);
+    return () => (clearTimeout(t), window.removeEventListener("click", close));
+  }, [menuOpen]);
   const litInst = sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5)) : look?.instId ? view.inst.find((i) => i.id === look.instId) : undefined;
   const lit = new Set<string>(hover ? card(hover).genetics : litInst ? genesOf(view, litInst) : look ? card(look.cardId).genetics : []);
   const me = view.players[HUMAN]!;
@@ -508,99 +557,93 @@ export function Table({
           <Button onClick={() => setViewer(curtainFor)}>I'm {state.players[curtainFor]!.name}: show my hand</Button>
         </div>
       )}
-      {/* The other explorer: name, counts, hand face down. */}
-      <header style={{ zIndex: 60 }} className="nn-layer flex items-center gap-2 border-b-[3px] sm:gap-3 border-[#f3973a] bg-[#0f1730]/90 px-3 py-1.5 shadow-[0_3px_0_#06120d]">
-        <Seat name={foe.name} xp={foe.xp} dp={foe.dpFree} deck={foe.deck.length} discard={foe.discard.length} boss={foeBoss ? heartsLeft(view, foeBoss) : null} active={owner !== HUMAN && state.winner === null} />
-        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
-        <a href="/" className="nn-chrome hidden shrink-0 text-[15px] leading-none xl:block" aria-label="NomNom Verse: the title screen" title="Title screen">
-          NOMNOM
-          <br />
-          VERSE
-        </a>
-        <div className="flex h-12 min-w-0 flex-1 items-center justify-center overflow-hidden" aria-label="The other hand, face down">
-          {foe.hand.map((_, k) => (
-            <span key={k} className="-ml-3 aspect-[5/7] h-8 shrink-0 overflow-hidden rounded-[4px] shadow-md ring-1 ring-black/60 first:ml-0 sm:-ml-2 sm:h-11">
-              <CardBack />
-            </span>
-          ))}
-        </div>
-        <div className="flex items-center gap-1">
-          {!hotseat && !remote && (
-            <select
-              value={level}
-              onChange={(e) => chooseLevel(e.target.value as Level)}
-              title="How well the AI plays"
-              className="nn-pixel border-2 border-[#f3973a] bg-[#17203a] px-1 py-2 !text-[8px] text-[#f4ead2]"
-              aria-label="AI level"
-            >
-              <option value="easy">EASY</option>
-              <option value="normal">NORMAL</option>
-              <option value="hard">HARD</option>
-            </select>
-          )}
+      {/* One slim bar (owner, 2026-12-05: "all of this needs to be condensed so the top area can go to the playmat"): the
+          other explorer's counts and Boss on one line, Pause, and everything else under Menu. */}
+      <header style={{ zIndex: 60 }} className="nn-layer flex h-10 items-center gap-2 border-b-2 border-[#f3973a] bg-[#0f1730]/90 px-2 shadow-[0_2px_0_#06120d] sm:gap-3 sm:px-3">
+        <p className={`flex min-w-0 items-baseline gap-2 truncate text-[13px] tabular-nums ${owner !== HUMAN && state.winner === null ? "nn-hot rounded px-1.5" : ""}`}>
+          <span className="nn-pixel nn-neon-cyan !text-[11px]">
+            {owner !== HUMAN && state.winner === null ? "▶ " : ""}
+            {foe.name.toUpperCase()}
+          </span>
+          <span className="text-[#8bd448]" title="XP (maximum 5)">{foe.xp}/5 XP</span>
+          <span className="text-[#ff5a1f]" title="Free DP">{foe.dpFree} DP</span>
+          <span className="hidden text-muted sm:inline" title="Cards in hand · deck · Discard">
+            Hand {foe.hand.length} · Deck {foe.deck.length} · Discard {foe.discard.length}
+          </span>
+        </p>
+        {foeBoss && card(foeBoss.cardId).virtual !== "hidden" && <BossBar narrowHide inline name={card(foeBoss.cardId).name} left={heartsLeft(view, foeBoss)} max={stat(view, foeBoss, "hearts")} />}
+        <div className="ml-auto flex items-center gap-1">
           {remote ? (
             <span className={`nn-pixel px-1 !text-[8px] ${remote.opponentOnline ? "text-[#8bd448]" : "nn-blink text-[#ff5d8f]"}`} title="Is the other explorer connected?">
               {remote.opponentOnline ? "ONLINE" : "FOE AWAY"}
             </span>
           ) : (
-            <>
-              <Button variant="ghost" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
-                {m.paused ? "Resume" : "Pause"}
-              </Button>
-              <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)} title="Opponent's speed">
-                {m.speed === 0.5 ? "½×" : `${m.speed}×`}
-              </Button>
-            </>
-          )}
-          <span className="relative hidden sm:inline-flex">
-            <Button variant="ghost" onClick={() => setSoundOpen((v) => !v)} title="Music and sound volume" aria-expanded={soundOpen}>
-              {sound.music + sound.sfx === 0 ? "Sound off" : "Sound"}
+            <Button variant="ghost" className="!py-1" onClick={() => m.setPaused(!m.paused)} title="Pause the opponent">
+              {m.paused ? "Resume" : "Pause"}
             </Button>
-            {soundOpen && (
-              <div className="nn-panel absolute right-0 top-full z-50 mt-1 flex w-56 flex-col gap-2 p-3 text-[13px]" role="dialog" aria-label="Sound">
+          )}
+          <span className="relative">
+            <Button variant="ghost" className="!py-1" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} title="Speed, sound, saving, decks and a new game">
+              Menu ▾
+            </Button>
+            {menuOpen && (
+              <div className="nn-panel absolute right-0 top-full z-50 mt-1 flex w-64 flex-col gap-2 p-3 text-[13px]" role="menu" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
+                {!hotseat && !remote && (
+                  <label className="flex items-center justify-between gap-2">
+                    <span>AI</span>
+                    <select value={level} onChange={(e) => chooseLevel(e.target.value as Level)} className="nn-pixel border-2 border-[#f3973a] bg-[#17203a] px-1 py-1 !text-[8px] text-[#f4ead2]" aria-label="AI level">
+                      <option value="easy">EASY</option>
+                      <option value="normal">NORMAL</option>
+                      <option value="hard">HARD</option>
+                    </select>
+                  </label>
+                )}
+                {!remote && (
+                  <button type="button" className="flex justify-between text-left hover:text-[#f3973a]" onClick={() => m.setSpeed(m.speed === 1 ? 2 : m.speed === 2 ? 0.5 : 1)}>
+                    <span>Opponent's speed</span>
+                    <span>{m.speed === 0.5 ? "½×" : `${m.speed}×`}</span>
+                  </button>
+                )}
                 {(["music", "sfx"] as const).map((k) => (
                   <label key={k} className="flex items-center gap-2">
                     <span className="w-14">{k === "music" ? "Music" : "Effects"}</span>
                     <input type="range" min={0} max={1} step={0.05} value={sound[k]} onChange={(e) => setAudio({ [k]: Number(e.target.value) })} className="flex-1 accent-[#f3973a]" />
                   </label>
                 ))}
-                <button type="button" className="self-start text-[12px] underline text-muted" onClick={() => setAudio(sound.music + sound.sfx === 0 ? { music: 0.35, sfx: 0.6 } : { music: 0, sfx: 0 })}>
-                  {sound.music + sound.sfx === 0 ? "Turn sound on" : "Mute all"}
+                <button type="button" className="flex justify-between text-left hover:text-[#f3973a]" onClick={toggleAnim}>
+                  <span>Animations</span>
+                  <span>{anim ? "on" : "off"}</span>
+                </button>
+                <hr className="border-line" />
+                {!remote && (
+                  <button
+                    type="button"
+                    className="text-left hover:text-[#f3973a]"
+                    title="Save this match as a file (it replays exactly; also a bug report)"
+                    onClick={() => {
+                      const r = matchRecord(m.start, m.history, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`);
+                      keepMatch(r);
+                      downloadMatch(r);
+                      // Also kept to train the AI from (the person's seat teaches; at one screen, both).
+                      addTrainingGame(m.start, m.history, hotseat ? [0, 1] : [HUMAN], r.title);
+                    }}
+                  >
+                    Save this match
+                  </button>
+                )}
+                <button type="button" className="text-left hover:text-[#f3973a]" onClick={() => setDebug((v) => !v)}>
+                  Debug console
+                </button>
+                <a href="/decks" className="hover:text-[#f3973a]">Decks</a>
+                {!remote && <a href="/online" className="hover:text-[#f3973a]">Online</a>}
+                <a href="/" className="hover:text-[#f3973a]">Title screen</a>
+                <hr className="border-line" />
+                <button type="button" className="text-left font-semibold text-[#f3973a]" onClick={() => (setMenuOpen(false), onNewGame())}>
+                  {remote ? "Back to the lobby" : "New game"}
                 </button>
               </div>
             )}
           </span>
-          <Button variant="ghost" className="hidden sm:inline-flex" onClick={toggleAnim} title="Animations on or off">
-            {anim ? "Anim on" : "Anim off"}
-          </Button>
-          <Button variant="ghost" className="hidden sm:inline-flex" onClick={() => setDebug((v) => !v)}>
-            Debug
-          </Button>
-          {!remote && <Button
-            variant="ghost"
-            className="hidden sm:inline-flex"
-            title="Save this match as a file (it replays exactly; also a bug report)"
-            onClick={() => {
-              const r = matchRecord(m.start, m.history, `${state.players[0]!.name} v ${state.players[1]!.name}, turn ${state.turn}`);
-              keepMatch(r);
-              downloadMatch(r);
-              // Also kept to train the AI from (the person's seat teaches; at one screen, both).
-              if (!remote) addTrainingGame(m.start, m.history, hotseat ? [0, 1] : [HUMAN], r.title);
-            }}
-          >
-            Save
-          </Button>}
-          <a href="/decks" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
-            Decks
-          </a>
-          {!remote && (
-            <a href="/online" className="nn-btn hidden items-center sm:inline-flex" data-variant="ghost">
-              Online
-            </a>
-          )}
-          <Button variant="ghost" onClick={onNewGame}>
-            {remote ? "Lobby" : "New game"}
-          </Button>
         </div>
       </header>
 
@@ -620,20 +663,20 @@ export function Table({
         </div>
         {/* The board: the other explorer's mat turned to face them, then the human's. */}
         <div className="relative min-h-0">
-        <div ref={boardRef} className="nn-board absolute inset-0 flex overflow-auto" aria-label="The board: wheel to zoom, drag to move around">
-          <div ref={matsRef} style={{ zoom, width: fitW || undefined }} className="nn-mats m-auto flex w-full shrink-0 flex-col gap-1">
+        <div ref={boardRef} style={{ scrollbarGutter: "stable both-edges" }} className="nn-board absolute inset-0 flex overflow-auto" aria-label="The board: wheel to zoom, drag to move around">
+          <div ref={matsRef} style={{ zoom: live.current, width: fitW || undefined }} className="nn-mats m-auto flex w-full shrink-0 flex-col gap-1">
             <Playmat state={view} owner={(HUMAN ^ 1) as 0 | 1} flipped onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
             <Playmat state={view} owner={HUMAN} flipped={false} onInspect={onLook} pick={pick} fx={m.fx} focus={focus} />
           </div>
         </div>
           <div className="nn-panel absolute bottom-2 right-2 z-20 flex items-center gap-1 px-1 py-1" aria-label="Zoom">
-            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(zoom / 1.25)} title="Zoom out (or the mouse wheel)" aria-label="Zoom out">
+            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(target.current / 1.25)} title="Zoom out (or the mouse wheel)" aria-label="Zoom out">
               −
             </button>
             <button type="button" className="nn-pixel h-7 min-w-[52px] bg-[#17203a] px-1 !text-[9px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(1)} title="Fit the whole board" aria-label="Fit the board">
               {zoom === 1 ? "FIT" : `${Math.round(zoom * 100)}%`}
             </button>
-            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(zoom * 1.25)} title="Zoom in (or the mouse wheel)" aria-label="Zoom in">
+            <button type="button" className="nn-pixel h-7 w-7 bg-[#17203a] !text-[12px] text-[#f4ead2] hover:bg-[#f3973a] hover:text-black" onClick={() => setZoom(target.current * 1.25)} title="Zoom in (or the mouse wheel)" aria-label="Zoom in">
               +
             </button>
           </div>
@@ -777,26 +820,46 @@ export function Table({
         {/* On a wide screen a column beside the board; on a phone a sheet opened from the hand row ("Log"). */}
         <aside className={`nn-panel min-h-0 flex-col gap-2 overflow-hidden p-3 lg:static lg:z-auto lg:flex ${panel ? "fixed inset-x-2 bottom-[clamp(170px,26dvh,190px)] top-16 z-40 flex" : "hidden"}`}>
           {/* Reading a card (owner, 2026-12-04): the board and hand show the illustration; here, the whole face, for the
-              card under the pointer, or the one selected or opened. Tap it to read it up close. */}
+              card under the pointer, or the one selected or opened, kept until another takes its place (owner,
+              2026-12-05: "this area can be better used"); before any, the Sector where the fighting is. A Sector reads
+              turned the right way. Tap it to read it up close. */}
           {(() => {
-            const id = hover ?? (sel?.startsWith("inst:") ? view.inst.find((i) => i.id === sel.slice(5))?.cardId : sel?.startsWith("hand:") ? sel.slice(5) : undefined) ?? look?.cardId;
+            const id = readId ?? stageSectorId;
             const c = id ? CARD_BY_ID[id] : undefined;
             if (!c?.art || c.virtual === "hidden") return null;
+            const sector = c.type === "sector";
             return (
-              <button type="button" onClick={() => setInspect(id!)} className="hidden shrink-0 justify-center lg:flex" title="Read it up close">
-                <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="max-h-[42dvh] w-auto max-w-full rounded-[10px] shadow-xl" />
-              </button>
+              <div className="hidden shrink-0 flex-col items-center gap-1 lg:flex">
+                <button type="button" onClick={() => setInspect(id!)} className="block w-full" title="Read it up close">
+                  {sector ? (
+                    <span className="relative block aspect-[7/5] w-full overflow-hidden rounded-[10px] shadow-xl">
+                      <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="absolute left-1/2 top-1/2 w-[71.4%] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90" />
+                    </span>
+                  ) : (
+                    <img src={cardImage(c, "md")} alt={c.label ?? c.name} className="mx-auto max-h-[46dvh] w-auto max-w-full rounded-[10px] shadow-xl" />
+                  )}
+                </button>
+                {sector && state.stage === 1 && <span className="text-[11px] text-muted">Sector effects are off in Basics.</span>}
+                {/* A Sector's text, large enough to read: its printed face is small turned sideways. */}
+                {sector && (
+                  <div className="max-h-[22dvh] w-full overflow-y-auto text-left text-[12px] leading-snug">
+                    <p className="nn-pixel !text-[9px] text-[#f2c47a]">{(c.label ?? c.name).toUpperCase()}</p>
+                    <FaceText cardId={id!} fallback={c.text} />
+                  </div>
+                )}
+              </div>
             );
           })()}
           <div>
             <p className="text-[13px] uppercase tracking-wide text-muted">
               Turn {state.turn || "–"} · {state.winner !== null ? "game over" : owner === HUMAN ? "your turn" : `${state.players[owner]!.name}'s turn`}
             </p>
-            <div className="mt-1 grid grid-cols-3 gap-1">
+            <div className="mt-1 grid grid-cols-3 gap-0.5">
               {PHASES.map((p) => (
                 <span
                   key={p.id}
-                  className={`nn-pixel flex-1 px-0.5 py-1.5 text-center !text-[9px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
+                  title={p.label}
+                  className={`nn-pixel flex-1 truncate px-0 py-1 text-center !text-[8px] ${state.phase === p.id ? "bg-[#8bd448] text-[#06120d] shadow-[0_0_10px_rgba(139,212,72,0.8)]" : "bg-[#0f1730] text-[#a9b8a3]"}`}
                 >
                   {p.label}
                 </span>
@@ -971,6 +1034,7 @@ export function Table({
           onClose={() => setLook(null)}
         />
       )}
+      <AttackLayer fx={m.fx} anim={anim} cardOf={(id) => view.inst.find((x) => x.id === id)?.cardId} />
       <Arrows
         source={anchor}
         targets={pick.targets}
@@ -1010,12 +1074,12 @@ export function Table({
 }
 
 /** A Boss's hearts as an arcade boss life bar: one block a heart, emptied as damage lands. */
-function BossBar({ name, left, max, narrowHide = false }: { name: string; left: number; max: number; narrowHide?: boolean }) {
+function BossBar({ name, left, max, narrowHide = false, inline = false }: { name: string; left: number; max: number; narrowHide?: boolean; inline?: boolean }) {
   const n = Math.min(Math.max(max, 1), 24);
   const lit = Math.round((left / Math.max(1, max)) * n);
   return (
-    <div className={`shrink-0 flex-col gap-0.5 ${narrowHide ? "hidden sm:flex" : "flex"}`} title={`${name}: ${left} of ${max} hearts`}>
-      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}</p>
+    <div className={`shrink-0 gap-0.5 ${inline ? "items-center gap-2" : "flex-col"} ${narrowHide ? "hidden sm:flex" : "flex"}`} title={`${name}: ${left} of ${max} hearts`}>
+      <p className="nn-pixel !text-[7px] text-[#ff8a5a]">BOSS ▸ {name.toUpperCase()}{inline ? ` ${left}♥` : ""}</p>
       <div key={left} className="flex animate-[nn-pop_0.4s_ease-out] gap-[2px] border-2 border-[#06120d] bg-[#06120d] p-[2px] shadow-[0_0_8px_rgba(255,90,31,0.4)]">
         {Array.from({ length: n }, (_, k) => (
           <span key={k} className={`h-[10px] w-[6px] ${k < lit ? (lit <= n / 4 ? "bg-[#ff3b3b]" : lit <= n / 2 ? "bg-[#ff9a3c]" : "bg-[#8bd448]") : "bg-[#2a3346]"}`} />

@@ -162,3 +162,25 @@
 @keyframes nn-played { 0% { transform: scale(0.4) rotate(-8deg); opacity: 0; } 12% { transform: scale(1.08) rotate(2deg); opacity: 1; } 20% { transform: scale(1) rotate(0); } 85% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
 .nn-retro .nn-played { animation: nn-played 2.6s ease-out both; cursor: pointer; }
 .nn-retro.nn-still .nn-played { animation: none; }
+
+/* Each card's attack and fall (AttackLayer.tsx; owner, 2026-12-05). */
+.nn-fx * { transform-box: fill-box; transform-origin: center; }
+@keyframes nn-draw { 0% { stroke-dashoffset: 1; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nn-jaw-top { 0% { transform: translateY(-22px); opacity: 0; } 40% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes nn-jaw-bottom { 0% { transform: translateY(22px); opacity: 0; } 40% { transform: translateY(0); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
+@keyframes nn-flicker { 0% { opacity: 0; } 10% { opacity: 1; } 30% { opacity: 0.3; } 45% { opacity: 1; } 70% { opacity: 0.6; } 100% { opacity: 0; } }
+@keyframes nn-beam { 0% { stroke-dashoffset: 1; opacity: 1; } 35% { stroke-dashoffset: 0; opacity: 1; } 75% { opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes nn-fly { 0% { transform: translate(0, 0); opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@keyframes nn-fly-fade { 0% { transform: translate(0, 0) scale(0.4); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.3); opacity: 0; } }
+@keyframes nn-dash { 0% { stroke-dashoffset: 1; opacity: 0.8; } 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes nn-ring { 0% { transform: scale(0.2); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes nn-drop { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-44px); opacity: 0; } }
+@keyframes nn-pop-fade { 0% { transform: scale(0.2); opacity: 0; } 30% { transform: scale(1.2); opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+@keyframes nn-spiral { 0% { transform: rotate(0) scale(0); opacity: 0; } 40% { transform: rotate(90deg) scale(1.2); opacity: 1; } 100% { transform: rotate(180deg) scale(0.2); opacity: 0; } }
+@keyframes nn-needle { 0% { stroke-dashoffset: 0.15; opacity: 1; } 100% { stroke-dashoffset: -0.9; opacity: 1; } }
+@keyframes nn-shard { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--sx), var(--sy)) rotate(35deg); opacity: 0; } }
+@keyframes nn-ghost { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-60px) scale(1.25); opacity: 0; } }
+@keyframes nn-wilt { 0% { transform: rotate(0) translateY(0); opacity: 1; filter: none; } 100% { transform: rotate(25deg) translateY(30px); opacity: 0; filter: grayscale(1); } }
+@keyframes nn-melt { 0% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(0.1) translateY(40px); opacity: 0; } }
+@keyframes nn-poof { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+@keyframes nn-shake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-6px, 3px); } 40% { transform: translate(5px, -4px); } 60% { transform: translate(-4px, 2px); } 80% { transform: translate(3px, -2px); } }

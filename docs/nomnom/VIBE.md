@@ -74,3 +74,24 @@ no licence to track and nothing to download.
   hit, heal, KO, dice, win and lose.
 - **Sound** in the table's top bar: Music and Effects volumes, Mute all; kept on this device. Nothing plays until the
   page is first touched (browsers require it).
+
+## Attacks and falls (2026-12-05)
+
+Owner, 2026-12-05: "attack and death animations based on each card, a unique attack for each character; Bosses a
+special attack sound (Big Daddy Battleship: a monster roaring and a fog horn)". `src/components/game/table/attackFx.ts`
+gives every Champion, Nomster, Boss and Transformation its own attack, chosen from its art, name and kind:
+- **a style:** slash, bite, lightning, beam, shots, punch, tackle, flame, water, frost, magic, sting, quake, sound
+  rings or a ghostly wail;
+- **its colour;**
+- **how it falls when KO'd:** shatters, poofs, fades up as a ghost, wilts, explodes, or melts away.
+
+A card's number shifts its sound's pitch a little, so no two sound alike. The Bosses' signatures:
+- **Big Daddy Battleship:** a roar and a fog horn;
+- **Asterex:** a rex roar and a stomp;
+- **King Regulos:** a thunder roar with crackling;
+- **Lily:** a hiss and snapping jaws;
+- **The Dawn Tree:** creaking wood and a choir;
+- **Alpha Horned Fly:** a swarm.
+
+A Boss's attack, or a quake, also shakes the board. `AttackLayer.tsx` draws them card to card over the table. Turning
+Animations off stops them.
