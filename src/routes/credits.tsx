@@ -58,7 +58,7 @@ function Credits() {
           </p>
         </section>
         <section className="nn-panel p-4">
-          <p className="nn-pixel nn-neon-acid !text-[10px]">CARD ARTISTS</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[10px]">CARD ARTISTS</p>
           <p className="mt-1 text-sm text-muted">From the credit printed on each of the 167 cards (a card two artists share counts for both).</p>
           <ul className="mt-2 grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2">
             {list.map((a) => (
@@ -72,7 +72,7 @@ function Credits() {
           </ul>
         </section>
         <section className="nn-panel p-4">
-          <p className="nn-pixel nn-neon-acid !text-[10px]">FULL ART ALLEY</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[10px]">FULL ART ALLEY</p>
           <p className="mt-1 text-sm text-muted">
             Textless full art of 41 cards, from{" "}
             <a href="https://thenomnomicon.com/artist-gallery/" className="underline hover:text-[#f3973a]">
@@ -98,7 +98,7 @@ function Credits() {
           </ul>
         </section>
         <section className="nn-panel p-4 text-sm">
-          <p className="nn-pixel nn-neon-acid !text-[10px]">LORE</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[10px]">LORE</p>
           <p className="mt-1">
             The <Link to="/lore" search={{ e: undefined }} className="underline hover:text-[#f3973a]">lore codex</Link> is the 29 lore posts of{" "}
             <a href="https://thenomnomicon.com/category/lore/" className="underline hover:text-[#f3973a]">
@@ -109,7 +109,7 @@ function Credits() {
           </p>
         </section>
         <section className="nn-panel p-4 text-sm">
-          <p className="nn-pixel nn-neon-acid !text-[10px]">THIS TABLE</p>
+          <p className="nn-plate nn-pixel nn-neon-acid !text-[10px]">THIS TABLE</p>
           <p className="mt-1">Rules engine, table and AI built from the rulebook (v1.1), the card faces and the owner's rulings.</p>
           <p className="mt-1 text-muted">Pixel fonts: Press Start 2P (CodeMan38) and VT323 (Peter Hull), both under the SIL Open Font License.</p>
         </section>

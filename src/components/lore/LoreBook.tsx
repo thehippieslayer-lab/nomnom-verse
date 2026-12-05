@@ -71,7 +71,7 @@ export function LoreBook({ initial, onClose }: { initial?: string; onClose?: () 
     <div className="flex h-full min-h-0 w-full flex-col gap-3 lg:flex-row">
       {/* The entries, by part of the world. */}
       <nav className="nn-panel flex max-h-[30dvh] min-h-0 shrink-0 flex-col gap-2 overflow-y-auto p-3 lg:max-h-none lg:w-72" aria-label="Lore entries">
-        <p className="nn-pixel nn-neon-acid !text-[10px]">THE NOMNOMICON</p>
+        <p className="nn-plate nn-pixel nn-neon-acid !text-[10px]">THE NOMNOMICON</p>
         {groups.map(({ k, list }) => (
           <div key={k}>
             <p className="nn-pixel mb-1 !text-[8px] text-[#f2c47a]">{k.toUpperCase()}</p>
