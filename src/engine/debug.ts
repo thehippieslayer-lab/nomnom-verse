@@ -70,7 +70,7 @@ export function describeAction(s: GameState, a: GameAction): string {
     case "level_up":
       return `Level up ${body(s, a.instId)}`;
     case "swap":
-      return `Swap ${card(a.cardId).name} to ${a.to} on ${body(s, a.instId)}`;
+      return `Swap ${card(a.cardId).name} for ${card(a.with).name} on ${body(s, a.instId)}`;
     case "release":
       return a.cardId
         ? `Release ${card(a.cardId).name} from ${body(s, a.instId)}`

@@ -1,7 +1,10 @@
-# The desktop app (Windows installer), built on Windows.
+# The desktop app (Windows), labelled by the date and time it was made (UTC), e.g. 2026-12-05_0041.
 #
-# - A pull request that touches the desktop app builds the installer and attaches it to the run (Actions > the run >
-#   Artifacts), to download and test. Nothing is published.
+# - Every change to main builds a patch: the game without the card pictures, about 6 MB (Actions > the "desktop" run >
+#   Artifacts > NomNom-Verse-Patch-<date>). In the app, Help > Install a patch… takes the downloaded zip. A patch
+#   fits the installers whose shell and card pictures it matches; when those change, it says a new installer is needed.
+# - A pull request that touches the desktop app, or a run started by hand (Actions > desktop > Run workflow), builds the
+#   full installer (NomNom-Verse-Setup-<date>). Nothing is published.
 # - A version tag (v0.1.0, v0.1.1, ...) builds it and publishes a GitHub Release: the installer, its blockmap and
 #   latest.yml. Installed apps read latest.yml to find and fetch updates.
 #
@@ -11,6 +14,7 @@ name: desktop
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   pull_request:
     paths:
@@ -27,7 +31,29 @@ permissions:
   contents: write
 
 jobs:
+  patch:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: When it was made
+        run: echo "NN_BUILT=$(date -u +%Y-%m-%d_%H%M)" >> "$GITHUB_ENV"
+      - name: Build the patch
+        run: node scripts/desktop-patch.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NomNom-Verse-Patch-${{ env.NN_BUILT }}
+          path: release/patch/
+          if-no-files-found: error
+          retention-days: 30
+
   windows:
+    if: github.event_name != 'push' || startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +62,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: When it was made
+        shell: bash
+        run: echo "NN_BUILT=$(date -u +%Y-%m-%d_%H%M)" >> "$GITHUB_ENV"
       - name: Version from the tag
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
@@ -46,11 +75,11 @@ jobs:
           NN_UPDATE_TOKEN: ${{ secrets.UPDATE_TOKEN }}
       - name: Build the installer (and publish it on a version tag)
         shell: bash
-        run: npx electron-builder --win --publish "${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}"
+        run: npx electron-builder --win --publish "${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}" '-c.nsis.artifactName=NomNom-Verse-Setup-'"$NN_BUILT"'.${ext}'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
-          name: NomNom-Verse-Windows
+          name: NomNom-Verse-Setup-${{ env.NN_BUILT }}
           path: release/*.exe
           if-no-files-found: error

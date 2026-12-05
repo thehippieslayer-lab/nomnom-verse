@@ -49,6 +49,18 @@ export function limitGroup(id: string): number {
   return ALT_OF[n] ?? n;
 }
 
+/**
+ * How many more of a card a deck may take (owner, 2026-12-05: the builder must follow each card's per-deck limit): the
+ * face's limit, counted with its alt arts (owner ruling 2026-12-03: an alt art is the same card). Each Game Ghost is
+ * its own card.
+ */
+export function roomFor(cards: readonly string[], id: string): { have: number; limit: number; room: number } {
+  const g = limitGroup(id);
+  const same = cards.filter((x) => limitGroup(x) === g);
+  const limit = Math.min(card(id).perDeck ?? 1, ...same.map((x) => card(x).perDeck ?? 1));
+  return { have: same.length, limit, room: Math.max(0, limit - same.length) };
+}
+
 export type Check = { ok: boolean; problems: string[]; readings: string[] };
 
 /** D3: whether a deck may be played, and why not. */

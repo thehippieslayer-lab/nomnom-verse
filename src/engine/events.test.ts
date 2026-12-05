@@ -55,7 +55,7 @@ test("Rampant Research — You may Discard X to Draw X+1", () => {
   assert.deepEqual(labels(s), ["Discard Dragon Scale", "Discard Saw Blade", "Stop and draw 2"]);
   s = act(s, { type: "choose", index: 2 });
   assert.deepEqual(s.players[0]!.hand, ["ks-bs-91", "ks-bs-100", ...top]);
-  assert.deepEqual(s.players[0]!.discard.slice(-2), [RESEARCH, "ks-bs-88"]);
+  assert.deepEqual(s.players[0]!.discard.slice(-2), ["ks-bs-88", RESEARCH], "the Event goes to the Discard after it resolves (owner ruling 2026-12-05)");
   assert.equal(s.queue.length, 0);
 });
 

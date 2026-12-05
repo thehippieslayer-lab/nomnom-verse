@@ -8,7 +8,8 @@ import { MAX_XP, type GameState, type Inst, type Job, type Phase } from "./types
 import { collect, job, pushJobs } from "./events.ts";
 import { card } from "../data/cards.ts";
 import { leaveBoard } from "./gear.ts";
-import { bossOf, currentHearts, defOf, keyTaken, lines, log, partyOf } from "./query.ts";
+import { bossOf, currentHearts, defOf, genesOf, keyTaken, lines, log, partyOf } from "./query.ts";
+import { boostAp, hunterXp } from "./genes.ts";
 import { ask, askDiscard } from "./choices.ts";
 import { heartlinked } from "./combat.ts";
 import { draw } from "./setup.ts";
@@ -17,12 +18,26 @@ import { draw } from "./setup.ts";
  * `killer`: the explorer who gains the XP Prize, or null when nobody does. `by`: the card that did the KO, whose
  * SLAYER lines then trigger ("whenever this card K.O.'s another card", p.19); unset when no card did (an Event).
  */
-export function ko(s: GameState, t: Inst, killer: 0 | 1 | null, by?: Inst) {
-  koMany(s, [t], killer, by);
+/**
+ * `by`: the card that made the KO, for SLAYER. `credit`: the card Hunter and Boost count it for (owner ruling 2026-12-05:
+ * every Enemy KO the card makes, a Defense Mechanism kill included, which still triggers no SLAYER); `by` unless given.
+ */
+/** Combat is over: pay the XP Prizes it earned (rulebook p.14: "at the end of Combat"). */
+export function endCombat(s: GameState) {
+  const prizes = s.combat?.prizes ?? [];
+  s.combat = null;
+  for (const p of prizes) {
+    const pl = s.players[p.who]!;
+    pl.xp = Math.min(MAX_XP, pl.xp + p.xp);
+  }
+}
+
+export function ko(s: GameState, t: Inst, killer: 0 | 1 | null, by?: Inst, credit: Inst | undefined = by) {
+  koMany(s, [t], killer, by, credit);
 }
 
 /** Cards KO'd at the same moment: their KO'd triggers, and the SLAYER triggers of the card that did it, as one batch. */
-export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst) {
+export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst, credit: Inst | undefined = by) {
   const jobs: Job[] = [];
   // Heartlink (owner ruling 2026-12-02): when one of the pair is KO'd, the other is KO'd too, giving no XP Prize.
   const linked: Inst[] = [];
@@ -39,10 +54,25 @@ export function koMany(s: GameState, ts: Inst[], killer: 0 | 1 | null, by?: Inst
       s.phase = "game_over";
       return;
     }
-    // Rulebook p.14: the XP Prize is only live in the Nomster Lane.
+    // Hunter and Boost (p.iii; owner ruling 2026-12-05): every Enemy KO the card makes. A Relic is not an Enemy.
+    if (credit && credit !== t && s.inst.includes(credit) && t.owner !== credit.owner && t.loc !== "relic") {
+      const g = genesOf(s, credit);
+      const xp = hunterXp(g);
+      if (xp) {
+        const k = s.players[credit.owner]!;
+        k.xp = Math.min(MAX_XP, k.xp + xp);
+        log(s, "Hunter: +1 XP.");
+      }
+      credit.ap += boostAp(g);
+    }
+    // Rulebook p.14: the XP Prize is only live in the Nomster Lane, and is given at the end of Combat (owner ruling
+    // 2026-12-05); a KO outside Combat pays it at once.
     if (c.xpWhenKilled && t.loc === "nomster" && killer !== null && killer !== t.owner) {
-      const k = s.players[killer]!;
-      k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
+      if (s.combat) (s.combat.prizes ??= []).push({ who: killer, xp: c.xpWhenKilled });
+      else {
+        const k = s.players[killer]!;
+        k.xp = Math.min(MAX_XP, k.xp + c.xpWhenKilled);
+      }
     }
     const toHand = koReturnsToHand(s, t);
     const partner = heartlinked(s, t);
@@ -127,6 +157,8 @@ export function advance(s: GameState) {
   const ix = order.indexOf(s.phase);
   if (ix >= 0 && ix < order.length - 1) {
     s.phase = order[ix + 1]!;
+    // The lock onto one active Ally ends with the phase (owner ruling 2026-12-05).
+    s.activeAlly = null;
     // Belmonti's Arcanum: "Discard 1 at the end of your turn": its owner, once for each such Sector.
     if (s.phase === "end") {
       const n = p.sectors.filter((_, k) => (card(sectorRules(s, p.id, k)).abilities ?? []).some((a) => a.kind === "keyword" && a.keyword === "end-discard")).length;

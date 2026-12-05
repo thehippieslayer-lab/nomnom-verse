@@ -60,6 +60,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-03",
         "text": "A Digging Nomster that cannot be Attacked can be Passed: it never blocks a Move, for either explorer or the AI."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Pass needs a successful Attack on that Nomster; a cancelled Attack does not allow Pass."
       }
     ]
   },
@@ -192,6 +196,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "Two 'Foods heal 2X' effects on one Food (Golden Boar and Dockside Kraken) multiply: the Food heals 4X."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Release is an Explorer Ability, also in Last Call, and Packed Items can be Released."
       }
     ]
   },
@@ -205,6 +213,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "Responses resolve first in, last out: each waits on a stack and they resolve in reverse order when the Response window closes (this belongs in the rulebook)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Release is an Explorer Ability, also in Last Call, and Packed Items can be Released."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Releasing your last Party member is not allowed."
       }
     ]
   },
@@ -238,6 +254,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "A Resting Champion can be leveled up (Level-Up is an explorer ability, not a card action; the lock onto one Ally does not stop it either)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Rest is an Explorer Ability, so the lock onto one active Ally never stops Resting another Ally, and the lock ends with the phase."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: a Pathfinder Called as a Nomster makes no XP on Rest."
       }
     ]
   },
@@ -259,6 +283,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "A Resting Champion can be leveled up (Level-Up is an explorer ability, not a card action; the lock onto one Ally does not stop it either)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Only Champions that print level text (Lvl. lines) can Level Up; a Champion without level text (Peanut the Runt, Waggz, Lenny, Dawntree Guardian, Leo Draxis, Roland-1, Shrompy, Game Ghost, Döka the Wild, Sir Nameless, The Poji King, Tamer T) never levels."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Level-Up is for Party Members; and only Champions with level text level up (ruling the same day)."
       }
     ]
   },
@@ -268,7 +300,20 @@ export const TERMS: Term[] = [
     "page": "p15",
     "match": "\\bCall(ed)?\\b",
     "text": "Explorer ability. An action even at cost 0. A called Champion enters at Entrance and must Move into play that turn.",
-    "rulings": []
+    "rulings": [
+      {
+        "date": "2026-12-05",
+        "text": "One regular Nomster Call per turn. A Call made by an effect (Bugadon's Search and Call) is extra and does not trigger the CALL line."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Only Champions and Nomsters are phase-locked: Champions are Called only in the Party phase, Nomsters only in the Nomster phase; other cards may be played in any of the other phases."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Yes: a Call can be responded to."
+      }
+    ]
   },
   {
     "id": "respond",
@@ -296,6 +341,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "This replaces the ruling of earlier on 2026-12-01 that a new Response window opens after each Response resolves: there is no such window."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Yes: a Call can be responded to."
       }
     ]
   },
@@ -321,6 +370,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "A card whose heart bonus ends at or under its damage (leaving Dino Mart, an Item coming off) is KO'd at once, and nobody gains its XP Prize."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Hunter and Boost count every Enemy KO the card makes (any of its attacks, Volley targets, Quick Reflex and Defense Mechanism kills, ability damage)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Releasing your last Party member is not allowed."
       }
     ]
   },
@@ -330,7 +387,12 @@ export const TERMS: Term[] = [
     "page": "p25",
     "match": "\\bHeal",
     "text": "Restore hearts, never above the printed hearts unless an effect says so.",
-    "rulings": []
+    "rulings": [
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Siphon heals only when the card deals damage to an Enemy."
+      }
+    ]
   },
   {
     "id": "equip",
@@ -350,6 +412,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-30",
         "text": "A Search and Call that Attaches (Ralph's Arm at Ralph's Lvl.1) does nothing when the card has no free slot for it: the card is not Called."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Swap Items exchanges one Equipped Item with one Packed Item (1 AP)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix: Last Call offers Items by their cost after cuts (Genius, Zoe's Holo Ring, Cliffview Labs), as the Party phase does."
       }
     ]
   },
@@ -363,6 +433,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-09",
         "text": "The key next to the class/type line marks a card Unique. If it is not there, the card is not Unique."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "All Relics are Unique, key printed or not."
       }
     ]
   },
@@ -384,6 +458,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-02",
         "text": "a Pathfinder can be either a Champion or a Nomster; Chatterbox only finds Pathfinders that are Champions. Being a Pathfinder only means it can be played in either Lane; it does not change what type of card it is."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: a Pathfinder Called as a Nomster makes no XP on Rest."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Level-Up is for Party Members; and only Champions with level text level up (ruling the same day)."
       }
     ]
   },
@@ -438,6 +520,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "Confirmed: a card that 'must be the target of Local Enemy Attacks' also keeps Local Enemies from Attacking a Relic in its Sector."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "All Relics are Unique, key printed or not."
       }
     ]
   },
@@ -455,6 +541,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "Confirmed: an Event may be Called in the Party, Nomster or Last Call phase."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "An Event goes to the Discard after it resolves."
       }
     ]
   },
@@ -493,6 +583,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-03",
         "text": "You have to choose five different Sectors."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "The starter decks' Sectors are right as listed (Ralph 109, 115, 126, 116, 121; Amos 109, 110, 126, 116, 122)."
       }
     ]
   },
@@ -547,6 +641,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "A card whose heart bonus ends at or under its damage (leaving Dino Mart, an Item coming off) is KO'd at once, and nobody gains its XP Prize."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: a Pathfinder Called as a Nomster makes no XP on Rest."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "The XP Prize is paid at the end of Combat (rulebook p.14), not at the KO."
       }
     ]
   },
@@ -577,6 +679,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-01",
         "text": "Confirmed: a Response window on a Move or Activate opens only when the other explorer has a Response; the acting explorer may Release a card before or after their own action instead."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Rest is an Explorer Ability, so the lock onto one active Ally never stops Resting another Ally, and the lock ends with the phase."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Swap Items exchanges one Equipped Item with one Packed Item (1 AP)."
       }
     ]
   },
@@ -586,7 +696,12 @@ export const TERMS: Term[] = [
     "page": "p15",
     "match": null,
     "text": "Call, Level-Up, Release, Rest, Respond. Not card actions; Stun does not stop them.",
-    "rulings": []
+    "rulings": [
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Rest is an Explorer Ability, so the lock onto one active Ally never stops Resting another Ally, and the lock ends with the phase."
+      }
+    ]
   },
   {
     "id": "triggers",
@@ -618,6 +733,10 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-02",
         "text": "a card Bugadon's special Call brings from the deck (a Search and Call) does not trigger its own CALL line. The rest of the reading stands."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "When both explorers have triggers waiting, the active (or attacking) explorer orders all of them."
       }
     ]
   },
@@ -635,6 +754,22 @@ export const TERMS: Term[] = [
       {
         "date": "2026-11-29",
         "text": "\"No draw on the 1st turn\" means only the game's very first turn; the second explorer draws on their first turn."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Release is an Explorer Ability, also in Last Call, and Packed Items can be Released."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix: Last Call offers Items by their cost after cuts (Genius, Zoe's Holo Ring, Cliffview Labs), as the Party phase does."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "One regular Nomster Call per turn. A Call made by an effect (Bugadon's Search and Call) is extra and does not trigger the CALL line."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Only Champions and Nomsters are phase-locked: Champions are Called only in the Party phase, Nomsters only in the Nomster phase; other cards may be played in any of the other phases."
       }
     ]
   },
@@ -664,6 +799,22 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-02",
         "text": "Raise Shields is raised ahead (1 AP) and is used up when the next Attack is declared on the card: that Attack deals no damage. Other damage (AOE, effects) does not touch the shield. Tough Skin is a static ability (a reduction on each damage instance), so the two do not stack on one hit."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Hunter and Boost count every Enemy KO the card makes (any of its attacks, Volley targets, Quick Reflex and Defense Mechanism kills, ability damage)."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Siphon heals only when the card deals damage to an Enemy."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Fix as the book reads: Pass needs a successful Attack on that Nomster; a cancelled Attack does not allow Pass."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "The XP Prize is paid at the end of Combat (rulebook p.14), not at the KO."
       }
     ]
   },
@@ -701,6 +852,14 @@ export const TERMS: Term[] = [
       {
         "date": "2026-12-04",
         "text": "Yes to both: 'card text that uses Genetics' is text that grants a Gene or checks for one; every other line works from stage 1. A Sector's Region (synergy) still counts in Basics."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "Releasing your last Party member is not allowed."
+      },
+      {
+        "date": "2026-12-05",
+        "text": "The starter decks' Sectors are right as listed (Ralph 109, 115, 126, 116, 121; Amos 109, 110, 126, 116, 122)."
       }
     ]
   },

@@ -45,3 +45,26 @@ test("each Game Ghost is its own card in a deck (owner ruling 2026-12-03; one in
   const d = { ...ralph, cards: [...ralph.cards, ...ghosts.map((g) => g.id)] };
   assert.ok(checkDeck(d).ok, checkDeck(d).problems.join("; "));
 });
+
+test("the builder adds a card only while its face's per-deck limit allows, alt arts counted together (owner, 2026-12-05; ruling 2026-12-03)", async () => {
+  const { roomFor } = await import("../data/deckbook.ts");
+  const { card } = await import("../data/cards.ts");
+  const limit = card("ks-bs-40").perDeck!;
+  const deck = Array(limit - 1).fill("ks-bs-40");
+  assert.equal(roomFor(deck, "ks-bs-40").room, 1);
+  assert.equal(roomFor([...deck, "ks-bs-150-alt"], "ks-bs-40").room, 0, "Bugadon's alt art takes the last place");
+  assert.equal(roomFor([...deck, "ks-bs-150-alt"], "ks-bs-150-alt").room, 0);
+  assert.equal(roomFor([], "ks-bs-144").limit, card("ks-bs-144").perDeck, "each Game Ghost is its own card");
+});
+
+test("each side's five Sectors are shuffled every match, apart from the deck (rulebook p.6; owner, 2026-12-05)", async () => {
+  const { Kernel } = await import("./kernel.ts");
+  const { STARTERS } = await import("../data/decks.ts");
+  const orders = new Set<string>();
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = Kernel.create({ seed, names: ["A", "B"], decks: STARTERS.decks(), sectors: STARTERS.sectors(), bosses: STARTERS.bosses });
+    assert.deepEqual([...s.players[0].sectors].sort(), [...STARTERS.sectors()[0]].sort(), "the same five Sectors");
+    orders.add(s.players[0].sectors.join() + "|" + s.players[1].sectors.join());
+  }
+  assert.ok(orders.size >= 10, `${orders.size} different layouts in 12 matches`);
+});

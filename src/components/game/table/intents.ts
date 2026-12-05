@@ -10,6 +10,7 @@
  * - `space:<lane>:<space>`: a space on a Lane (-1 is the Entrance).
  * - `slot:party:<n>`: an empty Party slot.
  */
+import { card } from "@/data/cards";
 import { describeAction } from "@/engine/debug";
 import type { GameAction, GameState } from "@/engine/types";
 
@@ -64,7 +65,7 @@ export function intentOf(s: GameState, a: GameAction): Intent {
     case "level_up":
       return it(`inst:${a.instId}`, null, "Level up");
     case "swap":
-      return it(`inst:${a.instId}`, null, a.to === "packed" ? "Pack item" : "Equip item");
+      return it(`inst:${a.instId}`, null, `Swap for ${card(a.with).label ?? card(a.with).name}`);
     case "release":
       return it(`inst:${a.instId}`, null, a.cardId ? "Release item" : "Release");
     case "sector_activate":

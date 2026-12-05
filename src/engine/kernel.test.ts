@@ -741,7 +741,9 @@ test("Udoni equips 3 and packs 3, and a packed item does nothing", () => {
   s0.active = 0;
   s0.phase = "party";
   assert.equal(Kernel.legal(s0).some((a) => a.type === "attach"), false);
-  const swapped = Kernel.apply(s0, { type: "swap", instId: "a", cardId: "ks-bs-94", to: "packed" });
+  // Swap Items exchanges an Equipped Item with a Packed one (owner ruling 2026-12-05): a Med-kit waits in the pack.
+  s0.inst.find((i) => i.id === "a")!.gear = gearFor("a", 0, ["ks-bs-94", "ks-bs-93", "ks-bs-100"], ["ks-bs-88"]);
+  const swapped = Kernel.apply(s0, { type: "swap", instId: "a", cardId: "ks-bs-94", with: "ks-bs-88" });
   const u = swapped.inst.find((i) => i.id === "a")!;
   assert.equal(u.ap, 2);
   assert.deepEqual(packedOf(u), ["ks-bs-94"]);

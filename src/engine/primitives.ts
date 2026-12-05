@@ -18,7 +18,7 @@ import { note } from "./journal.ts";
 import { targets } from "./reach.ts";
 import { bump, count, hasFlag } from "./effects.ts";
 import { draw, spawn } from "./setup.ts";
-import { ko, koMany } from "./turn.ts";
+import { endCombat, ko, koMany } from "./turn.ts";
 
 /**
  * "Foods will Heal 2X hearts": 2 for the Sector that says so, times 2 for each Relic within reach that does.
@@ -143,7 +143,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
           return !!at && at.owner === sec.owner && at.index === sec.index && laneOf(x) === laneOf(j.at) && !ignoresRegional(s, x);
         });
         for (const t of hit) applyDamage(s, t, e.amount, false, null, e.aoe ? "aoe" : "effect");
-        koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), null);
+        koMany(s, hit.filter((t) => s.inst.includes(t) && currentHearts(s, t) <= 0), null, undefined, card(j.cardId).type === "sector" ? undefined : (self ?? undefined));
         return;
       }
       // "All Local and Adjacent cards": the Sector it stood in and the next one along its Lane, either way.
@@ -426,7 +426,6 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const resume = s.queueResume ?? s.active;
       s.combat = { attackerId: self.id, targetId: target.id, step: "response", qrAfter: false, priority: target.owner, resume };
       note(s, { type: "attack", attacker: self.id, target: target.id });
-      target.attackedThisTurn = true;
       emit(s, "DECLARE", self, target);
       s.active = target.owner;
       log(s, `${name} declares Attack on ${card(target.cardId).name} as a Response, for 0 AP.`);
@@ -537,7 +536,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
         log(s, `${card(t.cardId).name} is Immune to Regional Effects.`);
         return;
       }
-      ko(s, t, e.noPrize || fromSector ? null : j.owner);
+      ko(s, t, e.noPrize || fromSector ? null : j.owner, undefined, fromSector ? undefined : (self ?? undefined));
       return;
     }
     case "recover": {
@@ -627,7 +626,7 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const cbt = s.combat;
       if (!cbt || cbt.step !== "response") return;
       const atk = s.inst.find((x) => x.id === cbt.attackerId);
-      s.combat = null;
+      endCombat(s);
       log(s, `${name} cancels the Attack.`);
       handTo(s, atk?.owner ?? rival(j.owner));
       return;

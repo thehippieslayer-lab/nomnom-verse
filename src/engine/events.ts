@@ -93,7 +93,7 @@ export function collectGear(s: GameState, on: TriggerOn, body: Inst, g: Gear): J
   return out;
 }
 
-/** Put triggers on the stack: the active explorer's first, then the other's (p.08, p.19). */
+/** Put triggers on the stack, the active explorer's first; when two cards' triggers wait at once, the active explorer orders them all (drain). */
 export function pushJobs(s: GameState, jobs: Job[]): void {
   if (!jobs.length) return;
   const batch = s.nextInst++;
@@ -120,12 +120,15 @@ export function drain(s: GameState): void {
     while (!s.queue.length && s.stack.length && s.winner === null) {
       const j = s.stack[0]!;
       if (!j.ordered) {
-        // One explorer with triggers from two different cards at once picks the order (p.19).
-        const mates = s.stack.filter((x) => x.batch === j.batch && x.owner === j.owner && !x.ordered);
+        // Triggers from two different cards at once: the active (or attacking) explorer orders them all, both explorers'
+        // (p.8, p.13; owner ruling 2026-12-05).
+        // One explorer's alone: that explorer orders them (p.19).
+        const mates = s.stack.filter((x) => x.batch === j.batch && !x.ordered);
         if (new Set(mates.map((m) => m.cardId)).size > 1) {
+          const owners = new Set(mates.map((m) => m.owner));
           ask(
             s,
-            j.owner,
+            owners.size > 1 ? s.active : j.owner,
             "Which trigger resolves first?",
             mates.map((m) => ({ label: `${card(m.cardId).name} (${m.event})`, value: m.id })),
             { do: "order", ctx: {} },
@@ -146,6 +149,8 @@ export function drain(s: GameState): void {
       const eff = j.effects.shift();
       if (!eff) {
         s.stack.shift();
+        // An Event goes to the Discard after it resolves (rulebook p.11; owner ruling 2026-12-05).
+        if (j.event === "EVENT") s.players[j.owner]!.discard.push(j.cardId);
         continue;
       }
       runEffect(s, j, eff);

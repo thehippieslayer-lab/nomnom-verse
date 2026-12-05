@@ -12,7 +12,7 @@ import { askDefenseOrder } from "./choices.ts";
 import { collect, emit, imposingJobs, pushJobs } from "./events.ts";
 import { ON_BOARD, currentHearts, genesOf, lines, log, powerOf, roll, sameName } from "./query.ts";
 import { reflexInRange } from "./reach.ts";
-import { ko, koMany } from "./turn.ts";
+import { endCombat, ko, koMany } from "./turn.ts";
 import { local } from "./board.ts";
 
 /**
@@ -63,7 +63,8 @@ export function applyDamage(
   const { amount: n, why } = damageTaken(s, t, Math.max(0, raw), { kind, piercing });
   t.damage += n;
   note(s, { type: "damage", target: t.id, amount: n, kind, ...(source ? { source: source.id } : {}) });
-  if (source && siphonHeal(genesOf(s, source), n) > 0) {
+  // Siphon heals only on Damage dealt to an Enemy (p.iv; owner ruling 2026-12-05). A Relic is not an Enemy.
+  if (source && t.owner !== source.owner && t.loc !== "relic" && siphonHeal(genesOf(s, source), n) > 0) {
     source.damage -= healTaken(s, source, 1);
   }
   log(s, why ? `${card(t.cardId).name} takes no damage (${why}).` : `${card(t.cardId).name} takes ${n} damage.`);
@@ -97,7 +98,7 @@ export function advanceCombat(s: GameState) {
     return;
   }
   if (!atk || !def) {
-    s.combat = null;
+    endCombat(s);
     return;
   }
   if (cbt.step === "response") {
@@ -127,7 +128,7 @@ export function advanceCombat(s: GameState) {
         log(s, `${card(def.cardId).name}: Evasive Maneuvers rolls ${r}.`);
         if (r % 2 === 0) {
           log(s, "The Attack is cancelled.");
-          s.combat = null;
+          endCombat(s);
           return;
         }
       } else if (tr === "release-odds") {
@@ -136,7 +137,7 @@ export function advanceCombat(s: GameState) {
         log(s, `${card(def.cardId).name} rolls ${r}.`);
         if (r % 2 === 1) {
           releaseBody(s, def);
-          s.combat = null;
+          endCombat(s);
           log(s, "The Attack has no target.");
           return;
         }
@@ -150,7 +151,7 @@ export function advanceCombat(s: GameState) {
         applyDamage(s, atk, hasKeyword(s, def, "dm-two") ? 2 : defenseMechanismDamage(genesOf(s, def)), false, def);
         // Owner ruling 2026-12-02: a Defense Mechanism kill gives its XP Prize but triggers no SLAYER.
         if (currentHearts(s, atk) <= 0) {
-          ko(s, atk, def.owner);
+          ko(s, atk, def.owner, undefined, def);
           return;
         }
       } else if (tr === "quick-reflexes") {
@@ -172,7 +173,7 @@ export function advanceCombat(s: GameState) {
     cbt.step = "resolve";
     if (currentHearts(s, atk) <= 0) {
       log(s, "Attacker is gone; resolve skipped.");
-      s.combat = null;
+      endCombat(s);
       return;
     }
     const focusRoll = genesOf(s, atk).includes("focus") ? roll(s) : 0;
@@ -190,6 +191,9 @@ export function advanceCombat(s: GameState) {
     } else {
       applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
       for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
+      // Pass needs a successful Attack (rulebook p.9; owner ruling 2026-12-05): the target is marked when the hit lands,
+      // not when the Attack is declared, so a cancelled Attack lets nobody Pass.
+      def.attackedThisTurn = true;
     }
     // Voltaraptor, Kangoroh: "If this card Attacks the same target 2X on your turn": the second Attack must hit
     // (owner ruling 2026-12-02); a Reflected Attack does not hit its target. Triggered after the hit's KO, so a line
@@ -199,18 +203,7 @@ export function advanceCombat(s: GameState) {
     if (cbt.qrAfter && currentHearts(s, atk) > 0) {
       applyDamage(s, atk, powerOf(s, def), false, def);
     }
-    if (currentHearts(s, def) <= 0) {
-      const k = s.players[atk.owner]!;
-      // Hunter and Boost speak of KOing an Enemy; a Relic is not one.
-      const enemyKO = def.loc !== "relic";
-      const gained = enemyKO ? hunterXp(genesOf(s, atk)) : 0;
-      if (gained) {
-        k.xp = Math.min(MAX_XP, k.xp + gained);
-        log(s, "Hunter: +1 XP.");
-      }
-      if (enemyKO) atk.ap += boostAp(genesOf(s, atk));
-      ko(s, def, atk.owner, atk);
-    }
+    if (currentHearts(s, def) <= 0) ko(s, def, atk.owner, atk);
     // The others K.O.'d by the Volley: an AOE Attack, so their XP Prizes are the Attacker's and SLAYER counts them
     // (owner ruling 2026-12-02; plain AOE Damage gives none).
     if (splash.length) koMany(s, splash.filter((x) => s.inst.includes(x) && currentHearts(s, x) <= 0), atk.owner, atk);
@@ -224,7 +217,7 @@ export function advanceCombat(s: GameState) {
     if (currentHearts(s, atk) > 0) runAttackTrig(s, atk, def);
     return;
   }
-  s.combat = null;
+  endCombat(s);
   log(s, "Combat ends.");
 }
 

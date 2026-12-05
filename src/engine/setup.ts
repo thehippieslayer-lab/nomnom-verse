@@ -103,7 +103,9 @@ export function makePlayer(
     deck: shuffled,
     hand: [],
     discard: [],
-    sectors: sectors.slice(0, 5),
+    // Rulebook p.6: the deck and the Sectors are shuffled separately (owner, 2026-12-05: the Sectors were always in
+    // the order the deck lists them).
+    sectors: shuffle(sectors.slice(0, 5), seed + 7919),
     bossId,
     xp: 0,
     dpFree: MAX_DP_IN_PLAY,

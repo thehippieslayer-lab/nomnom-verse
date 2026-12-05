@@ -41,10 +41,6 @@ export function Hand({
             onClick={() => (live ? onKey(key) : onInspect(id))}
             onMouseEnter={() => hover(id)}
             onMouseLeave={() => hover(null)}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              onInspect(id);
-            }}
             style={{ transform: `rotate(${tilt}deg) translateY(${sel ? -28 : Math.abs(tilt) * 0.9}px)`, marginLeft: k ? `clamp(-46px, ${-(n - 6) * 4}px, 2px)` : 0, zIndex: sel ? 50 : k }}
             className={`group relative aspect-[5/7] w-[clamp(64px,9vw,118px)] shrink-0 origin-bottom animate-[nn-deal_0.4s_ease-out] rounded-[8px] shadow-xl transition-transform duration-150 hover:z-40 hover:!-translate-y-6 hover:scale-110 ${
               sel ? "ring-[3px] ring-sky-300" : live ? "ring-2 ring-emerald-400" : "brightness-[0.8]"
@@ -107,10 +103,6 @@ export function HandList({
               onClick={() => (live ? onKey(key) : onInspect(id))}
               onMouseEnter={() => hover(id)}
               onMouseLeave={() => hover(null)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                onInspect(id);
-              }}
               className={`flex w-full items-center gap-2 rounded-[6px] border-2 bg-[#0f1730]/90 p-1 text-left transition-colors ${
                 sel ? "border-sky-300 bg-sky-300/15" : live ? "border-emerald-400 hover:bg-emerald-400/10" : "border-[#2b3a5e] opacity-80 hover:opacity-100"
               }`}

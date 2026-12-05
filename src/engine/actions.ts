@@ -165,42 +165,24 @@ export function run(s: GameState, a: GameAction) {
       return;
     }
     case "call": {
+      // Paid for now; the card takes its place when the Call's Response window closes (owner ruling 2026-12-05).
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
       if (a.dest === "party") {
         let space = -1;
-        let entered = true;
-        if (a.returnAlly) {
-          space = returnToHand(s, mustInst(s, a.returnAlly)).space;
-          entered = false;
-        }
+        if (a.returnAlly) space = returnToHand(s, mustInst(s, a.returnAlly)).space;
         p.xp -= c.callingCost ?? 0;
-        const body = spawn(s, a.cardId, p.id, "party", a.slot, {
-          resting: false,
-          ap: c.baseAP ?? 0,
-          space,
-          level: 0,
-          enteredThisTurn: entered,
-        });
         log(s, `${p.name} calls ${c.name}.`);
-        emit(s, "CALL", body);
-        calledInto(s, body);
+        declare(s, { ...a, space }, p.id);
         return;
-      } else {
-        const cost = c.dp ?? c.callingCost ?? 0;
-        p.dpFree -= cost;
-        const space = a.space ?? callSpaces(s, p.id, a.cardId)[0];
-        if (space == null) return;
-        s.nomsterCalled = true;
-        const body = spawn(s, a.cardId, p.id, "nomster", a.slot, {
-          resting: false,
-          ap: c.baseAP!,
-          space,
-        });
-        log(s, `${p.name} calls ${c.name}.`);
-        emit(s, "CALL", body);
-        calledInto(s, body);
       }
+      const cost = c.dp ?? c.callingCost ?? 0;
+      p.dpFree -= cost;
+      const space = a.space ?? callSpaces(s, p.id, a.cardId)[0];
+      if (space == null) return;
+      s.nomsterCalled = true;
+      log(s, `${p.name} calls ${c.name}.`);
+      declare(s, { ...a, space }, p.id);
       return;
     }
     case "call_relic": {
@@ -254,11 +236,11 @@ export function run(s: GameState, a: GameAction) {
       const c = card(a.cardId);
       takeFromHand(p, a.cardId);
       p.xp -= c.callingCost ?? 0;
-      p.discard.push(a.cardId);
       log(s, `${p.name} plays ${c.name}.`);
-      // The Event's text resolves now. It has no body, so its job speaks from a blank card.
+      // The Event's text resolves now, then it goes to the Discard (drain). It has no body, so its job speaks from a blank card.
       const line = (c.abilities ?? []).find((x) => x.kind === "event");
-      if (line?.kind === "event") {
+      if (line?.kind !== "event") p.discard.push(a.cardId);
+      else {
         const nobody: Inst = {
           id: "", cardId: a.cardId, owner: p.id, loc: "discard", slot: -1, space: -1, hearts: 0, damage: 0, ap: 0,
           resting: false, level: 0, stunned: false, gear: [], attackedThisTurn: false, attacksDeclared: 0, enteredThisTurn: false,
@@ -336,7 +318,6 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       note(s, { type: "attack", attacker: i.id, target: t.id });
-      t.attackedThisTurn = true;
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
       emit(s, "DECLARE", i, t);
@@ -424,9 +405,11 @@ export function run(s: GameState, a: GameAction) {
       i.ap = 0;
       i.stunned = false;
       rested(s, i.id);
-      s.activeAlly = null;
+      // Resting another Ally leaves the lock where it is (owner ruling 2026-12-05).
+      if (s.activeAlly === i.id) s.activeAlly = null;
       const c = defOf(i);
-      if (isChampion(c) || (isPathfinder(c) && i.loc === "party")) {
+      // Only a Party member makes XP on Rest: a Pathfinder Called as a Nomster is a Nomster (p.9, p.13; owner ruling 2026-12-05).
+      if (i.loc === "party" && (isChampion(c) || isPathfinder(c))) {
         const gain = c.callingCost ?? 0;
         p.xp = Math.min(MAX_XP, p.xp + gain);
         log(s, `${c.name} rests. +${gain} XP (pool ${p.xp}).`);
@@ -455,9 +438,13 @@ export function run(s: GameState, a: GameAction) {
       i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
-      const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
-      if (g) g.role = a.to;
-      log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} to ${a.to}.`);
+      const eq = i.gear.find((x) => x.cardId === a.cardId && x.role === "equipped");
+      const pk = i.gear.find((x) => x.cardId === a.with && x.role === "packed");
+      if (eq && pk) {
+        eq.role = "packed";
+        pk.role = "equipped";
+      }
+      log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} (now Packed) for ${card(a.with).name} (now Equipped).`);
       pushJobs(s, imposingJobs(s, i));
       return;
     }

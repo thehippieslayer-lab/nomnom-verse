@@ -67,8 +67,9 @@ export function chainOf(s: GameState): Chain {
     pending = s.combat.pending ?? [];
     if (s.combat.step === "response" && !s.combat.closed) priority = s.combat.priority ?? null;
   } else if (s.window) {
-    const i = s.inst.find((x) => x.id === s.window!.action.instId);
-    root = { who: s.window.actor, cardId: i?.cardId, instId: i?.id, text: describeAction(s, s.window.action), step: "Response window" };
+    const act = s.window.action;
+    const i = "instId" in act ? s.inst.find((x) => x.id === act.instId) : undefined;
+    root = { who: s.window.actor, cardId: i?.cardId ?? ("cardId" in act ? act.cardId : undefined), instId: i?.id, text: describeAction(s, s.window.action), step: "Response window" };
     pending = s.window.pending ?? [];
     priority = s.window.priority;
   }

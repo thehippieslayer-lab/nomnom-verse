@@ -740,6 +740,8 @@ export type Combat = {
   reflect?: boolean;
   /** Responses made in this window, oldest first. They resolve last in, first out, all in one go (owner rulings 2026-12-01). */
   pending?: Job[][];
+  /** XP Prizes earned in this Combat, paid when it ends (rulebook p.14; owner ruling 2026-12-05). */
+  prizes?: { who: 0 | 1; xp: number }[];
 };
 
 /**
@@ -747,7 +749,8 @@ export type Combat = {
  * waits here; it resolves once each explorer has had their one chance (owner ruling 2026-12-01).
  */
 export type Respond = {
-  action: Extract<GameAction, { type: "move" | "activate" }>;
+  /** A Call too (owner ruling 2026-12-05: a Call can be responded to); it is paid for, and placed when the window closes. */
+  action: Extract<GameAction, { type: "move" | "activate" | "call" }>;
   /** Whose action it is; play returns to them. */
   actor: 0 | 1;
   priority: 0 | 1;
@@ -800,7 +803,8 @@ export type GameAction =
   /** Digger (p.23): Dig, before the card's first Action of the turn; free, not an Action (owner rulings 2026-12-02). */
   | { type: "dig"; instId: string }
   | { type: "level_up"; instId: string }
-  | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }
+  /** Swap Items (rulebook p.14; owner ruling 2026-12-05): an Equipped Item (`cardId`) trades places with a Packed one (`with`). */
+  | { type: "swap"; instId: string; cardId: string; with: string }
   | { type: "release"; instId: string; cardId?: string }
   /** Answer the decision at the front of the queue with option `index`. */
   | { type: "choose"; index: number };

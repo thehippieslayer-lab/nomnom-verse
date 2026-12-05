@@ -49,12 +49,28 @@ const URGENCY = 20;
 function handValue(s: GameState, who: 0 | 1, hand: string[]): number {
   const room = s.inst.filter((i) => i.owner === who && i.loc === "party").length < PARTY_SLOTS;
   let v = 0;
-  for (const id of hand) v += id === HIDDEN ? 0.9 : room && isChampion(card(id)) ? 1.6 : 1.1;
+  for (const id of hand) v += id === HIDDEN ? 0.9 : TUNE.holdTag && swapsIn(id) ? TAG_HOLD : room && isChampion(card(id)) ? 1.6 : 1.1;
+  return v;
+}
+
+/**
+ * A Tag Team in hand is a free Call waiting for its moment (owner, 2026-12-04: a Champion in range of the Boss, then
+ * Tag Team for a fresh one, is a killer play). The 2026-12-05 game log showed the AI spending its second Tag Team on a
+ * swap worth next to nothing, pulling a Champion back home: kept, the card is worth this much.
+ */
+const TAG_HOLD = 4;
+const swapCache = new Map<string, boolean>();
+function swapsIn(id: string): boolean {
+  let v = swapCache.get(id);
+  if (v === undefined) {
+    v = (card(id).abilities ?? []).some((a) => a.kind === "event" && JSON.stringify(a).includes('"tag-team"'));
+    swapCache.set(id, v);
+  }
   return v;
 }
 
 /** Switches for measuring one version of the AI against another (scripts/ai-match.ts); play uses the defaults. */
-export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true, reflex: true, chain: true };
+export const TUNE = { gearByCost: true, plan: true, lasting: true, reachThreat: true, wipeGuard: true, ambush: true, enabled: false, bait: false, restThreat: true, clear: true, bold: true, style: true, reflex: true, chain: true, holdTag: true };
 
 /**
  * How the AI's own deck wins (the owner, 2026-12-04: "the Amos deck has tankier, slower Champions and fast Nomsters;
@@ -814,7 +830,8 @@ function decideInner(level: Level, s: GameState, legal: GameAction[], who: 0 | 1
 function nextLabel(s: GameState, first: GameAction, then: GameAction): string {
   const after = tryApply(Kernel.view(s, decider(s)), first);
   try {
-    return describeAction(after ?? s, then);
+    // A card the first move brings in (Tag Team's Call) has no name in the position before it: say so in words.
+    return describeAction(after ?? s, then).replace(/\bi\d+\b/g, "the card it brings in");
   } catch {
     return then.type;
   }

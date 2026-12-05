@@ -40,6 +40,10 @@ export function cardCount(s: GameState): number {
   // Cards revealed and waiting on a decision ("place up to 1 … and the rest back in any order") are held in it.
   const held = (v: unknown) => (typeof v === "string" && v ? v.split(",").length : 0);
   for (const q of s.queue) n += q.then.do === "reveal-order" ? held(q.then.ctx.rest) + held(q.then.ctx.placed) : held(q.then.ctx.cards);
+  // A Called card waiting on its Response window (owner ruling 2026-12-05): paid for, not placed yet.
+  if (s.window?.action.type === "call") n += 1;
+  // An Event on the stack, resolving: it goes to the Discard after (owner ruling 2026-12-05).
+  for (const j of s.stack) if (j.event === "EVENT") n += 1;
   // A Token (The Poji King's) is not a card.
   for (const i of s.inst) if (i.loc !== "boss") n += (card(i.cardId).virtual ? 0 : 1) + i.gear.length + (i.under?.length ?? 0);
   return n;
@@ -58,7 +62,9 @@ export function checkState(s: GameState, total: number, a?: GameAction): Violati
     // Below 0 only while they are choosing which Nomsters to Release (Maximum DP fell; owner ruling 2026-12-02).
     const releasing = s.queue.some((q) => q.who === p.id && q.then.do === "release-over-dp");
     if ((p.dpFree < 0 && !releasing) || p.dpFree > max) bad("DP within 0..Maximum", `${p.name} has ${p.dpFree} free of ${max}`);
-    const held = s.inst.filter((i) => i.owner === p.id && i.loc === "nomster").reduce((t, i) => t + (card(i.cardId).dp ?? card(i.cardId).callingCost ?? 0), 0);
+    const w = s.window?.action;
+    const waiting = w?.type === "call" && w.dest === "nomster" && s.window!.actor === p.id ? (card(w.cardId).dp ?? card(w.cardId).callingCost ?? 0) : 0;
+    const held = waiting + s.inst.filter((i) => i.owner === p.id && i.loc === "nomster").reduce((t, i) => t + (card(i.cardId).dp ?? card(i.cardId).callingCost ?? 0), 0);
     const transformed = s.inst.some((i) => i.loc === "nomster" && (i.under ?? []).length);
     if (!transformed && held + p.dpFree !== max) bad("DP held + free = Maximum", `${p.name}: ${held} held + ${p.dpFree} free, Maximum ${max}`);
   }
