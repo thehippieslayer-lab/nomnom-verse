@@ -66,12 +66,20 @@ Owner, 2026-12-05: our own music and sound effects, no outside packs. `src/compo
 chiptune synth in the browser (Web Audio: square, triangle and noise voices); every note is written there, so there is
 no licence to track and nothing to download.
 
-- **Music:** an ambient loop for each region, following the fighting as the backdrop does, changing at the end of a
-  bar: City (dorian, a steady pulse), Jungle (pentatonic, a hand drum, rain), Water (lydian, slow, bells, surf), Tundra
-  (minor, sparse bells, wind), Mountain (power fifths, a low drum, wind), Desert (phrygian dominant, a snake-charmer
-  lead). The melody wanders the scale, so the loop is never quite the same twice.
-- **Effects:** Move, Call, Level-up, Event (with its pop-up), Attack, hit (bigger for more damage), blocked hit, Boss
-  hit, heal, KO, dice, win and lose.
+- **Music** (owner, 2026-12-05: "more upbeat and tribal: the Eyewitness theme meets dino hunters meets kaiju slayers
+  meets jungle beats"): a loop for every Sector, following the fighting as the backdrop does, and a theme for the
+  title screen. Each track has a tribal kit (kick, three toms, conga, shaker, clave, claps), a syncopated bass, a
+  marimba-like ostinato, and a hook that calls and answers with an echo, with a tom fill and now and then a chant at
+  the end of each eight bars. Each region has its groove: The Hunger (jungle beats, 128 bpm, pentatonic, rain),
+  Mt. City (a drum-machine backbeat with congas, dorian), Sunken Harbor (kalimba, surf, lydian), Northern Frost (war
+  drums, bells, wind), The Spine (kaiju slayers: half-time toms, power fifths), Lost Sands (darbuka, a snake-charmer
+  lead). Each Sector plays its region's groove in its own key, tempo, chords and hook. The title theme is a heroic
+  hunt in mixolydian with its own hook. In development, `__nnMusic("sector:116:jungle")` in the console plays a track.
+- **Backdrops:** each Sector's illustration cut down to 32 colours and 192 pixels wide (`public/backdrops/<number>.png`,
+  `scripts/sector-backdrops.py`), drifting slowly behind the table; the title screen walks through all of them.
+- **Effects**, in the same voice: a Move is two bongo steps, a Call a war horn and a drum, a KO a double chomp (NOM)
+  and an arcade fall, a heal a munch and a sparkle, the dice a rattling gourd, a Level-up a drum roll into a fanfare,
+  a win a victory dance on the toms; hits land with a kick drum.
 - **Sound** in the table's top bar: Music and Effects volumes, Mute all; kept on this device. Nothing plays until the
   page is first touched (browsers require it).
 

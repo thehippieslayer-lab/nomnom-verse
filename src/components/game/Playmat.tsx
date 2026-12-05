@@ -141,6 +141,20 @@ function Pips({ left, max }: { left: number; max: number }) {
 }
 
 /**
+ * The whole illustration, uncropped (owner, 2026-12-05: "full body for the card faces; the face only for the pips in the
+ * Sectors"): the picture is wider than a card, so it sits in the middle at full width over a blurred, darkened copy of
+ * itself that fills the card's shape.
+ */
+function FullArt({ src, alt }: { src: string; alt: string }) {
+  return (
+    <>
+      <img src={src} alt="" aria-hidden draggable={false} className="absolute inset-0 h-full w-full scale-125 object-cover blur-[6px] brightness-[0.45] saturate-150" />
+      <img src={src} alt={alt} draggable={false} className="absolute inset-0 h-full w-full object-contain" />
+    </>
+  );
+}
+
+/**
  * A card standing in its slot: its art clean, and under it a plate with its name, hearts, Power, AP, level, genes and
  * state (owner, 2026-12-05: "make sure the overlay isn't blocking the card art, set it on the outside of the art
  * frame"). The plate sits in the gap the mat leaves under each slot; it stays under the card in the mat's own frame, so
@@ -177,7 +191,7 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
           className={`absolute inset-0 overflow-hidden rounded-[4px] ${inst.resting ? "brightness-[0.6] saturate-50" : inst.stunned ? "brightness-75 hue-rotate-[200deg]" : ""}`}
           style={{ transform: inst.resting ? "rotate(90deg) scale(0.7)" : "none", transition: "transform 320ms ease, filter 320ms" }}
         >
-          {hidden ? <CardBack /> : <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="h-full w-full object-cover" />}
+          {hidden ? <CardBack /> : <FullArt src={cardImage(c, "art")} alt={c.label ?? c.name} />}
         </span>
         {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} />}
         <Marks id={inst.id} fx={fx} upright={false} />
@@ -391,7 +405,7 @@ export function Playmat({
                     title={`${c.label ?? c.name} (${g.role})`}
                     className={`relative h-full overflow-hidden rounded-[4px] border ${g.role === "packed" ? "border-dashed border-muted opacity-60" : g.role === "hex" ? "border-danger" : "border-line"} ${up ? "rotate-180" : ""}`}
                   >
-                    <img src={cardImage(c, "art")} alt={c.label ?? c.name} draggable={false} className="aspect-[5/7] h-full w-auto object-cover" />
+                    <span className="relative block aspect-[5/7] h-full"><FullArt src={cardImage(c, "art")} alt={c.label ?? c.name} /></span>
                   </button>
                 );
               })}
