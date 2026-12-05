@@ -38,13 +38,22 @@ export function setAudio(next: Partial<Settings>) {
   } catch {
     /* this visit only */
   }
-  if (musicGain && ctx) musicGain.gain.setTargetAtTime(settings.music * 0.5, ctx.currentTime, 0.1);
+  if (musicGain && ctx) musicGain.gain.setTargetAtTime(settings.music * 0.6, ctx.currentTime, 0.1);
   if (sfxGain && ctx) sfxGain.gain.setTargetAtTime(settings.sfx, ctx.currentTime, 0.05);
   for (const fn of listeners) fn(settings);
 }
 
 let ctx: AudioContext | null = null;
 let musicGain: GainNode | null = null;
+let leadBus: GainNode | null = null;
+let echoL: DelayNode | null = null;
+let echoR: DelayNode | null = null;
+/** The echo's time: three sixteenths of the song playing, each side. */
+function setEcho(sec: number) {
+  if (!ctx || !echoL || !echoR) return;
+  echoL.delayTime.setTargetAtTime(sec, ctx.currentTime, 0.05);
+  echoR.delayTime.setTargetAtTime(sec, ctx.currentTime, 0.05);
+}
 let sfxGain: GainNode | null = null;
 let noiseBuf: AudioBuffer | null = null;
 
@@ -57,14 +66,50 @@ export function unlockAudio() {
     ctx = new AC();
     const master = ctx.createGain();
     master.gain.value = 0.8;
-    // A gentle low-pass over everything: chiptune, but soft enough to sit under play for hours.
+    // A light low-pass over everything (owner, 2026-12-05: the music was "a little bland and flat": brighter now, like
+    // the keygen and cracktro music of old trackers).
     const tone = ctx.createBiquadFilter();
     tone.type = "lowpass";
-    tone.frequency.value = 6500;
+    tone.frequency.value = 12000;
     master.connect(tone).connect(ctx.destination);
+    // The music glued by a compressor, as a tracker's mixdown.
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = -20;
+    glue.knee.value = 8;
+    glue.ratio.value = 4;
+    glue.attack.value = 0.004;
+    glue.release.value = 0.2;
+    glue.connect(master);
     musicGain = ctx.createGain();
-    musicGain.gain.value = settings.music * 0.5;
-    musicGain.connect(master);
+    musicGain.gain.value = settings.music * 0.6;
+    musicGain.connect(glue);
+    // The lead bus: the melody and the arpeggios, straight into the mix and through a stereo ping-pong echo.
+    leadBus = ctx.createGain();
+    leadBus.connect(musicGain);
+    const send = ctx.createGain();
+    send.gain.value = 0.42;
+    const hp = ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 350;
+    echoL = ctx.createDelay(2);
+    echoR = ctx.createDelay(2);
+    const fbL = ctx.createGain();
+    const fbR = ctx.createGain();
+    fbL.gain.value = 0.42;
+    fbR.gain.value = 0.42;
+    const damp = ctx.createBiquadFilter();
+    damp.type = "lowpass";
+    damp.frequency.value = 4500;
+    const panL = ctx.createStereoPanner();
+    const panR = ctx.createStereoPanner();
+    panL.pan.value = -0.75;
+    panR.pan.value = 0.75;
+    leadBus.connect(send).connect(hp).connect(echoL);
+    echoL.connect(panL).connect(musicGain);
+    echoL.connect(fbL).connect(damp).connect(echoR);
+    echoR.connect(panR).connect(musicGain);
+    echoR.connect(fbR).connect(echoL);
+    setEcho(0.3);
     sfxGain = ctx.createGain();
     sfxGain.gain.value = settings.sfx;
     sfxGain.connect(master);
@@ -120,7 +165,8 @@ function drum(out: AudioNode, kind: Drum, at: number, hard = true) {
   const v = hard ? 1 : 0.55;
   switch (kind) {
     case "kick":
-      voice(out, at, 150, 0.2, "sine", 0.6 * v, 42);
+      voice(out, at, 190, 0.18, "sine", 0.75 * v, 40);
+      voice(out, at, 1400, 0.012, "square", 0.1 * v, 300);
       break;
     case "low":
       voice(out, at, 115, 0.3, "sine", 0.42 * v, 62);
@@ -374,37 +420,70 @@ function pulse(duty: number): PeriodicWave | null {
   return w;
 }
 
-/** A note of a song's voice: its wave, an envelope, a vibrato and a slide up from the note before. */
-function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave, vol: number, o: { vib?: number; from?: number; pluck?: boolean } = {}) {
+/**
+ * A note of a song's voice: its wave, an envelope, a vibrato, a slide up from the note before; with `uni`, two voices
+ * detuned that many cents apart and spread left and right (a tracker's fat lead).
+ */
+function tone(out: AudioNode, at: number, freq: number, dur: number, wave: Wave, vol: number, o: { vib?: number; from?: number; pluck?: boolean; uni?: number } = {}) {
+  if (!ctx) return;
+  const voices = o.uni ? [-1, 1] : [0];
+  for (const side of voices) {
+    const osc = ctx.createOscillator();
+    if (wave === "p25" || wave === "p12") {
+      const w = pulse(wave === "p25" ? 0.25 : 0.125);
+      if (w) osc.setPeriodicWave(w);
+    } else osc.type = wave === "sq" ? "square" : wave === "tri" ? "triangle" : wave === "saw" ? "sawtooth" : "sine";
+    if (side) osc.detune.value = side * (o.uni ?? 0);
+    if (o.from) {
+      osc.frequency.setValueAtTime(o.from, at);
+      osc.frequency.exponentialRampToValueAtTime(freq, at + 0.06);
+    } else osc.frequency.setValueAtTime(freq, at);
+    if (o.vib && dur > 0.18) {
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.5;
+      const depth = ctx.createGain();
+      depth.gain.setValueAtTime(0, at);
+      depth.gain.linearRampToValueAtTime(freq * (Math.pow(2, o.vib / 12) - 1), at + Math.min(0.25, dur * 0.6));
+      lfo.connect(depth).connect(osc.frequency);
+      lfo.start(at);
+      lfo.stop(at + dur + 0.05);
+    }
+    const g = ctx.createGain();
+    const v = side ? vol * 0.7 : vol;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(v, at + 0.006);
+    if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    else {
+      g.gain.setValueAtTime(v * 0.8, at + dur * 0.6);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    }
+    let node: AudioNode = osc.connect(g);
+    if (side) {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = side * 0.8;
+      node = node.connect(pan);
+    }
+    node.connect(out);
+    osc.start(at);
+    osc.stop(at + dur + 0.05);
+  }
+}
+
+/** A chord as a tracker plays it: one voice racing through its notes fifty times a second. */
+function chipChord(out: AudioNode, at: number, dur: number, freqs: number[], wave: Wave, vol: number) {
   if (!ctx) return;
   const osc = ctx.createOscillator();
   if (wave === "p25" || wave === "p12") {
     const w = pulse(wave === "p25" ? 0.25 : 0.125);
     if (w) osc.setPeriodicWave(w);
   } else osc.type = wave === "sq" ? "square" : wave === "tri" ? "triangle" : wave === "saw" ? "sawtooth" : "sine";
-  if (o.from) {
-    osc.frequency.setValueAtTime(o.from, at);
-    osc.frequency.exponentialRampToValueAtTime(freq, at + 0.06);
-  } else osc.frequency.setValueAtTime(freq, at);
-  let lfo: OscillatorNode | null = null;
-  if (o.vib && dur > 0.18) {
-    lfo = ctx.createOscillator();
-    lfo.frequency.value = 5.5;
-    const depth = ctx.createGain();
-    depth.gain.setValueAtTime(0, at);
-    depth.gain.linearRampToValueAtTime(freq * (Math.pow(2, o.vib / 12) - 1), at + Math.min(0.25, dur * 0.6));
-    lfo.connect(depth).connect(osc.frequency);
-    lfo.start(at);
-    lfo.stop(at + dur + 0.05);
-  }
+  const tick = 1 / 50;
+  for (let t = 0, k = 0; t < dur; t += tick, k++) osc.frequency.setValueAtTime(freqs[k % freqs.length]!, at + t);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, at);
-  g.gain.exponentialRampToValueAtTime(vol, at + 0.006);
-  if (o.pluck) g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  else {
-    g.gain.setValueAtTime(vol * 0.8, at + dur * 0.6);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-  }
+  g.gain.exponentialRampToValueAtTime(vol, at + 0.01);
+  g.gain.setValueAtTime(vol * 0.75, at + dur * 0.5);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
   osc.connect(g).connect(out);
   osc.start(at);
   osc.stop(at + dur + 0.05);
@@ -493,6 +572,7 @@ function schedule() {
       } else if (step >= len) step = 0;
     }
     const song = songOf(playing ?? wanted);
+    if (step === 0) setEcho((60 / song.bpm / 4) * 3);
     playStep(song, step, nextAt);
     nextAt += 60 / song.bpm / 4;
     step++;
@@ -537,7 +617,11 @@ function playStep(song: Song, k: number, at0: number) {
     while (next < 8 && song.bass.pattern[(s + next) % per] === ".") next++;
     const f = b === "o" ? pitch(chord, 1) : pitch(chord + Number(b), 0);
     const last = section === "outro" && bar === 3;
-    tone(out, at, f, last ? six * per : six * next * 0.9, song.bass.wave, song.bass.vol * amp, { pluck: !last && next <= 2 });
+    // A rolling octave bass, as the trackers played it: a long bass note bounces between its octaves every sixteenth
+    // (not in the calm songs, which keep their held bass).
+    if (!last && song.bpm >= 96 && next >= 4 && section !== "intro") {
+      for (let r = 0; r < next; r++) tone(out, at + r * six, r % 2 ? f * 2 : f, six * 0.85, song.bass.wave, song.bass.vol * amp * (r % 2 ? 0.75 : 1), { pluck: true });
+    } else tone(out, at, f, last ? six * per : six * next * 0.9, song.bass.wave, song.bass.vol * amp, { pluck: !last && next <= 2 });
   }
 
   // Layers: arpeggios, picked rolls, chord stabs, held pads.
@@ -545,7 +629,8 @@ function playStep(song: Song, k: number, at0: number) {
     for (const L of song.layers ?? []) {
       const oct = L.oct ?? 1;
       if (L.kind === "pad") {
-        if (s === 0) for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * per * 0.95, L.wave, L.vol * amp);
+        // The held chord as a tracker's arpeggio chord; soft voices stay soft.
+        if (s === 0) chipChord(leadBus ?? out, at, six * per * 0.95, [0, 1, 2, 3].map((k) => pitch(tones[k]!, oct)), L.wave === "saw" || L.wave === "sq" ? "p25" : L.wave, L.vol * amp * 1.6);
         continue;
       }
       const ch = L.pattern?.[s];
@@ -555,7 +640,7 @@ function playStep(song: Song, k: number, at0: number) {
         for (const t of tones.slice(0, 3)) tone(out, at, pitch(t, oct), six * 0.8, L.wave, v, { pluck: true });
       } else {
         const t = tones[Number(ch)] ?? chord;
-        tone(out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol * amp, { pluck: true });
+        tone(leadBus ?? out, at, pitch(t, oct), six * (L.kind === "arp" ? 0.9 : 1.6), L.wave, L.vol * amp, { pluck: true });
       }
     }
   }
@@ -577,8 +662,9 @@ function playStep(song: Song, k: number, at0: number) {
       const prev = notes[i - 1];
       const len = six * n.len * (song.lead.staccato ? 0.55 : 0.92);
       const from = song.lead.slide && prev && prev.step + prev.len >= n.step - 0.01 ? midi(degreeMidi(song, prev.deg + shift, prev.acc, oct)) : undefined;
-      tone(out, startAt, f, len, wave, vol, { vib: song.lead.vib, from });
-      if (song.lead.echo) tone(out, startAt + six * 3, f, len, wave, vol * 0.3, { vib: song.lead.vib });
+      // The lead fat and wide (two voices detuned, spread), with a little vibrato on held notes, into the echo.
+      const fat = wave === "sq" || wave === "saw" || wave === "p25" || wave === "p12";
+      tone(leadBus ?? out, startAt, f, len, wave, vol * (fat ? 0.85 : 1), { vib: song.lead.vib ?? 0.12, from, uni: fat ? 9 : undefined });
       if (section === "A2") tone(out, startAt, f / 2, len, "tri", Math.min(0.12, song.lead.vol * 1.6), {});
     }
   }

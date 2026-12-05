@@ -116,7 +116,11 @@ no licence to track and nothing to download.
   The Dockside Kraken sea shanties in 6/8; The Dark and Deep sonar and a heartbeat; Northstar Barrier a march with the
   Mist Howlers; Lightning Jaw Chasm heavy metal and thunder; Spiny Gardens a comic western; Serpent's Ruins a snake
   charmer. The title screen has a heroic hunt of its own. The voices are NES-like: 12.5%/25%/50% pulses, triangle,
-  saw and noise, with vibrato, slides and echo. In development, `__nnMusic("sector:116:jungle")` in the console plays a
+  saw and noise, with vibrato, slides and echo. Owner, 2026-12-05: "the music is a little bland and flat, look at old
+  keygen music": so it is mixed as the cracktro trackers did: a compressor gluing it, brighter, a stereo ping-pong echo
+  timed to each song (three sixteenths), leads doubled and detuned left and right with vibrato, held chords played as
+  tracker arpeggios (one voice racing through the chord fifty times a second), a rolling octave bass in the faster
+  songs (the calm ones keep a held bass), and a punchier kick. In development, `__nnMusic("sector:116:jungle")` in the console plays a
   song; `src/engine/songs.test.ts` checks every Sector has one and each is well formed.
 - **Backdrops** (owner, 2026-12-05: "look at the art and generate an 8 bit background that is a similar vibe"): a
   pixel scene painted for each Sector from its illustration, 320x180, side-on like a console stage, with its set pieces
