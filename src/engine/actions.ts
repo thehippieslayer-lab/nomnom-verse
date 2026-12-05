@@ -336,7 +336,6 @@ export function run(s: GameState, a: GameAction) {
       s.activeAlly = i.id;
       s.combat = { attackerId: i.id, targetId: t.id, step: "response", qrAfter: false, priority: t.owner };
       note(s, { type: "attack", attacker: i.id, target: t.id });
-      t.attackedThisTurn = true;
       endAttack(s);
       // Lines that trigger as the Attack is declared (owner ruling 2026-12-02: Beta 3, Dino Wolf).
       emit(s, "DECLARE", i, t);
@@ -457,9 +456,13 @@ export function run(s: GameState, a: GameAction) {
       i.actedThisTurn = true;
       i.ap -= 1;
       s.activeAlly = i.id;
-      const g = i.gear.find((x) => x.cardId === a.cardId && x.role === (a.to === "packed" ? "equipped" : "packed"));
-      if (g) g.role = a.to;
-      log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} to ${a.to}.`);
+      const eq = i.gear.find((x) => x.cardId === a.cardId && x.role === "equipped");
+      const pk = i.gear.find((x) => x.cardId === a.with && x.role === "packed");
+      if (eq && pk) {
+        eq.role = "packed";
+        pk.role = "equipped";
+      }
+      log(s, `${card(i.cardId).name} swaps ${card(a.cardId).name} (now Packed) for ${card(a.with).name} (now Equipped).`);
       pushJobs(s, imposingJobs(s, i));
       return;
     }

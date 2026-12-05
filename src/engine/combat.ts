@@ -190,6 +190,9 @@ export function advanceCombat(s: GameState) {
     } else {
       applyDamage(s, def, pow, piercing, atk, volley ? "aoe" : "attack");
       for (const x of splash) applyDamage(s, x, pow, piercing, atk, "aoe");
+      // Pass needs a successful Attack (rulebook p.9; owner ruling 2026-12-05): the target is marked when the hit lands,
+      // not when the Attack is declared, so a cancelled Attack lets nobody Pass.
+      def.attackedThisTurn = true;
     }
     // Voltaraptor, Kangoroh: "If this card Attacks the same target 2X on your turn": the second Attack must hit
     // (owner ruling 2026-12-02); a Reflected Attack does not hit its target. Triggered after the hit's KO, so a line

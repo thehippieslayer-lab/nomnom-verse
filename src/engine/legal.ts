@@ -208,14 +208,16 @@ export function turnActions(s: GameState): GameAction[] {
         acts.push({ type: "warp", instId: a.id, space });
       }
     }
+    // Swap Items exchanges one Equipped Item with one Packed Item, for 1 AP (rulebook p.14; owner ruling 2026-12-05).
     if (cardActions && a.ap > 0 && a.loc === "party") {
       const seenSwap = new Set<string>();
-      for (const g of a.gear) {
-        const to = g.role === "equipped" ? "packed" : g.role === "packed" ? "equipped" : null;
-        if (!to || seenSwap.has(g.cardId + to)) continue;
-        if (to === "packed" ? !roomToPack(a) : !roomToEquip(s, a)) continue;
-        seenSwap.add(g.cardId + to);
-        acts.push({ type: "swap", instId: a.id, cardId: g.cardId, to });
+      for (const e of a.gear) {
+        if (e.role !== "equipped") continue;
+        for (const k of a.gear) {
+          if (k.role !== "packed" || seenSwap.has(e.cardId + "|" + k.cardId)) continue;
+          seenSwap.add(e.cardId + "|" + k.cardId);
+          acts.push({ type: "swap", instId: a.id, cardId: e.cardId, with: k.cardId });
+        }
       }
     }
     const seen = new Set<string>();

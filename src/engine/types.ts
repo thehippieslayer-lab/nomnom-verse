@@ -800,7 +800,8 @@ export type GameAction =
   /** Digger (p.23): Dig, before the card's first Action of the turn; free, not an Action (owner rulings 2026-12-02). */
   | { type: "dig"; instId: string }
   | { type: "level_up"; instId: string }
-  | { type: "swap"; instId: string; cardId: string; to: "equipped" | "packed" }
+  /** Swap Items (rulebook p.14; owner ruling 2026-12-05): an Equipped Item (`cardId`) trades places with a Packed one (`with`). */
+  | { type: "swap"; instId: string; cardId: string; with: string }
   | { type: "release"; instId: string; cardId?: string }
   /** Answer the decision at the front of the queue with option `index`. */
   | { type: "choose"; index: number };

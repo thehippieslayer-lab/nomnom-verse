@@ -85,3 +85,34 @@ test("All Relics are Unique, key printed or not (ruling 2026-12-05)", () => {
   });
   assert.ok(!Kernel.legal(s).some((a) => a.type === "call_relic"));
 });
+
+test("Swap Items exchanges an Equipped Item with a Packed one, and needs both (rulebook p.14; ruling 2026-12-05)", () => {
+  let s = board({
+    name: "swap",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", gear: ["Rocket Pack", { card: "Med-kit", role: "packed" }] }, { card: "Mugi", id: "mugi", gear: ["Saw Blade"] }] },
+    B: { party: [{ card: "Amos Saurus" }] },
+  });
+  assert.ok(!has(s, /^Swap .* on Mugi$/), "nothing Packed: no Swap");
+  s = choose(s, /^Swap Rocket Pack for Med-kit on Ralph Branch$/);
+  const r = s.inst.find((i) => i.id === "ralph")!;
+  assert.deepEqual(r.gear.map((g) => `${g.cardId}:${g.role}`).sort(), ["ks-bs-88:equipped", "ks-bs-96:packed"].sort());
+  assert.equal(r.ap, 2, "1 AP");
+});
+
+test("Pass needs a successful Attack: the Nomster is marked when the hit lands, not when the Attack is declared (p.9; ruling 2026-12-05)", async () => {
+  const { attackWith, passCombat } = await import("./playkit.ts");
+  let s = board({
+    name: "pass after hit",
+    turn: "A",
+    phase: "party",
+    A: { party: [{ card: "Ralph Branch", id: "ralph", at: "B S2" }] },
+    B: { party: [{ card: "Amos Saurus" }], nomsters: [{ card: "Bugadon", id: "bug", at: "B S2" }] },
+  });
+  s = attackWith(s, "ralph", "bug");
+  assert.equal(s.inst.find((i) => i.id === "bug")!.attackedThisTurn, false, "declared, not yet hit");
+  s = passCombat(s);
+  const bug = s.inst.find((i) => i.id === "bug");
+  assert.ok(!bug || bug.attackedThisTurn, "hit");
+});

@@ -426,7 +426,6 @@ export function runEffect(s: GameState, j: Job, e: Effect): void {
       const resume = s.queueResume ?? s.active;
       s.combat = { attackerId: self.id, targetId: target.id, step: "response", qrAfter: false, priority: target.owner, resume };
       note(s, { type: "attack", attacker: self.id, target: target.id });
-      target.attackedThisTurn = true;
       emit(s, "DECLARE", self, target);
       s.active = target.owner;
       log(s, `${name} declares Attack on ${card(target.cardId).name} as a Response, for 0 AP.`);
