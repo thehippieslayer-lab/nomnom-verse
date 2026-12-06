@@ -75,19 +75,23 @@ function Marks({ id, fx, upright }: { id: string; fx?: Fx[]; upright: boolean })
 }
 
 /**
- * The official playmat (public/playmat.webp, 823×487). Boxes are [x, y, w, h] in the image's pixels,
- * seen from the mat owner's seat. Rulebook p.5: Party slots and their Items on the left, the five
- * Sectors down the middle with the Entrance under S5, Nomster slots, Boss, Deck and Discard on the right.
+ * The playmat, laid out as the official one (public/playmat.webp, 823×487; rulebook p.5): Party slots and their Items
+ * on the left, the five Sectors down the middle with the Entrance under S5, Nomster slots, Boss, Deck and Discard on
+ * the right. Boxes are [x, y, w, h] in the mat's pixels, seen from the mat owner's seat. The slots are a little smaller
+ * than the printed ones and drawn by the table itself, so the Lanes beside the Sectors can be wide (owner, 2026-12-05:
+ * "the lane can be bigger to make things clearer") and each card has room under it for its plate; the printed mat
+ * stays as a soft background.
  */
 const W = 823;
 const H = 487;
 type Box = readonly [number, number, number, number];
-// Measured on the image: card slots are 83×117 on a 101 px column pitch and a 166 px row pitch.
-const ROWS = [16, 182, 348] as const;
-const SLOT_W = 83;
-const SLOT_H = 117;
-const ITEMS: Box[] = ROWS.map((y) => [23, y, 178, SLOT_H] as const);
-const PARTY: Box[] = ROWS.map((y) => [221, y, SLOT_W, SLOT_H] as const);
+const SLOT_W = 75;
+const SLOT_H = 105;
+/** The plate under each card: name, level and state; hearts, Power and AP; its genes. */
+const PLATE_H = 38;
+const ROWS = [6, 158, 310] as const;
+const ITEMS: Box[] = ROWS.map((y) => [8, y, 160, SLOT_H] as const);
+const PARTY: Box[] = ROWS.map((y) => [176, y, SLOT_W, SLOT_H] as const);
 const SECTOR_Y = [8, 97, 185, 273, 361] as const;
 /**
  * The Sector cards stand narrower than the mat prints them, so each Lane has a strip of its own beside them (owner,
@@ -99,47 +103,55 @@ const SECTOR_Y = [8, 97, 185, 273, 361] as const;
 // face"): 101 wide by 72 tall is a card on its side; the Lanes either side take the rest.
 const SECTOR: Box[] = SECTOR_Y.map((y) => [360, y + 4, 101, 72] as const);
 /** Each Sector's stretch of a Lane: as wide as the mat's gap allows, its full share of the column's height. */
-const LANE_W = 52;
+const LANE_W = 98;
 const LANE_H = 84;
-const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [306, y, LANE_W, LANE_H] as const);
-const LANE_NOM: Box[] = SECTOR_Y.map((y) => [463, y, LANE_W, LANE_H] as const);
+const LANE_PARTY: Box[] = SECTOR_Y.map((y) => [259, y, LANE_W, LANE_H] as const);
+const LANE_NOM: Box[] = SECTOR_Y.map((y) => [464, y, LANE_W, LANE_H] as const);
 /**
  * A Sector's band (owner, 2026-12-05: "the lane is still unclear who's in what sector"): one frame in its region's
  * colours around its Party Lane spaces, the Sector and its Nomster Lane spaces, so a space plainly belongs to it.
  */
-const BAND: Box[] = SECTOR_Y.map((y) => [304, y - 1, 213, LANE_H + 2] as const);
+const BAND: Box[] = SECTOR_Y.map((y) => [256, y - 1, 309, LANE_H + 2] as const);
 /** Inside a Lane's stretch: its padding and the gap between spaces, in the mat's pixels. */
 const LANE_PAD = 3;
 const SPACE_GAP = 3;
 
+/** The width a pip's plate takes beside its face, in the mat's pixels. */
+const PIP_PLATE = 26;
+
 /**
  * How the pips on one stretch of a Lane are laid out (owner, 2026-12-05: "the pips are too small and auto-fit the space,
- * distorting the face; with more than one on a space make sure they all display clearly"): every pip is a square face,
- * never squeezed or covered by another. A space with several takes height from the empty spaces beside it and lays them
- * two to a row; a single one shows its slot, hearts and Power beside it when there is room.
+ * distorting the face; with more than one on a space make sure they all display clearly; move the pip overlay outside
+ * the picture frame so it doesn't block the face"): every pip is a square face, never squeezed or covered, with its
+ * plate (slot, hearts, Power) beside it, outside the frame. A space with several takes height from the empty spaces
+ * beside it and lays them two to a row (three, plates on hover, when it is crowded).
  */
 function stretchLayout(counts: number[]): { grow: number; size: number; stats: boolean }[] {
   const inner = LANE_H - 2 * LANE_PAD - SPACE_GAP * (counts.length - 1);
   const w = LANE_W - 2 * LANE_PAD - 2;
   const shape = counts.map((n) => {
-    const cols = n > 1 ? 2 : 1;
+    // One or two: each on its own row with its plate. Three or four: two to a row, faces only (the plate on the pointer).
+    const cols = n <= 2 ? 1 : n <= 4 ? 2 : 3;
     const rows = Math.max(1, Math.ceil(n / cols));
     return { n, cols, rows, grow: n === 0 ? 0.45 : rows };
   });
   const total = shape.reduce((t, x) => t + x.grow, 0);
   return shape.map(({ n, cols, rows, grow }) => {
     const h = (inner * grow) / total - 2;
-    const side = Math.min(h / rows, w / cols) - (n > 1 ? 1 : 0);
-    return { grow, size: (side / h) * 100, stats: n === 1 && w - side >= 16 };
+    const cell = w / cols - 2;
+    const stats = n <= 2;
+    const side = Math.min(h / rows - 1, stats ? cell - PIP_PLATE : cell);
+    return { grow, size: (side / h) * 100, stats };
   });
 }
 
-const ENTRANCE: Box = [352, 448, 116, 24];
+const ENTRANCE: Box = [340, 448, 140, 26];
 /** N1–N6: N1 N3 N5 across the top row, N2 N4 N6 under them. */
-const NOMSTER: Box[] = [517, 618, 719].flatMap((x) => [ROWS[0], ROWS[1]].map((y) => [x, y, SLOT_W, SLOT_H] as const));
-const BOSS: Box = [517, ROWS[2], SLOT_W, SLOT_H];
-const DECK: Box = [618, ROWS[2], SLOT_W, SLOT_H];
-const DISCARD: Box = [719, ROWS[2], SLOT_W, SLOT_H];
+const NCOLS = [572, 655, 738] as const;
+const NOMSTER: Box[] = NCOLS.flatMap((x) => [ROWS[0], ROWS[1]].map((y) => [x, y, SLOT_W, SLOT_H] as const));
+const BOSS: Box = [NCOLS[0], ROWS[2], SLOT_W, SLOT_H];
+const DECK: Box = [NCOLS[1], ROWS[2], SLOT_W, SLOT_H];
+const DISCARD: Box = [NCOLS[2], ROWS[2], SLOT_W, SLOT_H];
 
 const at = ([x, y, w, h]: Box) => ({
   left: `${(x / W) * 100}%`,
@@ -182,7 +194,7 @@ function Pips({ left, max }: { left: number; max: number }) {
   return (
     <span className="flex items-center gap-[2px]" title={`${left} of ${max} AP left`}>
       {Array.from({ length: Math.min(n, 5) }, (_, k) => (
-        <span key={k} className={`block aspect-square w-[clamp(4px,0.55vw,8px)] border border-black ${k < left ? "bg-[#8bd448] shadow-[0_0_4px_rgba(139,212,72,0.9)]" : "bg-white/15"}`} />
+        <span key={k} className={`block aspect-square w-[0.75em] border border-black ${k < left ? "bg-[#8bd448] shadow-[0_0_4px_rgba(139,212,72,0.9)]" : "bg-white/15"}`} />
       ))}
     </span>
   );
@@ -247,25 +259,27 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
       </button>
       {!hidden && (
         <span
-          className={`pointer-events-none absolute inset-x-[-2%] top-full z-[2] flex h-[18%] flex-col justify-center whitespace-nowrap rounded-b-[5px] border-x-2 border-b-2 bg-[#0b1024]/95 px-[3px] font-['Press_Start_2P',monospace] leading-none text-[#f4ead2] shadow-[0_2px_0_#000] ${
-            inst.owner === 0 ? "border-sky-200/60" : "border-red-300/60"
+          style={{ height: `${(PLATE_H / SLOT_H) * 100}%` }}
+          className={`pointer-events-none absolute inset-x-[-3%] top-full z-[2] mt-[2px] flex flex-col justify-evenly whitespace-nowrap rounded-[5px] border-2 bg-[#0b1024]/95 px-[3px] font-['Press_Start_2P',monospace] leading-none text-[#f4ead2] shadow-[2px_2px_0_#000] ${
+            inst.owner === 0 ? "border-sky-200/70" : "border-red-300/70"
           } ${upright ? "rotate-180" : ""}`}
         >
-          <span className="flex h-[42%] shrink-0 items-center gap-[3px] overflow-hidden">
-            <span className="min-w-0 flex-1 truncate text-[clamp(4px,0.48vw,7px)]">{c.label ?? c.name}</span>
+          {/* Its name, level and state. */}
+          <span className="flex min-w-0 items-center gap-[3px] overflow-hidden">
+            <span className="min-w-0 flex-1 truncate text-[length:7.5cqw]">{c.label ?? c.name}</span>
             {inst.level > 0 && (
-              <span key={`lv${inst.level}`} className="shrink-0 animate-[nn-pop_0.6s_ease-out] bg-[#ffe14d] px-[2px] py-[1px] text-[clamp(4px,0.42vw,6px)] leading-none text-black" title={`Level ${inst.level}`}>
+              <span key={`lv${inst.level}`} className="shrink-0 animate-[nn-pop_0.6s_ease-out] bg-[#ffe14d] px-[2px] py-[1px] text-[length:6.5cqw] leading-none text-black" title={`Level ${inst.level}`}>
                 L{inst.level}
               </span>
             )}
             {status && (
-              <span className="shrink-0 bg-[#f3973a]/90 px-[2px] py-[1px] text-[clamp(4px,0.42vw,6px)] uppercase leading-none text-black" title={status}>
-                {[inst.resting && "Rest", inst.stunned && "Stun", inst.digging && "Dig"].filter(Boolean).join("·")}
+              <span className="shrink-0 bg-[#f3973a]/90 px-[2px] py-[1px] text-[length:6.5cqw] leading-none text-black" title={status}>
+                {[inst.resting && "REST", inst.stunned && "STUN", inst.digging && "DIG"].filter(Boolean).join("·")}
               </span>
             )}
           </span>
-          <span className="flex h-[58%] min-w-0 shrink-0 items-center gap-[4px] overflow-hidden text-[clamp(6px,0.72vw,10px)] [&>*]:shrink-0">
-            {/* Hearts and damage, big enough to read at a glance (owner, 2026-12-05). */}
+          {/* Hearts and damage, Power and AP, big enough to read at a glance (owner, 2026-12-05). */}
+          <span className="flex min-w-0 items-center gap-[4px] overflow-hidden text-[length:10cqw] [&>*]:shrink-0">
             <span className="flex items-center gap-[2px]" title={`${left} of ${max} hearts`}>
               <span className="relative inline-block aspect-[9/8] w-[1.1em]"><PixelHeart hurt={hurt} /></span>
               <span className={hurt ? "text-[#ff8fa3]" : ""}>{left}</span>
@@ -276,14 +290,26 @@ function SlotCard({ inst, state, upright, onInspect, pick, fx, focus }: { inst: 
                 <Sword />{power}
               </span>
             )}
-            <Pips left={inst.ap} max={apMax} />
-            {gs.length > 0 && (
-              <span className="ml-auto flex gap-[1px]">
-                {gs.slice(0, 4).map((g) => {
-                  const url = geneIcon(g);
-                  return url ? <img key={g} src={url} alt={g} title={GENE_RULE.get(g)?.name ?? g} className="aspect-square w-[1em] rounded-full bg-white/90 p-[1px]" draggable={false} /> : null;
-                })}
-              </span>
+            <span className="ml-auto"><Pips left={inst.ap} max={apMax} /></span>
+          </span>
+          {/* Its Genetics (owner, 2026-12-05: "the card overlays need to include things like Genetics"): each gene's
+              icon, with its name when there is room. */}
+          <span className="pointer-events-auto flex min-h-[1.2em] min-w-0 items-center gap-[3px] overflow-hidden text-[length:6cqw] text-[#cfe9ff]">
+            {gs.length === 0 ? (
+              <span className="text-white/35">NO GENES</span>
+            ) : (
+              gs.slice(0, 6).map((g, _, shown) => {
+                // Names when they fit on the line (about 12 letters), the icons alone when not.
+                const named = shown.reduce((t, x) => t + (GENE_RULE.get(x)?.name ?? x).length, 0) <= 12;
+                const url = geneIcon(g);
+                const name = GENE_RULE.get(g)?.name ?? g;
+                return (
+                  <span key={g} className="flex shrink-0 items-center gap-[1px]" title={`${name}: ${GENE_RULE.get(g)?.text ?? ""}`}>
+                    {url && <img src={url} alt="" className="aspect-square w-[13cqw] rounded-full bg-white/90 p-[1px]" draggable={false} />}
+                    {named && <span>{name.toUpperCase()}</span>}
+                  </span>
+                );
+              })
             )}
           </span>
         </span>
@@ -332,13 +358,6 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, si
   const hidden = c.virtual === "hidden";
   const hearts = hidden ? null : heartsLeft(state, inst);
   const power = hidden ? 0 : stat(state, inst, "power");
-  const info = (
-    <>
-      <span className="text-white/70">{slotName(inst)}</span>
-      {!hidden && hearts !== null && <span className="text-[#ff8fa3]">{hearts}♥</span>}
-      {power > 0 && <span className="text-[#ffe14d]"><Sword />{power}</span>}
-    </>
-  );
   return (
     <button
       type="button"
@@ -359,7 +378,7 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, si
       title={hidden ? "Face-down card" : `${c.label ?? c.name} (${slotName(inst)}: ${hearts} hearts, Power ${power})${pick?.why?.has(key) ? ` (${pick.why.get(key)})` : ""}`}
       data-key={key}
       data-kind="marker"
-      style={{ height: `${size}%` }}
+      style={{ height: `${size}%`, ["--pf" as string]: `min(${(size * 0.26).toFixed(1)}cqh, 6.6cqw)` }}
       className={`group pointer-events-auto relative flex shrink-0 items-stretch leading-none transition-[transform,margin] duration-150 hover:z-40 hover:scale-[1.8] ${
         upright ? "rotate-180" : ""
       } ${lit ? "nn-lit z-40 scale-[1.35]" : ""}`}
@@ -369,14 +388,18 @@ function Marker({ inst, state, upright, pick, fx, focus, onInspect, spaceKey, si
         {c.art && !hidden ? <img src={faceImage(c)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CardBack />}
         {pick?.why?.has(key) && <WhyNot text={pick.why.get(key)!} small />}
       </span>
-      {stats ? (
-        <span className="flex shrink-0 flex-col items-center justify-center gap-[1px] px-[2px] font-['Press_Start_2P',monospace] text-[clamp(4px,0.42vw,7px)] text-white">{info}</span>
-      ) : (
-        !hidden && (
-          <span className="pointer-events-none absolute left-1/2 top-full z-10 mt-[1px] hidden -translate-x-1/2 gap-[2px] whitespace-nowrap rounded-[2px] bg-black/90 px-[2px] py-[1px] font-['Press_Start_2P',monospace] text-[4px] text-white group-hover:flex">
-            {info}
-          </span>
-        )
+      {/* Its plate, outside the face (owner, 2026-12-05: "clean up the pip overlay so it's easier to read, and move it
+          outside the picture frame so it doesn't block the face"): slot, hearts, Power. */}
+      {!hidden && (
+        <span
+          className={`${stats ? "flex" : "pointer-events-none absolute left-1/2 top-full z-10 mt-[1px] hidden -translate-x-1/2 group-hover:flex"} shrink-0 flex-col justify-center gap-[2px] whitespace-nowrap rounded-r-[4px] border-y-2 border-r-2 bg-[#0b1024]/95 px-[3px] font-['Press_Start_2P',monospace] text-[length:var(--pf)] leading-none text-white shadow-[1px_1px_0_#000] ${
+            inst.owner === 0 ? "border-sky-300" : "border-red-400"
+          } ${stats ? "" : "rounded-[4px] border-l-2"}`}
+        >
+          <span className={inst.owner === 0 ? "text-sky-200" : "text-red-200"}>{slotName(inst)}</span>
+          {hearts !== null && <span className={hearts < stat(state, inst, "hearts") ? "text-[#ff8fa3]" : "text-[#ffd0da]"}>♥{hearts}</span>}
+          {power > 0 && <span className="text-[#ffe14d]"><Sword />{power}</span>}
+        </span>
       )}
       <Marks id={inst.id} fx={fx} upright={false} />
     </button>
@@ -420,17 +443,30 @@ export function Playmat({
 
   return (
     <div
-      className={`relative aspect-[823/487] w-full select-none overflow-hidden rounded-[12px] bg-cover bg-center ${flipped ? "rotate-180" : ""}`}
-      // The mat's art is loud: a dark wash over it lets the cards in play stand out (the slots' labels still read).
-      style={{ backgroundImage: "linear-gradient(rgba(8,12,30,0.58), rgba(8,12,30,0.58)), url(/playmat.webp)" }}
+      className={`relative aspect-[823/487] w-full select-none overflow-hidden rounded-[12px] bg-[#0b1024] ${flipped ? "rotate-180" : ""}`}
       aria-label={`${p.name}'s playmat`}
     >
+      {/* The printed mat as a soft background (its slots are drawn by the table, a little smaller, to widen the Lanes). */}
+      <div aria-hidden className="pointer-events-none absolute inset-[-2%] bg-cover bg-center blur-[3px] brightness-[0.38] saturate-[1.2]" style={{ backgroundImage: "url(/playmat.webp)" }} />
+      {[
+        ...PARTY.map((b, k) => ({ b, label: `P${k + 1}` })),
+        ...ITEMS.map((b) => ({ b, label: "ITEMS" })),
+        ...NOMSTER.map((b, k) => ({ b, label: `N${k + 1}` })),
+        { b: BOSS, label: "BOSS" },
+        { b: DECK, label: "DECK" },
+        { b: DISCARD, label: "DISCARD" },
+        { b: ENTRANCE, label: "ENTRANCE" },
+      ].map(({ b, label }, k) => (
+        <div key={`frame${k}`} aria-hidden className="pointer-events-none absolute flex items-end justify-end rounded-[6px] border-2 border-dashed border-white/20 bg-black/25 p-[3px]" style={at(b)}>
+          <span className={`font-['Press_Start_2P',monospace] text-[clamp(5px,0.55vw,9px)] text-white/40 ${flipped ? "rotate-180" : ""}`}>{label}</span>
+        </div>
+      ))}
       {PARTY.map((box, n) => {
         const body = mine.find((i) => i.loc === "party" && i.slot === n);
         const gear = body?.gear ?? [];
         return (
           <div key={`p${n}`}>
-            <div className="absolute p-[0.3%]" style={at(box)}>
+            <div className="absolute p-[0.3%] [container-type:size]" style={at(box)}>
               {body ? (
                 <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} pick={pick} fx={fx} focus={focus} />
               ) : (
@@ -582,7 +618,7 @@ export function Playmat({
                       data-space={`${lane}:${sp}`}
                       data-key={key}
                       onClick={target ? () => pick!.onKey(key) : undefined}
-                      style={{ flex: `${lay.grow} 1 0` }}
+                      style={{ flex: `${lay.grow} 1 0`, containerType: "size" }}
                       className={`relative flex min-h-0 flex-wrap content-center items-center justify-center gap-[1px] rounded-[4px] border hover:z-30 ${
                         target ? "pointer-events-auto cursor-pointer animate-pulse border-2 border-amber-200 bg-amber-300/80 shadow-[0_0_10px_rgba(252,211,77,0.9)]" : "border-white/35 bg-black/25"
                       }`}
@@ -601,7 +637,7 @@ export function Playmat({
 
       <div
         className={`absolute flex items-center justify-center gap-[2%] rounded-[3px] ${pick?.targets.has(`space:${owner}:-1`) ? "animate-pulse cursor-pointer bg-amber-300/40" : ""}`}
-        style={at(ENTRANCE)}
+        style={{ ...at(ENTRANCE), containerType: "size" }}
         data-space={`${owner}:-1`}
         data-key={`space:${owner}:-1`}
         onClick={pick?.targets.has(`space:${owner}:-1`) ? () => pick.onKey(`space:${owner}:-1`) : undefined}
@@ -614,13 +650,13 @@ export function Playmat({
       {NOMSTER.map((box, n) => {
         const body = mine.find((i) => i.loc === "nomster" && i.slot === n);
         return (
-          <div key={`n${n}`} className="absolute p-[0.3%]" style={at(box)}>
+          <div key={`n${n}`} className="absolute p-[0.3%] [container-type:size]" style={at(box)}>
             {body && <SlotCard inst={body} state={state} upright={up} onInspect={onInspect} pick={pick} fx={fx} focus={focus} />}
           </div>
         );
       })}
 
-      <div className="absolute p-[0.3%]" style={at(BOSS)}>
+      <div className="absolute p-[0.3%] [container-type:size]" style={at(BOSS)}>
         {mine
           .filter((i) => i.loc === "boss")
           .map((b) => (

@@ -190,6 +190,16 @@ play its pip needs to glow". In `Playmat.tsx`:
   the empty spaces beside it and shows them two to a row, none covering another.
 - **Pointing at a card in play** (in its slot or on the Lane) makes its pip and its card glow gold.
 
+Then (owner, 2026-12-05: "the lane can be bigger; clean up the pip overlay and move it outside the picture frame; the
+card overlays need to include Genetics"):
+- **Wider Lanes:** the table draws its own slots, a little smaller than the printed ones (the printed mat is a soft
+  background now), so each Lane is nearly twice as wide.
+- **Pip plates outside the face:** slot, hearts and Power on a plate beside the face, its text sized to the pip. One or
+  two pips on a space each get a row with a plate; three or more go two or three to a row as faces, the plate showing
+  on the pointer.
+- **Card plates:** name, level and state; hearts, Power and AP; and the card's Genetics, their icons with their names
+  when they fit (all of them in the tooltip).
+
 ## Each character's voice (2026-12-05)
 
 Owner, 2026-12-05: "the sound effects are bland and generic. Does each card have its own unique sound effects that
