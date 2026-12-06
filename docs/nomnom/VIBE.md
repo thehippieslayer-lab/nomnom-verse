@@ -175,6 +175,32 @@ gives every Champion, Nomster, Boss and Transformation its own attack, chosen fr
 - **how it falls when KO'd:** shatters, poofs, fades up as a ghost, wilts, explodes, or melts away.
 
 The drawn styles also include a **rocket** (Zoe), a **chainsaw** (Ralph) and **banjo notes** in the rain (Rain Master).
+Every other character also draws its **emblem** into its Attack (owner, 2026-12-05: "did you do this for all cards?"),
+from its art: Kangoroh's 🥊, Bell Dragon's 🔔, Televine's 📺, Nomkey's 🔑, Peanut's 🦴 bone club, King Regulos's flame
+turned blue. It is thrown at the target from afar, or lands on it up close (`TOKENS` in `attackFx.ts`).
+
+## The Lanes and the pips (2026-12-05)
+
+Owner, 2026-12-05: "the lane is still unclear who's in what sector; the pips are too small and auto-fit the space,
+distorting the face; with more than one on a space make sure they all display clearly; when you hover over a card in
+play its pip needs to glow". In `Playmat.tsx`:
+- **Each Sector is a band:** its Party Lane spaces, the card and its Nomster Lane spaces in one frame of its region's
+  colours, numbered on both Lanes.
+- **Pips are square faces:** never squeezed, as large as the space allows. A space holding several takes height from
+  the empty spaces beside it and shows them two to a row, none covering another.
+- **Pointing at a card in play** (in its slot or on the Lane) makes its pip and its card glow gold.
+
+Then (owner, 2026-12-05: "the lane can be bigger; clean up the pip overlay and move it outside the picture frame; the
+card overlays need to include Genetics"):
+- **Wider Lanes:** the table draws its own slots, a little smaller than the printed ones (the printed mat is a soft
+  background now), so each Lane is nearly twice as wide.
+- **Pip plates outside the face:** slot, hearts and Power on a plate beside the face, its text sized to the pip. One or
+  two pips on a space each get a row with a plate; three or more go two or three to a row as faces, the plate showing
+  on the pointer.
+- **Card plates:** name, level and state; hearts, Power and AP; and the card's Genetics, their icons with their names
+  when they fit (all of them in the tooltip).
+- **Whole card faces in the slots** (owner, 2026-12-06: "use the whole card face, take out the full arts"): a card in
+  play shows its printed face; the artists' full art stays in the side panel and the lore.
 
 ## Each character's voice (2026-12-05)
 

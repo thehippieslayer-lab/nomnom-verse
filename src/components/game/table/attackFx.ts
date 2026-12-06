@@ -30,7 +30,7 @@ export type DeathKind = "shatter" | "poof" | "ghost" | "wilt" | "explode" | "spl
 export type BossSound = "battleship" | "rex" | "kaiju" | "plant" | "tree" | "swarm";
 
 /** `blast`: the Attack ends in an explosion on the target (owner, 2026-12-05: Zoe, Alpha Bugadon). */
-export type AttackStyle = { kind: AttackKind; color: string; death: DeathKind; boss?: BossSound; blast?: boolean };
+export type AttackStyle = { kind: AttackKind; color: string; death: DeathKind; boss?: BossSound; blast?: boolean; token?: string; hue?: number };
 
 const S = (kind: AttackKind, color: string, death: DeathKind = "shatter", boss?: BossSound): AttackStyle => ({ kind, color, death, ...(boss ? { boss } : {}) });
 
@@ -42,7 +42,7 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   4: S("sting", "#e0e6ff"), // Vincen: thrown blades
   5: S("punch", "#ffd34a"), // Leroy: a brawler's blow
   6: { ...S("rocket", "#ff9a3c"), blast: true }, // Zoe Branch: her rocket launcher, and the target blows up
-  7: S("quake", "#d77bff"), // Kaya: summoned stone
+  7: S("shot", "#d77bff"), // Kaya: thrown rock crystals
   8: S("magic", "#b04aff"), // Belmonti: a conjurer's tricks
   9: S("tackle", "#ff9a3c"), // Chikinhead: a flying kick
   10: S("bite", "#ff6a9a", "splash"), // Gordon Bleu: a fishdon's jaws
@@ -145,12 +145,116 @@ const BY_NUMBER: Record<number, AttackStyle> = {
   167: S("tackle", "#ff9a3c"), // Tamer T
 };
 
+/**
+ * Each character's emblem, drawn into its Attack (owner, 2026-12-05: "new attack drawings, did you do this for all
+ * cards?"): what its art shows it wielding or being, flying at the target or landing on it. Zoe, Ralph and Rain Master
+ * have whole drawings of their own (a rocket, a chainsaw, banjo music) and need none. `hue` turns an emblem's colour
+ * (King Regulos's flame is blue).
+ */
+const TOKENS: Record<number, string | [string, number]> = {
+  2: "✊", // Mugi: the exo suit's glowing fists
+  3: "🦖", // Amos Saurus: "Dino's in my blood"
+  4: "🕸️", // Vincen: the spider web
+  5: "💀", // Leroy: Triceratops skulls
+  7: "💎", // Kaya: rock crystals
+  8: "🌀", // Belmonti: the vortex
+  9: "🥄", // Chikinhead: the wooden spoon
+  10: "🍳", // Gordon Bleu: a chef's pan
+  11: "🍴", // Udoni: kitchen tools
+  12: "🔍", // Ziegler: a detective
+  13: "🔮", // Zara Deena: the crystal ball
+  14: "🐕", // Waggz: a dino dog
+  15: "🐍", // Lenny
+  16: "🌺", // Lily: the flytrap's bloom
+  17: "☄️", // Asterex: an asteroid
+  18: "⚓", // Big Daddy Battleship
+  19: ["🔥", 190], // King Regulos: blue flame
+  20: "🌳", // The Dawn Tree
+  21: "🐞", // Alpha Horned Fly: a red beetle
+  22: "🌰", // Dawntree Guardian: acorn sprites
+  23: "🦴", // Peanut the Runt: the bone club
+  24: "🦅", // Sabregryph
+  25: "🔔", // Bell Dragon
+  26: "👁️", // Truth Seeker: its gaze
+  27: "🐉", // Dragon of Aeons
+  29: "❄️", // Grand Azura
+  30: "🗡️", // Sword Head
+  31: "🤖", // Beta 3: a mecha
+  32: "🔩", // Molediga: the drill horns
+  33: "🦇", // Gamma Bat
+  34: "🐊", // Tsunomigator
+  35: "💪", // Power Porpoise: FLEX!
+  36: "🥊", // Kangoroh
+  37: "⚡", // Voltaraptor
+  38: "🛡️", // Tankylosaurus: its armour
+  39: "🪓", // Scytheratops: the lumberyards
+  40: "💡", // Bugadon: its glowing bulb
+  41: "🔨", // Hammerdactyl
+  42: "🌵", // Cactuarnasaur
+  43: "🐺", // Dino Wolf
+  44: "💧", // Meowdew
+  45: "🔑", // Nomkey: the keyhole
+  46: "📺", // Televine
+  47: "🦀", // Bubble Crab
+  48: "🐢", // Sand Turtle
+  49: "🦂", // Scorpion Cactus
+  50: "🕳️", // KuKu Goblin: its pits
+  51: "🗿", // Agobo
+  52: "🦝", // Traccoon
+  53: "👻", // Pöhm
+  54: "🐾", // Pitterpat
+  55: "🌑", // Prowlumbra: the shadow
+  56: "🐲", // Acorn Hydra
+  57: "🌸", // Garden Sprites
+  58: "🍃", // Canoppi
+  59: "🍼", // Crocopossum: its young
+  60: "🌙", // Misthowler
+  61: "🌕", // Misthowler Pack
+  62: "🦟", // Horned Fly
+  63: "🦊", // Vox
+  64: "💗", // Smandergeist
+  65: "🦌", // Blitzen
+  66: "🥝", // Catana: sliced fruit
+  67: "🍖", // Kittersnat: the target's Food
+  68: "🔌", // Elecko: devices
+  69: "🦠", // Purreocelium: spores
+  70: "🥚", // Yokey
+  79: "👊", // Big Red: a rocket punch
+  131: "📏", // Light Marin: "taking measurements is impossible"
+  132: "🗺️", // Leo Draxis: treasure maps
+  133: "🐙", // Cathulhu
+  134: "🔊", // Amplicat
+  135: "🐶", // Rio
+  136: "🦾", // Roland-1
+  137: "🦈", // Mako
+  138: "🐗", // Rocksnout
+  139: "🍄", // Shrompy
+  140: "💣", // Alpha Bugadon
+  141: "🗝️", // Nomkey Lord
+  142: "🌩️", // Voltaraptor Amos
+  143: "⛏️", // Molediga Ralph
+  147: "🎮", // Game Ghost
+  148: "👾", // Game Ghost (Kaiju Hunter)
+  149: "🦕", // Döka the Wild
+  165: "🦸", // Sir Nameless
+  166: "👑", // The Poji King
+  167: "🤝", // Tamer T: Befriend
+};
+/** An alternate art attacks with its card's emblem. */
+const ALT_OF: Record<number, number> = { 150: 40, 151: 31, 152: 33, 153: 3, 154: 36, 155: 23, 156: 37, 157: 18, 158: 26, 159: 45, 161: 28, 162: 1, 163: 64, 164: 42 };
+
 const num = (cardId: string) => Number(/ks-bs-(\d+)/.exec(cardId)?.[1] ?? 0);
 
 /** The attack style of a card (a plain one for a card without its own). */
 export function attackStyle(cardId: string): AttackStyle {
-  return BY_NUMBER[num(cardId)] ?? S("tackle", "#ffffff");
+  const n = num(cardId);
+  const st = BY_NUMBER[n] ?? S("tackle", "#ffffff");
+  const t = TOKENS[ALT_OF[n] ?? n];
+  return t ? { ...st, ...(typeof t === "string" ? { token: t } : { token: t[0], hue: t[1] }) } : st;
 }
+
+/** The card numbers with an emblem (for the test). */
+export const EMBLEMS = TOKENS;
 
 /** A small, steady pitch shift for each card (0.85 to 1.2), so no two sound quite alike. */
 export function pitchOf(cardId: string): number {

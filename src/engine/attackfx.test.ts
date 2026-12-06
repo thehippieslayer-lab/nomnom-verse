@@ -48,3 +48,20 @@ test("every character has a voice of its own, an alternate art its card's, and t
   assert.equal(attackStyle("ks-bs-28").kind, "notes", "Rain Master plays the banjo");
   assert.equal(attackStyle("ks-bs-37").kind, "zap", "Voltaraptor is electric");
 });
+
+// Owner, 2026-12-05: "New attack drawings: did you do this for all cards?"
+test("every character's Attack draws something of its own: an emblem from its art, or a whole drawing", () => {
+  const own = new Set(["rocket", "chainsaw", "notes"]);
+  const chars = CARDS.filter((c) => ["champion", "nomster", "boss", "transformation"].includes(c.type) && !c.virtual);
+  const seen = new Map<string, string>();
+  for (const c of chars) {
+    const st = attackStyle(c.id);
+    assert.ok(st.token || own.has(st.kind), `${c.name} (${c.id}) draws something of its own`);
+    const base = c.id.replace(/-alt$/, "");
+    const mark = `${st.kind}|${st.token ?? ""}|${st.hue ?? ""}`;
+    if (seen.has(mark) && seen.get(mark) !== c.name) assert.fail(`${c.name} draws just like ${seen.get(mark)}`);
+    seen.set(mark, c.name);
+    void base;
+  }
+  assert.equal(attackStyle("ks-bs-156-alt").token, attackStyle("ks-bs-37").token, "an alt art keeps its card's emblem");
+});

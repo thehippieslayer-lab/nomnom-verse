@@ -8,7 +8,7 @@ import { faceImage, CARD_BY_ID } from "@/data/cards";
 import { GENE_RULE } from "@/data/geneRules";
 import { geneIcon } from "@/components/game/icons";
 import { useLayoutEffect, useState, type CSSProperties } from "react";
-import { attackStyle } from "./attackFx";
+import { attackStyle, type AttackKind } from "./attackFx";
 import { placeOf } from "./Arrows";
 import type { Fx } from "./useMatch";
 
@@ -90,7 +90,31 @@ function AttackDrawn({ by, target, cardId }: { by: string; target: string; cardI
   const big = (st.boss ? 1.6 : 1) * 1.8;
   const glow = { filter: `drop-shadow(0 0 6px ${c})` } as CSSProperties;
   const anim = (name: string, ms: number, delay = 0): CSSProperties => ({ animation: `${name} ${Math.round(ms * 1.4)}ms ease-out ${Math.round(delay * 1.4)}ms both` });
-  switch (st.kind) {
+  // The card's emblem: thrown or fired at the target from afar, swung onto it up close.
+  const thrown = ["shot", "beam", "zap", "flame", "wave", "sonic", "sting", "wail", "frost", "magic"].includes(st.kind);
+  const fs = 36 * (st.boss ? 1.4 : 1);
+  const emblem = st.token ? (
+    <g style={{ filter: `drop-shadow(0 0 5px ${c}) drop-shadow(2px 2px 0 #000)${st.hue ? ` hue-rotate(${st.hue}deg)` : ""}` }}>
+      {thrown && (
+        <text x={a.x} y={a.y} fontSize={fs} textAnchor="middle" dominantBaseline="central" style={{ ["--dx" as string]: `${dx}px`, ["--dy" as string]: `${dy}px`, ...anim("nn-fly", 380) }}>
+          {st.token}
+        </text>
+      )}
+      <g transform={`translate(${b.x} ${b.y - 6})`}>
+        <text fontSize={fs * 1.5} textAnchor="middle" dominantBaseline="central" style={anim("nn-pop-fade", 620, thrown ? 330 : 60)}>
+          {st.token}
+        </text>
+      </g>
+    </g>
+  ) : null;
+  return (
+    <>
+      {drawing(st.kind)}
+      {emblem}
+    </>
+  );
+  function drawing(kind: AttackKind) {
+  switch (kind) {
     case "slash":
       return (
         <g transform={`translate(${b.x} ${b.y}) rotate(-35) scale(${big})`} style={glow}>
@@ -260,6 +284,7 @@ function AttackDrawn({ by, target, cardId }: { by: string; target: string; cardI
           ))}
         </g>
       );
+  }
   }
 }
 
