@@ -199,6 +199,8 @@ card overlays need to include Genetics"):
   on the pointer.
 - **Card plates:** name, level and state; hearts, Power and AP; and the card's Genetics, their icons with their names
   when they fit (all of them in the tooltip).
+- **Whole card faces in the slots** (owner, 2026-12-06: "use the whole card face, take out the full arts"): a card in
+  play shows its printed face; the artists' full art stays in the side panel and the lore.
 
 ## Each character's voice (2026-12-05)
 
